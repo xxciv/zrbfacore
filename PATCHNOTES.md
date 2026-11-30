@@ -3,6 +3,215 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-11-28 (Holidays: Pilgrim's Bounty turkeys, commoner costumes)
+
+PR #127, merged 2026-11-29. All three fixes confirmed in game.
+
+### DB: Holiday commoners wear the right costume
+- **Found** (Four, 2026-11-28): a Tauren Commoner in Thunder Bluff wears a green and white winter outfit during
+  Pilgrim's Bounty. It was his Christmas costume (aura 33465), one of several costumes stuck on all year, whichever
+  holiday is on:
+  - Christmas outfits on Thunder Bluff Tauren 138126, Blood Elf 138132 and Gnomes 138118/138106.
+  - Lunar Festival outfits on Blood Elf 138151 and five Goblins.
+  - Day of the Dead on 93882/93889, Pirates' Day on 93829/93836/93857, and Midsummer on five spawns plus the
+    Human and Troll commoner templates.
+  - The SmartAI that dresses commoners for the current holiday was missing (its conditions were there).
+- **Changed** (`sql/fixes/world/2026_11_28_21_commoner_holiday_costumes.sql`): TrinityCore 8.3.7's on-spawn SmartAI
+  for all 11 commoners (Human, Dwarf, Blood Elf, Draenei, Gnome, Night Elf, Orc, Tauren, Troll, Forsaken, Goblin):
+  ids 13-19 and 132 action list rows. A random male or female costume is chosen for Winter Veil, Hallow's End and
+  Lunar Festival, plus the Brewfest Reveler, Day of the Dead and Pirates' Day morphs and the Midsummer Celebrant
+  Costume. Each part runs only while its holiday is active (conditions source 22 rewritten from TDB, new for Human
+  and Blood Elf). The stuck holiday auras are removed. The plain per-gender appearance auras and the Gossip NPC
+  Periodic auras stay, and the Human and Troll templates get Default 65523 instead of Midsummer. Noblegarden and
+  Pilgrim's Bounty have no costume, so commoners wear their everyday clothes then. The gossip rows are unchanged.
+- **Status:** confirmed in game by Four (2026-11-28/29); the holiday costumes themselves get checked from Winter
+  Veil (2026-12-15).
+- **Pick up:** run the SQL, restart worldserver. Commoners dress on spawn, so the ones out now change after the
+  restart.
+
+### Core: The Turkinator never completes
+- **Found** (2026-11-28, while answering Four's question about the turkey kill credit): The Turkinator (3578) is
+  awarded for Turkey Triumph (62021), which spell_pilgrims_bounty_turkey_tracker casts at 40 stacks of Turkey
+  Tracker (62014), with the turkey's emotes at 10/20/30/40.
+- **Cause:** `npc_wild_turkey` made the killer cast Turkey Tracker on themselves. The tracker script returns at
+  once when its caster isn't a creature, so stacks were added but no emote and no Triumph ever came.
+- **Changed** (`tools/bfa/pilgrims-bounty-turkey-tracker.patch`, after `loot-conditions.patch`, only
+  `scripts/Events/pilgrims_bounty.cpp`): the dying turkey casts Turkey Tracker (triggered) on its killer, or on the
+  killer's owner when a pet or totem gets the kill, as TrinityCore's turkey SAI does.
+- **Status:** confirmed in game by Four (2026-11-29).
+- **Pick up:** apply the patch, rebuild, restart worldserver.
+
+### DB: Wild Turkeys pull in flocks
+- **Found** (Four, 2026-11-28): attacking one Wild Turkey in Tirisfal Glades / Undercity pulls the turkeys
+  around it too.
+- **Cause:** Wild Turkey 32820 (game event 26; about 1,350 spawns in Tirisfal, 1,230 in Elwynn) is a level 1
+  beast with the default aggressive react state. When one is attacked, every turkey of the same faction within the
+  10-yard assistance radius joins in, and they stand close together for The Turkinator achievement.
+- **Changed** (`sql/fixes/world/2026_11_28_20_pilgrims_bounty_wild_turkey_assist.sql`): `flags_extra` 64 -> 66
+  (adds CIVILIAN 0x2, as Plump Turkey 32818 already has). A civilian never comes to help and never starts a fight,
+  but still fights back when attacked. Kill credit for The Turkinator (Turkey Tracker 62014) unchanged.
+- **Status:** confirmed in game by Four (2026-11-29).
+- **Pick up:** run the SQL, restart worldserver.
+
+## 2026-11-28 (Quest fixes: The Dreghood Elders, Arzeth's Demise, The Seer's Relic)
+
+Draft PR, not merged yet.
+
+### DB: The Seer's Relic vision never plays
+- **Found** (Four, 2026-11-28): The Seer's Relic (9545) gives credit for the relic, and Vindicator Sedai is already
+  standing there with a "You are free" gossip, but nothing else happens.
+- **Cause:** the vision event was missing. Sedai (307814) was a plain standing spawn with a stand-in gossip credit,
+  Krun Spinebreaker (373556) stood on a hill to the north, the two Mag'har Escorts (17417) and two Laughing Skull
+  Ambushers (17418) had no spawns, and none of the actors or the Sedai Quest Credit Marker (17413) had their SAI.
+  Their factions were also neutral (7/14) instead of TDB's Mag'har 1683 and Laughing Skull 1684.
+- **Changed** (`sql/fixes/world/2026_11_28_72_seers_relic_vision.sql`): TDB 8.3.7 event. Sedai 307814 and Krun
+  373556 moved to the TDB event spots (TDB guids 78644/78647), escorts 735490002/3 and ambushers 735490004/5 added,
+  all 2 minute respawn. All six stay invisible until the relic's marker 17413 appears; then the escorts walk Sedai
+  down and kick him, Sedai talks, the ambushers attack the escorts, Krun walks in and executes Sedai, and everyone
+  despawns 7 seconds later. TDB factions and IMMUNE_TO_PC flags on 17404/17405/17417/17418; Sedai's stand-in gossip
+  (npcflag, menu 17404, SAI credit row) removed because the relic itself gives the credit (event 10745).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart worldserver.
+
+### DB: Arzeth the Merciless missing
+- **Found** (Four, 2026-11-28): Arzeth's Demise (10369) can't be done, Arzeth isn't spawned anywhere.
+- **Cause:** Arzeth the Merciless 19354 had no spawn at all. TDB 8.3.7 spawns him at Ruins of Sha'naar
+  (-617.6, 4800.3) on patrol path 690510, which was still in waypoint_data but unused. His SAI was also missing the
+  shouts and the reset back to 19354 after the staff turns him into Arzeth the Powerless 20680.
+- **Changed** (`sql/fixes/world/2026_11_28_71_arzeths_demise.sql`): spawn guid 735490001 (TDB guid 69051 is taken
+  here) with path 690510, 5 minute respawn; SAI 19354 rows 3-5 (OOC shout, Powerless shout linked from the staff
+  hit, reset to 19354 on evade); TDB condition that spell 35460 only targets 19354.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart worldserver.
+
+### DB: Aylaan the Waterwaker can't be freed
+- **Found** (Four, 2026-11-28): The Dreghood Elders (10368) can't be finished. Aylaan's gossip asks about Levia
+  Laurence and freeing him does nothing.
+- **Cause:** Aylaan 20679 used gossip menu 20679, which is an innkeeper's menu (Levia Laurence, inn and vendor
+  lines), so the "free" line never showed and his credit row (gossip select on menu 20679) never matched. Morod and
+  Akoru have working menus of their own.
+- **Changed** (`sql/fixes/world/2026_11_28_70_dreghood_elders_aylaan.sql`): Aylaan gets TDB 8.3.7's menu 8161
+  ("Walk free, elder. Bring the spirits back to your tribe.", shown only while on 10368), and his credit row listens
+  on 8161.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart worldserver.
+
+## 2026-11-27 (Quest fixes: Recruitment)
+
+Draft PR, not merged yet.
+
+### DB: Recruitment corpses can be clicked over and over, Darnell never comes
+- **Found** (Four, 2026-11-27): on Recruitment (26800, Deathknell) a Scarlet Corpse stays after you click it and can
+  be clicked again for credit, with no cooldown. Darnell is supposed to come along and pick the corpses up.
+- **Cause:**
+  - Deathguard Saltain 1740 runs action lists 174001 (on accept) and 174000 (on reward), but both were missing, so
+    Darnell 49337 was never summoned.
+  - The corpse's click script was credit -> "enter vehicle" -> despawn, but the middle row used the teleport action
+    with a target that doesn't exist, which stopped the chain before the despawn.
+- **Changed** (`sql/fixes/world/2026_11_27_72_recruitment_darnell_corpses.sql`):
+  - Saltain's two action lists added from TDB 8.3.7: on accept you cast Summon Darnell 91938 after 3 seconds; on
+    reward Darnell and nearby corpses despawn.
+  - Scarlet Corpse 49340 click: credit, then the corpse can't be clicked again, rides Darnell (Ride Vehicle
+    Hardcoded 46598, as in TDB) and despawns after 5 seconds. It respawns after 5 minutes as before.
+- **Status:** confirmed in game by Four, 2026-11-27.
+## 2026-11-27 (World: deprecated and stacked fishing pools)
+
+PR #123, not merged yet.
+
+### DB: "(DEPRECATED)" fishing schools and pools stacked on each other
+- **Found** (2026-11-27, Wetlands/Hillsbrad coast): one spot showed "(DEPRECATED) Sparse Firefin Snapper School",
+  "(DEPRECATED) Sparse Oily Blackmouth School" and "Schooner Wreckage" on top of each other.
+- **Cause:** the world DB still spawns 266 pre-Cataclysm schools (Lesser/Sparse/Teeming/Abundant Oily Blackmouth and
+  Firefin Snapper, entries 180582 180657 180664 180750 180752 180900 180902) that Blizzard renamed "(DEPRECATED)" and
+  stopped spawning; TDB 8.3.7 has none. The old data also put 2 to 5 alternative schools on one spot without a spawn
+  pool, so all of them appear at once (about 360 spots, e.g. 46 Wetlands/Hillsbrad triples, 84 Zangarmarsh
+  Brackish/Sporefish/Flotsam stacks, 68 Floating Debris + Lesser Sagefish).
+- **Changed** (`sql/fixes/world/2026_11_27_50_fishing_pools_deprecated_and_stacked.sql`):
+  - Deprecated Oily Blackmouth schools become Oily Blackmouth School 180682, deprecated Firefin Snapper schools become
+    Firefin Snapper School 180683 (both have loot from upstream `2026_08_20_00_world_fishing_loot_restore`).
+  - Every group of fishing holes closer than 5 yards becomes a pool (5200001-5200360, max_limit 1, equal chance):
+    one school shows per spot, and a fished-out spot respawns as a random member. Holes already in a pool or linked
+    to a game event (Stranglethorn Fishing Extravaganza) are left alone. Nothing is deleted; revert lines in the file.
+- **Fix** (same day): the first version stopped with `Duplicate entry '4294967295'`: 3 fishing holes have 64-bit
+  guids, but `pool_gameobject.guid` is INT UNSIGNED. Those 3 stay unpooled; rerunning the file is safe.
+- **Status:** confirmed in game 2026-11-27 (Four).
+- **Pick up:** run the SQL, restart worldserver.
+
+## 2026-11-27 (Core: conditional loot was never shown)
+
+Draft PR, not merged yet (same PR as the Helboar and Cursed Talisman changes below).
+
+### Core: loot items with loot conditions never appear
+- **Found** (2026-11-27, while fixing Tainted Helboar Meat): a loot item with any loot condition attached
+  (`conditions` source type 1: has quest, knows a skill, faction, has an item, has an aura...) is rolled but never
+  shown in the loot window. About 715 creature loot rows have such conditions (163 skill, 172 faction, 127 item,
+  126 aura, about 120 quest).
+- **Cause:** `Loot::BuildLootResponse` and `Loot::GetUnlootedCount` only list items whose condition list is empty.
+  Upstream had a separate list for conditional items, which this core dropped, so the filter now hides them for good.
+  `LootItem::AllowedForPlayer` already checks the conditions.
+- **Changed** (`tools/bfa/loot-conditions.patch`, after `personal-xp-rate.patch`, only `Loot/Loot.cpp`):
+  - The loot window and the unlooted count use `AllowedForPlayer` alone, so a conditional item shows for players
+    who meet its conditions.
+  - Conditional items are counted in the loot's unlooted count too (looting one decrements it, so leaving them out
+    would underflow the count).
+- **Status:** untested. Compiles (Loot.cpp on 2c13546 with the full chain).
+- **Pick up:** rebuild (new patch only), restart worldserver.
+
+## 2026-11-27 (Quest fixes: Helboar meat)
+
+Draft PR, not merged yet (same PR as the Cursed Talisman change below).
+
+### DB: Tainted Helboar Meat never drops
+- **Found** (Four, 2026-11-27): Helboar, the Other White Meat (9361): over 10 boars killed, no Tainted Helboar Meat.
+- **Cause:** the meat 23270 is a quest-only drop. The core only lets a quest-only item drop when it is one of the
+  quest's objectives or listed as the quest's drop item (ItemDrop1-4). The objective is the Purified Helboar Meat
+  23248 you make with the Purification Mixture, and the tainted meat wasn't listed, so it never dropped for anyone.
+  The chances were also low: 42.8% Deranged, 4.6% Starving, 1.3% Hulking Helboar (TDB 8.3.7 has 100%).
+- **Changed** (`sql/fixes/world/2026_11_27_70_helboar_other_white_meat.sql`):
+  - Quest 9361 lists 23270 as its drop item (ItemDrop1, quantity 0 = up to a full stack).
+  - 100% on Deranged 16863, Starving 16879 and Hulking Helboar 16880, as in TDB. Each purification uses one meat and
+    works half the time, so expect about 16 meat for 8 purified.
+  - Follow-up (`sql/fixes/world/2026_11_27_71_helboar_meat_loot_conditions.sql`): still nothing after that (Four).
+    The meat's loot rows also had a loot condition (quest 9361 taken), and this core never shows a loot item that has
+    any loot condition (Loot::BuildLootResponse only lists items with an empty condition list). The condition only
+    repeated the quest gate, so it is removed for the four boars.
+- **Status:** confirmed in game by Four, 2026-11-27.
+- **Pick up:** run the SQL, restart worldserver.
+
+## 2026-11-26 (Quest fixes: Cursed Talisman drop rate)
+
+Draft PR, not merged yet.
+
+### DB: Cursed Talismans drop too rarely
+- **Found** (Four, 2026-11-26): Cursed Talisman 30157 drops far too rarely for Cursed Talismans (10484, needs 12),
+  and for Ill Omens (10483, needs 1) before it.
+- **Cause:** 17-25% chance on the Bleeding Hollow orcs, about 55 kills for 12 talismans.
+- **Changed** (`sql/fixes/world/2026_11_26_70_cursed_talisman_drop_rate.sql`):
+  - 50% on Bleeding Hollow Grunt 16871, Dark Shaman 16873, Peon 16907, Necrolyte 19422, Tormentor 19424
+    (about 24 kills for 12).
+  - 100% on the named orcs Worg Master Kruush 19442 and Grillok "Darkeye" 19457.
+  - Worgs and boars keep their tiny chances.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart worldserver.
+## 2026-11-27 (Core: personal XP rate)
+
+### Core: `.zrxp rate` slows your own leveling
+- **Asked** (Four, 2026-11-27): a way for a player to set their own XP rate from 0 to 1, to slow progression and test zones fully. Also asked what the weekend XP option does.
+- **Found:** the weekend option is upstream's `scripts/Custom/XpWeekend.cpp`. It doubles XP only, every Saturday and Sunday (server local time), for every XP source that goes through `Player::GiveXP` (kills, quests, exploration). Reputation, profession skill-ups and money are not changed. It is on by default and turned off with `DynamicXP.Enable = 0` in `worldserver.conf` (the option is not in `worldserver.conf.dist`).
+- **Changed** (`tools/bfa/personal-xp-rate.patch`, after `lfg-outleveled-dungeons.patch`; only `XpWeekend.cpp`): new command `.zrxp rate <0-1>` (same permission as `.dungeonscale`) sets the character's own XP multiplier. It applies to every XP source after the weekend doubling: 0.5 = half, 0 = no XP. `.zrxp rate` with no number shows the current rate. The rate is saved per character and reported at login when it is below 1. Rested XP still works, but its bonus is based on the reduced kill XP.
+- **Changed** (`sql/fixes/characters/2026_11_27_90_character_xp_rate.sql`): new table `character_xp_rate` (guid, rate) in the characters database. No row = rate 1.
+- **Status:** confirmed in game by Four (2026-11-27).
+- **Pick up:** apply the patch, run the SQL against `bfa_characters`, build (`XpWeekend.cpp` rebuilds), restart `worldserver`.
+
+## 2026-11-27 (Core: outleveled dungeons in the dungeon finder)
+
+### Core: Classic dungeons stay in the dungeon finder past 60
+- **Asked** (Four, 2026-11-27): at 63 the dungeon finder stopped listing Classic dungeons. Four wanted them back in the list to click, join and pop in for testing, not scaled past 60.
+- **Cause:** blizzlike. `LFGMgr::GetLockedDungeons` locks every dungeon whose `LFGDungeons` max level is below yours (`LFG_LOCKSTATUS_TOO_HIGH_LEVEL`), and the client hides locked dungeons.
+- **Changed** (`tools/bfa/lfg-outleveled-dungeons.patch`, after `tower-skirmish-all-classes.patch`; only `LFGMgr.cpp` and `worldserver.conf.dist`): normal dungeons (type dungeon, normal difficulty, any expansion) no longer get the too-high-level lock. They are listed and joinable at any level above their minimum. Creature levels still come from the dungeon's own content tuning, so Classic dungeons stay at 60. Random dungeons, heroics and raids are unchanged. New option `DungeonFinder.OutleveledNormalDungeons` (default 1; 0 = blizzlike). It doesn't need to be in `worldserver.conf` to be on.
+- **Status:** confirmed in game by Four (2026-11-27): Classic dungeons are listed and joinable past 60.
+- **Pick up:** apply the patch, build (`LFGMgr.cpp` rebuilds), restart `worldserver`.
+
 ## 2026-11-27 (World fixes: Dun Modr)
 
 ### World: the Twilight Riflemen at the Dun Modr camp lie dead

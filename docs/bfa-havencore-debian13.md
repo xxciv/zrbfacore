@@ -167,6 +167,10 @@ git apply ../tools-repo/tools/bfa/terokkar-tower-skirmish.patch
 git apply ../tools-repo/tools/bfa/tower-skirmish-class-pool.patch
 git apply ../tools-repo/tools/bfa/shutdown-zone-script.patch
 git apply ../tools-repo/tools/bfa/tower-skirmish-all-classes.patch
+git apply ../tools-repo/tools/bfa/lfg-outleveled-dungeons.patch
+git apply ../tools-repo/tools/bfa/personal-xp-rate.patch
+git apply ../tools-repo/tools/bfa/loot-conditions.patch
+git apply ../tools-repo/tools/bfa/pilgrims-bounty-turkey-tracker.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -673,6 +677,31 @@ a pool too: each run shuffles the classes, waves 1-3 are regulars of the first t
 elite of the fourth, so no class comes twice. Every class has an elite now, and every kit has a skill
 or two more. It changes only `OutdoorPvPSkirmish.h` and the two scripts. Needs
 `sql/fixes/world/2026_11_26_32_tower_skirmish_all_classes.sql`. Our own design and tuning.
+
+`lfg-outleveled-dungeons.patch` (after `tower-skirmish-all-classes.patch`) keeps normal dungeons
+joinable in the dungeon finder after you outlevel them, such as Classic dungeons past 60. Blizzlike, the
+finder drops a dungeon once you are above its level range. The creatures still stop at the dungeon's
+own max level. Set `DungeonFinder.OutleveledNormalDungeons = 0` in `worldserver.conf` for the
+blizzlike behavior. Random dungeons and heroics are unchanged. Only `LFGMgr.cpp`.
+
+`personal-xp-rate.patch` (after `lfg-outleveled-dungeons.patch`) lets each character slow its own
+leveling: `.zrxp rate 0.5` halves all XP (kills, quests, exploration), `.zrxp rate 0` stops it, `.zrxp
+rate 1` is normal and `.zrxp rate` shows the current rate. The rate applies after the weekend double
+XP and is saved per character in the characters database. Needs
+`sql/fixes/characters/2026_11_27_90_character_xp_rate.sql` (run against `bfa_characters`). Only
+`scripts/Custom/XpWeekend.cpp`.
+
+`loot-conditions.patch` (after `personal-xp-rate.patch`) shows loot items that have loot conditions
+(`conditions` source type 1, for example "has quest", "knows skill", "is Horde") to the players who meet them.
+Before, `Loot::BuildLootResponse` only listed items whose condition list was empty, so every conditional drop
+(about 715 creature loot rows) was rolled but never shown. Such items are also counted in the loot's unlooted
+count now, since looting one decrements it. Only `Loot/Loot.cpp`.
+
+`pilgrims-bounty-turkey-tracker.patch` (after `loot-conditions.patch`) makes The Turkinator (Pilgrim's Bounty)
+completable: a dying Wild Turkey now casts Turkey Tracker (62014) on its killer, or the killer's owner for a pet,
+instead of the killer casting it on themselves. The tracker's spell script only counts kills with a creature caster,
+so the 10/20/30/40 kill emotes and Turkey Triumph (62021) at 40 never happened. Only
+`scripts/Events/pilgrims_bounty.cpp`.
 
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
@@ -1242,6 +1271,10 @@ git apply ../tools-repo/tools/bfa/terokkar-tower-skirmish.patch
 git apply ../tools-repo/tools/bfa/tower-skirmish-class-pool.patch
 git apply ../tools-repo/tools/bfa/shutdown-zone-script.patch
 git apply ../tools-repo/tools/bfa/tower-skirmish-all-classes.patch
+git apply ../tools-repo/tools/bfa/lfg-outleveled-dungeons.patch
+git apply ../tools-repo/tools/bfa/personal-xp-rate.patch
+git apply ../tools-repo/tools/bfa/loot-conditions.patch
+git apply ../tools-repo/tools/bfa/pilgrims-bounty-turkey-tracker.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
@@ -1488,6 +1521,8 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_11_26_31_tower_skirmish_class_pool.sql` | Tower skirmishes: the class pool for `tower-skirmish-class-pool.patch` (Pyromancer, Tracker + pet, Earthcaller, Shadowcaller + imp, Cutthroat for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100113-9100136) |
 | `2026_11_26_30_terokkar_tower_skirmishers.sql` | Terokkar Spirit Towers: the six wave soldiers for `terokkar-tower-skirmish.patch` (Stonebreaker / Allerian Skirmisher, Battlemage and elite Warbringer / Vanguard, level-scaled 62-83, honor kill, no XP); removes five dead duplicate capture banners |
 | `2026_11_25_30_hellfire_tower_skirmishers.sql` | Hellfire towers: the six wave soldiers for `hellfire-tower-skirmish.patch` (Thrallmar / Honor Hold Skirmisher, Battlemage and elite Warbringer / Vanguard, level-scaled, honor kill, no XP); removes three dead duplicate capture banners |
+| `2026_11_28_20_pilgrims_bounty_wild_turkey_assist.sql` | Pilgrim's Bounty: Wild Turkeys no longer pull their neighbours in (civilian, like Plump Turkey) |
+| `2026_11_28_21_commoner_holiday_costumes.sql` | Holiday commoners (11 races) dress for the holiday that is on (TDB 8.3.7 SmartAI); costumes stuck on all year removed |
 
 Hotfix fixes live in `sql/fixes/hotfixes` and run against `bfa_hotfixes` the same way (`mysql -u root -p bfa_hotfixes < file`). `2026_11_04_00_darkmoon_faire_calendar.sql` puts the Darkmoon Faire back on the in-game calendar (the client's own dates end in 2020) for the Faires of November 2026 to December 2028. `2026_11_05_00_holiday_calendar_dates.sql` does the same for Lunar Festival, Love is in the Air, Noblegarden, Children's Week, Harvest Festival and Pilgrim's Bounty (2026 to 2030). `2026_11_23_20_fishing_calendar.sql` shows the Stranglethorn Fishing Extravaganza (Sundays) and the Kalu'ak Fishing Derby (Saturdays) on the calendar, weekly to May 2027 (the client's own rows are hidden or dated 2005). `2026_11_06_00_darkmoon_balloon_cart_seat.sql` moves Carl Goodup's Balloon Cart one foot further in front of him (VehicleSeat 10236). `2026_11_08_00_gathering_tier_locks.sql` adds the per-expansion herb and ore locks (section 3, with its world fix of the same name, and `2026_11_09_00_profession_tier_trainers.sql` plus `2026_11_09_01_profession_trainer_options.sql` let trainers teach the expansion skills, `2026_11_09_02_profession_tier_levels.sql` gates them by expansion level, `2026_11_15_80_profession_trainer_recipes.sql` gives every crafting trainer its recipes).
 
