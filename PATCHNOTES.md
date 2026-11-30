@@ -3,6 +3,32 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-11-30 (World fixes: weekend reports)
+
+### World: the Wandering Isle, endless Shus and frogs on the balance poles
+- **Found** (Four, 2026-11-29): Shus spawning by the dozens after touching the Singing Pools, hurting client performance (.unaura all didn't stop them); a frog could still jump between the balance poles and fight the Tushui Monks. Old Man Liang (55020) had a dump script that every second, for every nearby player, summoned a new Shu (103538) and added and removed Blessing of the Water Strider. Its rows were written for conditions that don't exist. TDB 8.3.7 and 12.1 give Liang no script. Two copies of it were keyed on guids from another database (one of them is a creature in Kalimdor here). Of the poles' two click spells, only Ride Vehicle was refused to frogs; Stand On Balance Pole (130074) wasn't.
+- **Changed** (`sql/fixes/world/2026_11_30_30_wandering_isle_shu_and_poles.sql`): Liang's script and the two guid copies removed; Stand On Balance Pole refused to frogs too; the Singing Pools and Pool of Reflection spell_area rows get TDB's auto-remove flag. Shus already following you go when you log out or the server restarts.
+- **Not changed:** the pole and curse C++, the Shu quests. Boarding the first pole from the shore was not changed (see the thread).
+
+### World: Sauranok the Mystic stops fighting the Orgrimmar guards
+- **Found** (Four, 2026-11-29): Sauranok fighting the guards by the Zeppelin Tower. A dump spawn script (Npc_AI_BFA, action list 4412000) killed the Suspicious Peon beside him and turned him to faction 14, hostile to everything. TDB keeps him in faction 2147 and immune to NPCs.
+- **Changed** (`sql/fixes/world/2026_11_30_31_sauranok_stops_fighting_guards.sql`): the spawn script removed, unit_flags 33280 as TDB. His combat rows stay; Traitor's Bait unchanged.
+
+### World: the Exodar Worker running into the Portal to Darnassus
+- **Found** (Four, 2026-11-29): a Worker running in place against the portal by Edirah. It was ours: 2026_11_14_32 added it from an older TDB, and its path starts 3 yards from the portal, which came later. TDB 8.3.7 has no Worker there.
+- **Changed** (`sql/fixes/world/2026_11_30_32_exodar_worker_at_portal.sql`): that Worker (735400154) and its path removed.
+
+### World: French and Spanish names back to English
+- **Found** (Four, 2026-11-29): Ragefire Chasm's prisoner cages named "Cage de l". TDB 8.3.7 calls them Scout Cage. Matched by entry against TDB: 640 gameobject names, 39 cast-bar captions and 6 creature names were French, Spanish or garbled where TDB has English (Feu de joie = Bonfire, Eclat de glace = Ice Shard, ...).
+- **Changed** (`sql/fixes/world/2026_11_30_33_french_names_to_english.sql`): set to TDB's names. Critters and battle pets left alone. **Delete the client's Cache folder** afterwards, or the old names stay.
+
+### World: Zangarmarsh zone review, and the Cenarion Refuge storm crows
+- **Found** (Four, 2026-11-29): "Cenarion Refuge has a bunch of owls, which are friendly that chase you if you get near them. Overspawns and strange behavior." The "owls" are Cenarion Storm Crows (22122), which the refuge's Air Force alarm bots summon at anyone they may attack; ours were faction 35 (friendly to everyone), so they followed their target around without fighting. TDB: Cenarion Expedition faction, civilian. Against TDB 8.3.7 the zone also had 348 extra creatures (Sporeggar Spawn 66, Marshlight Bleeder 24, Withered Giant 20, Young Sporebat 18, Bog Lord 17, Bloodscale Enchantress 15, town guards and more), 392 TDB spawns missing (Mudfin Frenzy 154 and eels in the lakes, Dreghood Drudges, hydras, threshalisks, Darkcrest naga), two rares with all spawn points up at once (Marticar 6, Coilfang Emissary 3), and 196 mobs wandering where TDB has them still.
+- **Changed** (`sql/fixes/world/2026_11_30_34_zangarmarsh_review.sql`): extras removed, missing spawns added (guids 735401776-735402167), the rares pooled (5100654-5100655), wander as TDB; the storm crows and alarm bots get TDB's faction and flags. Zone total 3047 to 3091. Herald's Zangarmarsh quest pass (PR #126) is separate; no quest giver removed and quest mobs stay at or above TDB's count.
+
+- **Status:** all untested in game.
+- **Pick up:** run the five SQL files, delete the client Cache folder, restart `worldserver`.
+
 ## 2026-11-28 (Holidays: Pilgrim's Bounty turkeys, commoner costumes)
 
 PR #127, merged 2026-11-29. All three fixes confirmed in game.
