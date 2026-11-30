@@ -11,6 +11,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
+### DB: Hellfire Ramparts, Hellfire Supplies open for either faction
+- **Found** (Four, 2026-11-30): after looting Hellfire Supplies from a stack, the box left there stays highlighted but can't be used. The 18 Horde boxes (209347, quest 29593) and 3 Alliance boxes (209348, quest 29594, each stacked on a Horde one) drop the same quest item; the server highlights any box whose loot you need, but the client only opens a box whose quest field is one you have.
+- **Changed** (`sql/fixes/world/2026_11_30_72_hellfire_ramparts_supplies_both_factions.sql`): both templates lose the quest field (Data8 0); the loot stays quest-only.
+- **Status:** untested.
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver, delete the client's Cache folder.
+
 ### DB: Hellfire Ramparts, Watchkeeper Gargolmar's pack split
 - **Found** (Delver, survey): Gargolmar stood at the bonfire with two Hellfire Watchers (healers) and two Bleeding Hollow Darkcasters, five elites in one pull (Pandaria the same). AzerothCore keeps Gargolmar and the Watchers up the ramp and one Darkcaster at the fire.
 - **Changed** (`sql/fixes/world/2026_11_30_71_hellfire_ramparts_gargolmar_split.sql`): Gargolmar and the Watchers stand on AzerothCore's spots at (-1187, 1530); the two Darkcasters stay at the fire as their own pull. Nothing removed. Backup `zr_backup_hr_gargolmar_creature`.
