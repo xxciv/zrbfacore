@@ -3,6 +3,52 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-11-30 (World fixes: weekend reports)
+
+### World: the Wandering Isle, endless Shus and frogs on the balance poles
+- **Found** (Four, 2026-11-29): Shus spawning by the dozens after touching the Singing Pools, hurting client performance (.unaura all didn't stop them); a frog could still jump between the balance poles and fight the Tushui Monks. Old Man Liang (55020) had a dump script that every second, for every nearby player, summoned a new Shu (103538) and added and removed Blessing of the Water Strider. Its rows were written for conditions that don't exist. TDB 8.3.7 and 12.1 give Liang no script. Two copies of it were keyed on guids from another database (one of them is a creature in Kalimdor here). The poles had two click spells and the core casts both on one click: Ride Vehicle (refused to frogs) and Stand On Balance Pole (130074, not refused), so frogs could board, and the second ride spell replacing the first threw you off when clicking from an Exit Pole to a pole. Four (2026-11-29, retail screenshots): retail has no visible Exit Poles and you board from the water's edge. TDB gives the poles unit_flags2 0x4000800 (selection disabled) and the Exit Poles also a hidden model (0x2); ours had none.
+- **Changed** (`sql/fixes/world/2026_11_30_30_wandering_isle_shu_and_poles.sql`): Liang's script and the two guid copies removed; the poles click only Ride Vehicle (130074 rows removed); pole unit_flags2 as TDB, so the Exit Poles are invisible again; the Singing Pools and Pool of Reflection spell_area rows get TDB's auto-remove flag. Shus already following you go when you log out or the server restarts.
+- **Not changed:** the pole and curse C++, the Shu quests.
+
+### World: the Wandering Isle, stepping off a balance pole onto the shore
+- **Found** (Four, 2026-11-30, after the pole fix above): Leave Vehicle on a pole only drops you into the water, so the only way off the poles is through the frog pool. Each shore-side group of poles has invisible Exit Poles (57626, vehicle 1945) a few yards away, on the bank. Nothing used them: their template had SmartAI with no script. Four, after the first version (any pole within 18 yards of an Exit Pole caught you): Leave Vehicle should only work on a pole next to an Exit Pole, not out by the training bell.
+- **Changed** (`tools/bfa/wandering-isle-exit-poles.patch`, after `pilgrims-bounty-turkey-tracker.patch`, `scripts/Pandaria/zone_the_wandering_isle.cpp` and `Handlers/VehicleHandler.cpp`; `sql/fixes/world/2026_11_30_35_wandering_isle_exit_poles.sql`): a pole counts as next to an Exit Pole when it is the Exit Pole's nearest pole (or within 2 yards of the nearest), within 18 yards: 18 of the 215 poles. Leave Vehicle does nothing on any other pole (the button stays; it comes from the client's seat data). Leaving one of those 18 puts you on the Exit Pole, which sets you down on the bank 1.5 s later (script `npc_singing_pools_exit_pole`), and the frog curse is skipped. Jumping pole to pole is unchanged.
+- **Not changed:** pole boarding, the monks, the curse in the water.
+
+### World: Cenarion Refuge storm crows only for hostile players
+- **Found** (Four, 2026-11-30, after the Zangarmarsh fix below): the crows no longer follow you, but 7 or 8 sit on the mushrooms around the refuge. TDB places only 2 Cenarion Storm Crows; the rest are summons. The refuge's 16 Air Force Alarm Bots (22124, Cenarion Expedition) each summon a crow, which stays 5 minutes, at any player `IsValidAttackTarget` accepts, and that includes Neutral reputation, so every player new to the refuge set them off.
+- **Changed** (`tools/bfa/air-force-bots-hostile-only.patch`, after `wandering-isle-exit-poles.patch`, only `scripts/World/npcs_special.cpp`): `npc_air_force_bots` also needs the post to be hostile to the player (enemy faction, or Hostile/Hated reputation). Covers every Air Force post: enemy-faction players in faction towns and Aldor/Scryer rivals are still marked.
+- **Not changed:** the 2 placed crows, the bots' spawns and factions (as TDB).
+
+### World: the dead Dun Modr riflemen can't be selected or attacked
+- **Found** (Four, 2026-11-30, after the 2026-11-27 Dun Modr fix): the bodies lie dead but can still be selected and attacked. Permanent Feign Death only changes the look; the template kept its SmartAI (Shoot, flee) and no flags against targeting.
+- **Changed** (`sql/fixes/world/2026_11_30_36_dun_modr_riflemen_unselectable.sql`): Twilight Rifleman (42155) gets unit_flags 33555200 (immune to players and NPCs, not selectable), TDB's feign-death unit_flags2 (2049), and no AI. All 15 spawns are the camp bodies; nothing else uses the entry.
+
+### World: Sauranok the Mystic stops fighting the Orgrimmar guards
+- **Found** (Four, 2026-11-29): Sauranok fighting the guards by the Zeppelin Tower. A dump spawn script (Npc_AI_BFA, action list 4412000) killed the Suspicious Peon beside him and turned him to faction 14, hostile to everything. TDB keeps him in faction 2147 and immune to NPCs.
+- **Changed** (`sql/fixes/world/2026_11_30_31_sauranok_stops_fighting_guards.sql`): the spawn script removed, unit_flags 33280 as TDB. His combat rows stay; Traitor's Bait unchanged.
+- **Found** (Four, 2026-11-30, after that fix): he now stands by the second Zeppelin Tower and attacks players on sight. This Sauranok (44120) is the unmasked traitor, the kill target of Traitor's Bait (26830), and a hostile mob; TDB 8.3.7 spawns him there for everyone. The friendly Sauranok in Grommash Hold (42637) is a separate creature.
+- **Changed** (`sql/fixes/world/2026_11_30_38_sauranok_only_for_traitors_bait.sql`): he is in a new phase 320 that Orgrimmar gives while Traitor's Bait is taken or completed (not after it is turned in), with phase 169 next to it.
+
+### World: Arugi stands still in the Orgrimmar cooking corner
+- **Found** (Four, 2026-11-30): Arugi (Cooking Trainer) patrols across Borstan the Meat Vendor. Her path is TDB's too; Four asked for her to stand at a given spot.
+- **Changed** (`sql/fixes/world/2026_11_30_37_orgrimmar_arugi_stands.sql`): she stands at Four's spot (1771.94, -4485.28), no path.
+
+### World: the Exodar Worker running into the Portal to Darnassus
+- **Found** (Four, 2026-11-29): a Worker running in place against the portal by Edirah. It was ours: 2026_11_14_32 added it from an older TDB, and its path starts 3 yards from the portal, which came later. TDB 8.3.7 has no Worker there.
+- **Changed** (`sql/fixes/world/2026_11_30_32_exodar_worker_at_portal.sql`): that Worker (735400154) and its path removed.
+
+### World: French and Spanish names back to English
+- **Found** (Four, 2026-11-29): Ragefire Chasm's prisoner cages named "Cage de l". TDB 8.3.7 calls them Scout Cage. Matched by entry against TDB: 640 gameobject names, 39 cast-bar captions and 6 creature names were French, Spanish or garbled where TDB has English (Feu de joie = Bonfire, Eclat de glace = Ice Shard, ...).
+- **Changed** (`sql/fixes/world/2026_11_30_33_french_names_to_english.sql`): set to TDB's names. Critters and battle pets left alone. **Delete the client's Cache folder** afterwards, or the old names stay.
+
+### World: Zangarmarsh zone review, and the Cenarion Refuge storm crows
+- **Found** (Four, 2026-11-29): "Cenarion Refuge has a bunch of owls, which are friendly that chase you if you get near them. Overspawns and strange behavior." The "owls" are Cenarion Storm Crows (22122), which the refuge's Air Force alarm bots summon at anyone they may attack; ours were faction 35 (friendly to everyone), so they followed their target around without fighting. TDB: Cenarion Expedition faction, civilian. Against TDB 8.3.7 the zone also had 348 extra creatures (Sporeggar Spawn 66, Marshlight Bleeder 24, Withered Giant 20, Young Sporebat 18, Bog Lord 17, Bloodscale Enchantress 15, town guards and more), 392 TDB spawns missing (Mudfin Frenzy 154 and eels in the lakes, Dreghood Drudges, hydras, threshalisks, Darkcrest naga), two rares with all spawn points up at once (Marticar 6, Coilfang Emissary 3), and 196 mobs wandering where TDB has them still.
+- **Changed** (`sql/fixes/world/2026_11_30_34_zangarmarsh_review.sql`): extras removed, missing spawns added (guids 735401776-735402167), the rares pooled (5100654-5100655), wander as TDB; the storm crows and alarm bots get TDB's faction and flags. Zone total 3047 to 3091. Herald's Zangarmarsh quest pass (PR #126) is separate; no quest giver removed and quest mobs stay at or above TDB's count.
+
+- **Status:** all confirmed in game by Four (2026-11-30).
+- **Pick up:** apply `wandering-isle-exit-poles.patch` and `air-force-bots-hostile-only.patch` and rebuild, run the nine SQL files, delete the client Cache folder, restart `worldserver`.
+
 ## 2026-11-29 (Professions: old ranks)
 
 ### World: trainers no longer offer the old profession ranks
@@ -238,6 +284,29 @@ Draft PR, not merged yet.
 - **Changed** (`tools/bfa/lfg-outleveled-dungeons.patch`, after `tower-skirmish-all-classes.patch`; only `LFGMgr.cpp` and `worldserver.conf.dist`): normal dungeons (type dungeon, normal difficulty, any expansion) no longer get the too-high-level lock. They are listed and joinable at any level above their minimum. Creature levels still come from the dungeon's own content tuning, so Classic dungeons stay at 60. Random dungeons, heroics and raids are unchanged. New option `DungeonFinder.OutleveledNormalDungeons` (default 1; 0 = blizzlike). It doesn't need to be in `worldserver.conf` to be on.
 - **Status:** confirmed in game by Four (2026-11-27): Classic dungeons are listed and joinable past 60.
 - **Pick up:** apply the patch, build (`LFGMgr.cpp` rebuilds), restart `worldserver`.
+
+## 2026-11-27 (World fixes: Dun Modr)
+
+### World: the Twilight Riflemen at the Dun Modr camp lie dead
+- **Found** (Four, 2026-11-27): "Dun Modr has a fair bit of enemy mobs near the camp. Looks like it may be wrong." Our 15 Twilight Riflemen (42155) stand on exactly TDB 8.3.7's spots, some among the camp NPCs, but alive, hostile and wandering. In TDB they carry the feign-death flag and stand still: bodies left from the fight for the camp. No quest needs them (the Twilight Converts are the kill target and stay alive).
+- **Changed** (`sql/fixes/world/2026_11_27_32_dun_modr_dead_riflemen.sql`): the riflemen lie dead (Permanent Feign Death 29266, like our other corpses) and stand still.
+- **Not changed:** the Twilight Converts in and around Dun Modr.
+- **Status:** confirmed in game by Four (2026-11-30).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-11-27 (World fixes: Burning Steppes)
+
+### World: Burning Steppes zone review, and the Blackrock army only for its quest
+- **Found** (Four, 2026-11-27, flying from the Explorers' League Digsite to Flamestar Post): "CRAZY amounts of overspawns", a lot of spawns with 2 or 3 extra copies. Against TDB 8.3.7:
+  - 271 extra mobs: sniffed spots spawned two or three times (Greater Obsidian Elemental 41, Black Wyrmkin 37, Venomtip Scorpid 24, Black Dragonspawn 22, Giant Ember Worg 21, Ember Worg 14, the Flamekin 39, Blackrock Warlocks, Sorcerers and Slayers, Firegut ogres, War Reavers and more), plus a second Ner'gosh the Shadow 3.6 yards from the first.
+  - 14 Firegut Ogres (7033): TDB has none anywhere; its Dreadmaul ogres are Firegut Brutes, Ogre Mages and Reavers, and most of ours stood 0-3 yards from one of those.
+  - The army under the flight path: about 680 Blackrock Invaders (48432, 48414) around Dreadmaul Rock, the targets of Assault on Dreadmaul Rock (28320 Alliance, 28454 Horde: slay 200 Blackrock Invaders from the vehicle). TDB has none of them while it has the Necromancers, dragonspawn and ogres standing in the same place, so retail shows them only to players on that quest.
+  - Nine rares with 2-5 unpooled spawn points each, all up at once (Terrorspark, Thauris Balgarr, Deathmaw, Gruklash, Malfunctioning Reaver, Gorgon'och, Hahk'Zor, Hematos, Volchan).
+  - 15 TDB spawns missing (Smolderthorn Assassin 12, Thaurissan Spy 3), and 644 mobs shuffling 3 yards where TDB has them standing still.
+- **Changed** (`sql/fixes/world/2026_11_27_31_burning_steppes_review.sql`): the 271 extras and the 14 Firegut Ogres removed; the army in a new phase 319 that Burning Steppes gives while either Assault on Dreadmaul Rock is taken or completed (not after it is turned in), with phase 169 next to it so every other spawn stays visible; 3 stacked invader copies (under half a yard apart) removed; each rare in its own pool (5100645-5100653), one spawn point up at a time; the 15 missing TDB spawns added (guids 735401761-735401775); wander as TDB on 644 spawns. Zone total 2231 to 1958.
+- **Not changed:** critters and battle pets, the Midsummer bonfires (event spawns), quest givers (Keeshan, Troteman, Ariok, Eitrigg), the invaders outside Burning Steppes (Redridge and others: one zone at a time), and spawns tied to pools, formations, scripts or a fight.
+- **Status:** confirmed in game by Four (2026-11-30).
+- **Pick up:** run the SQL, restart `worldserver`.
 
 ## 2026-11-27 (World fixes: Hellfire Peninsula leftovers)
 

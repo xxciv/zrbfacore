@@ -1,0 +1,15 @@
+diff --git a/src/server/scripts/World/npcs_special.cpp b/src/server/scripts/World/npcs_special.cpp
+--- a/src/server/scripts/World/npcs_special.cpp
++++ b/src/server/scripts/World/npcs_special.cpp
+@@ -172,7 +172,10 @@
+             if (!SpawnAssoc)
+                 return;
+ 
+-            if (me->IsValidAttackTarget(who))
++            // zrbfacore: only players this post is hostile to (an enemy faction, or Hostile/Hated reputation).
++            // IsValidAttackTarget also accepts Neutral reputation, so every player new to the Cenarion Refuge
++            // got marked and a Cenarion Storm Crow summoned at each alarm bot they walked past.
++            if (me->IsValidAttackTarget(who) && me->IsHostileTo(who))
+             {
+                 Player* playerTarget = who->ToPlayer();
+ 
