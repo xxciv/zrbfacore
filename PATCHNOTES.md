@@ -46,7 +46,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-11-29): "Cenarion Refuge has a bunch of owls, which are friendly that chase you if you get near them. Overspawns and strange behavior." The "owls" are Cenarion Storm Crows (22122), which the refuge's Air Force alarm bots summon at anyone they may attack; ours were faction 35 (friendly to everyone), so they followed their target around without fighting. TDB: Cenarion Expedition faction, civilian. Against TDB 8.3.7 the zone also had 348 extra creatures (Sporeggar Spawn 66, Marshlight Bleeder 24, Withered Giant 20, Young Sporebat 18, Bog Lord 17, Bloodscale Enchantress 15, town guards and more), 392 TDB spawns missing (Mudfin Frenzy 154 and eels in the lakes, Dreghood Drudges, hydras, threshalisks, Darkcrest naga), two rares with all spawn points up at once (Marticar 6, Coilfang Emissary 3), and 196 mobs wandering where TDB has them still.
 - **Changed** (`sql/fixes/world/2026_11_30_34_zangarmarsh_review.sql`): extras removed, missing spawns added (guids 735401776-735402167), the rares pooled (5100654-5100655), wander as TDB; the storm crows and alarm bots get TDB's faction and flags. Zone total 3047 to 3091. Herald's Zangarmarsh quest pass (PR #126) is separate; no quest giver removed and quest mobs stay at or above TDB's count.
 
-- **Status:** confirmed in game by Four (2026-11-30): the Shus and pole boarding, Sauranok, the Exodar Worker, the names, Zangarmarsh. The Dun Modr bodies' flags (2026-11-30). Untested: Leave Vehicle only next to an Exit Pole, the alarm bots, Sauranok's phase, Arugi.
+- **Status:** all confirmed in game by Four (2026-11-30).
 - **Pick up:** apply `wandering-isle-exit-poles.patch` and `air-force-bots-hostile-only.patch` and rebuild, run the nine SQL files, delete the client Cache folder, restart `worldserver`.
 
 ## 2026-11-28 (Holidays: Pilgrim's Bounty turkeys, commoner costumes)
@@ -264,7 +264,7 @@ Draft PR, not merged yet.
 - **Found** (Four, 2026-11-27): "Dun Modr has a fair bit of enemy mobs near the camp. Looks like it may be wrong." Our 15 Twilight Riflemen (42155) stand on exactly TDB 8.3.7's spots, some among the camp NPCs, but alive, hostile and wandering. In TDB they carry the feign-death flag and stand still: bodies left from the fight for the camp. No quest needs them (the Twilight Converts are the kill target and stay alive).
 - **Changed** (`sql/fixes/world/2026_11_27_32_dun_modr_dead_riflemen.sql`): the riflemen lie dead (Permanent Feign Death 29266, like our other corpses) and stand still.
 - **Not changed:** the Twilight Converts in and around Dun Modr.
-- **Status:** untested in game.
+- **Status:** confirmed in game by Four (2026-11-30).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ## 2026-11-27 (World fixes: Burning Steppes)
@@ -278,7 +278,7 @@ Draft PR, not merged yet.
   - 15 TDB spawns missing (Smolderthorn Assassin 12, Thaurissan Spy 3), and 644 mobs shuffling 3 yards where TDB has them standing still.
 - **Changed** (`sql/fixes/world/2026_11_27_31_burning_steppes_review.sql`): the 271 extras and the 14 Firegut Ogres removed; the army in a new phase 319 that Burning Steppes gives while either Assault on Dreadmaul Rock is taken or completed (not after it is turned in), with phase 169 next to it so every other spawn stays visible; 3 stacked invader copies (under half a yard apart) removed; each rare in its own pool (5100645-5100653), one spawn point up at a time; the 15 missing TDB spawns added (guids 735401761-735401775); wander as TDB on 644 spawns. Zone total 2231 to 1958.
 - **Not changed:** critters and battle pets, the Midsummer bonfires (event spawns), quest givers (Keeshan, Troteman, Ariok, Eitrigg), the invaders outside Burning Steppes (Redridge and others: one zone at a time), and spawns tied to pools, formations, scripts or a fight.
-- **Status:** untested in game.
+- **Status:** confirmed in game by Four (2026-11-30).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ## 2026-11-27 (World fixes: Hellfire Peninsula leftovers)
