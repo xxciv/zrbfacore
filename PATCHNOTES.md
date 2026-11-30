@@ -3,6 +3,26 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-11-30 (Blood Furnace)
+
+### DB: Blood Furnace first pass
+- **Found** (Delver, survey before Four's first run): a static Seductress and Felhound Manastalker in two Shadowmoon Summoner packs (BFA only; Summoners summon both themselves). The Summoner script was in twice (rows 20-23 repeat 2-5), so each cast two Flamestrikes and summoned every pet twice. The Broggok door (181819) and Keli'dan's exit door (181823) were missing (Pandaria and AzerothCore have both; the instance script drives them). At the entrance, Gunny (Alliance) stood beside Caza'rez and a Thrallmar Scryer (Horde), hostile to each other and to the other side's players.
+- **Changed** (`sql/fixes/world/2026_11_30_74_blood_furnace_fixes.sql`): the two pets and the four script copies removed; both doors added at Pandaria's guids; Gunny, Caza'rez and the Scryer immune to players and NPCs (quests and gossip unchanged). Backups `zr_backup_bf_*`.
+- **Status:** untested.
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
+### DB: Blood Furnace, Broggok's cells hold at most four
+- **Found** (Delver, survey): the four cells release 5, 3, 6 and 4 elite Nascent Fel Orcs at once (Pandaria and AzerothCore the same).
+- **Changed** (`sql/fixes/world/2026_11_30_75_blood_furnace_broggok_cells.sql`): three orcs parked (`zr_parked_bf_broggok_prisoners`), waves 4, 3, 4, 4.
+- **Status:** untested; Four to decide whether to keep it.
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
+### Core: Blood Furnace, Keli'dan's channelers one at a time
+- **Found** (Delver, survey): attacking one of the five elite Shadowmoon Channelers around Keli'dan pulls all five.
+- **Changed** (`tools/bfa/blood-furnace-channelers.patch`, after `ramparts-nazan-engage.patch`, only `boss_kelidan_the_breaker.cpp`): only the attacked channeler fights; Keli'dan still wakes when the last one dies.
+- **Status:** untested; Four to decide whether to keep it.
+- **Pick up:** apply the patch, rebuild, restart.
+
 ## 2026-11-30 (Hellfire Ramparts)
 
 ### DB: Hellfire Ramparts first pass

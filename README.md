@@ -109,6 +109,8 @@ Warcraft: Battle for Azeroth 8.3.7 (build 35662) server emulator, on Debian 13.
   alarm bots (Cenarion Refuge storm crows and the like) only call guards on hostile players, not neutral ones.
 - [`tools/bfa/ramparts-nazan-engage.patch`](tools/bfa/ramparts-nazan-engage.patch): Hellfire Ramparts,
   Nazan joins the Vazruden fight (before, killing Vazruden reset the encounter: no loot, no chest).
+- [`tools/bfa/blood-furnace-channelers.patch`](tools/bfa/blood-furnace-channelers.patch): Blood Furnace,
+  Keli'dan's five channelers fight one at a time (solo-friendly).
 - [`tools/bfa/loot-conditions.patch`](tools/bfa/loot-conditions.patch): loot with loot conditions
   (quest, skill, faction...) is shown to players who meet them (it was never shown).
 - [`tools/bfa/taxi-nearest-node.patch`](tools/bfa/taxi-nearest-node.patch): flight masters use their
