@@ -11,6 +11,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
+### DB: Blood Furnace, green fel swirl at the entrance
+- **Found** (Four, 2026-11-30): a green swirling mist floating between Gunny, Caza'rez and the Thrallmar Scryer. It is the invisible Generic Bunny there (54638, guid 350224); the shared Generic Bunny template carries a later expansion's fel set-up (Fel Empowerment 251467, Chain Beam, Fel Lava Pillar Cosmetic). Pandaria gives this spawn only Arcane Power State (49411).
+- **Changed** (`sql/fixes/world/2026_11_30_76_blood_furnace_entrance_bunny.sql`): this spawn gets its own addon with Pandaria's aura and its own one-line script (replacing the template script); the template is untouched.
+- **Status:** untested.
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
 ### DB: Blood Furnace, Broggok's cells hold at most four
 - **Found** (Delver, survey): the four cells release 5, 3, 6 and 4 elite Nascent Fel Orcs at once (Pandaria and AzerothCore the same).
 - **Changed** (`sql/fixes/world/2026_11_30_75_blood_furnace_broggok_cells.sql`): three orcs parked (`zr_parked_bf_broggok_prisoners`), waves 4, 3, 4, 4.
