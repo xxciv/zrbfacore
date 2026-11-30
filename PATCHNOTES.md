@@ -5,6 +5,18 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-11-30 (Blood Furnace)
 
+### DB: Blood Furnace, Heart of Rage completes at the trigger
+- **Found** (Four, 2026-11-30): "there's no area trigger for the quest Heart of Rage, i'm standing where the trigger should be, and i don't get credit". BFA's `areatrigger_involvedrelation` has no row for trigger 4200 (Pandaria ties it to the Alliance quest 29539 only), and the table's key let one trigger carry only one quest.
+- **Changed** (`sql/fixes/world/2026_11_30_80_blood_furnace_heart_of_rage_trigger.sql`): key becomes (`id`, `quest`); trigger 4200 now completes both 29539 (Alliance) and 29536 (Horde); both quests get the exploration flag (2) the core would set at load anyway.
+- **Status:** untested.
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
+### Core: Blood Furnace, killed channelers stay dead
+- **Found** (Four, 2026-11-30): "when you kill one, and go to the next, the one you killed respawns. you have to pull all of them at the same time". The channelers that are still channeling ask Keli'dan for their channel target every 5 s, and that call summoned any dead channeler back. With one-at-a-time pulls, someone was always idle to do it.
+- **Changed** (`tools/bfa/blood-furnace-channelers.patch`, same file, re-apply it): the refill only runs before the first channeler is pulled; Keli'dan's own reset (a wipe on him) still brings all five back.
+- **Status:** untested.
+- **Pick up:** reverse the old patch, apply the new one, rebuild, restart.
+
 ### DB: Blood Furnace first pass
 - **Found** (Delver, survey before Four's first run): a static Seductress and Felhound Manastalker in two Shadowmoon Summoner packs (BFA only; Summoners summon both themselves). The Summoner script was in twice (rows 20-23 repeat 2-5), so each cast two Flamestrikes and summoned every pet twice. The Broggok door (181819) and Keli'dan's exit door (181823) were missing (Pandaria and AzerothCore have both; the instance script drives them). At the entrance, Gunny (Alliance) stood beside Caza'rez and a Thrallmar Scryer (Horde), hostile to each other and to the other side's players.
 - **Changed** (`sql/fixes/world/2026_11_30_74_blood_furnace_fixes.sql`): the two pets and the four script copies removed; both doors added at Pandaria's guids; Gunny, Caza'rez and the Scryer immune to players and NPCs (quests and gossip unchanged). Backups `zr_backup_bf_*`.

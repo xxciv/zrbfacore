@@ -110,7 +110,7 @@ Warcraft: Battle for Azeroth 8.3.7 (build 35662) server emulator, on Debian 13.
 - [`tools/bfa/ramparts-nazan-engage.patch`](tools/bfa/ramparts-nazan-engage.patch): Hellfire Ramparts,
   Nazan joins the Vazruden fight (before, killing Vazruden reset the encounter: no loot, no chest).
 - [`tools/bfa/blood-furnace-channelers.patch`](tools/bfa/blood-furnace-channelers.patch): Blood Furnace,
-  Keli'dan's five channelers fight one at a time (solo-friendly).
+  Keli'dan's five channelers fight one at a time and killed ones stay dead (solo-friendly).
 - [`tools/bfa/broggok-lever-unstealth.patch`](tools/bfa/broggok-lever-unstealth.patch): Blood Furnace,
   pulling Broggok's lever while stealthed no longer resets the event.
 - [`tools/bfa/broggok-breather.patch`](tools/bfa/broggok-breather.patch): Blood Furnace, 15 seconds after the

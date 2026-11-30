@@ -732,7 +732,9 @@ dead the hidden Herald now leaves combat and despawns (before, it kept you in co
 
 `blood-furnace-channelers.patch` (after `ramparts-nazan-engage.patch`) stops the five Shadowmoon Channelers around
 Keli'dan the Breaker from all joining in when one is attacked: each one fights alone, the rest keep channeling, and
-Keli'dan wakes when the last dies, as before. Solo-friendly change, not retail. No SQL. Only
+Keli'dan wakes when the last dies, as before. A channeler killed after the first pull stays dead (the idle ones
+used to summon it back every 5 s); a wipe on Keli'dan himself still refills all five. Solo-friendly change, not
+retail. No SQL. Only
 `scripts/Outland/HellfireCitadel/BloodFurnace/boss_kelidan_the_breaker.cpp`.
 
 `broggok-lever-unstealth.patch` (after `blood-furnace-channelers.patch`) takes stealth and invisibility off whoever
@@ -1583,6 +1585,7 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_11_30_77_blood_furnace_nascent_orc_stuns.sql` | Blood Furnace: Nascent Fel Orcs lose Stomp and cast Concussion Blow on their target every 20-30 s (was a random target every 12-16 s) |
 | `2026_11_30_78_blood_furnace_broggok_lever_respawn.sql` | Blood Furnace: Broggok's Cell Door Lever respawns 10 s after use (was 600 s), so the event can be restarted after a wipe |
 | `2026_11_30_79_blood_furnace_nascent_orc_no_stuns.sql` | Blood Furnace: Nascent Fel Orcs have no stuns at all, only Pandaria's Frenzy (after `_77`) |
+| `2026_11_30_80_blood_furnace_heart_of_rage_trigger.sql` | Blood Furnace: Heart of Rage (29539 Alliance, 29536 Horde) completes at area trigger 4200; `areatrigger_involvedrelation` key becomes (id, quest) so one trigger can carry both |
 | `2026_11_26_32_tower_skirmish_all_classes.sql` | Tower skirmishes: every class for `tower-skirmish-all-classes.patch` (Crusader, Confessor, Runeblade, Windwalker, Grovewarden, Felblade and an elite of every class for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100137-9100208); bigger kits for the first seven classes |
 | `2026_11_26_31_tower_skirmish_class_pool.sql` | Tower skirmishes: the class pool for `tower-skirmish-class-pool.patch` (Pyromancer, Tracker + pet, Earthcaller, Shadowcaller + imp, Cutthroat for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100113-9100136) |
 | `2026_11_26_30_terokkar_tower_skirmishers.sql` | Terokkar Spirit Towers: the six wave soldiers for `terokkar-tower-skirmish.patch` (Stonebreaker / Allerian Skirmisher, Battlemage and elite Warbringer / Vanguard, level-scaled 62-83, honor kill, no XP); removes five dead duplicate capture banners |
