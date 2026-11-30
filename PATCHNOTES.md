@@ -11,8 +11,8 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Not changed:** the pole and curse C++, the Shu quests.
 
 ### World: the Wandering Isle, stepping off a balance pole onto the shore
-- **Found** (Four, 2026-11-30, after the pole fix above): Leave Vehicle on a pole only drops you into the water, so the only way off the poles is through the frog pool. Each shore-side group of poles has invisible Exit Poles (57626, vehicle 1945) a few yards away, on the bank. Nothing used them: their template had SmartAI with no script.
-- **Changed** (`tools/bfa/wandering-isle-exit-poles.patch`, after `pilgrims-bounty-turkey-tracker.patch`, only `scripts/Pandaria/zone_the_wandering_isle.cpp`; `sql/fixes/world/2026_11_30_35_wandering_isle_exit_poles.sql`): when you leave a pole and aren't on another pole 0.2 s later, the nearest Exit Pole within 18 yards takes you, and the frog curse is skipped; the Exit Pole (script `npc_singing_pools_exit_pole`) sets you down where it stands 1.5 s later. Jumping pole to pole is unchanged. Out in the middle of the pools, more than 18 yards from an Exit Pole, you still drop into the water.
+- **Found** (Four, 2026-11-30, after the pole fix above): Leave Vehicle on a pole only drops you into the water, so the only way off the poles is through the frog pool. Each shore-side group of poles has invisible Exit Poles (57626, vehicle 1945) a few yards away, on the bank. Nothing used them: their template had SmartAI with no script. Four, after the first version (any pole within 18 yards of an Exit Pole caught you): Leave Vehicle should only work on a pole next to an Exit Pole, not out by the training bell.
+- **Changed** (`tools/bfa/wandering-isle-exit-poles.patch`, after `pilgrims-bounty-turkey-tracker.patch`, `scripts/Pandaria/zone_the_wandering_isle.cpp` and `Handlers/VehicleHandler.cpp`; `sql/fixes/world/2026_11_30_35_wandering_isle_exit_poles.sql`): a pole counts as next to an Exit Pole when it is the Exit Pole's nearest pole (or within 2 yards of the nearest), within 18 yards: 18 of the 215 poles. Leave Vehicle does nothing on any other pole (the button stays; it comes from the client's seat data). Leaving one of those 18 puts you on the Exit Pole, which sets you down on the bank 1.5 s later (script `npc_singing_pools_exit_pole`), and the frog curse is skipped. Jumping pole to pole is unchanged.
 - **Not changed:** pole boarding, the monks, the curse in the water.
 
 ### World: Cenarion Refuge storm crows only for hostile players
@@ -27,6 +27,12 @@ to do to pick it up (rebuild, restart, run SQL).
 ### World: Sauranok the Mystic stops fighting the Orgrimmar guards
 - **Found** (Four, 2026-11-29): Sauranok fighting the guards by the Zeppelin Tower. A dump spawn script (Npc_AI_BFA, action list 4412000) killed the Suspicious Peon beside him and turned him to faction 14, hostile to everything. TDB keeps him in faction 2147 and immune to NPCs.
 - **Changed** (`sql/fixes/world/2026_11_30_31_sauranok_stops_fighting_guards.sql`): the spawn script removed, unit_flags 33280 as TDB. His combat rows stay; Traitor's Bait unchanged.
+- **Found** (Four, 2026-11-30, after that fix): he now stands by the second Zeppelin Tower and attacks players on sight. This Sauranok (44120) is the unmasked traitor, the kill target of Traitor's Bait (26830), and a hostile mob; TDB 8.3.7 spawns him there for everyone. The friendly Sauranok in Grommash Hold (42637) is a separate creature.
+- **Changed** (`sql/fixes/world/2026_11_30_38_sauranok_only_for_traitors_bait.sql`): he is in a new phase 320 that Orgrimmar gives while Traitor's Bait is taken or completed (not after it is turned in), with phase 169 next to it.
+
+### World: Arugi stands still in the Orgrimmar cooking corner
+- **Found** (Four, 2026-11-30): Arugi (Cooking Trainer) patrols across Borstan the Meat Vendor. Her path is TDB's too; Four asked for her to stand at a given spot.
+- **Changed** (`sql/fixes/world/2026_11_30_37_orgrimmar_arugi_stands.sql`): she stands at Four's spot (1771.94, -4485.28), no path.
 
 ### World: the Exodar Worker running into the Portal to Darnassus
 - **Found** (Four, 2026-11-29): a Worker running in place against the portal by Edirah. It was ours: 2026_11_14_32 added it from an older TDB, and its path starts 3 yards from the portal, which came later. TDB 8.3.7 has no Worker there.
@@ -40,8 +46,8 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-11-29): "Cenarion Refuge has a bunch of owls, which are friendly that chase you if you get near them. Overspawns and strange behavior." The "owls" are Cenarion Storm Crows (22122), which the refuge's Air Force alarm bots summon at anyone they may attack; ours were faction 35 (friendly to everyone), so they followed their target around without fighting. TDB: Cenarion Expedition faction, civilian. Against TDB 8.3.7 the zone also had 348 extra creatures (Sporeggar Spawn 66, Marshlight Bleeder 24, Withered Giant 20, Young Sporebat 18, Bog Lord 17, Bloodscale Enchantress 15, town guards and more), 392 TDB spawns missing (Mudfin Frenzy 154 and eels in the lakes, Dreghood Drudges, hydras, threshalisks, Darkcrest naga), two rares with all spawn points up at once (Marticar 6, Coilfang Emissary 3), and 196 mobs wandering where TDB has them still.
 - **Changed** (`sql/fixes/world/2026_11_30_34_zangarmarsh_review.sql`): extras removed, missing spawns added (guids 735401776-735402167), the rares pooled (5100654-5100655), wander as TDB; the storm crows and alarm bots get TDB's faction and flags. Zone total 3047 to 3091. Herald's Zangarmarsh quest pass (PR #126) is separate; no quest giver removed and quest mobs stay at or above TDB's count.
 
-- **Status:** confirmed in game by Four (2026-11-30): the Shus and pole boarding, Sauranok, the Exodar Worker, the names, Zangarmarsh. Untested: the Exit Pole catch, the alarm bots, the Dun Modr bodies' flags.
-- **Pick up:** apply `wandering-isle-exit-poles.patch` and `air-force-bots-hostile-only.patch` and rebuild, run the seven SQL files, delete the client Cache folder, restart `worldserver`.
+- **Status:** confirmed in game by Four (2026-11-30): the Shus and pole boarding, Sauranok, the Exodar Worker, the names, Zangarmarsh. The Dun Modr bodies' flags (2026-11-30). Untested: Leave Vehicle only next to an Exit Pole, the alarm bots, Sauranok's phase, Arugi.
+- **Pick up:** apply `wandering-isle-exit-poles.patch` and `air-force-bots-hostile-only.patch` and rebuild, run the nine SQL files, delete the client Cache folder, restart `worldserver`.
 
 ## 2026-11-28 (Holidays: Pilgrim's Bounty turkeys, commoner costumes)
 
