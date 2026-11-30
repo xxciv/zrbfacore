@@ -20,13 +20,13 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Blood Furnace, Broggok's cells hold at most four
 - **Found** (Delver, survey): the four cells release 5, 3, 6 and 4 elite Nascent Fel Orcs at once (Pandaria and AzerothCore the same).
 - **Changed** (`sql/fixes/world/2026_11_30_75_blood_furnace_broggok_cells.sql`): three orcs parked (`zr_parked_bf_broggok_prisoners`), waves 4, 3, 4, 4.
-- **Status:** untested; Four to decide whether to keep it.
+- **Status:** confirmed in game 2026-11-30 (Four: "way better. still challenging but not a cakewalk").
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
 ### DB: Blood Furnace, Nascent Fel Orcs without stuns
 - **Found** (Four, 2026-11-30, after `2026_11_30_77`): "that did absolutely nothing for the cage orcs. they all spam stun one right after another". The orcs of a cell start their timers together when it opens, so even one Concussion Blow each on a 20-30 s timer lands back to back (no diminishing returns from NPCs).
 - **Changed** (`sql/fixes/world/2026_11_30_79_blood_furnace_nascent_orc_no_stuns.sql`): Concussion Blow removed as well; the orcs get Pandaria's Frenzy (8269) on a long timer instead. No stuns left. The original rows stay in `zr_backup_bf_nascent_smart_scripts`.
-- **Status:** untested.
+- **Status:** confirmed in game 2026-11-30 (Four: "that was way better. still challenging but not a cakewalk").
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
 ### DB: Blood Furnace, Broggok's lever back after a wipe
