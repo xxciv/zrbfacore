@@ -3,6 +3,20 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-11-30 (Hellfire Ramparts)
+
+### DB: Hellfire Ramparts first pass
+- **Found** (Delver, survey before Four's first run): a static Fiendish Hound 2 yards from Omor the Unscarred (BFA only; Omor summons his own hound in the fight). The normal and heroic Reinforced Fel Iron Chests both spawned on both difficulties, stacked; the instance script unlocks only one of them, so normal could unlock the heroic chest or leave a chest that never opens. Six Liquid Fire traps sat around Vazruden's landing spot all the time (sniffed left-overs of Nazan's bombs; Pandaria and AzerothCore have none). Bonechewer Beastmaster yells that he releases the warhounds, but his summon rows used SAI action 32 (reset gameobject here), so none came.
+- **Changed** (`sql/fixes/world/2026_11_30_70_hellfire_ramparts_fixes.sql`): hound 352078 and the six traps removed; chest 40114 normal only, 26314 heroic only; the Beastmaster summons two Shattered Hand Warhounds from AzerothCore's kennel spots that attack his target (Pandaria four, AzerothCore three), gone a minute after the fight. Backups `zr_backup_hr_*`.
+- **Status:** untested.
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
+### DB: Hellfire Ramparts, Watchkeeper Gargolmar's pack split
+- **Found** (Delver, survey): Gargolmar stood at the bonfire with two Hellfire Watchers (healers) and two Bleeding Hollow Darkcasters, five elites in one pull (Pandaria the same). AzerothCore keeps Gargolmar and the Watchers up the ramp and one Darkcaster at the fire.
+- **Changed** (`sql/fixes/world/2026_11_30_71_hellfire_ramparts_gargolmar_split.sql`): Gargolmar and the Watchers stand on AzerothCore's spots at (-1187, 1530); the two Darkcasters stay at the fire as their own pull. Nothing removed. Backup `zr_backup_hr_gargolmar_creature`.
+- **Status:** untested; Four to decide whether to keep it.
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
 ## 2026-11-30 (World fixes: weekend reports)
 
 ### World: the Wandering Isle, endless Shus and frogs on the balance poles
