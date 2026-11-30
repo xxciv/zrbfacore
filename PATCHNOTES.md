@@ -10,6 +10,11 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Changed** (`sql/fixes/world/2026_11_30_30_wandering_isle_shu_and_poles.sql`): Liang's script and the two guid copies removed; the poles click only Ride Vehicle (130074 rows removed); pole unit_flags2 as TDB, so the Exit Poles are invisible again; the Singing Pools and Pool of Reflection spell_area rows get TDB's auto-remove flag. Shus already following you go when you log out or the server restarts.
 - **Not changed:** the pole and curse C++, the Shu quests.
 
+### World: the Wandering Isle, stepping off a balance pole onto the shore
+- **Found** (Four, 2026-11-30, after the pole fix above): Leave Vehicle on a pole only drops you into the water, so the only way off the poles is through the frog pool. Each shore-side group of poles has invisible Exit Poles (57626, vehicle 1945) a few yards away, on the bank. Nothing used them: their template had SmartAI with no script.
+- **Changed** (`tools/bfa/wandering-isle-exit-poles.patch`, after `pilgrims-bounty-turkey-tracker.patch`, only `scripts/Pandaria/zone_the_wandering_isle.cpp`; `sql/fixes/world/2026_11_30_35_wandering_isle_exit_poles.sql`): when you leave a pole and aren't on another pole 0.2 s later, the nearest Exit Pole within 18 yards takes you, and the frog curse is skipped; the Exit Pole (script `npc_singing_pools_exit_pole`) sets you down where it stands 1.5 s later. Jumping pole to pole is unchanged. Out in the middle of the pools, more than 18 yards from an Exit Pole, you still drop into the water.
+- **Not changed:** pole boarding, the monks, the curse in the water.
+
 ### World: Sauranok the Mystic stops fighting the Orgrimmar guards
 - **Found** (Four, 2026-11-29): Sauranok fighting the guards by the Zeppelin Tower. A dump spawn script (Npc_AI_BFA, action list 4412000) killed the Suspicious Peon beside him and turned him to faction 14, hostile to everything. TDB keeps him in faction 2147 and immune to NPCs.
 - **Changed** (`sql/fixes/world/2026_11_30_31_sauranok_stops_fighting_guards.sql`): the spawn script removed, unit_flags 33280 as TDB. His combat rows stay; Traitor's Bait unchanged.
@@ -27,7 +32,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Changed** (`sql/fixes/world/2026_11_30_34_zangarmarsh_review.sql`): extras removed, missing spawns added (guids 735401776-735402167), the rares pooled (5100654-5100655), wander as TDB; the storm crows and alarm bots get TDB's faction and flags. Zone total 3047 to 3091. Herald's Zangarmarsh quest pass (PR #126) is separate; no quest giver removed and quest mobs stay at or above TDB's count.
 
 - **Status:** all untested in game.
-- **Pick up:** run the five SQL files, delete the client Cache folder, restart `worldserver`.
+- **Pick up:** apply `wandering-isle-exit-poles.patch` and rebuild, run the six SQL files, delete the client Cache folder, restart `worldserver`.
 
 ## 2026-11-28 (Holidays: Pilgrim's Bounty turkeys, commoner costumes)
 

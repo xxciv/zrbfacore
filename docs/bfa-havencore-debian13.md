@@ -171,6 +171,7 @@ git apply ../tools-repo/tools/bfa/lfg-outleveled-dungeons.patch
 git apply ../tools-repo/tools/bfa/personal-xp-rate.patch
 git apply ../tools-repo/tools/bfa/loot-conditions.patch
 git apply ../tools-repo/tools/bfa/pilgrims-bounty-turkey-tracker.patch
+git apply ../tools-repo/tools/bfa/wandering-isle-exit-poles.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -702,6 +703,13 @@ completable: a dying Wild Turkey now casts Turkey Tracker (62014) on its killer,
 instead of the killer casting it on themselves. The tracker's spell script only counts kills with a creature caster,
 so the 10/20/30/40 kill emotes and Turkey Triumph (62021) at 40 never happened. Only
 `scripts/Events/pilgrims_bounty.cpp`.
+
+`wandering-isle-exit-poles.patch` (after `pilgrims-bounty-turkey-tracker.patch`) lets you leave the Singing Pools
+balance poles (the Wandering Isle) onto the shore: when you leave a pole (Leave Vehicle) and don't land on another
+one, the nearest invisible Exit Pole (57626) within 18 yards catches you and sets you down on the bank 1.5 seconds
+later, before the frog curse is cast. Before, the only way off was dropping into the water. Needs
+`sql/fixes/world/2026_11_30_35_wandering_isle_exit_poles.sql` (script name `npc_singing_pools_exit_pole`). Only
+`scripts/Pandaria/zone_the_wandering_isle.cpp`.
 
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
@@ -1275,6 +1283,7 @@ git apply ../tools-repo/tools/bfa/lfg-outleveled-dungeons.patch
 git apply ../tools-repo/tools/bfa/personal-xp-rate.patch
 git apply ../tools-repo/tools/bfa/loot-conditions.patch
 git apply ../tools-repo/tools/bfa/pilgrims-bounty-turkey-tracker.patch
+git apply ../tools-repo/tools/bfa/wandering-isle-exit-poles.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
@@ -1522,6 +1531,7 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_11_30_32_exodar_worker_at_portal.sql` | Exodar: the walking Worker that ran into the Portal to Darnassus removed (not in TDB 8.3.7) |
 | `2026_11_30_33_french_names_to_english.sql` | 640 gameobject names, 39 cast-bar captions and 6 creature names from French/Spanish to TDB 8.3.7's English (Ragefire Scout Cages); delete the client Cache |
 | `2026_11_30_34_zangarmarsh_review.sql` | Zangarmarsh zone review against TDB 8.3.7: 348 extras removed, 392 missing spawns added, 2 rares pooled, wander fixed on 196; Cenarion Refuge storm crows as TDB |
+| `2026_11_30_35_wandering_isle_exit_poles.sql` | Singing Pools Exit Poles get `npc_singing_pools_exit_pole` (needs `wandering-isle-exit-poles.patch`): leaving a pole by the shore sets you on the bank |
 | `2026_11_26_32_tower_skirmish_all_classes.sql` | Tower skirmishes: every class for `tower-skirmish-all-classes.patch` (Crusader, Confessor, Runeblade, Windwalker, Grovewarden, Felblade and an elite of every class for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100137-9100208); bigger kits for the first seven classes |
 | `2026_11_26_31_tower_skirmish_class_pool.sql` | Tower skirmishes: the class pool for `tower-skirmish-class-pool.patch` (Pyromancer, Tracker + pet, Earthcaller, Shadowcaller + imp, Cutthroat for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100113-9100136) |
 | `2026_11_26_30_terokkar_tower_skirmishers.sql` | Terokkar Spirit Towers: the six wave soldiers for `terokkar-tower-skirmish.patch` (Stonebreaker / Allerian Skirmisher, Battlemage and elite Warbringer / Vanguard, level-scaled 62-83, honor kill, no XP); removes five dead duplicate capture banners |
