@@ -23,6 +23,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested; Four to decide whether to keep it.
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
+### DB: Blood Furnace, Nascent Fel Orcs without stuns
+- **Found** (Four, 2026-11-30, after `2026_11_30_77`): "that did absolutely nothing for the cage orcs. they all spam stun one right after another". The orcs of a cell start their timers together when it opens, so even one Concussion Blow each on a 20-30 s timer lands back to back (no diminishing returns from NPCs).
+- **Changed** (`sql/fixes/world/2026_11_30_79_blood_furnace_nascent_orc_no_stuns.sql`): Concussion Blow removed as well; the orcs get Pandaria's Frenzy (8269) on a long timer instead. No stuns left. The original rows stay in `zr_backup_bf_nascent_smart_scripts`.
+- **Status:** untested.
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
 ### DB: Blood Furnace, Broggok's lever back after a wipe
 - **Found** (Four, 2026-11-30): "if you die, there's no resetting the event because the lever never comes back". The lever despawns after use for its respawn time (600 s); the instance script's respawn call on a wipe only reaches the lever's first object, which is gone by then.
 - **Changed** (`sql/fixes/world/2026_11_30_78_blood_furnace_broggok_lever_respawn.sql`): respawn time 10 s. Pulling it during the event or after Broggok does nothing (the script checks the encounter state).
