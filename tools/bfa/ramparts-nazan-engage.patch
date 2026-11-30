@@ -1,0 +1,17 @@
+diff --git a/src/server/scripts/Outland/HellfireCitadel/HellfireRamparts/boss_vazruden_the_herald.cpp b/src/server/scripts/Outland/HellfireCitadel/HellfireRamparts/boss_vazruden_the_herald.cpp
+index c32fc16..769c753 100644
+--- a/src/server/scripts/Outland/HellfireCitadel/HellfireRamparts/boss_vazruden_the_herald.cpp
++++ b/src/server/scripts/Outland/HellfireCitadel/HellfireRamparts/boss_vazruden_the_herald.cpp
+@@ -376,7 +376,12 @@ class boss_vazruden_the_herald : public CreatureScript
+                     summon->SetDisableGravity(true);
+                     summon->SetSpeedRate(MOVE_FLIGHT, 2.5f);
+                     if (victim)
++                    {
+                         AttackStartNoMove(victim);
++                        // Nazan only acts (fireballs, landing below 20% Vazruden) while it has a victim; it
++                        // flies out of reach, so engage it with the herald's target or it never joins the fight.
++                        summon->EngageWithTarget(victim);
++                    }
+                 }
+                 else
+                     if (victim)

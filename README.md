@@ -107,6 +107,8 @@ Warcraft: Battle for Azeroth 8.3.7 (build 35662) server emulator, on Debian 13.
   `sql/fixes/world/2026_11_30_35_wandering_isle_exit_poles.sql`.
 - [`tools/bfa/air-force-bots-hostile-only.patch`](tools/bfa/air-force-bots-hostile-only.patch): town
   alarm bots (Cenarion Refuge storm crows and the like) only call guards on hostile players, not neutral ones.
+- [`tools/bfa/ramparts-nazan-engage.patch`](tools/bfa/ramparts-nazan-engage.patch): Hellfire Ramparts,
+  Nazan joins the Vazruden fight (before, killing Vazruden reset the encounter: no loot, no chest).
 - [`tools/bfa/loot-conditions.patch`](tools/bfa/loot-conditions.patch): loot with loot conditions
   (quest, skill, faction...) is shown to players who meet them (it was never shown).
 - [`tools/bfa/taxi-nearest-node.patch`](tools/bfa/taxi-nearest-node.patch): flight masters use their

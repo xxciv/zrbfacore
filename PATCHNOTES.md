@@ -11,6 +11,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
+### Core: Hellfire Ramparts, Nazan never joins the Vazruden fight
+- **Found** (Four, 2026-11-30): when Vazruden died, Nazan flew off and Vazruden the Herald was back in the air where the fight starts; no loot, no chest, `.debug scenario` with Vazruden the Herald (Nazan, 17536) at 0. The Herald's script engages itself, not Nazan, when it summons the pair. Nazan flies out of reach and only acts (fireballs, landing once Vazruden is under 20%) while it has a victim, so it did nothing; once Vazruden died, the Herald saw a living Nazan without a target, took it for a wipe, removed Nazan and Vazruden's corpse and reset.
+- **Changed** (`tools/bfa/ramparts-nazan-engage.patch`, after `air-force-bots-hostile-only.patch`, only `boss_vazruden_the_herald.cpp`): Nazan is engaged with the Herald's target when it appears.
+- **Status:** untested.
+- **Pick up:** apply the patch, rebuild, restart. A run already stuck needs a fresh instance (`.instance unbind all`, re-queue).
+
 ### DB: Hellfire Ramparts, Hellfire Supplies open for either faction
 - **Found** (Four, 2026-11-30): after looting Hellfire Supplies from a stack, the box left there stays highlighted but can't be used. The 18 Horde boxes (209347, quest 29593) and 3 Alliance boxes (209348, quest 29594, each stacked on a Horde one) drop the same quest item; the server highlights any box whose loot you need, but the client only opens a box whose quest field is one you have.
 - **Changed** (`sql/fixes/world/2026_11_30_72_hellfire_ramparts_supplies_both_factions.sql`): both templates lose the quest field (Data8 0); the loot stays quest-only.

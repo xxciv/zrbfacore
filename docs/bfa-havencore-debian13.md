@@ -173,6 +173,7 @@ git apply ../tools-repo/tools/bfa/loot-conditions.patch
 git apply ../tools-repo/tools/bfa/pilgrims-bounty-turkey-tracker.patch
 git apply ../tools-repo/tools/bfa/wandering-isle-exit-poles.patch
 git apply ../tools-repo/tools/bfa/air-force-bots-hostile-only.patch
+git apply ../tools-repo/tools/bfa/ramparts-nazan-engage.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -718,6 +719,12 @@ posts and trip wires (Cenarion Refuge, Sporeggar, Shattrath, Area 52, the Storms
 guards only on players they are hostile to: an enemy faction, or Hostile/Hated reputation. Before, Neutral reputation
 was enough, so every player new to Cenarion Refuge got Guard's Mark and a Cenarion Storm Crow at each alarm bot they
 passed (up to 16 crows, staying 5 minutes). No SQL. Only `scripts/World/npcs_special.cpp`.
+
+`ramparts-nazan-engage.patch` (after `air-force-bots-hostile-only.patch`) puts Nazan into the Hellfire Ramparts
+fight with the Herald's target when Vazruden and Nazan appear. Nazan flies out of reach and only acts while it has a
+victim, so it never cast, never landed, and when Vazruden died the Herald thought the fight was lost: it removed
+Nazan and Vazruden's corpse (no loot, no Fel Iron Chest, the scenario stuck at 2/3) and flew back up. No SQL. Only
+`scripts/Outland/HellfireCitadel/HellfireRamparts/boss_vazruden_the_herald.cpp`.
 
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
@@ -1293,6 +1300,7 @@ git apply ../tools-repo/tools/bfa/loot-conditions.patch
 git apply ../tools-repo/tools/bfa/pilgrims-bounty-turkey-tracker.patch
 git apply ../tools-repo/tools/bfa/wandering-isle-exit-poles.patch
 git apply ../tools-repo/tools/bfa/air-force-bots-hostile-only.patch
+git apply ../tools-repo/tools/bfa/ramparts-nazan-engage.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
