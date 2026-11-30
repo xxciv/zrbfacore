@@ -173,6 +173,7 @@ git apply ../tools-repo/tools/bfa/loot-conditions.patch
 git apply ../tools-repo/tools/bfa/pilgrims-bounty-turkey-tracker.patch
 git apply ../tools-repo/tools/bfa/wandering-isle-exit-poles.patch
 git apply ../tools-repo/tools/bfa/air-force-bots-hostile-only.patch
+git apply ../tools-repo/tools/bfa/ramparts-nazan-engage.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -718,6 +719,13 @@ posts and trip wires (Cenarion Refuge, Sporeggar, Shattrath, Area 52, the Storms
 guards only on players they are hostile to: an enemy faction, or Hostile/Hated reputation. Before, Neutral reputation
 was enough, so every player new to Cenarion Refuge got Guard's Mark and a Cenarion Storm Crow at each alarm bot they
 passed (up to 16 crows, staying 5 minutes). No SQL. Only `scripts/World/npcs_special.cpp`.
+
+`ramparts-nazan-engage.patch` (after `air-force-bots-hostile-only.patch`) puts Nazan into the Hellfire Ramparts
+fight with the Herald's target when Vazruden and Nazan appear. Nazan flies out of reach and only acts while it has a
+victim, so it never cast, never landed, and when Vazruden died the Herald thought the fight was lost: it removed
+Nazan and Vazruden's corpse (no loot, no Fel Iron Chest, the scenario stuck at 2/3) and flew back up. Once both are
+dead the hidden Herald now leaves combat and despawns (before, it kept you in combat for good). No SQL. Only
+`scripts/Outland/HellfireCitadel/HellfireRamparts/boss_vazruden_the_herald.cpp`.
 
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
@@ -1293,6 +1301,7 @@ git apply ../tools-repo/tools/bfa/loot-conditions.patch
 git apply ../tools-repo/tools/bfa/pilgrims-bounty-turkey-tracker.patch
 git apply ../tools-repo/tools/bfa/wandering-isle-exit-poles.patch
 git apply ../tools-repo/tools/bfa/air-force-bots-hostile-only.patch
+git apply ../tools-repo/tools/bfa/ramparts-nazan-engage.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
@@ -1544,6 +1553,10 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_11_30_36_dun_modr_riflemen_unselectable.sql` | Dead Dun Modr Twilight Riflemen not selectable or attackable (flags as TDB plus not selectable, AI removed) |
 | `2026_11_30_37_orgrimmar_arugi_stands.sql` | Arugi (Orgrimmar Cooking Trainer) stands still at the spot Four picked |
 | `2026_11_30_38_sauranok_only_for_traitors_bait.sql` | Hostile Sauranok at the Zeppelin Tower only while on Traitor's Bait (phase 320, Orgrimmar phase 169) |
+| `2026_11_30_70_hellfire_ramparts_fixes.sql` | Hellfire Ramparts: Omor's static Fiendish Hound and six Liquid Fire traps removed, one Fel Iron Chest per difficulty, Bonechewer Beastmaster summons two Warhounds |
+| `2026_11_30_71_hellfire_ramparts_gargolmar_split.sql` | Hellfire Ramparts: Gargolmar and his two Watchers stand up the ramp (AzerothCore spots), the two Darkcasters stay at the bonfire |
+| `2026_11_30_72_hellfire_ramparts_supplies_both_factions.sql` | Hellfire Ramparts: Hellfire Supplies (Horde and Alliance boxes) open for anyone on either Hitting Them Where It Hurts; delete the client Cache |
+| `2026_11_30_73_hellfire_ramparts_chest_spawned.sql` | Hellfire Ramparts: Reinforced Fel Iron Chest spawned from the start (was a negative respawn time nothing triggered) |
 | `2026_11_26_32_tower_skirmish_all_classes.sql` | Tower skirmishes: every class for `tower-skirmish-all-classes.patch` (Crusader, Confessor, Runeblade, Windwalker, Grovewarden, Felblade and an elite of every class for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100137-9100208); bigger kits for the first seven classes |
 | `2026_11_26_31_tower_skirmish_class_pool.sql` | Tower skirmishes: the class pool for `tower-skirmish-class-pool.patch` (Pyromancer, Tracker + pet, Earthcaller, Shadowcaller + imp, Cutthroat for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100113-9100136) |
 | `2026_11_26_30_terokkar_tower_skirmishers.sql` | Terokkar Spirit Towers: the six wave soldiers for `terokkar-tower-skirmish.patch` (Stonebreaker / Allerian Skirmisher, Battlemage and elite Warbringer / Vanguard, level-scaled 62-83, honor kill, no XP); removes five dead duplicate capture banners |
