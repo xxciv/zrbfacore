@@ -20,6 +20,10 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Changed** (`tools/bfa/air-force-bots-hostile-only.patch`, after `wandering-isle-exit-poles.patch`, only `scripts/World/npcs_special.cpp`): `npc_air_force_bots` also needs the post to be hostile to the player (enemy faction, or Hostile/Hated reputation). Covers every Air Force post: enemy-faction players in faction towns and Aldor/Scryer rivals are still marked.
 - **Not changed:** the 2 placed crows, the bots' spawns and factions (as TDB).
 
+### World: the dead Dun Modr riflemen can't be selected or attacked
+- **Found** (Four, 2026-11-30, after the 2026-11-27 Dun Modr fix): the bodies lie dead but can still be selected and attacked. Permanent Feign Death only changes the look; the template kept its SmartAI (Shoot, flee) and no flags against targeting.
+- **Changed** (`sql/fixes/world/2026_11_30_36_dun_modr_riflemen_unselectable.sql`): Twilight Rifleman (42155) gets unit_flags 33555200 (immune to players and NPCs, not selectable), TDB's feign-death unit_flags2 (2049), and no AI. All 15 spawns are the camp bodies; nothing else uses the entry.
+
 ### World: Sauranok the Mystic stops fighting the Orgrimmar guards
 - **Found** (Four, 2026-11-29): Sauranok fighting the guards by the Zeppelin Tower. A dump spawn script (Npc_AI_BFA, action list 4412000) killed the Suspicious Peon beside him and turned him to faction 14, hostile to everything. TDB keeps him in faction 2147 and immune to NPCs.
 - **Changed** (`sql/fixes/world/2026_11_30_31_sauranok_stops_fighting_guards.sql`): the spawn script removed, unit_flags 33280 as TDB. His combat rows stay; Traitor's Bait unchanged.
@@ -36,8 +40,8 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-11-29): "Cenarion Refuge has a bunch of owls, which are friendly that chase you if you get near them. Overspawns and strange behavior." The "owls" are Cenarion Storm Crows (22122), which the refuge's Air Force alarm bots summon at anyone they may attack; ours were faction 35 (friendly to everyone), so they followed their target around without fighting. TDB: Cenarion Expedition faction, civilian. Against TDB 8.3.7 the zone also had 348 extra creatures (Sporeggar Spawn 66, Marshlight Bleeder 24, Withered Giant 20, Young Sporebat 18, Bog Lord 17, Bloodscale Enchantress 15, town guards and more), 392 TDB spawns missing (Mudfin Frenzy 154 and eels in the lakes, Dreghood Drudges, hydras, threshalisks, Darkcrest naga), two rares with all spawn points up at once (Marticar 6, Coilfang Emissary 3), and 196 mobs wandering where TDB has them still.
 - **Changed** (`sql/fixes/world/2026_11_30_34_zangarmarsh_review.sql`): extras removed, missing spawns added (guids 735401776-735402167), the rares pooled (5100654-5100655), wander as TDB; the storm crows and alarm bots get TDB's faction and flags. Zone total 3047 to 3091. Herald's Zangarmarsh quest pass (PR #126) is separate; no quest giver removed and quest mobs stay at or above TDB's count.
 
-- **Status:** all untested in game.
-- **Pick up:** apply `wandering-isle-exit-poles.patch` and `air-force-bots-hostile-only.patch` and rebuild, run the six SQL files, delete the client Cache folder, restart `worldserver`.
+- **Status:** confirmed in game by Four (2026-11-30): the Shus and pole boarding, Sauranok, the Exodar Worker, the names, Zangarmarsh. Untested: the Exit Pole catch, the alarm bots, the Dun Modr bodies' flags.
+- **Pick up:** apply `wandering-isle-exit-poles.patch` and `air-force-bots-hostile-only.patch` and rebuild, run the seven SQL files, delete the client Cache folder, restart `worldserver`.
 
 ## 2026-11-28 (Holidays: Pilgrim's Bounty turkeys, commoner costumes)
 
