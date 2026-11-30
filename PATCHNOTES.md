@@ -23,6 +23,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested; Four to decide whether to keep it.
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
+### Core: Blood Furnace, Broggok's lever from stealth
+- **Found** (Four, 2026-11-30): the lever opened no cell and Broggok stayed untargetable; it worked when pulled out of stealth. The lever puts Broggok and the orcs in combat with the players in the instance; a stealthed rogue can't be seen, so they dropped combat at once, Broggok reset and the event with him.
+- **Changed** (`tools/bfa/broggok-lever-unstealth.patch`, after `blood-furnace-channelers.patch`, only `boss_broggok.cpp`): pulling the lever removes stealth and invisibility from whoever pulls it.
+- **Status:** untested.
+- **Pick up:** apply the patch, rebuild, restart.
+
 ### Core: Blood Furnace, Keli'dan's channelers one at a time
 - **Found** (Delver, survey): attacking one of the five elite Shadowmoon Channelers around Keli'dan pulls all five.
 - **Changed** (`tools/bfa/blood-furnace-channelers.patch`, after `ramparts-nazan-engage.patch`, only `boss_kelidan_the_breaker.cpp`): only the attacked channeler fights; Keli'dan still wakes when the last one dies.

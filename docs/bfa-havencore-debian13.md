@@ -175,6 +175,7 @@ git apply ../tools-repo/tools/bfa/wandering-isle-exit-poles.patch
 git apply ../tools-repo/tools/bfa/air-force-bots-hostile-only.patch
 git apply ../tools-repo/tools/bfa/ramparts-nazan-engage.patch
 git apply ../tools-repo/tools/bfa/blood-furnace-channelers.patch
+git apply ../tools-repo/tools/bfa/broggok-lever-unstealth.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -732,6 +733,11 @@ dead the hidden Herald now leaves combat and despawns (before, it kept you in co
 Keli'dan the Breaker from all joining in when one is attacked: each one fights alone, the rest keep channeling, and
 Keli'dan wakes when the last dies, as before. Solo-friendly change, not retail. No SQL. Only
 `scripts/Outland/HellfireCitadel/BloodFurnace/boss_kelidan_the_breaker.cpp`.
+
+`broggok-lever-unstealth.patch` (after `blood-furnace-channelers.patch`) takes stealth and invisibility off whoever
+pulls Broggok's Cell Door Lever. The lever puts Broggok and the orcs in combat with the players in the instance; a
+stealthed rogue could not be seen, so they dropped combat at once and the event reset before the first cell opened.
+No SQL. Only `scripts/Outland/HellfireCitadel/BloodFurnace/boss_broggok.cpp`.
 
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
@@ -1309,6 +1315,7 @@ git apply ../tools-repo/tools/bfa/wandering-isle-exit-poles.patch
 git apply ../tools-repo/tools/bfa/air-force-bots-hostile-only.patch
 git apply ../tools-repo/tools/bfa/ramparts-nazan-engage.patch
 git apply ../tools-repo/tools/bfa/blood-furnace-channelers.patch
+git apply ../tools-repo/tools/bfa/broggok-lever-unstealth.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 

@@ -111,6 +111,8 @@ Warcraft: Battle for Azeroth 8.3.7 (build 35662) server emulator, on Debian 13.
   Nazan joins the Vazruden fight (before, killing Vazruden reset the encounter: no loot, no chest).
 - [`tools/bfa/blood-furnace-channelers.patch`](tools/bfa/blood-furnace-channelers.patch): Blood Furnace,
   Keli'dan's five channelers fight one at a time (solo-friendly).
+- [`tools/bfa/broggok-lever-unstealth.patch`](tools/bfa/broggok-lever-unstealth.patch): Blood Furnace,
+  pulling Broggok's lever while stealthed no longer resets the event.
 - [`tools/bfa/loot-conditions.patch`](tools/bfa/loot-conditions.patch): loot with loot conditions
   (quest, skill, faction...) is shown to players who meet them (it was never shown).
 - [`tools/bfa/taxi-nearest-node.patch`](tools/bfa/taxi-nearest-node.patch): flight masters use their
