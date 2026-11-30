@@ -113,6 +113,8 @@ Warcraft: Battle for Azeroth 8.3.7 (build 35662) server emulator, on Debian 13.
   Keli'dan's five channelers fight one at a time (solo-friendly).
 - [`tools/bfa/broggok-lever-unstealth.patch`](tools/bfa/broggok-lever-unstealth.patch): Blood Furnace,
   pulling Broggok's lever while stealthed no longer resets the event.
+- [`tools/bfa/broggok-breather.patch`](tools/bfa/broggok-breather.patch): Blood Furnace, 15 seconds after the
+  last prison cell before Broggok joins in (solo-friendly).
 - [`tools/bfa/loot-conditions.patch`](tools/bfa/loot-conditions.patch): loot with loot conditions
   (quest, skill, faction...) is shown to players who meet them (it was never shown).
 - [`tools/bfa/taxi-nearest-node.patch`](tools/bfa/taxi-nearest-node.patch): flight masters use their

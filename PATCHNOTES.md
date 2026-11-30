@@ -23,6 +23,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested; Four to decide whether to keep it.
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
+### Blood Furnace: fewer stuns in Broggok's waves, a breather before Broggok
+- **Found** (Four, 2026-11-30): "those stuns are brutal, especially if the fight against Broggok starts right away. i was under a quarter health per pack". Each Nascent Fel Orc cast Concussion Blow (stun, random target) every 12-16 s and Stomp (stun around it) every 13-20 s; Broggok joined the moment the last orc of the fourth cell died.
+- **Changed** (`sql/fixes/world/2026_11_30_77_blood_furnace_nascent_orc_stuns.sql`; `tools/bfa/broggok-breather.patch`, after `broggok-lever-unstealth.patch`, only `boss_broggok.cpp`): Stomp removed, Concussion Blow on the orc's target every 20-30 s; Broggok becomes attackable and joins in 15 s after the last cell. Backup `zr_backup_bf_nascent_smart_scripts`.
+- **Status:** untested.
+- **Pick up:** run the SQL against `bfa_world`, apply the patch, rebuild, restart.
+
 ### Core: Blood Furnace, Broggok's lever from stealth
 - **Found** (Four, 2026-11-30): the lever opened no cell and Broggok stayed untargetable; it worked when pulled out of stealth. The lever puts Broggok and the orcs in combat with the players in the instance; a stealthed rogue can't be seen, so they dropped combat at once, Broggok reset and the event with him.
 - **Changed** (`tools/bfa/broggok-lever-unstealth.patch`, after `blood-furnace-channelers.patch`, only `boss_broggok.cpp`): pulling the lever removes stealth and invisibility from whoever pulls it.
