@@ -23,6 +23,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested; Four to decide whether to keep it.
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
+### DB: Blood Furnace, Broggok's lever back after a wipe
+- **Found** (Four, 2026-11-30): "if you die, there's no resetting the event because the lever never comes back". The lever despawns after use for its respawn time (600 s); the instance script's respawn call on a wipe only reaches the lever's first object, which is gone by then.
+- **Changed** (`sql/fixes/world/2026_11_30_78_blood_furnace_broggok_lever_respawn.sql`): respawn time 10 s. Pulling it during the event or after Broggok does nothing (the script checks the encounter state).
+- **Status:** untested.
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
 ### Blood Furnace: fewer stuns in Broggok's waves, a breather before Broggok
 - **Found** (Four, 2026-11-30): "those stuns are brutal, especially if the fight against Broggok starts right away. i was under a quarter health per pack". Each Nascent Fel Orc cast Concussion Blow (stun, random target) every 12-16 s and Stomp (stun around it) every 13-20 s; Broggok joined the moment the last orc of the fourth cell died.
 - **Changed** (`sql/fixes/world/2026_11_30_77_blood_furnace_nascent_orc_stuns.sql`; `tools/bfa/broggok-breather.patch`, after `broggok-lever-unstealth.patch`, only `boss_broggok.cpp`): Stomp removed, Concussion Blow on the orc's target every 20-30 s; Broggok becomes attackable and joins in 15 s after the last cell. Backup `zr_backup_bf_nascent_smart_scripts`.
