@@ -20,7 +20,7 @@ to do to pick it up (rebuild, restart, run SQL).
   lists 10, 27, 29, 37, 56, 59, 62, 63, 91, 102, 105, 125, 136, 157, 163, 196, 387, 388, 390, 407, 424,
   426, 582, 608, 695, 774, 786, 789, 790 and 791. Each list and spell is named in the file. Archaeology
   and First Aid ranks are left alone. Safe to run more than once.
-- **Status:** not yet tested in game.
+- **Status:** confirmed in game 2026-11-29 (Four).
 
 #### To pick up the rank removal
 ```
