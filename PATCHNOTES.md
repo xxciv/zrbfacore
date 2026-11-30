@@ -24,8 +24,8 @@ Draft PR, not merged yet.
   and Blood Elf). The stuck holiday auras are removed. The plain per-gender appearance auras and the Gossip NPC
   Periodic auras stay, and the Human and Troll templates get Default 65523 instead of Midsummer. Noblegarden and
   Pilgrim's Bounty have no costume, so commoners wear their everyday clothes then. The gossip rows are unchanged.
-- **Status:** confirmed in game 2026-11-28 (the Thunder Bluff Tauren is back in everyday clothes); holiday
-  costumes themselves to check from Winter Veil (2026-12-15).
+- **Status:** confirmed in game by Four (2026-11-28/29); the holiday costumes themselves get checked from Winter
+  Veil (2026-12-15).
 - **Pick up:** run the SQL, restart worldserver. Commoners dress on spawn, so the ones out now change after the
   restart.
 
@@ -38,7 +38,7 @@ Draft PR, not merged yet.
 - **Changed** (`tools/bfa/pilgrims-bounty-turkey-tracker.patch`, after `loot-conditions.patch`, only
   `scripts/Events/pilgrims_bounty.cpp`): the dying turkey casts Turkey Tracker (triggered) on its killer, or on the
   killer's owner when a pet or totem gets the kill, as TrinityCore's turkey SAI does.
-- **Status:** untested. Compiles.
+- **Status:** confirmed in game by Four (2026-11-29).
 - **Pick up:** apply the patch, rebuild, restart worldserver.
 
 ### DB: Wild Turkeys pull in flocks
@@ -50,7 +50,7 @@ Draft PR, not merged yet.
 - **Changed** (`sql/fixes/world/2026_11_28_20_pilgrims_bounty_wild_turkey_assist.sql`): `flags_extra` 64 -> 66
   (adds CIVILIAN 0x2, as Plump Turkey 32818 already has). A civilian never comes to help and never starts a fight,
   but still fights back when attacked. Kill credit for The Turkinator (Turkey Tracker 62014) unchanged.
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-11-29).
 - **Pick up:** run the SQL, restart worldserver.
 
 ## 2026-11-28 (Quest fixes: The Dreghood Elders, Arzeth's Demise, The Seer's Relic)
