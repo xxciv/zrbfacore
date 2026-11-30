@@ -11,6 +11,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
+### DB: Hellfire Ramparts, the Fel Iron Chest never appeared
+- **Found** (Four, 2026-11-30): Vazruden and Nazan dead, no chest. Both chests had a negative respawn time (-43200, "spawned despawned"), and the instance script never respawns them; it only makes the chest selectable once both are dead.
+- **Changed** (`sql/fixes/world/2026_11_30_73_hellfire_ramparts_chest_spawned.sql`): respawn time 86400 as AzerothCore, so the chest stands there from the start, unselectable until the fight is won.
+- **Status:** untested.
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
 ### Core: Hellfire Ramparts, Nazan never joins the Vazruden fight
 - **Found** (Four, 2026-11-30): when Vazruden died, Nazan flew off and Vazruden the Herald was back in the air where the fight starts; no loot, no chest, `.debug scenario` with Vazruden the Herald (Nazan, 17536) at 0. The Herald's script engages itself, not Nazan, when it summons the pair. Nazan flies out of reach and only acts (fireballs, landing once Vazruden is under 20%) while it has a victim, so it did nothing; once Vazruden died, the Herald saw a living Nazan without a target, took it for a wipe, removed Nazan and Vazruden's corpse and reset.
 - **Found** (Four, 2026-11-30, after the first version): both killed, but the player stayed in combat with the hidden Herald (48057) for good; its script had nothing for both dead.
