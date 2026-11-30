@@ -8,32 +8,32 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Hellfire Ramparts first pass
 - **Found** (Delver, survey before Four's first run): a static Fiendish Hound 2 yards from Omor the Unscarred (BFA only; Omor summons his own hound in the fight). The normal and heroic Reinforced Fel Iron Chests both spawned on both difficulties, stacked; the instance script unlocks only one of them, so normal could unlock the heroic chest or leave a chest that never opens. Six Liquid Fire traps sat around Vazruden's landing spot all the time (sniffed left-overs of Nazan's bombs; Pandaria and AzerothCore have none). Bonechewer Beastmaster yells that he releases the warhounds, but his summon rows used SAI action 32 (reset gameobject here), so none came.
 - **Changed** (`sql/fixes/world/2026_11_30_70_hellfire_ramparts_fixes.sql`): hound 352078 and the six traps removed; chest 40114 normal only, 26314 heroic only; the Beastmaster summons two Shattered Hand Warhounds from AzerothCore's kennel spots that attack his target (Pandaria four, AzerothCore three), gone a minute after the fight. Backups `zr_backup_hr_*`.
-- **Status:** untested.
+- **Status:** confirmed in game (Four, 2026-11-30: "successful complete run. great work.").
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
 ### DB: Hellfire Ramparts, the Fel Iron Chest never appeared
 - **Found** (Four, 2026-11-30): Vazruden and Nazan dead, no chest. Both chests had a negative respawn time (-43200, "spawned despawned"), and the instance script never respawns them; it only makes the chest selectable once both are dead.
 - **Changed** (`sql/fixes/world/2026_11_30_73_hellfire_ramparts_chest_spawned.sql`): respawn time 86400 as AzerothCore, so the chest stands there from the start, unselectable until the fight is won.
-- **Status:** untested.
+- **Status:** confirmed in game (Four, 2026-11-30: "successful complete run. great work.").
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
 ### Core: Hellfire Ramparts, Nazan never joins the Vazruden fight
 - **Found** (Four, 2026-11-30): when Vazruden died, Nazan flew off and Vazruden the Herald was back in the air where the fight starts; no loot, no chest, `.debug scenario` with Vazruden the Herald (Nazan, 17536) at 0. The Herald's script engages itself, not Nazan, when it summons the pair. Nazan flies out of reach and only acts (fireballs, landing once Vazruden is under 20%) while it has a victim, so it did nothing; once Vazruden died, the Herald saw a living Nazan without a target, took it for a wipe, removed Nazan and Vazruden's corpse and reset.
 - **Found** (Four, 2026-11-30, after the first version): both killed, but the player stayed in combat with the hidden Herald (48057) for good; its script had nothing for both dead.
 - **Changed** (`tools/bfa/ramparts-nazan-engage.patch`, after `air-force-bots-hostile-only.patch`, only `boss_vazruden_the_herald.cpp`): Nazan is engaged with the Herald's target when it appears; once Vazruden and Nazan are both dead the Herald leaves combat and despawns for the rest of the instance (it has Vazruden's loot table, so it doesn't die). Their corpses stay to be looted.
-- **Status:** untested.
+- **Status:** confirmed in game (Four, 2026-11-30: "successful complete run. great work.").
 - **Pick up:** apply the patch, rebuild, restart. A run already stuck needs a fresh instance (`.instance unbind all`, re-queue).
 
 ### DB: Hellfire Ramparts, Hellfire Supplies open for either faction
 - **Found** (Four, 2026-11-30): after looting Hellfire Supplies from a stack, the box left there stays highlighted but can't be used. The 18 Horde boxes (209347, quest 29593) and 3 Alliance boxes (209348, quest 29594, each stacked on a Horde one) drop the same quest item; the server highlights any box whose loot you need, but the client only opens a box whose quest field is one you have.
 - **Changed** (`sql/fixes/world/2026_11_30_72_hellfire_ramparts_supplies_both_factions.sql`): both templates lose the quest field (Data8 0); the loot stays quest-only.
-- **Status:** untested.
+- **Status:** confirmed in game (Four, 2026-11-30: "successful complete run. great work.").
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver, delete the client's Cache folder.
 
 ### DB: Hellfire Ramparts, Watchkeeper Gargolmar's pack split
 - **Found** (Delver, survey): Gargolmar stood at the bonfire with two Hellfire Watchers (healers) and two Bleeding Hollow Darkcasters, five elites in one pull (Pandaria the same). AzerothCore keeps Gargolmar and the Watchers up the ramp and one Darkcaster at the fire.
 - **Changed** (`sql/fixes/world/2026_11_30_71_hellfire_ramparts_gargolmar_split.sql`): Gargolmar and the Watchers stand on AzerothCore's spots at (-1187, 1530); the two Darkcasters stay at the fire as their own pull. Nothing removed. Backup `zr_backup_hr_gargolmar_creature`.
-- **Status:** untested; Four to decide whether to keep it.
+- **Status:** confirmed in game (Four, 2026-11-30: "successful complete run. great work."); Four chose the split.
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
 ## 2026-11-30 (World fixes: weekend reports)
