@@ -5,7 +5,7 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-11-28 (Holidays: Pilgrim's Bounty turkeys, commoner costumes)
 
-Draft PR, not merged yet.
+PR #127, merged 2026-11-29. All three fixes confirmed in game.
 
 ### DB: Holiday commoners wear the right costume
 - **Found** (Four, 2026-11-28): a Tauren Commoner in Thunder Bluff wears a green and white winter outfit during
