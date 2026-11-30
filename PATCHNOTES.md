@@ -3,6 +3,33 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-11-29 (Professions: old ranks)
+
+### World: trainers no longer offer the old profession ranks
+
+- **Found** (Four, 2026-11-29): Roberta Carter (cooking trainer, 34712) offered "Journeyman Cook, Requires
+  Cooking (50)" at Cooking 80/300. Battle for Azeroth removed the Apprentice to Zen Master ranks: learning
+  an expansion's skill gives its whole range at once (Classic 1-300, each later expansion its own range).
+  The cap is already right (80/300), and you never have to buy a rank. The 8.3.7 client has none of the
+  80 rank spells as a profession ability. Blizzard's early 8.0 trainer lists in the dump (VerifiedBuild
+  26124/26365) still listed them.
+- **Changed:** `sql/fixes/world/2026_11_29_80_remove_old_profession_ranks.sql` (`bfa_world`): deletes 137
+  `trainer_spell` rows of the Apprentice, Journeyman, Expert, Artisan, Master, Grand Master, Illustrious
+  Grand Master and Zen Master spells for Alchemy, Blacksmithing, Cooking, Enchanting, Engineering,
+  Herbalism, Inscription, Jewelcrafting, Leatherworking, Mining, Skinning, Tailoring and Fishing, from
+  lists 10, 27, 29, 37, 56, 59, 62, 63, 91, 102, 105, 125, 136, 157, 163, 196, 387, 388, 390, 407, 424,
+  426, 582, 608, 695, 774, 786, 789, 790 and 791. Each list and spell is named in the file. Archaeology
+  and First Aid ranks are left alone. Safe to run more than once.
+- **Status:** not yet tested in game.
+
+#### To pick up the rank removal
+```
+cd ~/bfa/source
+git -C ../tools-repo fetch origin claude/project-thread-2e6el5
+git -C ../tools-repo show FETCH_HEAD:sql/fixes/world/2026_11_29_80_remove_old_profession_ranks.sql | mysql -u root -p bfa_world
+```
+Then restart `worldserver`.
+
 ## 2026-11-28 (Holidays: Pilgrim's Bounty turkeys, commoner costumes)
 
 PR #127, merged 2026-11-29. All three fixes confirmed in game.
