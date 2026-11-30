@@ -13,7 +13,8 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ### Core: Hellfire Ramparts, Nazan never joins the Vazruden fight
 - **Found** (Four, 2026-11-30): when Vazruden died, Nazan flew off and Vazruden the Herald was back in the air where the fight starts; no loot, no chest, `.debug scenario` with Vazruden the Herald (Nazan, 17536) at 0. The Herald's script engages itself, not Nazan, when it summons the pair. Nazan flies out of reach and only acts (fireballs, landing once Vazruden is under 20%) while it has a victim, so it did nothing; once Vazruden died, the Herald saw a living Nazan without a target, took it for a wipe, removed Nazan and Vazruden's corpse and reset.
-- **Changed** (`tools/bfa/ramparts-nazan-engage.patch`, after `air-force-bots-hostile-only.patch`, only `boss_vazruden_the_herald.cpp`): Nazan is engaged with the Herald's target when it appears.
+- **Found** (Four, 2026-11-30, after the first version): both killed, but the player stayed in combat with the hidden Herald (48057) for good; its script had nothing for both dead.
+- **Changed** (`tools/bfa/ramparts-nazan-engage.patch`, after `air-force-bots-hostile-only.patch`, only `boss_vazruden_the_herald.cpp`): Nazan is engaged with the Herald's target when it appears; once Vazruden and Nazan are both dead the Herald leaves combat and despawns for the rest of the instance (it has Vazruden's loot table, so it doesn't die). Their corpses stay to be looted.
 - **Status:** untested.
 - **Pick up:** apply the patch, rebuild, restart. A run already stuck needs a fresh instance (`.instance unbind all`, re-queue).
 

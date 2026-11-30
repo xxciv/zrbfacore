@@ -723,7 +723,8 @@ passed (up to 16 crows, staying 5 minutes). No SQL. Only `scripts/World/npcs_spe
 `ramparts-nazan-engage.patch` (after `air-force-bots-hostile-only.patch`) puts Nazan into the Hellfire Ramparts
 fight with the Herald's target when Vazruden and Nazan appear. Nazan flies out of reach and only acts while it has a
 victim, so it never cast, never landed, and when Vazruden died the Herald thought the fight was lost: it removed
-Nazan and Vazruden's corpse (no loot, no Fel Iron Chest, the scenario stuck at 2/3) and flew back up. No SQL. Only
+Nazan and Vazruden's corpse (no loot, no Fel Iron Chest, the scenario stuck at 2/3) and flew back up. Once both are
+dead the hidden Herald now leaves combat and despawns (before, it kept you in combat for good). No SQL. Only
 `scripts/Outland/HellfireCitadel/HellfireRamparts/boss_vazruden_the_herald.cpp`.
 
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a

@@ -1,5 +1,5 @@
 diff --git a/src/server/scripts/Outland/HellfireCitadel/HellfireRamparts/boss_vazruden_the_herald.cpp b/src/server/scripts/Outland/HellfireCitadel/HellfireRamparts/boss_vazruden_the_herald.cpp
-index c32fc16..769c753 100644
+index c32fc16..7a57aa2 100644
 --- a/src/server/scripts/Outland/HellfireCitadel/HellfireRamparts/boss_vazruden_the_herald.cpp
 +++ b/src/server/scripts/Outland/HellfireCitadel/HellfireRamparts/boss_vazruden_the_herald.cpp
 @@ -376,7 +376,12 @@ class boss_vazruden_the_herald : public CreatureScript
@@ -15,3 +15,18 @@ index c32fc16..769c753 100644
                  }
                  else
                      if (victim)
+@@ -436,6 +441,14 @@ class boss_vazruden_the_herald : public CreatureScript
+                                 return;
+                             }
+                         }
++                        // Both dead: the hidden Herald stayed in combat with the player for good. It shares
++                        // Vazruden's loot, so it leaves without dying, and stays gone for the rest of the instance.
++                        if (Nazan && Vazruden)
++                        {
++                            me->CombatStop(true);
++                            me->DespawnOrUnsummon(0, Seconds(WEEK));
++                            return;
++                        }
+                         check = 2000;
+                     }
+                     else
