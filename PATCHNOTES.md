@@ -3,6 +3,31 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-11-30 (Quest fixes: Zangarmarsh quest pass)
+
+Draft PR, not merged yet. World spawns in Zangarmarsh (Cenarion Refuge owls, overspawns) are Wayfarer's.
+
+### DB: Zangarmarsh quests checked end to end
+- **Found** (Four, 2026-11-30): asked for a full Zangarmarsh quest pass.
+- **Checked:** all 94 Zangarmarsh quests: givers and turn-ins spawned, every kill, item and object objective has a
+  live source, quest chain fields, conditions, escort and event scripts, item spells, against TDB 8.3.7. Most were
+  fine. 39180/39181 (capital-board breadcrumbs) and 50130/50131 have no giver in TDB either; left alone.
+- **Changed** (`sql/fixes/world/2026_11_30_70_zangarmarsh_quest_pass.sql`):
+  - Balance Must Be Preserved (9720): the Steam Pump Credit Markers (17998/17999/18000/18002) credited "loot
+    recipients" (target NONE), so Ironvine Seeds never counted; rows were also one-shot per server run. TDB rows:
+    credit the planter, summon a Steam Pump Overseer.
+  - Fhwoor Smash! (9729): Fhwoor's stand-in escort could never complete. TDB 8.3.7 script (26 rows + action lists
+    1787700/1787701): fetch the Ark of Ssslith, ambush by Ssslith, Bloodscale Enchantress and Slavedriver at
+    waypoint 43, quest completes at the end, fails if he dies. Ambushers get their TDB "just summoned" walk rows.
+  - Have You Ever Seen One of These? (9816): Murloc Cage event 11424 had no script. TDB event: open the cage (our
+    guid 26360), summon a Baby Murloc, give the credit.
+  - A Spirit Ally? (9847): the Feralfen Totem summoned the Serpent Spirit but nothing gave "Summon Serpent Spirit";
+    added a kill credit to event 11413 (TDB has the same gap).
+  - The Ward of Wakening (10961) turn-in at Morthis Whisperwing: his script only had its linked half, so it never
+    ran. TDB rows + action list 2283200 (kneel/stand pointed at himself).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart worldserver. Fhwoor Smash! starts on accept, so abandon and retake it if it is already in the log; the others work as they are.
+
 ## 2026-11-28 (Quest fixes: The Finest Down, Avruu's Orb, Burning Legion Missive, quest-starting drops)
 
 Draft PR, not merged yet.
