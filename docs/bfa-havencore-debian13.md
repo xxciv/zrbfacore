@@ -172,6 +172,7 @@ git apply ../tools-repo/tools/bfa/personal-xp-rate.patch
 git apply ../tools-repo/tools/bfa/loot-conditions.patch
 git apply ../tools-repo/tools/bfa/pilgrims-bounty-turkey-tracker.patch
 git apply ../tools-repo/tools/bfa/wandering-isle-exit-poles.patch
+git apply ../tools-repo/tools/bfa/air-force-bots-hostile-only.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -710,6 +711,12 @@ one, the nearest invisible Exit Pole (57626) within 18 yards catches you and set
 later, before the frog curse is cast. Before, the only way off was dropping into the water. Needs
 `sql/fixes/world/2026_11_30_35_wandering_isle_exit_poles.sql` (script name `npc_singing_pools_exit_pole`). Only
 `scripts/Pandaria/zone_the_wandering_isle.cpp`.
+
+`air-force-bots-hostile-only.patch` (after `wandering-isle-exit-poles.patch`) makes the Air Force alarm bots, guard
+posts and trip wires (Cenarion Refuge, Sporeggar, Shattrath, Area 52, the Stormspire, faction towns) call their
+guards only on players they are hostile to: an enemy faction, or Hostile/Hated reputation. Before, Neutral reputation
+was enough, so every player new to Cenarion Refuge got Guard's Mark and a Cenarion Storm Crow at each alarm bot they
+passed (up to 16 crows, staying 5 minutes). No SQL. Only `scripts/World/npcs_special.cpp`.
 
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
@@ -1284,6 +1291,7 @@ git apply ../tools-repo/tools/bfa/personal-xp-rate.patch
 git apply ../tools-repo/tools/bfa/loot-conditions.patch
 git apply ../tools-repo/tools/bfa/pilgrims-bounty-turkey-tracker.patch
 git apply ../tools-repo/tools/bfa/wandering-isle-exit-poles.patch
+git apply ../tools-repo/tools/bfa/air-force-bots-hostile-only.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
