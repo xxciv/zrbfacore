@@ -52,6 +52,8 @@ Draft PR, not merged yet.
   action list on open (18158200/18158201) that summons a Female (17034, 35.6% feather) or Male (17039, 22.6%)
   Kaliri Hatchling at the nest; it despawns after 2 minutes if left alone.
 - **Status:** untested.
+- **Pick up:** run the SQL, restart worldserver.
+
 ## 2026-11-28 (Holidays: Pilgrim's Bounty turkeys, commoner costumes)
 
 PR #127, merged 2026-11-29. All three fixes confirmed in game.
@@ -104,7 +106,7 @@ PR #127, merged 2026-11-29. All three fixes confirmed in game.
 
 ## 2026-11-28 (Quest fixes: The Dreghood Elders, Arzeth's Demise, The Seer's Relic)
 
-Draft PR, not merged yet.
+PR #125, merged 2026-11-28. All confirmed in game.
 
 ### DB: The Seer's Relic vision never plays
 - **Found** (Four, 2026-11-28): The Seer's Relic (9545) gives credit for the relic, and Vindicator Sedai is already
