@@ -3,6 +3,15 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-01 (Slave Pens)
+
+### DB: Slave Pens first pass
+- **Found** (Delver, survey before Four's first run): The Heart of the Matter (29565) could never finish: Rokmar's and Quagmirran's quest items (72118, 72119) were only on unused loot tables. Three mining spots each held Adamantite, Khorium and Rich Adamantite stacked (no pools in BFA), and a Ragveil and Flame Cap shared one spot. Skar'this the Summoner, the hostile Ahune summoner by the Ice Stone, stood all year while every other Ahune piece is Midsummer only. Six trash entries had spells in twice (Slavehandler's Slap! stun, Soothsayer's Domination mind control, Enchantress's roots and heroic Lightning Cloud, Wastewalker Slave's heroic Frost Nova, Champion's Cleave, Defender's Spell Reflection).
+- **Changed** (`sql/fixes/world/2026_12_01_00_slave_pens_fixes.sql`): quest items on the bosses' loot (100%, only while on the quest); Pandaria's mining pools 2312-2314 and pool 2315 for the herb pair; Skar'this linked to Midsummer (event 1); the duplicate spell rows removed, one of each spell kept (backup `zr_backup_sp_smart_scripts`).
+- **Left as is:** the largest packs are five (Observer, Ray, Scale-Healer, Soothsayer, Tempest) on the ramps to Quagmirran, the same as Pandaria. Caged Wastewalker Captives come in pairs, as in AzerothCore.
+- **Status:** untested.
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
 ## 2026-11-30 (Blood Furnace)
 
 ### DB: Blood Furnace, Heart of Rage completes at the trigger
