@@ -3,6 +3,14 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-01 (Dungeon Finder check)
+
+### DB: Black Morass no longer needs a quest that does not exist
+- **Found** (Delver, checking Four's Dungeon Finder list at level 64): the list is complete for 64 (Old Hillsbrad is there as "The Escape from Durnholde"; Sethekk Halls, Opening of the Dark Portal and the rest come at higher levels). But the Black Morass entrance requires quest 10285 "Return to Andormu", the old attunement, which is not in the 8.3.7 data, so the dungeon would stay locked forever.
+- **Changed** (`sql/fixes/world/2026_12_01_03_black_morass_access.sql`): the quest requirement is cleared on both difficulties; level 65 still applies.
+- **Status:** untested (Four is below 65).
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
 ## 2026-12-01 (Slave Pens)
 
 ### DB: Slave Pens, Naturalist Bite leaves and grants his boon
