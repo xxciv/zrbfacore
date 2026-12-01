@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-01 (Slave Pens)
 
+### DB: Slave Pens, Naturalist Bite leaves and grants his boon
+- **Found** (Four, 2026-12-01): "On choosing the gossip option to let him out - you get credit for the quest, but he doesn't leave or grant you a boon. Just stays in the cage." BFA's script only gives Lost in Action credit when you talk to him; nothing handled the "let you out" option. Pandaria uses a C++ script HavenCore lacks.
+- **Changed** (`sql/fixes/world/2026_12_01_02_slave_pens_naturalist_bite_boon.sql`): choosing the option opens his cage, casts Mark of Bite (34906: 10% less damage taken, 5% more stats) on you, closes the menu, and Bite leaves 5 s later.
+- **Status:** untested.
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
 ### DB: Slave Pens, Skar'this inside his cell
 - **Found** (Four, 2026-12-01): "Sark'this is outside the holding cell" (at -301.5, -465.3, 3.0, on the cell's base). Pandaria and AzerothCore both have him inside, on the raised floor at z 6.15.
 - **Changed** (`sql/fixes/world/2026_12_01_01_slave_pens_skarthis_cell.sql`): Pandaria's spot and facing.
