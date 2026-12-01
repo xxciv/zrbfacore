@@ -174,6 +174,9 @@ git apply ../tools-repo/tools/bfa/pilgrims-bounty-turkey-tracker.patch
 git apply ../tools-repo/tools/bfa/wandering-isle-exit-poles.patch
 git apply ../tools-repo/tools/bfa/air-force-bots-hostile-only.patch
 git apply ../tools-repo/tools/bfa/ramparts-nazan-engage.patch
+git apply ../tools-repo/tools/bfa/blood-furnace-channelers.patch
+git apply ../tools-repo/tools/bfa/broggok-lever-unstealth.patch
+git apply ../tools-repo/tools/bfa/broggok-breather.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -726,6 +729,22 @@ victim, so it never cast, never landed, and when Vazruden died the Herald though
 Nazan and Vazruden's corpse (no loot, no Fel Iron Chest, the scenario stuck at 2/3) and flew back up. Once both are
 dead the hidden Herald now leaves combat and despawns (before, it kept you in combat for good). No SQL. Only
 `scripts/Outland/HellfireCitadel/HellfireRamparts/boss_vazruden_the_herald.cpp`.
+
+`blood-furnace-channelers.patch` (after `ramparts-nazan-engage.patch`) stops the five Shadowmoon Channelers around
+Keli'dan the Breaker from all joining in when one is attacked: each one fights alone, the rest keep channeling, and
+Keli'dan wakes when the last dies, as before. A channeler killed after the first pull stays dead (the idle ones
+used to summon it back every 5 s); a wipe on Keli'dan himself still refills all five. Solo-friendly change, not
+retail. No SQL. Only
+`scripts/Outland/HellfireCitadel/BloodFurnace/boss_kelidan_the_breaker.cpp`.
+
+`broggok-lever-unstealth.patch` (after `blood-furnace-channelers.patch`) takes stealth and invisibility off whoever
+pulls Broggok's Cell Door Lever. The lever puts Broggok and the orcs in combat with the players in the instance; a
+stealthed rogue could not be seen, so they dropped combat at once and the event reset before the first cell opened.
+No SQL. Only `scripts/Outland/HellfireCitadel/BloodFurnace/boss_broggok.cpp`.
+
+`broggok-breather.patch` (after `broggok-lever-unstealth.patch`) gives a 15 second breather after the last prison
+cell before Broggok becomes attackable and joins in (before, he started the moment the last orc died). Solo-friendly
+change, not retail. No SQL. Only `scripts/Outland/HellfireCitadel/BloodFurnace/boss_broggok.cpp`.
 
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
@@ -1302,6 +1321,9 @@ git apply ../tools-repo/tools/bfa/pilgrims-bounty-turkey-tracker.patch
 git apply ../tools-repo/tools/bfa/wandering-isle-exit-poles.patch
 git apply ../tools-repo/tools/bfa/air-force-bots-hostile-only.patch
 git apply ../tools-repo/tools/bfa/ramparts-nazan-engage.patch
+git apply ../tools-repo/tools/bfa/blood-furnace-channelers.patch
+git apply ../tools-repo/tools/bfa/broggok-lever-unstealth.patch
+git apply ../tools-repo/tools/bfa/broggok-breather.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
@@ -1557,6 +1579,13 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_11_30_71_hellfire_ramparts_gargolmar_split.sql` | Hellfire Ramparts: Gargolmar and his two Watchers stand up the ramp (AzerothCore spots), the two Darkcasters stay at the bonfire |
 | `2026_11_30_72_hellfire_ramparts_supplies_both_factions.sql` | Hellfire Ramparts: Hellfire Supplies (Horde and Alliance boxes) open for anyone on either Hitting Them Where It Hurts; delete the client Cache |
 | `2026_11_30_73_hellfire_ramparts_chest_spawned.sql` | Hellfire Ramparts: Reinforced Fel Iron Chest spawned from the start (was a negative respawn time nothing triggered) |
+| `2026_11_30_74_blood_furnace_fixes.sql` | Blood Furnace: static Seductress and Felhound removed, Shadowmoon Summoner script copies removed (double Flamestrike and pets), Broggok and Keli'dan doors added, entrance quest givers (Gunny, Caza'rez, Thrallmar Scryer) immune to players and NPCs |
+| `2026_11_30_75_blood_furnace_broggok_cells.sql` | Blood Furnace: Broggok's prison cells hold at most four orcs (waves 4, 3, 4, 4; three parked in `zr_parked_bf_broggok_prisoners`) |
+| `2026_11_30_76_blood_furnace_entrance_bunny.sql` | Blood Furnace: the entrance Generic Bunny loses the template's fel swirl (own addon with no aura, own script) |
+| `2026_11_30_77_blood_furnace_nascent_orc_stuns.sql` | Blood Furnace: Nascent Fel Orcs lose Stomp and cast Concussion Blow on their target every 20-30 s (was a random target every 12-16 s) |
+| `2026_11_30_78_blood_furnace_broggok_lever_respawn.sql` | Blood Furnace: Broggok's Cell Door Lever respawns 10 s after use (was 600 s), so the event can be restarted after a wipe |
+| `2026_11_30_79_blood_furnace_nascent_orc_no_stuns.sql` | Blood Furnace: Nascent Fel Orcs have no stuns at all, only Pandaria's Frenzy (after `_77`) |
+| `2026_11_30_80_blood_furnace_heart_of_rage_trigger.sql` | Blood Furnace: Heart of Rage (29539 Alliance, 29536 Horde) completes at area trigger 4200; `areatrigger_involvedrelation` key becomes (id, quest) so one trigger can carry both |
 | `2026_11_26_32_tower_skirmish_all_classes.sql` | Tower skirmishes: every class for `tower-skirmish-all-classes.patch` (Crusader, Confessor, Runeblade, Windwalker, Grovewarden, Felblade and an elite of every class for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100137-9100208); bigger kits for the first seven classes |
 | `2026_11_26_31_tower_skirmish_class_pool.sql` | Tower skirmishes: the class pool for `tower-skirmish-class-pool.patch` (Pyromancer, Tracker + pet, Earthcaller, Shadowcaller + imp, Cutthroat for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100113-9100136) |
 | `2026_11_26_30_terokkar_tower_skirmishers.sql` | Terokkar Spirit Towers: the six wave soldiers for `terokkar-tower-skirmish.patch` (Stonebreaker / Allerian Skirmisher, Battlemage and elite Warbringer / Vanguard, level-scaled 62-83, honor kill, no XP); removes five dead duplicate capture banners |

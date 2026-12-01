@@ -1,0 +1,32 @@
+diff --git a/src/server/scripts/Outland/HellfireCitadel/BloodFurnace/boss_kelidan_the_breaker.cpp b/src/server/scripts/Outland/HellfireCitadel/BloodFurnace/boss_kelidan_the_breaker.cpp
+index 6b4db08..0c5682e 100644
+--- a/src/server/scripts/Outland/HellfireCitadel/BloodFurnace/boss_kelidan_the_breaker.cpp
++++ b/src/server/scripts/Outland/HellfireCitadel/BloodFurnace/boss_kelidan_the_breaker.cpp
+@@ -126,12 +126,8 @@ class boss_kelidan_the_breaker : public CreatureScript
+                     addYell = true;
+                     Talk(SAY_ADD_AGGRO);
+                 }
+-                for (uint8 i = 0; i<5; ++i)
+-                {
+-                    Creature* channeler = ObjectAccessor::GetCreature(*me, Channelers[i]);
+-                    if (who && channeler && !channeler->IsInCombat())
+-                        channeler->AI()->AttackStart(who);
+-                }
++                // zrbfacore: the other four channelers keep channeling instead of joining in, so a solo player
++                // fights the five elite channelers one at a time. Keli'dan still wakes when the last one dies.
+             }
+ 
+             void ChannelerDied(Unit* killer)
+@@ -150,7 +146,11 @@ class boss_kelidan_the_breaker : public CreatureScript
+ 
+             ObjectGuid GetChanneled(Creature* channeler1)
+             {
+-                SummonChannelers();
++                // zrbfacore: idle channelers ask this every 5 s, which brought killed channelers back while a solo
++                // player fought the next one. Refill only before the first channeler is pulled; Reset() refills
++                // after a wipe on Keli'dan.
++                if (!addYell)
++                    SummonChannelers();
+                 if (!channeler1)
+                     return ObjectGuid::Empty;
+ 
