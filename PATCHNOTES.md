@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-01 (Slave Pens)
 
+### DB: Slave Pens, Skar'this inside his cell
+- **Found** (Four, 2026-12-01): "Sark'this is outside the holding cell" (at -301.5, -465.3, 3.0, on the cell's base). Pandaria and AzerothCore both have him inside, on the raised floor at z 6.15.
+- **Changed** (`sql/fixes/world/2026_12_01_01_slave_pens_skarthis_cell.sql`): Pandaria's spot and facing.
+- **Status:** untested.
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
 ### DB: Slave Pens first pass
 - **Found** (Delver, survey before Four's first run): The Heart of the Matter (29565) could never finish: Rokmar's and Quagmirran's quest items (72118, 72119) were only on unused loot tables. Three mining spots each held Adamantite, Khorium and Rich Adamantite stacked (no pools in BFA), and a Ragveil and Flame Cap shared one spot. Skar'this the Summoner, the hostile Ahune summoner by the Ice Stone, stood all year while every other Ahune piece is Midsummer only. Six trash entries had spells in twice (Slavehandler's Slap! stun, Soothsayer's Domination mind control, Enchantress's roots and heroic Lightning Cloud, Wastewalker Slave's heroic Frost Nova, Champion's Cleave, Defender's Spell Reflection).
 - **Changed** (`sql/fixes/world/2026_12_01_00_slave_pens_fixes.sql`): quest items on the bosses' loot (100%, only while on the quest); Pandaria's mining pools 2312-2314 and pool 2315 for the herb pair; Skar'this linked to Midsummer (event 1); the duplicate spell rows removed, one of each spell kept (backup `zr_backup_sp_smart_scripts`).
