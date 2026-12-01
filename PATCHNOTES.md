@@ -23,6 +23,10 @@ Draft PR, not merged yet. World spawns in Zangarmarsh (Cenarion Refuge owls, ove
     guid 26360), summon a Baby Murloc, give the credit.
   - A Spirit Ally? (9847): the Feralfen Totem summoned the Serpent Spirit but nothing gave "Summon Serpent Spirit";
     added a kill credit to event 11413 (TDB has the same gap).
+  - Blessings of the Ancients (9785), found by Four 2026-11-30 (`sql/fixes/world/2026_12_01_70_blessings_of_the_ancients.sql`):
+    Ashyen and Keleth cast the marks from the C++ gossip script, which then only credits "talk to" objectives;
+    9785's objectives are kill-credit type, and the SmartAI gossip credit rows never ran because the C++ script
+    answers first. New SAI: credit the player when the Mark of Lore / Mark of War spell (any rank) lands.
   - The Ward of Wakening (10961) turn-in at Morthis Whisperwing: his script only had its linked half, so it never
     ran. TDB rows + action list 2283200 (kneel/stand pointed at himself).
 - **Status:** untested.
