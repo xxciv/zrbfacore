@@ -8,20 +8,20 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Slave Pens, Naturalist Bite leaves and grants his boon
 - **Found** (Four, 2026-12-01): "On choosing the gossip option to let him out - you get credit for the quest, but he doesn't leave or grant you a boon. Just stays in the cage." BFA's script only gives Lost in Action credit when you talk to him; nothing handled the "let you out" option. Pandaria uses a C++ script HavenCore lacks.
 - **Changed** (`sql/fixes/world/2026_12_01_02_slave_pens_naturalist_bite_boon.sql`): choosing the option opens his cage, casts Mark of Bite (34906: 10% less damage taken, 5% more stats) on you, closes the menu, and Bite leaves 5 s later.
-- **Status:** untested.
+- **Status:** confirmed in game 2026-12-01 (Four: "That was a clean run").
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
 ### DB: Slave Pens, Skar'this inside his cell
 - **Found** (Four, 2026-12-01): "Sark'this is outside the holding cell" (at -301.5, -465.3, 3.0, on the cell's base). Pandaria and AzerothCore both have him inside, on the raised floor at z 6.15.
 - **Changed** (`sql/fixes/world/2026_12_01_01_slave_pens_skarthis_cell.sql`): Pandaria's spot and facing.
-- **Status:** untested.
+- **Status:** confirmed in game 2026-12-01 (Four: "That was a clean run").
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
 ### DB: Slave Pens first pass
 - **Found** (Delver, survey before Four's first run): The Heart of the Matter (29565) could never finish: Rokmar's and Quagmirran's quest items (72118, 72119) were only on unused loot tables. Three mining spots each held Adamantite, Khorium and Rich Adamantite stacked (no pools in BFA), and a Ragveil and Flame Cap shared one spot. Skar'this the Summoner, the hostile Ahune summoner by the Ice Stone, stood all year while every other Ahune piece is Midsummer only. Six trash entries had spells in twice (Slavehandler's Slap! stun, Soothsayer's Domination mind control, Enchantress's roots and heroic Lightning Cloud, Wastewalker Slave's heroic Frost Nova, Champion's Cleave, Defender's Spell Reflection).
 - **Changed** (`sql/fixes/world/2026_12_01_00_slave_pens_fixes.sql`): quest items on the bosses' loot (100%, only while on the quest); Pandaria's mining pools 2312-2314 and pool 2315 for the herb pair; Skar'this linked to Midsummer (event 1); the duplicate spell rows removed, one of each spell kept (backup `zr_backup_sp_smart_scripts`).
 - **Left as is:** the largest packs are five (Observer, Ray, Scale-Healer, Soothsayer, Tempest) on the ramps to Quagmirran, the same as Pandaria. Caged Wastewalker Captives come in pairs, as in AzerothCore.
-- **Status:** untested.
+- **Status:** confirmed in game 2026-12-01 (Four: "That was a clean run").
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
 ## 2026-11-30 (Blood Furnace)
