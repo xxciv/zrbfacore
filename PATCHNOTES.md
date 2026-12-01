@@ -8,25 +8,25 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Blood Furnace, Heart of Rage completes at the trigger
 - **Found** (Four, 2026-11-30): "there's no area trigger for the quest Heart of Rage, i'm standing where the trigger should be, and i don't get credit". BFA's `areatrigger_involvedrelation` has no row for trigger 4200 (Pandaria ties it to the Alliance quest 29539 only), and the table's key let one trigger carry only one quest.
 - **Changed** (`sql/fixes/world/2026_11_30_80_blood_furnace_heart_of_rage_trigger.sql`): key becomes (`id`, `quest`); trigger 4200 now completes both 29539 (Alliance) and 29536 (Horde); both quests get the exploration flag (2) the core would set at load anyway.
-- **Status:** untested.
+- **Status:** confirmed in game 2026-11-30 (Four: "perfect run. all open issues fixed.").
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
 ### Core: Blood Furnace, killed channelers stay dead
 - **Found** (Four, 2026-11-30): "when you kill one, and go to the next, the one you killed respawns. you have to pull all of them at the same time". The channelers that are still channeling ask Keli'dan for their channel target every 5 s, and that call summoned any dead channeler back. With one-at-a-time pulls, someone was always idle to do it.
 - **Changed** (`tools/bfa/blood-furnace-channelers.patch`, same file, re-apply it): the refill only runs before the first channeler is pulled; Keli'dan's own reset (a wipe on him) still brings all five back.
-- **Status:** untested.
+- **Status:** confirmed in game 2026-11-30 (Four: "perfect run. all open issues fixed.").
 - **Pick up:** reverse the old patch, apply the new one, rebuild, restart.
 
 ### DB: Blood Furnace first pass
 - **Found** (Delver, survey before Four's first run): a static Seductress and Felhound Manastalker in two Shadowmoon Summoner packs (BFA only; Summoners summon both themselves). The Summoner script was in twice (rows 20-23 repeat 2-5), so each cast two Flamestrikes and summoned every pet twice. The Broggok door (181819) and Keli'dan's exit door (181823) were missing (Pandaria and AzerothCore have both; the instance script drives them). At the entrance, Gunny (Alliance) stood beside Caza'rez and a Thrallmar Scryer (Horde), hostile to each other and to the other side's players.
 - **Changed** (`sql/fixes/world/2026_11_30_74_blood_furnace_fixes.sql`): the two pets and the four script copies removed; both doors added at Pandaria's guids; Gunny, Caza'rez and the Scryer immune to players and NPCs (quests and gossip unchanged). Backups `zr_backup_bf_*`.
-- **Status:** untested.
+- **Status:** confirmed in game 2026-11-30 (Four: "perfect run. all open issues fixed.").
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
 ### DB: Blood Furnace, green fel swirl at the entrance
 - **Found** (Four, 2026-11-30): a green swirling mist floating between Gunny, Caza'rez and the Thrallmar Scryer. It is the invisible Generic Bunny there (54638, guid 350224); the shared Generic Bunny template carries a later expansion's fel set-up (Fel Empowerment 251467, Chain Beam, Fel Lava Pillar Cosmetic). Pandaria gives this spawn only Arcane Power State (49411).
 - **Changed** (`sql/fixes/world/2026_11_30_76_blood_furnace_entrance_bunny.sql`): this spawn gets its own addon with no aura (a first version used Pandaria's aura, an arcane ball; Four had it cleared) and its own one-line script (replacing the template script); the template is untouched.
-- **Status:** untested.
+- **Status:** confirmed in game 2026-11-30 (Four: "perfect run. all open issues fixed.").
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
 ### DB: Blood Furnace, Broggok's cells hold at most four
@@ -44,25 +44,25 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Blood Furnace, Broggok's lever back after a wipe
 - **Found** (Four, 2026-11-30): "if you die, there's no resetting the event because the lever never comes back". The lever despawns after use for its respawn time (600 s); the instance script's respawn call on a wipe only reaches the lever's first object, which is gone by then.
 - **Changed** (`sql/fixes/world/2026_11_30_78_blood_furnace_broggok_lever_respawn.sql`): respawn time 10 s. Pulling it during the event or after Broggok does nothing (the script checks the encounter state).
-- **Status:** untested.
+- **Status:** confirmed in game 2026-11-30 (Four: "perfect run. all open issues fixed.").
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
 ### Blood Furnace: fewer stuns in Broggok's waves, a breather before Broggok
 - **Found** (Four, 2026-11-30): "those stuns are brutal, especially if the fight against Broggok starts right away. i was under a quarter health per pack". Each Nascent Fel Orc cast Concussion Blow (stun, random target) every 12-16 s and Stomp (stun around it) every 13-20 s; Broggok joined the moment the last orc of the fourth cell died.
 - **Changed** (`sql/fixes/world/2026_11_30_77_blood_furnace_nascent_orc_stuns.sql`; `tools/bfa/broggok-breather.patch`, after `broggok-lever-unstealth.patch`, only `boss_broggok.cpp`): Stomp removed, Concussion Blow on the orc's target every 20-30 s; Broggok becomes attackable and joins in 15 s after the last cell. Backup `zr_backup_bf_nascent_smart_scripts`.
-- **Status:** untested.
+- **Status:** confirmed in game 2026-11-30 (Four: "perfect run. all open issues fixed.").
 - **Pick up:** run the SQL against `bfa_world`, apply the patch, rebuild, restart.
 
 ### Core: Blood Furnace, Broggok's lever from stealth
 - **Found** (Four, 2026-11-30): the lever opened no cell and Broggok stayed untargetable; it worked when pulled out of stealth. The lever puts Broggok and the orcs in combat with the players in the instance; a stealthed rogue can't be seen, so they dropped combat at once, Broggok reset and the event with him.
 - **Changed** (`tools/bfa/broggok-lever-unstealth.patch`, after `blood-furnace-channelers.patch`, only `boss_broggok.cpp`): pulling the lever removes stealth and invisibility from whoever pulls it.
-- **Status:** untested.
+- **Status:** confirmed in game 2026-11-30 (Four: "perfect run. all open issues fixed.").
 - **Pick up:** apply the patch, rebuild, restart.
 
 ### Core: Blood Furnace, Keli'dan's channelers one at a time
 - **Found** (Delver, survey): attacking one of the five elite Shadowmoon Channelers around Keli'dan pulls all five.
 - **Changed** (`tools/bfa/blood-furnace-channelers.patch`, after `ramparts-nazan-engage.patch`, only `boss_kelidan_the_breaker.cpp`): only the attacked channeler fights; Keli'dan still wakes when the last one dies.
-- **Status:** untested; Four to decide whether to keep it.
+- **Status:** confirmed in game 2026-11-30 (Four: "perfect run. all open issues fixed.").
 - **Pick up:** apply the patch, rebuild, restart.
 
 ## 2026-11-30 (Hellfire Ramparts)
