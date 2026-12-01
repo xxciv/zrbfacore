@@ -1,0 +1,197 @@
+diff --git a/src/server/game/Handlers/VehicleHandler.cpp b/src/server/game/Handlers/VehicleHandler.cpp
+--- a/src/server/game/Handlers/VehicleHandler.cpp
++++ b/src/server/game/Handlers/VehicleHandler.cpp
+@@ -16,6 +16,7 @@
+  */
+ 
+ #include "WorldSession.h"
++#include "Creature.h"
+ #include "DB2Structure.h"
+ #include "Log.h"
+ #include "Map.h"
+@@ -182,7 +183,33 @@
+         if (itr != vehicle->Seats.end())
+         {
+             if (itr->second.SeatInfo->CanEnterOrExit())
++            {
++                // zrbfacore: Singing Pools balance poles (the Wandering Isle): Leave Vehicle only on a pole next to
++                // a shore-side Exit Pole, which catches the player (same rule as zone_the_wandering_isle.cpp)
++                if (Creature* pole = vehicle->GetBase()->ToCreature())
++                {
++                    switch (pole->GetEntry())
++                    {
++                        case 54993: // Balance Pole
++                        case 57431: // Balance Pole
++                        case 55083: // Training Bell Balance Pole
++                        {
++                            Creature* exitPole = pole->FindNearestCreature(57626, 18.0f); // Exit Pole
++                            if (!exitPole)
++                                return;
++                            float const distance = pole->GetExactDist(exitPole);
++                            for (uint32 entry : { 54993u, 57431u, 55083u })
++                                if (Creature* other = exitPole->FindNearestCreature(entry, distance))
++                                    if (other != pole && exitPole->GetExactDist(other) + 2.0f < distance)
++                                        return;
++                            break;
++                        }
++                        default:
++                            break;
++                    }
++                }
+                 GetPlayer()->ExitVehicle();
++            }
+             else
+                 TC_LOG_ERROR("network", "%s tried to exit vehicle, but seatflags %u (ID: %u) don't permit that.",
+                     GetPlayer()->GetGUID().ToString().c_str(), vehicle->GetVehicleInfo()->SeatID[itr->first], itr->second.SeatInfo->Flags);
+diff --git a/src/server/scripts/Pandaria/zone_the_wandering_isle.cpp b/src/server/scripts/Pandaria/zone_the_wandering_isle.cpp
+--- a/src/server/scripts/Pandaria/zone_the_wandering_isle.cpp
++++ b/src/server/scripts/Pandaria/zone_the_wandering_isle.cpp
+@@ -433,7 +433,9 @@
+ 
+ enum BalancePoleEvents
+ {
+-    EVENT_CAST_TRANSFORM                        = 1
++    EVENT_CAST_TRANSFORM                        = 1,
++    EVENT_CATCH_ON_EXIT_POLE                    = 2,
++    EVENT_EXIT_POLE_DROP_OFF                    = 3
+ };
+ 
+ enum BalancePoleNPCs
+@@ -441,9 +443,32 @@
+     NPC_BALANCE_POLE_1                          = 54993,
+     NPC_BALANCE_POLE_2                          = 57431,
+     NPC_TRAINING_BELL_BALANCE_POLE              = 55083,
+-    NPC_CURSED_POOL_CONTROLLER                  = 55123
++    NPC_CURSED_POOL_CONTROLLER                  = 55123,
++    NPC_EXIT_POLE                               = 57626
+ };
+ 
++// zrbfacore: the shore-side Exit Poles (invisible) catch a player who leaves a pole next to them,
++// then set them down on the shore, instead of dropping them into the frog pool. Only the pole(s) nearest
++// an Exit Pole count (within 2 yards of the nearest one); WorldSession::HandleRequestVehicleExit
++// refuses Leave Vehicle on every other pole with the same rule.
++static float const EXIT_POLE_CATCH_RANGE        = 18.0f;
++static float const EXIT_POLE_NEAREST_SLACK      = 2.0f;
++
++static Creature* GetExitPoleNextTo(Creature* pole)
++{
++    Creature* exitPole = pole->FindNearestCreature(NPC_EXIT_POLE, EXIT_POLE_CATCH_RANGE);
++    if (!exitPole)
++        return nullptr;
++
++    float const distance = pole->GetExactDist(exitPole);
++    for (uint32 entry : { uint32(NPC_BALANCE_POLE_1), uint32(NPC_BALANCE_POLE_2), uint32(NPC_TRAINING_BELL_BALANCE_POLE) })
++        if (Creature* other = exitPole->FindNearestCreature(entry, distance))
++            if (other != pole && exitPole->GetExactDist(other) + EXIT_POLE_NEAREST_SLACK < distance)
++                return nullptr;
++
++    return exitPole;
++}
++
+ enum BalancePoleSpells
+ {
+     SPELL_MONK_RIDE_POLE                        = 103030,
+@@ -469,7 +494,10 @@
+                 _passengerGuid = passenger->GetGUID();
+ 
+                 if (!apply)
++                {
++                    _events.ScheduleEvent(EVENT_CATCH_ON_EXIT_POLE, 200);
+                     _events.ScheduleEvent(EVENT_CAST_TRANSFORM, 1000);
++                }
+                 else
+                 {
+                     if (me->GetEntry() == NPC_TRAINING_BELL_BALANCE_POLE)
+@@ -486,9 +514,24 @@
+             {
+                 switch (eventId)
+                 {
++                    case EVENT_CATCH_ON_EXIT_POLE:
++                    {
++                        // Left this pole and did not land on another one: the Exit Pole next to it (if any) catches the player
++                        Unit* passenger = ObjectAccessor::GetUnit(*me, _passengerGuid);
++                        if (!passenger || !passenger->IsAlive() || passenger->GetVehicle())
++                            break;
++                        if (Creature* exitPole = GetExitPoleNextTo(me))
++                            if (Vehicle* kit = exitPole->GetVehicleKit())
++                                if (kit->GetAvailableSeatCount())
++                                    passenger->EnterVehicle(exitPole);
++                        break;
++                    }
+                     case EVENT_CAST_TRANSFORM:
++                    {
+                         // Transform is casted only when in frog pool
+                         Unit* passenger = ObjectAccessor::GetUnit(*me, _passengerGuid);
++                        if (!passenger || passenger->GetVehicle())
++                            break;
+                         if (passenger->GetPositionZ() > 116.0f && !passenger->HasAura(SPELL_TRAINING_BELL_RIDE_VEHICLE) && !passenger->HasAura(SPELL_RIDE_VEHICLE_POLE))
+                         {
+                             passenger->CastSpell(passenger, SPELL_CURSE_OF_THE_FROG, true);
+@@ -497,6 +540,7 @@
+                                 passenger->RemoveAura(SPELL_TRAINING_BELL_EXCLUSION_AURA);
+                         }
+                         break;
++                    }
+                 }
+             }
+         }
+@@ -512,6 +556,51 @@
+     }
+ };
+ 
++// zrbfacore: Exit Pole 57626 sets a caught player down on the shore after the landing jump
++class npc_singing_pools_exit_pole : public CreatureScript
++{
++public:
++    npc_singing_pools_exit_pole() : CreatureScript("npc_singing_pools_exit_pole") { }
++
++    struct npc_singing_pools_exit_poleAI : public ScriptedAI
++    {
++        npc_singing_pools_exit_poleAI(Creature* creature) : ScriptedAI(creature) { }
++
++        void PassengerBoarded(Unit* passenger, int8 /*seat*/, bool apply) override
++        {
++            if (!apply || passenger->GetTypeId() != TYPEID_PLAYER)
++                return;
++
++            _passengerGuid = passenger->GetGUID();
++            _events.ScheduleEvent(EVENT_EXIT_POLE_DROP_OFF, 1500);
++        }
++
++        void UpdateAI(uint32 diff) override
++        {
++            _events.Update(diff);
++
++            while (uint32 eventId = _events.ExecuteEvent())
++            {
++                if (eventId != EVENT_EXIT_POLE_DROP_OFF)
++                    continue;
++
++                if (Unit* passenger = ObjectAccessor::GetUnit(*me, _passengerGuid))
++                    if (passenger->GetVehicleBase() == me)
++                        passenger->ExitVehicle();
++            }
++        }
++
++    private:
++        EventMap _events;
++        ObjectGuid _passengerGuid;
++    };
++
++    CreatureAI* GetAI(Creature* creature) const override
++    {
++        return new npc_singing_pools_exit_poleAI(creature);
++    }
++};
++
+ enum TushuiMonkOnPoleEvents
+ {
+     EVENT_THROW_ROCK                = 1,
+@@ -3047,6 +3136,7 @@
+     new q_only_the_worthy_shall_pass();   
+     new q_passion_of_shenzin_su();
+     new npc_balance_pole();
++    new npc_singing_pools_exit_pole();
+     new npc_tushui_monk_on_pole();
+     new npc_shu_playing();
+     new npc_ji_firepaw_escort();         

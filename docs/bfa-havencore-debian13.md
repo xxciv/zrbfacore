@@ -171,6 +171,12 @@ git apply ../tools-repo/tools/bfa/lfg-outleveled-dungeons.patch
 git apply ../tools-repo/tools/bfa/personal-xp-rate.patch
 git apply ../tools-repo/tools/bfa/loot-conditions.patch
 git apply ../tools-repo/tools/bfa/pilgrims-bounty-turkey-tracker.patch
+git apply ../tools-repo/tools/bfa/wandering-isle-exit-poles.patch
+git apply ../tools-repo/tools/bfa/air-force-bots-hostile-only.patch
+git apply ../tools-repo/tools/bfa/ramparts-nazan-engage.patch
+git apply ../tools-repo/tools/bfa/blood-furnace-channelers.patch
+git apply ../tools-repo/tools/bfa/broggok-lever-unstealth.patch
+git apply ../tools-repo/tools/bfa/broggok-breather.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -702,6 +708,43 @@ completable: a dying Wild Turkey now casts Turkey Tracker (62014) on its killer,
 instead of the killer casting it on themselves. The tracker's spell script only counts kills with a creature caster,
 so the 10/20/30/40 kill emotes and Turkey Triumph (62021) at 40 never happened. Only
 `scripts/Events/pilgrims_bounty.cpp`.
+
+`wandering-isle-exit-poles.patch` (after `pilgrims-bounty-turkey-tracker.patch`) lets you leave the Singing Pools
+balance poles (the Wandering Isle) onto the shore. Leave Vehicle works only on a pole next to one of the invisible
+Exit Poles (57626) on the bank: the Exit Pole's nearest pole, or within 2 yards of it, within 18 yards (18 of the 215
+poles); on any other pole it does nothing. Leaving one of those puts you on the Exit Pole, which sets you down on the
+bank 1.5 seconds later, before the frog curse is cast. Before, the only way off was dropping into the water. Needs
+`sql/fixes/world/2026_11_30_35_wandering_isle_exit_poles.sql` (script name `npc_singing_pools_exit_pole`).
+`scripts/Pandaria/zone_the_wandering_isle.cpp` and `Handlers/VehicleHandler.cpp`.
+
+`air-force-bots-hostile-only.patch` (after `wandering-isle-exit-poles.patch`) makes the Air Force alarm bots, guard
+posts and trip wires (Cenarion Refuge, Sporeggar, Shattrath, Area 52, the Stormspire, faction towns) call their
+guards only on players they are hostile to: an enemy faction, or Hostile/Hated reputation. Before, Neutral reputation
+was enough, so every player new to Cenarion Refuge got Guard's Mark and a Cenarion Storm Crow at each alarm bot they
+passed (up to 16 crows, staying 5 minutes). No SQL. Only `scripts/World/npcs_special.cpp`.
+
+`ramparts-nazan-engage.patch` (after `air-force-bots-hostile-only.patch`) puts Nazan into the Hellfire Ramparts
+fight with the Herald's target when Vazruden and Nazan appear. Nazan flies out of reach and only acts while it has a
+victim, so it never cast, never landed, and when Vazruden died the Herald thought the fight was lost: it removed
+Nazan and Vazruden's corpse (no loot, no Fel Iron Chest, the scenario stuck at 2/3) and flew back up. Once both are
+dead the hidden Herald now leaves combat and despawns (before, it kept you in combat for good). No SQL. Only
+`scripts/Outland/HellfireCitadel/HellfireRamparts/boss_vazruden_the_herald.cpp`.
+
+`blood-furnace-channelers.patch` (after `ramparts-nazan-engage.patch`) stops the five Shadowmoon Channelers around
+Keli'dan the Breaker from all joining in when one is attacked: each one fights alone, the rest keep channeling, and
+Keli'dan wakes when the last dies, as before. A channeler killed after the first pull stays dead (the idle ones
+used to summon it back every 5 s); a wipe on Keli'dan himself still refills all five. Solo-friendly change, not
+retail. No SQL. Only
+`scripts/Outland/HellfireCitadel/BloodFurnace/boss_kelidan_the_breaker.cpp`.
+
+`broggok-lever-unstealth.patch` (after `blood-furnace-channelers.patch`) takes stealth and invisibility off whoever
+pulls Broggok's Cell Door Lever. The lever puts Broggok and the orcs in combat with the players in the instance; a
+stealthed rogue could not be seen, so they dropped combat at once and the event reset before the first cell opened.
+No SQL. Only `scripts/Outland/HellfireCitadel/BloodFurnace/boss_broggok.cpp`.
+
+`broggok-breather.patch` (after `broggok-lever-unstealth.patch`) gives a 15 second breather after the last prison
+cell before Broggok becomes attackable and joins in (before, he started the moment the last orc died). Solo-friendly
+change, not retail. No SQL. Only `scripts/Outland/HellfireCitadel/BloodFurnace/boss_broggok.cpp`.
 
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
@@ -1275,6 +1318,12 @@ git apply ../tools-repo/tools/bfa/lfg-outleveled-dungeons.patch
 git apply ../tools-repo/tools/bfa/personal-xp-rate.patch
 git apply ../tools-repo/tools/bfa/loot-conditions.patch
 git apply ../tools-repo/tools/bfa/pilgrims-bounty-turkey-tracker.patch
+git apply ../tools-repo/tools/bfa/wandering-isle-exit-poles.patch
+git apply ../tools-repo/tools/bfa/air-force-bots-hostile-only.patch
+git apply ../tools-repo/tools/bfa/ramparts-nazan-engage.patch
+git apply ../tools-repo/tools/bfa/blood-furnace-channelers.patch
+git apply ../tools-repo/tools/bfa/broggok-lever-unstealth.patch
+git apply ../tools-repo/tools/bfa/broggok-breather.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
@@ -1515,6 +1564,31 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_11_24_34_runetog_wildhammer.sql` | Runetog Wildhammer (Shatter Point): SmartAI back to TDB 8.3.7, so accepting Wing Commander Gryphongar flies you to Gryphongar instead of summoning an Enraged Gryphon |
 | `2026_11_24_35_zethgor_towers.sql` | Zeth'Gor: towers no longer burn from the start (52 always-on fire objects removed, TDB Tower Spell Focus back); the Crusher and Sundered Rumblers at the towers are the tower markers again; tower and building markers, bomber controllers and gryphon riders as TDB 8.3.7, so a Smoke Beacon sets a tower on fire and calls a bomber |
 | `2026_11_27_30_hellfire_leftover_spawns.sql` | Hellfire Peninsula: 20 static Gryphon Brigadiers (the Zeth'Gor bombers, summoned in TDB), the Cursed Scarabs at the Zeth'Gor cauldron and 8 Darkness Released in the Honor Hold inn removed; Expedition Point miners and guard as TDB, miners with a Mining Pick |
+| `2026_11_27_31_burning_steppes_review.sql` | Burning Steppes zone review against TDB 8.3.7: 271 extra mobs and 14 Firegut Ogres removed, the Blackrock army at Dreadmaul Rock shown only on Assault on Dreadmaul Rock (phase 319), 9 rares pooled, 15 missing spawns added, wander fixed on 644 |
+| `2026_11_27_32_dun_modr_dead_riflemen.sql` | Wetlands: the 15 Twilight Riflemen at the Dun Modr camp lie dead and still, as TDB 8.3.7 (they stood alive among the camp NPCs) |
+| `2026_11_30_30_wandering_isle_shu_and_poles.sql` | Wandering Isle: Old Man Liang no longer summons a Shu every second; frogs can't board the balance poles; Singing Pools spell_area auto-remove |
+| `2026_11_30_31_sauranok_stops_fighting_guards.sql` | Orgrimmar: Sauranok the Mystic's dump spawn script removed, immune to NPCs as TDB (he fought the guards) |
+| `2026_11_30_32_exodar_worker_at_portal.sql` | Exodar: the walking Worker that ran into the Portal to Darnassus removed (not in TDB 8.3.7) |
+| `2026_11_30_33_french_names_to_english.sql` | 640 gameobject names, 39 cast-bar captions and 6 creature names from French/Spanish to TDB 8.3.7's English (Ragefire Scout Cages); delete the client Cache |
+| `2026_11_30_34_zangarmarsh_review.sql` | Zangarmarsh zone review against TDB 8.3.7: 348 extras removed, 392 missing spawns added, 2 rares pooled, wander fixed on 196; Cenarion Refuge storm crows as TDB |
+| `2026_11_30_35_wandering_isle_exit_poles.sql` | Singing Pools Exit Poles get `npc_singing_pools_exit_pole` (needs `wandering-isle-exit-poles.patch`): leaving a pole by the shore sets you on the bank |
+| `2026_11_30_36_dun_modr_riflemen_unselectable.sql` | Dead Dun Modr Twilight Riflemen not selectable or attackable (flags as TDB plus not selectable, AI removed) |
+| `2026_11_30_37_orgrimmar_arugi_stands.sql` | Arugi (Orgrimmar Cooking Trainer) stands still at the spot Four picked |
+| `2026_11_30_38_sauranok_only_for_traitors_bait.sql` | Hostile Sauranok at the Zeppelin Tower only while on Traitor's Bait (phase 320, Orgrimmar phase 169) |
+| `2026_11_30_70_hellfire_ramparts_fixes.sql` | Hellfire Ramparts: Omor's static Fiendish Hound and six Liquid Fire traps removed, one Fel Iron Chest per difficulty, Bonechewer Beastmaster summons two Warhounds |
+| `2026_11_30_71_hellfire_ramparts_gargolmar_split.sql` | Hellfire Ramparts: Gargolmar and his two Watchers stand up the ramp (AzerothCore spots), the two Darkcasters stay at the bonfire |
+| `2026_11_30_72_hellfire_ramparts_supplies_both_factions.sql` | Hellfire Ramparts: Hellfire Supplies (Horde and Alliance boxes) open for anyone on either Hitting Them Where It Hurts; delete the client Cache |
+| `2026_11_30_73_hellfire_ramparts_chest_spawned.sql` | Hellfire Ramparts: Reinforced Fel Iron Chest spawned from the start (was a negative respawn time nothing triggered) |
+| `2026_11_30_74_blood_furnace_fixes.sql` | Blood Furnace: static Seductress and Felhound removed, Shadowmoon Summoner script copies removed (double Flamestrike and pets), Broggok and Keli'dan doors added, entrance quest givers (Gunny, Caza'rez, Thrallmar Scryer) immune to players and NPCs |
+| `2026_11_30_75_blood_furnace_broggok_cells.sql` | Blood Furnace: Broggok's prison cells hold at most four orcs (waves 4, 3, 4, 4; three parked in `zr_parked_bf_broggok_prisoners`) |
+| `2026_11_30_76_blood_furnace_entrance_bunny.sql` | Blood Furnace: the entrance Generic Bunny loses the template's fel swirl (own addon with no aura, own script) |
+| `2026_11_30_77_blood_furnace_nascent_orc_stuns.sql` | Blood Furnace: Nascent Fel Orcs lose Stomp and cast Concussion Blow on their target every 20-30 s (was a random target every 12-16 s) |
+| `2026_11_30_78_blood_furnace_broggok_lever_respawn.sql` | Blood Furnace: Broggok's Cell Door Lever respawns 10 s after use (was 600 s), so the event can be restarted after a wipe |
+| `2026_11_30_79_blood_furnace_nascent_orc_no_stuns.sql` | Blood Furnace: Nascent Fel Orcs have no stuns at all, only Pandaria's Frenzy (after `_77`) |
+| `2026_11_30_80_blood_furnace_heart_of_rage_trigger.sql` | Blood Furnace: Heart of Rage (29539 Alliance, 29536 Horde) completes at area trigger 4200; `areatrigger_involvedrelation` key becomes (id, quest) so one trigger can carry both |
+| `2026_12_01_00_slave_pens_fixes.sql` | Slave Pens: Heart of the Matter items on Rokmar and Quagmirran, mining/herb node pools, Skar'this the Summoner on Midsummer only, duplicate trash spell rows removed |
+| `2026_12_01_01_slave_pens_skarthis_cell.sql` | Slave Pens: Skar'this the Heretic back inside his cell (Pandaria's spot) |
+| `2026_12_01_02_slave_pens_naturalist_bite_boon.sql` | Slave Pens: letting Naturalist Bite out opens his cage, grants Mark of Bite and he leaves |
 | `2026_11_26_32_tower_skirmish_all_classes.sql` | Tower skirmishes: every class for `tower-skirmish-all-classes.patch` (Crusader, Confessor, Runeblade, Windwalker, Grovewarden, Felblade and an elite of every class for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100137-9100208); bigger kits for the first seven classes |
 | `2026_11_26_31_tower_skirmish_class_pool.sql` | Tower skirmishes: the class pool for `tower-skirmish-class-pool.patch` (Pyromancer, Tracker + pet, Earthcaller, Shadowcaller + imp, Cutthroat for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100113-9100136) |
 | `2026_11_26_30_terokkar_tower_skirmishers.sql` | Terokkar Spirit Towers: the six wave soldiers for `terokkar-tower-skirmish.patch` (Stonebreaker / Allerian Skirmisher, Battlemage and elite Warbringer / Vanguard, level-scaled 62-83, honor kill, no XP); removes five dead duplicate capture banners |

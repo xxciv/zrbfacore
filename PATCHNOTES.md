@@ -3,9 +3,198 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-01 (Slave Pens)
+
+### DB: Slave Pens, Naturalist Bite leaves and grants his boon
+- **Found** (Four, 2026-12-01): "On choosing the gossip option to let him out - you get credit for the quest, but he doesn't leave or grant you a boon. Just stays in the cage." BFA's script only gives Lost in Action credit when you talk to him; nothing handled the "let you out" option. Pandaria uses a C++ script HavenCore lacks.
+- **Changed** (`sql/fixes/world/2026_12_01_02_slave_pens_naturalist_bite_boon.sql`): choosing the option opens his cage, casts Mark of Bite (34906: 10% less damage taken, 5% more stats) on you, closes the menu, and Bite leaves 5 s later.
+- **Status:** confirmed in game 2026-12-01 (Four: "That was a clean run").
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
+### DB: Slave Pens, Skar'this inside his cell
+- **Found** (Four, 2026-12-01): "Sark'this is outside the holding cell" (at -301.5, -465.3, 3.0, on the cell's base). Pandaria and AzerothCore both have him inside, on the raised floor at z 6.15.
+- **Changed** (`sql/fixes/world/2026_12_01_01_slave_pens_skarthis_cell.sql`): Pandaria's spot and facing.
+- **Status:** confirmed in game 2026-12-01 (Four: "That was a clean run").
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
+### DB: Slave Pens first pass
+- **Found** (Delver, survey before Four's first run): The Heart of the Matter (29565) could never finish: Rokmar's and Quagmirran's quest items (72118, 72119) were only on unused loot tables. Three mining spots each held Adamantite, Khorium and Rich Adamantite stacked (no pools in BFA), and a Ragveil and Flame Cap shared one spot. Skar'this the Summoner, the hostile Ahune summoner by the Ice Stone, stood all year while every other Ahune piece is Midsummer only. Six trash entries had spells in twice (Slavehandler's Slap! stun, Soothsayer's Domination mind control, Enchantress's roots and heroic Lightning Cloud, Wastewalker Slave's heroic Frost Nova, Champion's Cleave, Defender's Spell Reflection).
+- **Changed** (`sql/fixes/world/2026_12_01_00_slave_pens_fixes.sql`): quest items on the bosses' loot (100%, only while on the quest); Pandaria's mining pools 2312-2314 and pool 2315 for the herb pair; Skar'this linked to Midsummer (event 1); the duplicate spell rows removed, one of each spell kept (backup `zr_backup_sp_smart_scripts`).
+- **Left as is:** the largest packs are five (Observer, Ray, Scale-Healer, Soothsayer, Tempest) on the ramps to Quagmirran, the same as Pandaria. Caged Wastewalker Captives come in pairs, as in AzerothCore.
+- **Status:** confirmed in game 2026-12-01 (Four: "That was a clean run").
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
+## 2026-11-30 (Blood Furnace)
+
+### DB: Blood Furnace, Heart of Rage completes at the trigger
+- **Found** (Four, 2026-11-30): "there's no area trigger for the quest Heart of Rage, i'm standing where the trigger should be, and i don't get credit". BFA's `areatrigger_involvedrelation` has no row for trigger 4200 (Pandaria ties it to the Alliance quest 29539 only), and the table's key let one trigger carry only one quest.
+- **Changed** (`sql/fixes/world/2026_11_30_80_blood_furnace_heart_of_rage_trigger.sql`): key becomes (`id`, `quest`); trigger 4200 now completes both 29539 (Alliance) and 29536 (Horde); both quests get the exploration flag (2) the core would set at load anyway.
+- **Status:** confirmed in game 2026-11-30 (Four: "perfect run. all open issues fixed.").
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
+### Core: Blood Furnace, killed channelers stay dead
+- **Found** (Four, 2026-11-30): "when you kill one, and go to the next, the one you killed respawns. you have to pull all of them at the same time". The channelers that are still channeling ask Keli'dan for their channel target every 5 s, and that call summoned any dead channeler back. With one-at-a-time pulls, someone was always idle to do it.
+- **Changed** (`tools/bfa/blood-furnace-channelers.patch`, same file, re-apply it): the refill only runs before the first channeler is pulled; Keli'dan's own reset (a wipe on him) still brings all five back.
+- **Status:** confirmed in game 2026-11-30 (Four: "perfect run. all open issues fixed.").
+- **Pick up:** reverse the old patch, apply the new one, rebuild, restart.
+
+### DB: Blood Furnace first pass
+- **Found** (Delver, survey before Four's first run): a static Seductress and Felhound Manastalker in two Shadowmoon Summoner packs (BFA only; Summoners summon both themselves). The Summoner script was in twice (rows 20-23 repeat 2-5), so each cast two Flamestrikes and summoned every pet twice. The Broggok door (181819) and Keli'dan's exit door (181823) were missing (Pandaria and AzerothCore have both; the instance script drives them). At the entrance, Gunny (Alliance) stood beside Caza'rez and a Thrallmar Scryer (Horde), hostile to each other and to the other side's players.
+- **Changed** (`sql/fixes/world/2026_11_30_74_blood_furnace_fixes.sql`): the two pets and the four script copies removed; both doors added at Pandaria's guids; Gunny, Caza'rez and the Scryer immune to players and NPCs (quests and gossip unchanged). Backups `zr_backup_bf_*`.
+- **Status:** confirmed in game 2026-11-30 (Four: "perfect run. all open issues fixed.").
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
+### DB: Blood Furnace, green fel swirl at the entrance
+- **Found** (Four, 2026-11-30): a green swirling mist floating between Gunny, Caza'rez and the Thrallmar Scryer. It is the invisible Generic Bunny there (54638, guid 350224); the shared Generic Bunny template carries a later expansion's fel set-up (Fel Empowerment 251467, Chain Beam, Fel Lava Pillar Cosmetic). Pandaria gives this spawn only Arcane Power State (49411).
+- **Changed** (`sql/fixes/world/2026_11_30_76_blood_furnace_entrance_bunny.sql`): this spawn gets its own addon with no aura (a first version used Pandaria's aura, an arcane ball; Four had it cleared) and its own one-line script (replacing the template script); the template is untouched.
+- **Status:** confirmed in game 2026-11-30 (Four: "perfect run. all open issues fixed.").
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
+### DB: Blood Furnace, Broggok's cells hold at most four
+- **Found** (Delver, survey): the four cells release 5, 3, 6 and 4 elite Nascent Fel Orcs at once (Pandaria and AzerothCore the same).
+- **Changed** (`sql/fixes/world/2026_11_30_75_blood_furnace_broggok_cells.sql`): three orcs parked (`zr_parked_bf_broggok_prisoners`), waves 4, 3, 4, 4.
+- **Status:** confirmed in game 2026-11-30 (Four: "way better. still challenging but not a cakewalk").
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
+### DB: Blood Furnace, Nascent Fel Orcs without stuns
+- **Found** (Four, 2026-11-30, after `2026_11_30_77`): "that did absolutely nothing for the cage orcs. they all spam stun one right after another". The orcs of a cell start their timers together when it opens, so even one Concussion Blow each on a 20-30 s timer lands back to back (no diminishing returns from NPCs).
+- **Changed** (`sql/fixes/world/2026_11_30_79_blood_furnace_nascent_orc_no_stuns.sql`): Concussion Blow removed as well; the orcs get Pandaria's Frenzy (8269) on a long timer instead. No stuns left. The original rows stay in `zr_backup_bf_nascent_smart_scripts`.
+- **Status:** confirmed in game 2026-11-30 (Four: "that was way better. still challenging but not a cakewalk").
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
+### DB: Blood Furnace, Broggok's lever back after a wipe
+- **Found** (Four, 2026-11-30): "if you die, there's no resetting the event because the lever never comes back". The lever despawns after use for its respawn time (600 s); the instance script's respawn call on a wipe only reaches the lever's first object, which is gone by then.
+- **Changed** (`sql/fixes/world/2026_11_30_78_blood_furnace_broggok_lever_respawn.sql`): respawn time 10 s. Pulling it during the event or after Broggok does nothing (the script checks the encounter state).
+- **Status:** confirmed in game 2026-11-30 (Four: "perfect run. all open issues fixed.").
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
+### Blood Furnace: fewer stuns in Broggok's waves, a breather before Broggok
+- **Found** (Four, 2026-11-30): "those stuns are brutal, especially if the fight against Broggok starts right away. i was under a quarter health per pack". Each Nascent Fel Orc cast Concussion Blow (stun, random target) every 12-16 s and Stomp (stun around it) every 13-20 s; Broggok joined the moment the last orc of the fourth cell died.
+- **Changed** (`sql/fixes/world/2026_11_30_77_blood_furnace_nascent_orc_stuns.sql`; `tools/bfa/broggok-breather.patch`, after `broggok-lever-unstealth.patch`, only `boss_broggok.cpp`): Stomp removed, Concussion Blow on the orc's target every 20-30 s; Broggok becomes attackable and joins in 15 s after the last cell. Backup `zr_backup_bf_nascent_smart_scripts`.
+- **Status:** confirmed in game 2026-11-30 (Four: "perfect run. all open issues fixed.").
+- **Pick up:** run the SQL against `bfa_world`, apply the patch, rebuild, restart.
+
+### Core: Blood Furnace, Broggok's lever from stealth
+- **Found** (Four, 2026-11-30): the lever opened no cell and Broggok stayed untargetable; it worked when pulled out of stealth. The lever puts Broggok and the orcs in combat with the players in the instance; a stealthed rogue can't be seen, so they dropped combat at once, Broggok reset and the event with him.
+- **Changed** (`tools/bfa/broggok-lever-unstealth.patch`, after `blood-furnace-channelers.patch`, only `boss_broggok.cpp`): pulling the lever removes stealth and invisibility from whoever pulls it.
+- **Status:** confirmed in game 2026-11-30 (Four: "perfect run. all open issues fixed.").
+- **Pick up:** apply the patch, rebuild, restart.
+
+### Core: Blood Furnace, Keli'dan's channelers one at a time
+- **Found** (Delver, survey): attacking one of the five elite Shadowmoon Channelers around Keli'dan pulls all five.
+- **Changed** (`tools/bfa/blood-furnace-channelers.patch`, after `ramparts-nazan-engage.patch`, only `boss_kelidan_the_breaker.cpp`): only the attacked channeler fights; Keli'dan still wakes when the last one dies.
+- **Status:** confirmed in game 2026-11-30 (Four: "perfect run. all open issues fixed.").
+- **Pick up:** apply the patch, rebuild, restart.
+
+## 2026-11-30 (Hellfire Ramparts)
+
+### DB: Hellfire Ramparts first pass
+- **Found** (Delver, survey before Four's first run): a static Fiendish Hound 2 yards from Omor the Unscarred (BFA only; Omor summons his own hound in the fight). The normal and heroic Reinforced Fel Iron Chests both spawned on both difficulties, stacked; the instance script unlocks only one of them, so normal could unlock the heroic chest or leave a chest that never opens. Six Liquid Fire traps sat around Vazruden's landing spot all the time (sniffed left-overs of Nazan's bombs; Pandaria and AzerothCore have none). Bonechewer Beastmaster yells that he releases the warhounds, but his summon rows used SAI action 32 (reset gameobject here), so none came.
+- **Changed** (`sql/fixes/world/2026_11_30_70_hellfire_ramparts_fixes.sql`): hound 352078 and the six traps removed; chest 40114 normal only, 26314 heroic only; the Beastmaster summons two Shattered Hand Warhounds from AzerothCore's kennel spots that attack his target (Pandaria four, AzerothCore three), gone a minute after the fight. Backups `zr_backup_hr_*`.
+- **Status:** confirmed in game (Four, 2026-11-30: "successful complete run. great work.").
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
+### DB: Hellfire Ramparts, the Fel Iron Chest never appeared
+- **Found** (Four, 2026-11-30): Vazruden and Nazan dead, no chest. Both chests had a negative respawn time (-43200, "spawned despawned"), and the instance script never respawns them; it only makes the chest selectable once both are dead.
+- **Changed** (`sql/fixes/world/2026_11_30_73_hellfire_ramparts_chest_spawned.sql`): respawn time 86400 as AzerothCore, so the chest stands there from the start, unselectable until the fight is won.
+- **Status:** confirmed in game (Four, 2026-11-30: "successful complete run. great work.").
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
+### Core: Hellfire Ramparts, Nazan never joins the Vazruden fight
+- **Found** (Four, 2026-11-30): when Vazruden died, Nazan flew off and Vazruden the Herald was back in the air where the fight starts; no loot, no chest, `.debug scenario` with Vazruden the Herald (Nazan, 17536) at 0. The Herald's script engages itself, not Nazan, when it summons the pair. Nazan flies out of reach and only acts (fireballs, landing once Vazruden is under 20%) while it has a victim, so it did nothing; once Vazruden died, the Herald saw a living Nazan without a target, took it for a wipe, removed Nazan and Vazruden's corpse and reset.
+- **Found** (Four, 2026-11-30, after the first version): both killed, but the player stayed in combat with the hidden Herald (48057) for good; its script had nothing for both dead.
+- **Changed** (`tools/bfa/ramparts-nazan-engage.patch`, after `air-force-bots-hostile-only.patch`, only `boss_vazruden_the_herald.cpp`): Nazan is engaged with the Herald's target when it appears; once Vazruden and Nazan are both dead the Herald leaves combat and despawns for the rest of the instance (it has Vazruden's loot table, so it doesn't die). Their corpses stay to be looted.
+- **Status:** confirmed in game (Four, 2026-11-30: "successful complete run. great work.").
+- **Pick up:** apply the patch, rebuild, restart. A run already stuck needs a fresh instance (`.instance unbind all`, re-queue).
+
+### DB: Hellfire Ramparts, Hellfire Supplies open for either faction
+- **Found** (Four, 2026-11-30): after looting Hellfire Supplies from a stack, the box left there stays highlighted but can't be used. The 18 Horde boxes (209347, quest 29593) and 3 Alliance boxes (209348, quest 29594, each stacked on a Horde one) drop the same quest item; the server highlights any box whose loot you need, but the client only opens a box whose quest field is one you have.
+- **Changed** (`sql/fixes/world/2026_11_30_72_hellfire_ramparts_supplies_both_factions.sql`): both templates lose the quest field (Data8 0); the loot stays quest-only.
+- **Status:** confirmed in game (Four, 2026-11-30: "successful complete run. great work.").
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver, delete the client's Cache folder.
+
+### DB: Hellfire Ramparts, Watchkeeper Gargolmar's pack split
+- **Found** (Delver, survey): Gargolmar stood at the bonfire with two Hellfire Watchers (healers) and two Bleeding Hollow Darkcasters, five elites in one pull (Pandaria the same). AzerothCore keeps Gargolmar and the Watchers up the ramp and one Darkcaster at the fire.
+- **Changed** (`sql/fixes/world/2026_11_30_71_hellfire_ramparts_gargolmar_split.sql`): Gargolmar and the Watchers stand on AzerothCore's spots at (-1187, 1530); the two Darkcasters stay at the fire as their own pull. Nothing removed. Backup `zr_backup_hr_gargolmar_creature`.
+- **Status:** confirmed in game (Four, 2026-11-30: "successful complete run. great work."); Four chose the split.
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
+## 2026-11-30 (World fixes: weekend reports)
+
+### World: the Wandering Isle, endless Shus and frogs on the balance poles
+- **Found** (Four, 2026-11-29): Shus spawning by the dozens after touching the Singing Pools, hurting client performance (.unaura all didn't stop them); a frog could still jump between the balance poles and fight the Tushui Monks. Old Man Liang (55020) had a dump script that every second, for every nearby player, summoned a new Shu (103538) and added and removed Blessing of the Water Strider. Its rows were written for conditions that don't exist. TDB 8.3.7 and 12.1 give Liang no script. Two copies of it were keyed on guids from another database (one of them is a creature in Kalimdor here). The poles had two click spells and the core casts both on one click: Ride Vehicle (refused to frogs) and Stand On Balance Pole (130074, not refused), so frogs could board, and the second ride spell replacing the first threw you off when clicking from an Exit Pole to a pole. Four (2026-11-29, retail screenshots): retail has no visible Exit Poles and you board from the water's edge. TDB gives the poles unit_flags2 0x4000800 (selection disabled) and the Exit Poles also a hidden model (0x2); ours had none.
+- **Changed** (`sql/fixes/world/2026_11_30_30_wandering_isle_shu_and_poles.sql`): Liang's script and the two guid copies removed; the poles click only Ride Vehicle (130074 rows removed); pole unit_flags2 as TDB, so the Exit Poles are invisible again; the Singing Pools and Pool of Reflection spell_area rows get TDB's auto-remove flag. Shus already following you go when you log out or the server restarts.
+- **Not changed:** the pole and curse C++, the Shu quests.
+
+### World: the Wandering Isle, stepping off a balance pole onto the shore
+- **Found** (Four, 2026-11-30, after the pole fix above): Leave Vehicle on a pole only drops you into the water, so the only way off the poles is through the frog pool. Each shore-side group of poles has invisible Exit Poles (57626, vehicle 1945) a few yards away, on the bank. Nothing used them: their template had SmartAI with no script. Four, after the first version (any pole within 18 yards of an Exit Pole caught you): Leave Vehicle should only work on a pole next to an Exit Pole, not out by the training bell.
+- **Changed** (`tools/bfa/wandering-isle-exit-poles.patch`, after `pilgrims-bounty-turkey-tracker.patch`, `scripts/Pandaria/zone_the_wandering_isle.cpp` and `Handlers/VehicleHandler.cpp`; `sql/fixes/world/2026_11_30_35_wandering_isle_exit_poles.sql`): a pole counts as next to an Exit Pole when it is the Exit Pole's nearest pole (or within 2 yards of the nearest), within 18 yards: 18 of the 215 poles. Leave Vehicle does nothing on any other pole (the button stays; it comes from the client's seat data). Leaving one of those 18 puts you on the Exit Pole, which sets you down on the bank 1.5 s later (script `npc_singing_pools_exit_pole`), and the frog curse is skipped. Jumping pole to pole is unchanged.
+- **Not changed:** pole boarding, the monks, the curse in the water.
+
+### World: Cenarion Refuge storm crows only for hostile players
+- **Found** (Four, 2026-11-30, after the Zangarmarsh fix below): the crows no longer follow you, but 7 or 8 sit on the mushrooms around the refuge. TDB places only 2 Cenarion Storm Crows; the rest are summons. The refuge's 16 Air Force Alarm Bots (22124, Cenarion Expedition) each summon a crow, which stays 5 minutes, at any player `IsValidAttackTarget` accepts, and that includes Neutral reputation, so every player new to the refuge set them off.
+- **Changed** (`tools/bfa/air-force-bots-hostile-only.patch`, after `wandering-isle-exit-poles.patch`, only `scripts/World/npcs_special.cpp`): `npc_air_force_bots` also needs the post to be hostile to the player (enemy faction, or Hostile/Hated reputation). Covers every Air Force post: enemy-faction players in faction towns and Aldor/Scryer rivals are still marked.
+- **Not changed:** the 2 placed crows, the bots' spawns and factions (as TDB).
+
+### World: the dead Dun Modr riflemen can't be selected or attacked
+- **Found** (Four, 2026-11-30, after the 2026-11-27 Dun Modr fix): the bodies lie dead but can still be selected and attacked. Permanent Feign Death only changes the look; the template kept its SmartAI (Shoot, flee) and no flags against targeting.
+- **Changed** (`sql/fixes/world/2026_11_30_36_dun_modr_riflemen_unselectable.sql`): Twilight Rifleman (42155) gets unit_flags 33555200 (immune to players and NPCs, not selectable), TDB's feign-death unit_flags2 (2049), and no AI. All 15 spawns are the camp bodies; nothing else uses the entry.
+
+### World: Sauranok the Mystic stops fighting the Orgrimmar guards
+- **Found** (Four, 2026-11-29): Sauranok fighting the guards by the Zeppelin Tower. A dump spawn script (Npc_AI_BFA, action list 4412000) killed the Suspicious Peon beside him and turned him to faction 14, hostile to everything. TDB keeps him in faction 2147 and immune to NPCs.
+- **Changed** (`sql/fixes/world/2026_11_30_31_sauranok_stops_fighting_guards.sql`): the spawn script removed, unit_flags 33280 as TDB. His combat rows stay; Traitor's Bait unchanged.
+- **Found** (Four, 2026-11-30, after that fix): he now stands by the second Zeppelin Tower and attacks players on sight. This Sauranok (44120) is the unmasked traitor, the kill target of Traitor's Bait (26830), and a hostile mob; TDB 8.3.7 spawns him there for everyone. The friendly Sauranok in Grommash Hold (42637) is a separate creature.
+- **Changed** (`sql/fixes/world/2026_11_30_38_sauranok_only_for_traitors_bait.sql`): he is in a new phase 320 that Orgrimmar gives while Traitor's Bait is taken or completed (not after it is turned in), with phase 169 next to it.
+
+### World: Arugi stands still in the Orgrimmar cooking corner
+- **Found** (Four, 2026-11-30): Arugi (Cooking Trainer) patrols across Borstan the Meat Vendor. Her path is TDB's too; Four asked for her to stand at a given spot.
+- **Changed** (`sql/fixes/world/2026_11_30_37_orgrimmar_arugi_stands.sql`): she stands at Four's spot (1771.94, -4485.28), no path.
+
+### World: the Exodar Worker running into the Portal to Darnassus
+- **Found** (Four, 2026-11-29): a Worker running in place against the portal by Edirah. It was ours: 2026_11_14_32 added it from an older TDB, and its path starts 3 yards from the portal, which came later. TDB 8.3.7 has no Worker there.
+- **Changed** (`sql/fixes/world/2026_11_30_32_exodar_worker_at_portal.sql`): that Worker (735400154) and its path removed.
+
+### World: French and Spanish names back to English
+- **Found** (Four, 2026-11-29): Ragefire Chasm's prisoner cages named "Cage de l". TDB 8.3.7 calls them Scout Cage. Matched by entry against TDB: 640 gameobject names, 39 cast-bar captions and 6 creature names were French, Spanish or garbled where TDB has English (Feu de joie = Bonfire, Eclat de glace = Ice Shard, ...).
+- **Changed** (`sql/fixes/world/2026_11_30_33_french_names_to_english.sql`): set to TDB's names. Critters and battle pets left alone. **Delete the client's Cache folder** afterwards, or the old names stay.
+
+### World: Zangarmarsh zone review, and the Cenarion Refuge storm crows
+- **Found** (Four, 2026-11-29): "Cenarion Refuge has a bunch of owls, which are friendly that chase you if you get near them. Overspawns and strange behavior." The "owls" are Cenarion Storm Crows (22122), which the refuge's Air Force alarm bots summon at anyone they may attack; ours were faction 35 (friendly to everyone), so they followed their target around without fighting. TDB: Cenarion Expedition faction, civilian. Against TDB 8.3.7 the zone also had 348 extra creatures (Sporeggar Spawn 66, Marshlight Bleeder 24, Withered Giant 20, Young Sporebat 18, Bog Lord 17, Bloodscale Enchantress 15, town guards and more), 392 TDB spawns missing (Mudfin Frenzy 154 and eels in the lakes, Dreghood Drudges, hydras, threshalisks, Darkcrest naga), two rares with all spawn points up at once (Marticar 6, Coilfang Emissary 3), and 196 mobs wandering where TDB has them still.
+- **Changed** (`sql/fixes/world/2026_11_30_34_zangarmarsh_review.sql`): extras removed, missing spawns added (guids 735401776-735402167), the rares pooled (5100654-5100655), wander as TDB; the storm crows and alarm bots get TDB's faction and flags. Zone total 3047 to 3091. Herald's Zangarmarsh quest pass (PR #126) is separate; no quest giver removed and quest mobs stay at or above TDB's count.
+
+- **Status:** all confirmed in game by Four (2026-11-30).
+- **Pick up:** apply `wandering-isle-exit-poles.patch` and `air-force-bots-hostile-only.patch` and rebuild, run the nine SQL files, delete the client Cache folder, restart `worldserver`.
+
+## 2026-11-29 (Professions: old ranks)
+
+### World: trainers no longer offer the old profession ranks
+
+- **Found** (Four, 2026-11-29): Roberta Carter (cooking trainer, 34712) offered "Journeyman Cook, Requires
+  Cooking (50)" at Cooking 80/300. Battle for Azeroth removed the Apprentice to Zen Master ranks: learning
+  an expansion's skill gives its whole range at once (Classic 1-300, each later expansion its own range).
+  The cap is already right (80/300), and you never have to buy a rank. The 8.3.7 client has none of the
+  80 rank spells as a profession ability. Blizzard's early 8.0 trainer lists in the dump (VerifiedBuild
+  26124/26365) still listed them.
+- **Changed:** `sql/fixes/world/2026_11_29_80_remove_old_profession_ranks.sql` (`bfa_world`): deletes 137
+  `trainer_spell` rows of the Apprentice, Journeyman, Expert, Artisan, Master, Grand Master, Illustrious
+  Grand Master and Zen Master spells for Alchemy, Blacksmithing, Cooking, Enchanting, Engineering,
+  Herbalism, Inscription, Jewelcrafting, Leatherworking, Mining, Skinning, Tailoring and Fishing, from
+  lists 10, 27, 29, 37, 56, 59, 62, 63, 91, 102, 105, 125, 136, 157, 163, 196, 387, 388, 390, 407, 424,
+  426, 582, 608, 695, 774, 786, 789, 790 and 791. Each list and spell is named in the file. Archaeology
+  and First Aid ranks are left alone. Safe to run more than once.
+- **Status:** confirmed in game 2026-11-29 (Four).
+
+#### To pick up the rank removal
+```
+cd ~/bfa/source
+git -C ../tools-repo fetch origin claude/project-thread-2e6el5
+git -C ../tools-repo show FETCH_HEAD:sql/fixes/world/2026_11_29_80_remove_old_profession_ranks.sql | mysql -u root -p bfa_world
+```
+Then restart `worldserver`.
+
 ## 2026-11-30 (Quest fixes: Zangarmarsh quest pass)
 
-Draft PR, not merged yet. World spawns in Zangarmarsh (Cenarion Refuge owls, overspawns) are Wayfarer's.
+PR #126, merged 2026-12-01. World spawns in Zangarmarsh (Cenarion Refuge owls, overspawns) are Wayfarer's.
 
 ### DB: Zangarmarsh quests checked end to end
 - **Found** (Four, 2026-11-30): asked for a full Zangarmarsh quest pass.
@@ -27,6 +216,7 @@ Draft PR, not merged yet. World spawns in Zangarmarsh (Cenarion Refuge owls, ove
     Ashyen and Keleth cast the marks from the C++ gossip script, which then only credits "talk to" objectives;
     9785's objectives are kill-credit type, and the SmartAI gossip credit rows never ran because the C++ script
     answers first. New SAI: credit the player when the Mark of Lore / Mark of War spell (any rank) lands.
+    Confirmed in game by Four (2026-12-01).
   - The Ward of Wakening (10961) turn-in at Morthis Whisperwing: his script only had its linked half, so it never
     ran. TDB rows + action list 2283200 (kneel/stand pointed at himself).
 - **Status:** untested.
@@ -34,7 +224,7 @@ Draft PR, not merged yet. World spawns in Zangarmarsh (Cenarion Refuge owls, ove
 
 ## 2026-11-28 (Quest fixes: The Finest Down, Avruu's Orb, Burning Legion Missive, quest-starting drops)
 
-Draft PR, not merged yet.
+PR #126, merged 2026-12-01.
 
 ### DB: quest-starting drops that could never drop (game-wide)
 - **Found** (Four, 2026-11-28): after Avruu's Orb and the Burning Legion Missive, the Crimson Crystal Shard from the
@@ -291,6 +481,29 @@ Draft PR, not merged yet.
 - **Changed** (`tools/bfa/lfg-outleveled-dungeons.patch`, after `tower-skirmish-all-classes.patch`; only `LFGMgr.cpp` and `worldserver.conf.dist`): normal dungeons (type dungeon, normal difficulty, any expansion) no longer get the too-high-level lock. They are listed and joinable at any level above their minimum. Creature levels still come from the dungeon's own content tuning, so Classic dungeons stay at 60. Random dungeons, heroics and raids are unchanged. New option `DungeonFinder.OutleveledNormalDungeons` (default 1; 0 = blizzlike). It doesn't need to be in `worldserver.conf` to be on.
 - **Status:** confirmed in game by Four (2026-11-27): Classic dungeons are listed and joinable past 60.
 - **Pick up:** apply the patch, build (`LFGMgr.cpp` rebuilds), restart `worldserver`.
+
+## 2026-11-27 (World fixes: Dun Modr)
+
+### World: the Twilight Riflemen at the Dun Modr camp lie dead
+- **Found** (Four, 2026-11-27): "Dun Modr has a fair bit of enemy mobs near the camp. Looks like it may be wrong." Our 15 Twilight Riflemen (42155) stand on exactly TDB 8.3.7's spots, some among the camp NPCs, but alive, hostile and wandering. In TDB they carry the feign-death flag and stand still: bodies left from the fight for the camp. No quest needs them (the Twilight Converts are the kill target and stay alive).
+- **Changed** (`sql/fixes/world/2026_11_27_32_dun_modr_dead_riflemen.sql`): the riflemen lie dead (Permanent Feign Death 29266, like our other corpses) and stand still.
+- **Not changed:** the Twilight Converts in and around Dun Modr.
+- **Status:** confirmed in game by Four (2026-11-30).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-11-27 (World fixes: Burning Steppes)
+
+### World: Burning Steppes zone review, and the Blackrock army only for its quest
+- **Found** (Four, 2026-11-27, flying from the Explorers' League Digsite to Flamestar Post): "CRAZY amounts of overspawns", a lot of spawns with 2 or 3 extra copies. Against TDB 8.3.7:
+  - 271 extra mobs: sniffed spots spawned two or three times (Greater Obsidian Elemental 41, Black Wyrmkin 37, Venomtip Scorpid 24, Black Dragonspawn 22, Giant Ember Worg 21, Ember Worg 14, the Flamekin 39, Blackrock Warlocks, Sorcerers and Slayers, Firegut ogres, War Reavers and more), plus a second Ner'gosh the Shadow 3.6 yards from the first.
+  - 14 Firegut Ogres (7033): TDB has none anywhere; its Dreadmaul ogres are Firegut Brutes, Ogre Mages and Reavers, and most of ours stood 0-3 yards from one of those.
+  - The army under the flight path: about 680 Blackrock Invaders (48432, 48414) around Dreadmaul Rock, the targets of Assault on Dreadmaul Rock (28320 Alliance, 28454 Horde: slay 200 Blackrock Invaders from the vehicle). TDB has none of them while it has the Necromancers, dragonspawn and ogres standing in the same place, so retail shows them only to players on that quest.
+  - Nine rares with 2-5 unpooled spawn points each, all up at once (Terrorspark, Thauris Balgarr, Deathmaw, Gruklash, Malfunctioning Reaver, Gorgon'och, Hahk'Zor, Hematos, Volchan).
+  - 15 TDB spawns missing (Smolderthorn Assassin 12, Thaurissan Spy 3), and 644 mobs shuffling 3 yards where TDB has them standing still.
+- **Changed** (`sql/fixes/world/2026_11_27_31_burning_steppes_review.sql`): the 271 extras and the 14 Firegut Ogres removed; the army in a new phase 319 that Burning Steppes gives while either Assault on Dreadmaul Rock is taken or completed (not after it is turned in), with phase 169 next to it so every other spawn stays visible; 3 stacked invader copies (under half a yard apart) removed; each rare in its own pool (5100645-5100653), one spawn point up at a time; the 15 missing TDB spawns added (guids 735401761-735401775); wander as TDB on 644 spawns. Zone total 2231 to 1958.
+- **Not changed:** critters and battle pets, the Midsummer bonfires (event spawns), quest givers (Keeshan, Troteman, Ariok, Eitrigg), the invaders outside Burning Steppes (Redridge and others: one zone at a time), and spawns tied to pools, formations, scripts or a fight.
+- **Status:** confirmed in game by Four (2026-11-30).
+- **Pick up:** run the SQL, restart `worldserver`.
 
 ## 2026-11-27 (World fixes: Hellfire Peninsula leftovers)
 

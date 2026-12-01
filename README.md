@@ -102,6 +102,19 @@ Warcraft: Battle for Azeroth 8.3.7 (build 35662) server emulator, on Debian 13.
   (`DungeonFinder.OutleveledNormalDungeons`, default on).
 - [`tools/bfa/personal-xp-rate.patch`](tools/bfa/personal-xp-rate.patch): `.zrxp rate 0-1` sets a
   character's own XP rate (0 = no XP). Needs `sql/fixes/characters/2026_11_27_90_character_xp_rate.sql`.
+- [`tools/bfa/wandering-isle-exit-poles.patch`](tools/bfa/wandering-isle-exit-poles.patch): leaving a
+  Singing Pools balance pole by the shore sets you on the bank instead of in the frog pool. Needs
+  `sql/fixes/world/2026_11_30_35_wandering_isle_exit_poles.sql`.
+- [`tools/bfa/air-force-bots-hostile-only.patch`](tools/bfa/air-force-bots-hostile-only.patch): town
+  alarm bots (Cenarion Refuge storm crows and the like) only call guards on hostile players, not neutral ones.
+- [`tools/bfa/ramparts-nazan-engage.patch`](tools/bfa/ramparts-nazan-engage.patch): Hellfire Ramparts,
+  Nazan joins the Vazruden fight (before, killing Vazruden reset the encounter: no loot, no chest).
+- [`tools/bfa/blood-furnace-channelers.patch`](tools/bfa/blood-furnace-channelers.patch): Blood Furnace,
+  Keli'dan's five channelers fight one at a time and killed ones stay dead (solo-friendly).
+- [`tools/bfa/broggok-lever-unstealth.patch`](tools/bfa/broggok-lever-unstealth.patch): Blood Furnace,
+  pulling Broggok's lever while stealthed no longer resets the event.
+- [`tools/bfa/broggok-breather.patch`](tools/bfa/broggok-breather.patch): Blood Furnace, 15 seconds after the
+  last prison cell before Broggok joins in (solo-friendly).
 - [`tools/bfa/loot-conditions.patch`](tools/bfa/loot-conditions.patch): loot with loot conditions
   (quest, skill, faction...) is shown to players who meet them (it was never shown).
 - [`tools/bfa/taxi-nearest-node.patch`](tools/bfa/taxi-nearest-node.patch): flight masters use their

@@ -1,0 +1,39 @@
+diff --git a/src/server/scripts/Outland/HellfireCitadel/BloodFurnace/boss_broggok.cpp b/src/server/scripts/Outland/HellfireCitadel/BloodFurnace/boss_broggok.cpp
+--- a/src/server/scripts/Outland/HellfireCitadel/BloodFurnace/boss_broggok.cpp
++++ b/src/server/scripts/Outland/HellfireCitadel/BloodFurnace/boss_broggok.cpp
+@@ -44,6 +44,7 @@
+     EVENT_SLIME_SPRAY = 1,
+     EVENT_POISON_BOLT,
+     EVENT_POISON_CLOUD,
++    EVENT_WAKE // zrbfacore
+ };
+ 
+ class boss_broggok : public CreatureScript
+@@ -93,6 +94,13 @@
+                         DoCast(me, SPELL_POISON_CLOUD);
+                         events.ScheduleEvent(EVENT_POISON_CLOUD, 20000);
+                         break;
++                    case EVENT_WAKE:
++                        me->SetReactState(REACT_AGGRESSIVE);
++                        me->RemoveUnitFlag(UnitFlags(UNIT_FLAG_IMMUNE_TO_PC | UNIT_FLAG_IMMUNE_TO_NPC | UNIT_FLAG_NON_ATTACKABLE));
++                        events.ScheduleEvent(EVENT_SLIME_SPRAY, 10000);
++                        events.ScheduleEvent(EVENT_POISON_BOLT, 7000);
++                        events.ScheduleEvent(EVENT_POISON_CLOUD, 5000);
++                        break;
+                     default:
+                         break;
+                 }
+@@ -106,11 +114,8 @@
+                         me->SetInCombatWithZone();
+                         break;
+                     case ACTION_ACTIVATE_BROGGOK:
+-                        me->SetReactState(REACT_AGGRESSIVE);
+-                        me->RemoveUnitFlag(UnitFlags(UNIT_FLAG_IMMUNE_TO_PC | UNIT_FLAG_IMMUNE_TO_NPC | UNIT_FLAG_NON_ATTACKABLE));
+-                        events.ScheduleEvent(EVENT_SLIME_SPRAY, 10000);
+-                        events.ScheduleEvent(EVENT_POISON_BOLT, 7000);
+-                        events.ScheduleEvent(EVENT_POISON_CLOUD, 5000);
++                        // zrbfacore: a 15 second breather after the last cell before Broggok joins in.
++                        events.ScheduleEvent(EVENT_WAKE, 15000);
+                         break;
+                     case ACTION_RESET_BROGGOK:
+                         me->SetReactState(REACT_PASSIVE);
