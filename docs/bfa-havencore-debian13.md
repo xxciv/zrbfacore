@@ -749,13 +749,15 @@ change, not retail. No SQL. Only `scripts/Outland/HellfireCitadel/BloodFurnace/b
 
 `zangarmarsh-beacon-skirmish.patch` (after `broggok-breather.patch`) gives Zangarmarsh's East and West Beacons the
 Hellfire and Terokkar tower skirmishes (`OutdoorPvPSkirmish.h`): while players of one faction capture a beacon with
-no enemy players there, Zabra'jin (Horde) or Telredor (Alliance) soldiers attack them in four waves, one soldier of a
-random class each, and the beacon holds just short of capture until the wave 4 elite is dead. A lone faction captures
+no enemy players there, Zabra'jin (Horde) or Telredor (Alliance) soldiers attack them in eight waves (waves 1-4 one soldier,
+5-7 one or two, every soldier a different random class), and the beacon holds just short of capture until the wave 8
+elite is dead. A lone faction captures
 twice as fast as stock (a beacon needs 480 points from neutral; a Hellfire tower needs 120). With both beacons, the
 Field Scout's battle standard takes Twin Spire Ruins as before. Ten minutes after one faction holds both beacons
 (counted again from planting the standard), both beacons and the ruins go back to neutral and the Twin Spire
 Blessing ends. Needs `sql/fixes/world/2026_12_04_30_zangarmarsh_beacon_skirmishers.sql`. Only
-`scripts/OutdoorPvP/OutdoorPvPZM.cpp/.h`.
+`scripts/OutdoorPvP/OutdoorPvPZM.cpp/.h` and `OutdoorPvPSkirmish.h` (wave count and size become options; Hellfire and
+Terokkar keep four waves of one).
 
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
