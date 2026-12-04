@@ -8,13 +8,13 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Caverns of Time, Time Watchers fly and named NPCs stand still
 - **Found** (Four, 2026-12-04): "The Time Watcher dragons are also standing in the air" and "Zaladormu wanders". No animation tier was set for the Time Watchers (19918), so the airborne dragons played their standing pose. Zaladormu, both Nozari, the Custodian of Time, seven Wardens of Time and the Children's Week trigger had random movement; AzerothCore has them standing still.
 - **Changed** (`sql/fixes/world/2026_12_04_01_cot_time_watchers_fly.sql`, `sql/fixes/world/2026_12_04_02_cot_npcs_stand_still.sql`): Time Watchers get the fly animation tier (bytes1 50331648), the 12 named spawns stand still.
-- **Status:** untested.
+- **Status:** confirmed in game 2026-12-04 (Four: "all confirmed fixed").
 - **Pick up:** run both SQL files against `bfa_world`, restart the worldserver.
 
 ### DB: Caverns of Time specimens stand still
 - **Found** (Four, 2026-12-04): outside the Black Morass, "crocolisk looking NPC that have zero animations - they just slide around", then "the same for all the NPCs around here. Same near The Culling of Stratholme". Every captured Specimen (jaguars, crocolisks, tarantulas, wisps, Tarren Mill peasants, Lordaeron watchmen, sentries and footmen, Stratholme citizens, residents and children, a cat, the Imprisoned Infinite Dragonspawn) is frozen by Time Stop (34712), but BFA gave them random movement, so the frozen models drifted.
 - **Changed** (`sql/fixes/world/2026_12_04_00_cot_specimens_stand_still.sql`): every creature carrying Time Stop stands still (71 spawns, as in AzerothCore); the aura stays.
-- **Status:** untested.
+- **Status:** confirmed in game 2026-12-04 (Four: "all confirmed fixed").
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
 ### DB: Black Morass no longer needs a quest that does not exist
