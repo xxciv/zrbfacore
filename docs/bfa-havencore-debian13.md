@@ -1603,6 +1603,10 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_01_00_slave_pens_fixes.sql` | Slave Pens: Heart of the Matter items on Rokmar and Quagmirran, mining/herb node pools, Skar'this the Summoner on Midsummer only, duplicate trash spell rows removed |
 | `2026_12_01_01_slave_pens_skarthis_cell.sql` | Slave Pens: Skar'this the Heretic back inside his cell (Pandaria's spot) |
 | `2026_12_01_02_slave_pens_naturalist_bite_boon.sql` | Slave Pens: letting Naturalist Bite out opens his cage, grants Mark of Bite and he leaves |
+| `2026_12_01_03_black_morass_access.sql` | Caverns of Time: Black Morass entry no longer requires quest 10285, which is not in the 8.3.7 data |
+| `2026_12_04_00_cot_specimens_stand_still.sql` | Caverns of Time: all 71 time-stopped Specimens (Black Morass, Old Hillsbrad and Culling of Stratholme entrances) stand still instead of sliding |
+| `2026_12_04_01_cot_time_watchers_fly.sql` | Caverns of Time: Time Watcher dragons use the fly animation instead of standing in mid-air |
+| `2026_12_04_02_cot_npcs_stand_still.sql` | Caverns of Time: Zaladormu, Nozari, Custodian and Wardens of Time stand still instead of wandering |
 | `2026_12_04_30_zangarmarsh_beacon_skirmishers.sql` | Zangarmarsh beacons: the wave soldiers for `zangarmarsh-beacon-skirmish.patch` (Zabra'jin / Telredor copies of the Terokkar pool, 9100209-9100260, level-scaled 60-83); removes static duplicate capture banners and Field Scouts; the battle standard option works for both factions |
 | `2026_12_04_31_spawning_glen_stalemate.sql` | Spawning Glen: sporelings vs starving giants and bog lords made a stalemate (flags_extra 0x400) so the Natural Enemies mobs live; dump-only aura 35360 removed; respawn times as TDB |
 | `2026_11_26_32_tower_skirmish_all_classes.sql` | Tower skirmishes: every class for `tower-skirmish-all-classes.patch` (Crusader, Confessor, Runeblade, Windwalker, Grovewarden, Felblade and an elite of every class for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100137-9100208); bigger kits for the first seven classes |
