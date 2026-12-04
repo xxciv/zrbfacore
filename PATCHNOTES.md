@@ -3,12 +3,18 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
-## 2026-12-01 (Dungeon Finder check)
+## 2026-12-01 (Dungeon Finder check, Caverns of Time)
+
+### DB: Caverns of Time specimens stand still
+- **Found** (Four, 2026-12-04): outside the Black Morass, "crocolisk looking NPC that have zero animations - they just slide around". The Sable Jaguar, Darkwater Crocolisk and Blackfang Tarantula Specimens (20025-20027) are frozen by Time Stop (34712), but BFA gave all eight spawns random movement, so the frozen models drifted.
+- **Changed** (`sql/fixes/world/2026_12_04_00_cot_specimens_stand_still.sql`): the specimens stand still (as in AzerothCore); Time Stop stays.
+- **Status:** untested.
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
 ### DB: Black Morass no longer needs a quest that does not exist
 - **Found** (Delver, checking Four's Dungeon Finder list at level 64): the list is complete for 64 (Old Hillsbrad is there as "The Escape from Durnholde"; Sethekk Halls, Opening of the Dark Portal and the rest come at higher levels). But the Black Morass entrance requires quest 10285 "Return to Andormu", the old attunement, which is not in the 8.3.7 data, so the dungeon would stay locked forever.
 - **Changed** (`sql/fixes/world/2026_12_01_03_black_morass_access.sql`): the quest requirement is cleared on both difficulties; level 65 still applies.
-- **Status:** untested (Four is below 65).
+- **Status:** confirmed in game 2026-12-04 (Four: "I was able to enter The Black Morass. So, fixed.").
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
 ## 2026-12-01 (Slave Pens)
