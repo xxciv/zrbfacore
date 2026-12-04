@@ -115,6 +115,9 @@ Warcraft: Battle for Azeroth 8.3.7 (build 35662) server emulator, on Debian 13.
   pulling Broggok's lever while stealthed no longer resets the event.
 - [`tools/bfa/broggok-breather.patch`](tools/bfa/broggok-breather.patch): Blood Furnace, 15 seconds after the
   last prison cell before Broggok joins in (solo-friendly).
+- [`tools/bfa/zangarmarsh-beacon-skirmish.patch`](tools/bfa/zangarmarsh-beacon-skirmish.patch): Zangarmarsh's
+  beacons get the tower skirmish waves, capture twice as fast solo, and reset to neutral 10 minutes after one side
+  holds both. Needs `sql/fixes/world/2026_12_04_30_zangarmarsh_beacon_skirmishers.sql`.
 - [`tools/bfa/loot-conditions.patch`](tools/bfa/loot-conditions.patch): loot with loot conditions
   (quest, skill, faction...) is shown to players who meet them (it was never shown).
 - [`tools/bfa/taxi-nearest-node.patch`](tools/bfa/taxi-nearest-node.patch): flight masters use their

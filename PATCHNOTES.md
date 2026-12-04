@@ -3,6 +3,20 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-04 (World fixes: Zangarmarsh beacon skirmishes)
+
+### World: soldier waves at the Zangarmarsh beacons
+- **Asked** (Four, 2026-12-04): the Hellfire and Terokkar tower skirmishes for Zangarmarsh.
+- **Found:** Zangarmarsh's script (`OutdoorPvPZM.cpp`) has the East and West Beacons; with both, your faction's Field Scout hands out a battle standard to plant at Twin Spire Ruins (graveyard and Twin Spire Blessing). A beacon needs 480 of 600 points from neutral (a Hellfire tower 120), about 8 minutes alone. Nothing ever resets. Our world DB also had static copies of everything the script spawns itself: both beacon banners, three Twin Spire Ruins banners stacked on one spot (TDB 8.3.7 has one) and both Field Scouts (TDB has none). The scouts' battle standard option was a plain gossip option for the Alliance (shown always, did nothing) and missing for the Horde.
+- **Changed** (`tools/bfa/zangarmarsh-beacon-skirmish.patch`, after `broggok-breather.patch`, only `OutdoorPvPZM.cpp/.h`):
+  - the beacons use the skirmish capture point from `OutdoorPvPSkirmish.h`, unchanged: waves first 10 seconds after capturing starts, then 20 seconds after each wave dies; one soldier of a random class per wave (no class twice), wave 4 the elite; the beacon holds just short of capture until it is dead; soldiers on the beacon halve the capture speed; nobody capturing for 60 seconds resets the waves. Telredor soldiers attack Horde players, Zabra'jin soldiers attack Alliance players.
+  - a lone faction captures a beacon twice as fast (about 4 minutes from neutral, plus the waves).
+  - one faction holding both beacons for 10 minutes (counted again from planting the battle standard): both beacons and Twin Spire Ruins back to neutral, the graveyard unlinked and the Twin Spire Blessing removed, so you can take them again.
+- **Changed** (`sql/fixes/world/2026_12_04_30_zangarmarsh_beacon_skirmishers.sql`, needs `2026_11_26_30..32`): 52 soldiers 9100209-9100260, copies of the Terokkar pool (same classes, stats, spells, pets), named Zabra'jin (Horde) and Telredor (Alliance); the warriors wear the Zabra'jin Guard's and Telredor Guard's looks and weapons; levels scale 60-83 like Zangarmarsh's mobs. The static banners (67060, 67061, 67063, 49322, 7319) and Field Scouts (63582, 64663) removed; the core's own stay. The battle standard option is the outdoor PvP option for both scouts (Horde one added), shown only while your faction holds both beacons.
+- **Not changed:** the Field Scouts' mark vendors, the Twin Spire Ruins banner and graveyard logic, other outdoor PvP zones.
+- **Status:** untested in game.
+- **Pick up:** apply the patch and rebuild, run the SQL, restart `worldserver`. /pvp on to capture.
+
 ## 2026-12-01 (Slave Pens)
 
 ### DB: Slave Pens, Naturalist Bite leaves and grants his boon

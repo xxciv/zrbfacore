@@ -1,0 +1,213 @@
+diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPZM.cpp b/src/server/scripts/OutdoorPvP/OutdoorPvPZM.cpp
+--- a/src/server/scripts/OutdoorPvP/OutdoorPvPZM.cpp
++++ b/src/server/scripts/OutdoorPvP/OutdoorPvPZM.cpp
+@@ -24,12 +24,47 @@
+ #include "Player.h"
+ #include "WorldStatePackets.h"
+ 
++static uint32 const ZMAllianceFirst[OPVP_SKIRMISH_FIRST_CLASSES] =
++{
++    NPC_ZM_ALLIANCE_FIRST, NPC_ZM_ALLIANCE_FIRST + 1, NPC_ZM_ALLIANCE_FIRST + 2, NPC_ZM_ALLIANCE_FIRST + 3,
++    NPC_ZM_ALLIANCE_FIRST + 4, NPC_ZM_ALLIANCE_FIRST + 5, NPC_ZM_ALLIANCE_FIRST + 6
++};
++
++static uint32 const ZMHordeFirst[OPVP_SKIRMISH_FIRST_CLASSES] =
++{
++    NPC_ZM_HORDE_FIRST, NPC_ZM_HORDE_FIRST + 1, NPC_ZM_HORDE_FIRST + 2, NPC_ZM_HORDE_FIRST + 3,
++    NPC_ZM_HORDE_FIRST + 4, NPC_ZM_HORDE_FIRST + 5, NPC_ZM_HORDE_FIRST + 6
++};
++
++static OPvPSkirmishSoldiers const ZMAllianceSoldiers = MakeSkirmishSoldiers(ZMAllianceFirst, NPC_ZM_ALLIANCE_VANGUARD,
++    NPC_ZM_ALLIANCE_POOL, NPC_SKIRMISH_ALLIANCE_NIGHTSABER, NPC_SKIRMISH_ALLIANCE_IMP);
++
++static OPvPSkirmishSoldiers const ZMHordeSoldiers = MakeSkirmishSoldiers(ZMHordeFirst, NPC_ZM_HORDE_WARBRINGER,
++    NPC_ZM_HORDE_POOL, NPC_SKIRMISH_HORDE_WORG, NPC_SKIRMISH_HORDE_IMP);
++
+ OPvPCapturePointZM_Beacon::OPvPCapturePointZM_Beacon(OutdoorPvP* pvp, ZM_BeaconType type)
+-: OPvPCapturePoint(pvp), m_TowerType(type), m_TowerState(ZM_TOWERSTATE_N)
++: OPvPSkirmishCapturePoint(pvp, ZMAllianceSoldiers, ZMHordeSoldiers), m_TowerType(type), m_TowerState(ZM_TOWERSTATE_N)
+ {
+     SetCapturePointData(ZMCapturePoints[type].entry, ZMCapturePoints[type].map, ZMCapturePoints[type].x, ZMCapturePoints[type].y, ZMCapturePoints[type].z, ZMCapturePoints[type].o, ZMCapturePoints[type].rot0, ZMCapturePoints[type].rot1, ZMCapturePoints[type].rot2, ZMCapturePoints[type].rot3);
+ }
+ 
++float OPvPCapturePointZM_Beacon::GetSimulatedPresence() const
++{
++    float const skirmish = OPvPSkirmishCapturePoint::GetSimulatedPresence();
++
++    // only one faction on the beacon: double its whole rate (players + soldiers' slow-down). While the skirmish
++    // holds the bar (skirmish = -players) the rate stays 0, and steps of 2 per player stay inside its margin.
++    float players;
++    if (!m_activePlayers[TEAM_ALLIANCE].empty() && m_activePlayers[TEAM_HORDE].empty())
++        players = float(m_activePlayers[TEAM_ALLIANCE].size());
++    else if (m_activePlayers[TEAM_ALLIANCE].empty() && !m_activePlayers[TEAM_HORDE].empty())
++        players = -float(m_activePlayers[TEAM_HORDE].size());
++    else
++        return skirmish;
++
++    return players + 2.0f * skirmish;
++}
++
+ void OPvPCapturePointZM_Beacon::FillInitialWorldStates(WorldPackets::WorldState::InitWorldStates& packet)
+ {
+     packet.Worldstates.emplace_back(ZMBeaconInfo[m_TowerType].ui_tower_n, (m_TowerState & ZM_TOWERSTATE_N) != 0);
+@@ -100,6 +135,27 @@
+ bool OutdoorPvPZM::Update(uint32 diff)
+ {
+     bool changed = OutdoorPvP::Update(diff);
++
++    // one side has held both beacons for 10 minutes (counted again from planting the standard):
++    // beacons and Twin Spire Ruins back to neutral, so a solo player can take them again
++    if (m_AllianceTowersControlled >= ZM_NUM_BEACONS || m_HordeTowersControlled >= ZM_NUM_BEACONS)
++    {
++        m_allBeaconsTimer += diff;
++        if (m_allBeaconsTimer >= ZM_ALL_BEACONS_RESET_TIME)
++        {
++            m_allBeaconsTimer = 0;
++            for (OPvPCapturePointMap::iterator itr = m_capturePoints.begin(); itr != m_capturePoints.end(); ++itr)
++                if (itr->second != m_GraveYard)
++                    static_cast<OPvPCapturePointZM_Beacon*>(itr->second)->ResetToNeutral();
++            m_GraveYard->ResetToNeutral();
++            TeamCastSpell(TEAM_ALLIANCE, -ZM_CAPTURE_BUFF);
++            TeamCastSpell(TEAM_HORDE, -ZM_CAPTURE_BUFF);
++            changed = true;
++        }
++    }
++    else
++        m_allBeaconsTimer = 0;
++
+     if (changed)
+     {
+         if (m_AllianceTowersControlled == ZM_NUM_BEACONS)
+@@ -143,6 +199,7 @@
+     m_GraveYard = nullptr;
+     m_AllianceTowersControlled = 0;
+     m_HordeTowersControlled = 0;
++    m_allBeaconsTimer = 0;
+ }
+ 
+ bool OutdoorPvPZM::SetupOutdoorPvP()
+@@ -197,6 +254,7 @@
+             m_PvP->TeamApplyBuff(TEAM_ALLIANCE, ZM_CAPTURE_BUFF);
+             player->RemoveAurasDueToSpell(ZM_BATTLE_STANDARD_A);
+             m_PvP->SendDefenseMessage(ZM_GRAVEYARD_ZONE, TEXT_TWIN_SPIRE_RUINS_TAKEN_ALLIANCE);
++            static_cast<OutdoorPvPZM*>(m_PvP)->RestartResetTimer();
+         }
+         else if (player->HasAura(ZM_BATTLE_STANDARD_H) && m_GraveYardState != ZM_GRAVEYARD_H)
+         {
+@@ -208,6 +266,7 @@
+             m_PvP->TeamApplyBuff(TEAM_HORDE, ZM_CAPTURE_BUFF);
+             player->RemoveAurasDueToSpell(ZM_BATTLE_STANDARD_H);
+             m_PvP->SendDefenseMessage(ZM_GRAVEYARD_ZONE, TEXT_TWIN_SPIRE_RUINS_TAKEN_HORDE);
++            static_cast<OutdoorPvPZM*>(m_PvP)->RestartResetTimer();
+         }
+         UpdateTowerState();
+     }
+@@ -353,6 +412,32 @@
+     return m_GraveYardState;
+ }
+ 
++void OPvPCapturePointZM_GraveYard::ResetToNeutral()
++{
++    // a standard still being carried is taken back
++    if (!m_FlagCarrierGUID.IsEmpty())
++    {
++        ObjectGuid carrierGuid = m_FlagCarrierGUID;
++        m_FlagCarrierGUID.Clear();
++        if (Player* carrier = ObjectAccessor::FindPlayer(carrierGuid))
++        {
++            carrier->RemoveAurasDueToSpell(ZM_BATTLE_STANDARD_A);
++            carrier->RemoveAurasDueToSpell(ZM_BATTLE_STANDARD_H);
++        }
++    }
++
++    if (m_GraveYardState != ZM_GRAVEYARD_N)
++    {
++        m_GraveYardState = ZM_GRAVEYARD_N;
++        DelObject(0);
++        AddObject(0, ZM_Banner_N.entry, ZM_Banner_N.map, ZM_Banner_N.x, ZM_Banner_N.y, ZM_Banner_N.z, ZM_Banner_N.o, ZM_Banner_N.rot0, ZM_Banner_N.rot1, ZM_Banner_N.rot2, ZM_Banner_N.rot3);
++        sObjectMgr->RemoveGraveYardLink(ZM_GRAVEYARD_ID, ZM_GRAVEYARD_ZONE, ALLIANCE);
++        sObjectMgr->RemoveGraveYardLink(ZM_GRAVEYARD_ID, ZM_GRAVEYARD_ZONE, HORDE);
++    }
++
++    UpdateTowerState();
++}
++
+ uint32 OutdoorPvPZM::GetAllianceTowersControlled() const
+ {
+     return m_AllianceTowersControlled;
+diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPZM.h b/src/server/scripts/OutdoorPvP/OutdoorPvPZM.h
+--- a/src/server/scripts/OutdoorPvP/OutdoorPvPZM.h
++++ b/src/server/scripts/OutdoorPvP/OutdoorPvPZM.h
+@@ -19,6 +19,7 @@
+ #define OUTDOOR_PVP_ZM_
+ 
+ #include "OutdoorPvP.h"
++#include "OutdoorPvPSkirmish.h"
+ 
+ enum DefenseMessages
+ {
+@@ -34,6 +35,22 @@
+     TEXT_BATTLE_STANDARDS_HORDE             = 16288  // (NYI) '|cffffff00The Horde Field Scout is now issuing battle standards.|r'
+ };
+ 
++// beacon skirmish soldiers (sql/fixes/world/2026_12_04_30_zangarmarsh_beacon_skirmishers.sql): Zabra'jin (Horde)
++// attack Alliance players, Telredor (Alliance) attack Horde players
++enum OutdoorPvPZMSkirmish
++{
++    NPC_ZM_HORDE_FIRST              = 9100209, // + 0-6 warrior, frost mage, fire mage, hunter, shaman, warlock, rogue
++    NPC_ZM_HORDE_WARBRINGER         = 9100216, // warrior elite
++    NPC_ZM_HORDE_POOL               = 9100217, // the 18 all-classes entries (see MakeSkirmishSoldiers)
++    NPC_ZM_ALLIANCE_FIRST           = 9100235,
++    NPC_ZM_ALLIANCE_VANGUARD        = 9100242,
++    NPC_ZM_ALLIANCE_POOL            = 9100243
++};
++
++// one side has held both beacons this long (counted again from planting the battle standard):
++// both beacons and Twin Spire Ruins go back to neutral
++const uint32 ZM_ALL_BEACONS_RESET_TIME = 10 * MINUTE * IN_MILLISECONDS;
++
+ const uint8 OutdoorPvPZMBuffZonesNum = 5;
+ 
+ // the buff is cast in these zones
+@@ -156,13 +173,17 @@
+ 
+ class OutdoorPvPZM;
+ 
+-class OPvPCapturePointZM_Beacon : public OPvPCapturePoint
++// waves of enemy soldiers while one faction captures (OutdoorPvPSkirmish.h)
++class OPvPCapturePointZM_Beacon : public OPvPSkirmishCapturePoint
+ {
+     public:
+         OPvPCapturePointZM_Beacon(OutdoorPvP* pvp, ZM_BeaconType type);
+ 
+         void ChangeState() override;
+ 
++        // a lone faction captures twice as fast (a beacon needs 480 points from neutral, a Hellfire tower 120)
++        float GetSimulatedPresence() const override;
++
+         void FillInitialWorldStates(WorldPackets::WorldState::InitWorldStates& packet) override;
+ 
+         void UpdateTowerState();
+@@ -204,6 +225,9 @@
+ 
+         uint32 GetGraveYardState() const;
+ 
++        // back to the neutral banner, graveyard unlinked, battle standard taken back
++        void ResetToNeutral();
++
+     private:
+         uint32 m_GraveYardState;
+ 
+@@ -237,8 +261,12 @@
+         uint32 GetHordeTowersControlled() const;
+         void SetHordeTowersControlled(uint32 count);
+ 
++        // the battle standard was planted: the ruins get their full time before the reset
++        void RestartResetTimer() { m_allBeaconsTimer = 0; }
++
+     private:
+         OPvPCapturePointZM_GraveYard * m_GraveYard;
++        uint32 m_allBeaconsTimer;
+ 
+         uint32 m_AllianceTowersControlled;
+         uint32 m_HordeTowersControlled;

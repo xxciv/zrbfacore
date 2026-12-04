@@ -177,6 +177,7 @@ git apply ../tools-repo/tools/bfa/ramparts-nazan-engage.patch
 git apply ../tools-repo/tools/bfa/blood-furnace-channelers.patch
 git apply ../tools-repo/tools/bfa/broggok-lever-unstealth.patch
 git apply ../tools-repo/tools/bfa/broggok-breather.patch
+git apply ../tools-repo/tools/bfa/zangarmarsh-beacon-skirmish.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -745,6 +746,16 @@ No SQL. Only `scripts/Outland/HellfireCitadel/BloodFurnace/boss_broggok.cpp`.
 `broggok-breather.patch` (after `broggok-lever-unstealth.patch`) gives a 15 second breather after the last prison
 cell before Broggok becomes attackable and joins in (before, he started the moment the last orc died). Solo-friendly
 change, not retail. No SQL. Only `scripts/Outland/HellfireCitadel/BloodFurnace/boss_broggok.cpp`.
+
+`zangarmarsh-beacon-skirmish.patch` (after `broggok-breather.patch`) gives Zangarmarsh's East and West Beacons the
+Hellfire and Terokkar tower skirmishes (`OutdoorPvPSkirmish.h`): while players of one faction capture a beacon with
+no enemy players there, Zabra'jin (Horde) or Telredor (Alliance) soldiers attack them in four waves, one soldier of a
+random class each, and the beacon holds just short of capture until the wave 4 elite is dead. A lone faction captures
+twice as fast as stock (a beacon needs 480 points from neutral; a Hellfire tower needs 120). With both beacons, the
+Field Scout's battle standard takes Twin Spire Ruins as before. Ten minutes after one faction holds both beacons
+(counted again from planting the standard), both beacons and the ruins go back to neutral and the Twin Spire
+Blessing ends. Needs `sql/fixes/world/2026_12_04_30_zangarmarsh_beacon_skirmishers.sql`. Only
+`scripts/OutdoorPvP/OutdoorPvPZM.cpp/.h`.
 
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
@@ -1324,6 +1335,7 @@ git apply ../tools-repo/tools/bfa/ramparts-nazan-engage.patch
 git apply ../tools-repo/tools/bfa/blood-furnace-channelers.patch
 git apply ../tools-repo/tools/bfa/broggok-lever-unstealth.patch
 git apply ../tools-repo/tools/bfa/broggok-breather.patch
+git apply ../tools-repo/tools/bfa/zangarmarsh-beacon-skirmish.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
@@ -1589,6 +1601,7 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_01_00_slave_pens_fixes.sql` | Slave Pens: Heart of the Matter items on Rokmar and Quagmirran, mining/herb node pools, Skar'this the Summoner on Midsummer only, duplicate trash spell rows removed |
 | `2026_12_01_01_slave_pens_skarthis_cell.sql` | Slave Pens: Skar'this the Heretic back inside his cell (Pandaria's spot) |
 | `2026_12_01_02_slave_pens_naturalist_bite_boon.sql` | Slave Pens: letting Naturalist Bite out opens his cage, grants Mark of Bite and he leaves |
+| `2026_12_04_30_zangarmarsh_beacon_skirmishers.sql` | Zangarmarsh beacons: the wave soldiers for `zangarmarsh-beacon-skirmish.patch` (Zabra'jin / Telredor copies of the Terokkar pool, 9100209-9100260, level-scaled 60-83); removes static duplicate capture banners and Field Scouts; the battle standard option works for both factions |
 | `2026_11_26_32_tower_skirmish_all_classes.sql` | Tower skirmishes: every class for `tower-skirmish-all-classes.patch` (Crusader, Confessor, Runeblade, Windwalker, Grovewarden, Felblade and an elite of every class for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100137-9100208); bigger kits for the first seven classes |
 | `2026_11_26_31_tower_skirmish_class_pool.sql` | Tower skirmishes: the class pool for `tower-skirmish-class-pool.patch` (Pyromancer, Tracker + pet, Earthcaller, Shadowcaller + imp, Cutthroat for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100113-9100136) |
 | `2026_11_26_30_terokkar_tower_skirmishers.sql` | Terokkar Spirit Towers: the six wave soldiers for `terokkar-tower-skirmish.patch` (Stonebreaker / Allerian Skirmisher, Battlemage and elite Warbringer / Vanguard, level-scaled 62-83, honor kill, no XP); removes five dead duplicate capture banners |
