@@ -3,7 +3,7 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
-## 2026-12-04 (World fixes: Zangarmarsh beacon skirmishes)
+## 2026-12-04 (World fixes: Zangarmarsh beacon skirmishes, Spawning Glen)
 
 ### World: soldier waves at the Zangarmarsh beacons
 - **Asked** (Four, 2026-12-04): the Hellfire and Terokkar tower skirmishes for Zangarmarsh.
@@ -14,8 +14,13 @@ to do to pick it up (rebuild, restart, run SQL).
   - one faction holding both beacons for 10 minutes (counted again from planting the battle standard): both beacons and Twin Spire Ruins back to neutral, the graveyard unlinked and the Twin Spire Blessing removed, so you can take them again.
 - **Changed** (`sql/fixes/world/2026_12_04_30_zangarmarsh_beacon_skirmishers.sql`, needs `2026_11_26_30..32`): 52 soldiers 9100209-9100260, copies of the Terokkar pool (same classes, stats, spells, pets), named Zabra'jin (Horde) and Telredor (Alliance); the warriors wear the Zabra'jin Guard's and Telredor Guard's looks and weapons; levels scale 60-83 like Zangarmarsh's mobs. The static banners (67060, 67061, 67063, 49322, 7319) and Field Scouts (63582, 64663) removed; the core's own stay. The battle standard option is the outdoor PvP option for both scouts (Horde one added), shown only while your faction holds both beacons.
 - **Not changed:** the Field Scouts' mark vendors, the Twin Spire Ruins banner and graveyard logic, other outdoor PvP zones.
+
+### World: the Spawning Glen sporelings stop killing the Natural Enemies mobs
+- **Found** (Four, 2026-12-04): the sporelings in the Spawning Glen kill all the Starving Fungal Giants and Starving Bog Lords that Natural Enemies (9743) needs, and show orange. They are Sporeggar Spawn (18358), whose faction fights the starving giants' (TDB 8.3.7 has the same factions); ours had 87 of them against 35 giants and bog lords. They also had an aura TDB doesn't give them (35360, as did the Sporelok 18912), and the giants and bog lords took 10 minutes to respawn (TDB 5).
+- **Changed** (`sql/fixes/world/2026_12_04_31_spawning_glen_sporelings_stop_fighting.sql`): Sporeggar Spawn immune to NPCs (not blizzlike, so the quest mobs live); aura 35360 removed; respawn 5 minutes for the giants, bog lords and sporelings, as TDB. Orange is their Unfriendly Sporeggar reputation; that stays.
+
 - **Status:** untested in game.
-- **Pick up:** apply the patch and rebuild, run the SQL, restart `worldserver`. /pvp on to capture.
+- **Pick up:** apply the patch and rebuild, run both SQL files, restart `worldserver`. /pvp on to capture.
 
 ## 2026-12-01 (Slave Pens)
 
