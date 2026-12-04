@@ -1,0 +1,365 @@
+diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPSkirmish.h b/src/server/scripts/OutdoorPvP/OutdoorPvPSkirmish.h
+--- a/src/server/scripts/OutdoorPvP/OutdoorPvPSkirmish.h
++++ b/src/server/scripts/OutdoorPvP/OutdoorPvPSkirmish.h
+@@ -19,9 +19,10 @@
+ #define OUTDOOR_PVP_SKIRMISH_
+ 
+ // Solo PvP at outdoor capture points: while players of only one faction capture a
+-// point, waves of the other faction's soldiers attack them. Each wave is one soldier of
+-// a class picked at random from all thirteen player classes, no class twice in a run;
+-// waves 1-3 are regulars, wave 4 is the elite of the fourth class.
++// point, waves of the other faction's soldiers attack them. Each soldier is of a class
++// picked at random from all thirteen player classes, no class twice in a run. By default
++// waves 1-3 are one regular each and wave 4 is the elite of the fourth class; a zone can
++// ask for more waves and bigger ones (finalWave, GetWaveSize).
+ // Hunters and warlocks bring a pet. Shared by Hellfire Peninsula and Terokkar Forest.
+ // Header only, so adding it needs no CMake rerun.
+ 
+@@ -99,7 +100,7 @@
+ {
+     OPVP_SKIRMISH_FIRST_WAVE_DELAY  = 10 * IN_MILLISECONDS,  // after someone starts capturing
+     OPVP_SKIRMISH_NEXT_WAVE_DELAY   = 20 * IN_MILLISECONDS,  // after the last soldier of a wave dies
+-    OPVP_SKIRMISH_FINAL_WAVE        = 4,                     // wave 4 (one elite) is the finale: the point holds until it is dead
++    OPVP_SKIRMISH_FINAL_WAVE        = 4,                     // default: wave 4 (one elite) is the finale: the point holds until it is dead
+     OPVP_SKIRMISH_IDLE_RESET        = 60 * IN_MILLISECONDS,  // nobody capturing: soldiers leave, waves start over
+     OPVP_SKIRMISH_CORPSE_DESPAWN    = 30 * IN_MILLISECONDS
+ };
+@@ -108,8 +109,11 @@
+ {
+     public:
+         // allianceSoldiers attack Horde players, hordeSoldiers attack Alliance players
+-        OPvPSkirmishCapturePoint(OutdoorPvP* pvp, OPvPSkirmishSoldiers const& allianceSoldiers, OPvPSkirmishSoldiers const& hordeSoldiers)
+-            : OPvPCapturePoint(pvp), m_skirmishTeam(TEAM_NEUTRAL), m_skirmishWave(0), m_skirmishTimer(0), m_skirmishIdle(0)
++        // finalWave = the elite's wave (the finale); the waves before it are regulars
++        OPvPSkirmishCapturePoint(OutdoorPvP* pvp, OPvPSkirmishSoldiers const& allianceSoldiers, OPvPSkirmishSoldiers const& hordeSoldiers,
++            uint32 finalWave = OPVP_SKIRMISH_FINAL_WAVE)
++            : OPvPCapturePoint(pvp), m_finalWave(finalWave), m_skirmishTeam(TEAM_NEUTRAL), m_skirmishWave(0), m_skirmishNext(0),
++            m_skirmishTimer(0), m_skirmishIdle(0)
+         {
+             m_soldiers[TEAM_ALLIANCE] = &allianceSoldiers;
+             m_soldiers[TEAM_HORDE] = &hordeSoldiers;
+@@ -146,7 +150,7 @@
+ 
+             // the point holds just short of the capture line until the final wave is beaten
+             // (each update, about once a second, moves the bar by about one point per player)
+-            if (m_skirmishWave < OPVP_SKIRMISH_FINAL_WAVE || alive)
++            if (m_skirmishWave < m_finalWave || alive)
+             {
+                 float const progress = m_skirmishTeam == TEAM_ALLIANCE ? m_value : -m_value;
+                 if (progress >= m_minValue - 2.0f * (players + 1.0f))
+@@ -183,6 +187,9 @@
+         }
+ 
+     protected:
++        // soldiers in a regular wave (0-based wave index; the finale is always one elite)
++        virtual uint8 GetWaveSize(uint32 /*wave*/) const { return 1; }
++
+         void UpdateSkirmish(uint32 diff)
+         {
+             if (!m_capturePoint)
+@@ -212,9 +219,10 @@
+                     DespawnSkirmish();
+                     m_skirmishTeam = attackers;
+                     m_skirmishWave = 0;
++                    m_skirmishNext = 0;
+                     m_skirmishTimer = OPVP_SKIRMISH_FIRST_WAVE_DELAY;
+ 
+-                    // a new run: the classes of the four waves in random order, no repeats
++                    // a new run: the classes of its soldiers in random order, no repeats
+                     m_skirmishOrder.clear();
+                     for (uint8 i = 0; i < OPVP_SKIRMISH_POOL_SIZE; ++i)
+                         m_skirmishOrder.push_back(i);
+@@ -223,7 +231,7 @@
+ 
+                 m_skirmishIdle = 0;
+ 
+-                if (m_skirmishNpcs.empty() && m_skirmishWave < OPVP_SKIRMISH_FINAL_WAVE)
++                if (m_skirmishNpcs.empty() && m_skirmishWave < m_finalWave)
+                 {
+                     m_skirmishTimer -= int32(diff);
+                     if (m_skirmishTimer <= 0)
+@@ -269,23 +277,30 @@
+             // the other faction's soldiers
+             OPvPSkirmishSoldiers const* soldiers = m_soldiers[m_skirmishTeam == TEAM_ALLIANCE ? TEAM_HORDE : TEAM_ALLIANCE];
+ 
+-            // one soldier of the next class in this run's order: a regular in waves 1-3, the elite in the finale
+-            uint8 const cls = m_skirmishWave < m_skirmishOrder.size() ? m_skirmishOrder[m_skirmishWave] : uint8(urand(0, OPVP_SKIRMISH_POOL_SIZE - 1));
+-            OPvPSkirmishSoldier const& soldier = m_skirmishWave + 1 < OPVP_SKIRMISH_FINAL_WAVE ? soldiers->regulars[cls] : soldiers->elites[cls];
+-
+-            // come in from a random side, 22-30 yards out
+-            Position pos = target->GetPosition();
+-            target->MovePositionToFirstCollision(pos, frand(22.0f, 30.0f), frand(0.0f, float(2 * M_PI)));
+-            pos.SetOrientation(pos.GetAngle(target));
+-
+-            TempSummon* npc = SummonSoldier(soldier.entry, pos, target);
+-            if (npc && soldier.pet)
++            // soldiers of the next classes in this run's order: regulars before the finale, one elite in it
++            bool const finale = m_skirmishWave + 1 >= m_finalWave;
++            uint8 const count = finale ? 1 : std::max<uint8>(1, GetWaveSize(m_skirmishWave));
++            float const side = frand(0.0f, float(2 * M_PI));
++            for (uint8 i = 0; i < count; ++i)
+             {
+-                // the pet comes in at its master's side
+-                Position petPos = npc->GetPosition();
+-                npc->MovePositionToFirstCollision(petPos, 2.0f, float(M_PI / 2));
+-                petPos.SetOrientation(petPos.GetAngle(target));
+-                SummonSoldier(soldier.pet, petPos, target);
++                uint8 const cls = m_skirmishNext < m_skirmishOrder.size() ? m_skirmishOrder[m_skirmishNext] : uint8(urand(0, OPVP_SKIRMISH_POOL_SIZE - 1));
++                ++m_skirmishNext;
++                OPvPSkirmishSoldier const& soldier = finale ? soldiers->elites[cls] : soldiers->regulars[cls];
++
++                // come in from a random side, 22-30 yards out (a pair a little apart)
++                Position pos = target->GetPosition();
++                target->MovePositionToFirstCollision(pos, frand(22.0f, 30.0f), side + float(i) * float(M_PI / 4));
++                pos.SetOrientation(pos.GetAngle(target));
++
++                TempSummon* npc = SummonSoldier(soldier.entry, pos, target);
++                if (npc && soldier.pet)
++                {
++                    // the pet comes in at its master's side
++                    Position petPos = npc->GetPosition();
++                    npc->MovePositionToFirstCollision(petPos, 2.0f, float(M_PI / 2));
++                    petPos.SetOrientation(petPos.GetAngle(target));
++                    SummonSoldier(soldier.pet, petPos, target);
++                }
+             }
+         }
+ 
+@@ -315,10 +330,12 @@
+     private:
+         OPvPSkirmishSoldiers const* m_soldiers[2];
+         std::vector<uint8> m_skirmishOrder;  // pool order for this run
++        uint32 m_finalWave;
+ 
+         GuidList m_skirmishNpcs;
+         TeamId m_skirmishTeam;      // team of the players being attacked
+         uint32 m_skirmishWave;
++        uint32 m_skirmishNext;      // next class in m_skirmishOrder
+         int32 m_skirmishTimer;
+         uint32 m_skirmishIdle;
+ };
+diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPZM.cpp b/src/server/scripts/OutdoorPvP/OutdoorPvPZM.cpp
+--- a/src/server/scripts/OutdoorPvP/OutdoorPvPZM.cpp
++++ b/src/server/scripts/OutdoorPvP/OutdoorPvPZM.cpp
+@@ -24,12 +24,52 @@
+ #include "Player.h"
+ #include "WorldStatePackets.h"
+ 
++static uint32 const ZMAllianceFirst[OPVP_SKIRMISH_FIRST_CLASSES] =
++{
++    NPC_ZM_ALLIANCE_FIRST, NPC_ZM_ALLIANCE_FIRST + 1, NPC_ZM_ALLIANCE_FIRST + 2, NPC_ZM_ALLIANCE_FIRST + 3,
++    NPC_ZM_ALLIANCE_FIRST + 4, NPC_ZM_ALLIANCE_FIRST + 5, NPC_ZM_ALLIANCE_FIRST + 6
++};
++
++static uint32 const ZMHordeFirst[OPVP_SKIRMISH_FIRST_CLASSES] =
++{
++    NPC_ZM_HORDE_FIRST, NPC_ZM_HORDE_FIRST + 1, NPC_ZM_HORDE_FIRST + 2, NPC_ZM_HORDE_FIRST + 3,
++    NPC_ZM_HORDE_FIRST + 4, NPC_ZM_HORDE_FIRST + 5, NPC_ZM_HORDE_FIRST + 6
++};
++
++static OPvPSkirmishSoldiers const ZMAllianceSoldiers = MakeSkirmishSoldiers(ZMAllianceFirst, NPC_ZM_ALLIANCE_VANGUARD,
++    NPC_ZM_ALLIANCE_POOL, NPC_SKIRMISH_ALLIANCE_NIGHTSABER, NPC_SKIRMISH_ALLIANCE_IMP);
++
++static OPvPSkirmishSoldiers const ZMHordeSoldiers = MakeSkirmishSoldiers(ZMHordeFirst, NPC_ZM_HORDE_WARBRINGER,
++    NPC_ZM_HORDE_POOL, NPC_SKIRMISH_HORDE_WORG, NPC_SKIRMISH_HORDE_IMP);
++
+ OPvPCapturePointZM_Beacon::OPvPCapturePointZM_Beacon(OutdoorPvP* pvp, ZM_BeaconType type)
+-: OPvPCapturePoint(pvp), m_TowerType(type), m_TowerState(ZM_TOWERSTATE_N)
++: OPvPSkirmishCapturePoint(pvp, ZMAllianceSoldiers, ZMHordeSoldiers, ZM_SKIRMISH_FINAL_WAVE), m_TowerType(type), m_TowerState(ZM_TOWERSTATE_N)
+ {
+     SetCapturePointData(ZMCapturePoints[type].entry, ZMCapturePoints[type].map, ZMCapturePoints[type].x, ZMCapturePoints[type].y, ZMCapturePoints[type].z, ZMCapturePoints[type].o, ZMCapturePoints[type].rot0, ZMCapturePoints[type].rot1, ZMCapturePoints[type].rot2, ZMCapturePoints[type].rot3);
+ }
+ 
++float OPvPCapturePointZM_Beacon::GetSimulatedPresence() const
++{
++    float const skirmish = OPvPSkirmishCapturePoint::GetSimulatedPresence();
++
++    // only one faction on the beacon: double its whole rate (players + soldiers' slow-down). While the skirmish
++    // holds the bar (skirmish = -players) the rate stays 0, and steps of 2 per player stay inside its margin.
++    float players;
++    if (!m_activePlayers[TEAM_ALLIANCE].empty() && m_activePlayers[TEAM_HORDE].empty())
++        players = float(m_activePlayers[TEAM_ALLIANCE].size());
++    else if (m_activePlayers[TEAM_ALLIANCE].empty() && !m_activePlayers[TEAM_HORDE].empty())
++        players = -float(m_activePlayers[TEAM_HORDE].size());
++    else
++        return skirmish;
++
++    return players + 2.0f * skirmish;
++}
++
++uint8 OPvPCapturePointZM_Beacon::GetWaveSize(uint32 wave) const
++{
++    return wave >= ZM_SKIRMISH_FIRST_MIXED_WAVE ? uint8(urand(1, 2)) : 1;
++}
++
+ void OPvPCapturePointZM_Beacon::FillInitialWorldStates(WorldPackets::WorldState::InitWorldStates& packet)
+ {
+     packet.Worldstates.emplace_back(ZMBeaconInfo[m_TowerType].ui_tower_n, (m_TowerState & ZM_TOWERSTATE_N) != 0);
+@@ -100,6 +140,27 @@
+ bool OutdoorPvPZM::Update(uint32 diff)
+ {
+     bool changed = OutdoorPvP::Update(diff);
++
++    // one side has held both beacons for 10 minutes (counted again from planting the standard):
++    // beacons and Twin Spire Ruins back to neutral, so a solo player can take them again
++    if (m_AllianceTowersControlled >= ZM_NUM_BEACONS || m_HordeTowersControlled >= ZM_NUM_BEACONS)
++    {
++        m_allBeaconsTimer += diff;
++        if (m_allBeaconsTimer >= ZM_ALL_BEACONS_RESET_TIME)
++        {
++            m_allBeaconsTimer = 0;
++            for (OPvPCapturePointMap::iterator itr = m_capturePoints.begin(); itr != m_capturePoints.end(); ++itr)
++                if (itr->second != m_GraveYard)
++                    static_cast<OPvPCapturePointZM_Beacon*>(itr->second)->ResetToNeutral();
++            m_GraveYard->ResetToNeutral();
++            TeamCastSpell(TEAM_ALLIANCE, -ZM_CAPTURE_BUFF);
++            TeamCastSpell(TEAM_HORDE, -ZM_CAPTURE_BUFF);
++            changed = true;
++        }
++    }
++    else
++        m_allBeaconsTimer = 0;
++
+     if (changed)
+     {
+         if (m_AllianceTowersControlled == ZM_NUM_BEACONS)
+@@ -143,6 +204,7 @@
+     m_GraveYard = nullptr;
+     m_AllianceTowersControlled = 0;
+     m_HordeTowersControlled = 0;
++    m_allBeaconsTimer = 0;
+ }
+ 
+ bool OutdoorPvPZM::SetupOutdoorPvP()
+@@ -197,6 +259,7 @@
+             m_PvP->TeamApplyBuff(TEAM_ALLIANCE, ZM_CAPTURE_BUFF);
+             player->RemoveAurasDueToSpell(ZM_BATTLE_STANDARD_A);
+             m_PvP->SendDefenseMessage(ZM_GRAVEYARD_ZONE, TEXT_TWIN_SPIRE_RUINS_TAKEN_ALLIANCE);
++            static_cast<OutdoorPvPZM*>(m_PvP)->RestartResetTimer();
+         }
+         else if (player->HasAura(ZM_BATTLE_STANDARD_H) && m_GraveYardState != ZM_GRAVEYARD_H)
+         {
+@@ -208,6 +271,7 @@
+             m_PvP->TeamApplyBuff(TEAM_HORDE, ZM_CAPTURE_BUFF);
+             player->RemoveAurasDueToSpell(ZM_BATTLE_STANDARD_H);
+             m_PvP->SendDefenseMessage(ZM_GRAVEYARD_ZONE, TEXT_TWIN_SPIRE_RUINS_TAKEN_HORDE);
++            static_cast<OutdoorPvPZM*>(m_PvP)->RestartResetTimer();
+         }
+         UpdateTowerState();
+     }
+@@ -353,6 +417,32 @@
+     return m_GraveYardState;
+ }
+ 
++void OPvPCapturePointZM_GraveYard::ResetToNeutral()
++{
++    // a standard still being carried is taken back
++    if (!m_FlagCarrierGUID.IsEmpty())
++    {
++        ObjectGuid carrierGuid = m_FlagCarrierGUID;
++        m_FlagCarrierGUID.Clear();
++        if (Player* carrier = ObjectAccessor::FindPlayer(carrierGuid))
++        {
++            carrier->RemoveAurasDueToSpell(ZM_BATTLE_STANDARD_A);
++            carrier->RemoveAurasDueToSpell(ZM_BATTLE_STANDARD_H);
++        }
++    }
++
++    if (m_GraveYardState != ZM_GRAVEYARD_N)
++    {
++        m_GraveYardState = ZM_GRAVEYARD_N;
++        DelObject(0);
++        AddObject(0, ZM_Banner_N.entry, ZM_Banner_N.map, ZM_Banner_N.x, ZM_Banner_N.y, ZM_Banner_N.z, ZM_Banner_N.o, ZM_Banner_N.rot0, ZM_Banner_N.rot1, ZM_Banner_N.rot2, ZM_Banner_N.rot3);
++        sObjectMgr->RemoveGraveYardLink(ZM_GRAVEYARD_ID, ZM_GRAVEYARD_ZONE, ALLIANCE);
++        sObjectMgr->RemoveGraveYardLink(ZM_GRAVEYARD_ID, ZM_GRAVEYARD_ZONE, HORDE);
++    }
++
++    UpdateTowerState();
++}
++
+ uint32 OutdoorPvPZM::GetAllianceTowersControlled() const
+ {
+     return m_AllianceTowersControlled;
+diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPZM.h b/src/server/scripts/OutdoorPvP/OutdoorPvPZM.h
+--- a/src/server/scripts/OutdoorPvP/OutdoorPvPZM.h
++++ b/src/server/scripts/OutdoorPvP/OutdoorPvPZM.h
+@@ -19,6 +19,7 @@
+ #define OUTDOOR_PVP_ZM_
+ 
+ #include "OutdoorPvP.h"
++#include "OutdoorPvPSkirmish.h"
+ 
+ enum DefenseMessages
+ {
+@@ -34,6 +35,26 @@
+     TEXT_BATTLE_STANDARDS_HORDE             = 16288  // (NYI) '|cffffff00The Horde Field Scout is now issuing battle standards.|r'
+ };
+ 
++// beacon skirmish soldiers (sql/fixes/world/2026_12_04_30_zangarmarsh_beacon_skirmishers.sql): Zabra'jin (Horde)
++// attack Alliance players, Telredor (Alliance) attack Horde players
++enum OutdoorPvPZMSkirmish
++{
++    NPC_ZM_HORDE_FIRST              = 9100209, // + 0-6 warrior, frost mage, fire mage, hunter, shaman, warlock, rogue
++    NPC_ZM_HORDE_WARBRINGER         = 9100216, // warrior elite
++    NPC_ZM_HORDE_POOL               = 9100217, // the 18 all-classes entries (see MakeSkirmishSoldiers)
++    NPC_ZM_ALLIANCE_FIRST           = 9100235,
++    NPC_ZM_ALLIANCE_VANGUARD        = 9100242,
++    NPC_ZM_ALLIANCE_POOL            = 9100243
++};
++
++// one side has held both beacons this long (counted again from planting the battle standard):
++// both beacons and Twin Spire Ruins go back to neutral
++const uint32 ZM_ALL_BEACONS_RESET_TIME = 10 * MINUTE * IN_MILLISECONDS;
++
++// beacon waves (Four, 2026-12-04: the bar had time left after the 4th): 1-4 one soldier, 5-7 one or two, 8 the elite
++const uint32 ZM_SKIRMISH_FINAL_WAVE = 8;
++const uint32 ZM_SKIRMISH_FIRST_MIXED_WAVE = 4; // 0-based: waves 5-7
++
+ const uint8 OutdoorPvPZMBuffZonesNum = 5;
+ 
+ // the buff is cast in these zones
+@@ -156,13 +177,20 @@
+ 
+ class OutdoorPvPZM;
+ 
+-class OPvPCapturePointZM_Beacon : public OPvPCapturePoint
++// waves of enemy soldiers while one faction captures (OutdoorPvPSkirmish.h)
++class OPvPCapturePointZM_Beacon : public OPvPSkirmishCapturePoint
+ {
+     public:
+         OPvPCapturePointZM_Beacon(OutdoorPvP* pvp, ZM_BeaconType type);
+ 
+         void ChangeState() override;
+ 
++        // a lone faction captures twice as fast (a beacon needs 480 points from neutral, a Hellfire tower 120)
++        float GetSimulatedPresence() const override;
++
++    protected:
++        uint8 GetWaveSize(uint32 wave) const override;
++
+         void FillInitialWorldStates(WorldPackets::WorldState::InitWorldStates& packet) override;
+ 
+         void UpdateTowerState();
+@@ -204,6 +232,9 @@
+ 
+         uint32 GetGraveYardState() const;
+ 
++        // back to the neutral banner, graveyard unlinked, battle standard taken back
++        void ResetToNeutral();
++
+     private:
+         uint32 m_GraveYardState;
+ 
+@@ -237,8 +268,12 @@
+         uint32 GetHordeTowersControlled() const;
+         void SetHordeTowersControlled(uint32 count);
+ 
++        // the battle standard was planted: the ruins get their full time before the reset
++        void RestartResetTimer() { m_allBeaconsTimer = 0; }
++
+     private:
+         OPvPCapturePointZM_GraveYard * m_GraveYard;
++        uint32 m_allBeaconsTimer;
+ 
+         uint32 m_AllianceTowersControlled;
+         uint32 m_HordeTowersControlled;

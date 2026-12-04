@@ -3,7 +3,7 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
-## 2026-12-01 (Dungeon Finder check, Caverns of Time)
+## 2026-12-04 (Dungeon Finder check, Caverns of Time)
 
 ### DB: Caverns of Time, Time Watchers fly and named NPCs stand still
 - **Found** (Four, 2026-12-04): "The Time Watcher dragons are also standing in the air" and "Zaladormu wanders". No animation tier was set for the Time Watchers (19918), so the airborne dragons played their standing pose. Zaladormu, both Nozari, the Custodian of Time, seven Wardens of Time and the Children's Week trigger had random movement; AzerothCore has them standing still.
@@ -22,6 +22,24 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Changed** (`sql/fixes/world/2026_12_01_03_black_morass_access.sql`): the quest requirement is cleared on both difficulties; level 65 still applies.
 - **Status:** confirmed in game 2026-12-04 (Four: "I was able to enter The Black Morass. So, fixed.").
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+## 2026-12-04 (World fixes: Zangarmarsh beacon skirmishes, Spawning Glen)
+
+### World: soldier waves at the Zangarmarsh beacons
+- **Asked** (Four, 2026-12-04): the Hellfire and Terokkar tower skirmishes for Zangarmarsh.
+- **Found:** Zangarmarsh's script (`OutdoorPvPZM.cpp`) has the East and West Beacons; with both, your faction's Field Scout hands out a battle standard to plant at Twin Spire Ruins (graveyard and Twin Spire Blessing). A beacon needs 480 of 600 points from neutral (a Hellfire tower 120), about 8 minutes alone. Nothing ever resets. Our world DB also had static copies of everything the script spawns itself: both beacon banners, three Twin Spire Ruins banners stacked on one spot (TDB 8.3.7 has one) and both Field Scouts (TDB has none). The scouts' battle standard option was a plain gossip option for the Alliance (shown always, did nothing) and missing for the Horde.
+- **Changed** (`tools/bfa/zangarmarsh-beacon-skirmish.patch`, after `broggok-breather.patch`, `OutdoorPvPZM.cpp/.h` and `OutdoorPvPSkirmish.h`):
+  - the beacons use the skirmish capture point from `OutdoorPvPSkirmish.h`: waves first 10 seconds after capturing starts, then 20 seconds after each wave dies; eight waves (Four, after testing the first beacon: four waves left plenty of capture time): waves 1-4 one soldier, waves 5-7 one or two at random, wave 8 the elite, every soldier a different random class; the beacon holds just short of capture until it is dead; soldiers on the beacon halve the capture speed; nobody capturing for 60 seconds resets the waves. Telredor soldiers attack Horde players, Zabra'jin soldiers attack Alliance players.
+  - a lone faction captures a beacon twice as fast (about 4 minutes from neutral, plus the waves).
+  - one faction holding both beacons for 10 minutes (counted again from planting the battle standard): both beacons and Twin Spire Ruins back to neutral, the graveyard unlinked and the Twin Spire Blessing removed, so you can take them again.
+- **Changed** (`sql/fixes/world/2026_12_04_30_zangarmarsh_beacon_skirmishers.sql`, needs `2026_11_26_30..32`): 52 soldiers 9100209-9100260, copies of the Terokkar pool (same classes, stats, spells, pets), named Zabra'jin (Horde) and Telredor (Alliance); the warriors wear the Zabra'jin Guard's and Telredor Guard's looks and weapons; levels scale 60-83 like Zangarmarsh's mobs. The static banners (67060, 67061, 67063, 49322, 7319) and Field Scouts (63582, 64663) removed; the core's own stay. The battle standard option is the outdoor PvP option for both scouts (Horde one added), shown only while your faction holds both beacons.
+- **Not changed:** the Field Scouts' mark vendors, the Twin Spire Ruins banner and graveyard logic, other outdoor PvP zones (the Hellfire and Terokkar towers keep four waves of one soldier; the shared header only gained the wave count and wave size as options).
+
+### World: the Spawning Glen fight becomes a stalemate
+- **Found** (Four, 2026-12-04): the sporelings in the Spawning Glen kill all the Starving Fungal Giants and Starving Bog Lords that Natural Enemies (9743) needs, and show orange. They are Sporeggar Spawn (18358), whose faction fights the starving giants' (TDB 8.3.7 has the same factions); ours had 87 of them against 35 giants and bog lords. They also had an aura TDB doesn't give them (35360, as did the Sporelok 18912), and the giants and bog lords took 10 minutes to respawn (TDB 5).
+- **Changed** (`sql/fixes/world/2026_12_04_31_spawning_glen_stalemate.sql`): a stalemate like our other staged battles (Four's pick): sporelings, starving giants and starving bog lords take no damage from other creatures below 85% health (flags_extra 0x400, `staged-npc-battles.patch`), so they fight on and none dies; players deal full damage and pull the mob they hit. Not blizzlike (TDB lets them kill each other). Aura 35360 removed; respawn 5 minutes for the giants, bog lords and sporelings, as TDB. Orange is their Unfriendly Sporeggar reputation; that stays.
+
+- **Status:** Spawning Glen stalemate confirmed in game by Four (2026-12-04); beacon skirmishes: both beacons and the Twin Spire Ruins standard confirmed in game by Four with eight waves, including the 10-minute reset (2026-12-04).
+- **Pick up:** apply the patch and rebuild, run both SQL files, restart `worldserver`. /pvp on to capture.
 
 ## 2026-12-01 (Slave Pens)
 
@@ -212,6 +230,87 @@ git -C ../tools-repo show FETCH_HEAD:sql/fixes/world/2026_11_29_80_remove_old_pr
 ```
 Then restart `worldserver`.
 
+## 2026-11-30 (Quest fixes: Zangarmarsh quest pass)
+
+PR #126, merged 2026-12-01. World spawns in Zangarmarsh (Cenarion Refuge owls, overspawns) are Wayfarer's.
+
+### DB: Zangarmarsh quests checked end to end
+- **Found** (Four, 2026-11-30): asked for a full Zangarmarsh quest pass.
+- **Checked:** all 94 Zangarmarsh quests: givers and turn-ins spawned, every kill, item and object objective has a
+  live source, quest chain fields, conditions, escort and event scripts, item spells, against TDB 8.3.7. Most were
+  fine. 39180/39181 (capital-board breadcrumbs) and 50130/50131 have no giver in TDB either; left alone.
+- **Changed** (`sql/fixes/world/2026_11_30_70_zangarmarsh_quest_pass.sql`):
+  - Balance Must Be Preserved (9720): the Steam Pump Credit Markers (17998/17999/18000/18002) credited "loot
+    recipients" (target NONE), so Ironvine Seeds never counted; rows were also one-shot per server run. TDB rows:
+    credit the planter, summon a Steam Pump Overseer.
+  - Fhwoor Smash! (9729): Fhwoor's stand-in escort could never complete. TDB 8.3.7 script (26 rows + action lists
+    1787700/1787701): fetch the Ark of Ssslith, ambush by Ssslith, Bloodscale Enchantress and Slavedriver at
+    waypoint 43, quest completes at the end, fails if he dies. Ambushers get their TDB "just summoned" walk rows.
+  - Have You Ever Seen One of These? (9816): Murloc Cage event 11424 had no script. TDB event: open the cage (our
+    guid 26360), summon a Baby Murloc, give the credit.
+  - A Spirit Ally? (9847): the Feralfen Totem summoned the Serpent Spirit but nothing gave "Summon Serpent Spirit";
+    added a kill credit to event 11413 (TDB has the same gap).
+  - Blessings of the Ancients (9785), found by Four 2026-11-30 (`sql/fixes/world/2026_12_01_70_blessings_of_the_ancients.sql`):
+    Ashyen and Keleth cast the marks from the C++ gossip script, which then only credits "talk to" objectives;
+    9785's objectives are kill-credit type, and the SmartAI gossip credit rows never ran because the C++ script
+    answers first. New SAI: credit the player when the Mark of Lore / Mark of War spell (any rank) lands.
+    Confirmed in game by Four (2026-12-01).
+  - The Ward of Wakening (10961) turn-in at Morthis Whisperwing: his script only had its linked half, so it never
+    ran. TDB rows + action list 2283200 (kneel/stand pointed at himself).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart worldserver. Fhwoor Smash! starts on accept, so abandon and retake it if it is already in the log; the others work as they are.
+
+## 2026-11-28 (Quest fixes: The Finest Down, Avruu's Orb, Burning Legion Missive, quest-starting drops)
+
+PR #126, merged 2026-12-01.
+
+### DB: quest-starting drops that could never drop (game-wide)
+- **Found** (Four, 2026-11-28): after Avruu's Orb and the Burning Legion Missive, the Crimson Crystal Shard from the
+  Raging Colossus (Crimson Crystal Clue 10134) never dropped either.
+- **Cause:** same bug at scale. 2,643 loot rows for 303 items that start a quest had QuestRequired=1. A QuestRequired
+  item only shows when a quest in the log needs it, and most of these are the objective of the very quest they
+  start, so nobody could ever loot them.
+- **Changed** (`sql/fixes/world/2026_11_28_76_quest_starter_loot_questrequired.sql`): QuestRequired 0 on 2,554
+  creature and 89 gameobject loot rows whose item starts a live (not retired) quest and isn't needed by some other
+  quest. Drop chances unchanged (Crimson Crystal Shard stays 20%, TDB 19%). The core still hides each item once its
+  quest is taken or done. Includes TBC named-mob starters (Conjurer Luminrath, Cohlien Frostweaver and friends),
+  Ashenvale's Ursangous, Shadumbra and Sharptalon trophies, Damaged Necklace, Battered Hilt, many WoD/Legion/BFA starters and
+  the Ancient Pilgrimage Scrollcasing (The Great Sea Scrolls) from BFA chests.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart worldserver.
+
+### DB: Burning Legion Missive never drops
+- **Found** (Four, 2026-11-28): Warbringer Arix'Amal never drops the Burning Legion Missive.
+- **Cause:** same as Avruu's Orb: the missive starts its quest but the loot row had QuestRequired=1. Both faction
+  versions were affected: Alliance 29588 on Arix'Amal 19298 (The Dark Missive 10395, 41.8%) and Horde 29590 on
+  Razorsaw 20798 (Vile Plans 10393, 51.4%).
+- **Changed** (`sql/fixes/world/2026_11_28_75_burning_legion_missives.sql`): QuestRequired 0, Chance 100 on both, as
+  TDB 8.3.7. The team conditions on the rows stay (they need loot-conditions.patch to show at all).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart worldserver.
+
+### DB: Avruu never drops Avruu's Orb
+- **Found** (Four, 2026-11-28): Avruu's Orb (9418), 8 Avruu kills, only money and grey items.
+- **Cause:** Avruu's Orb 23580 starts the quest, but its loot row on Avruu 17084 had QuestRequired=1. A QuestRequired
+  item only shows when a quest already in the log needs it (Player::HasQuestForItem), so an item that starts a
+  quest can never drop with that flag. TDB 8.3.7 has QuestRequired=0 (80%).
+- **Changed** (`sql/fixes/world/2026_11_28_74_avruus_orb_drop.sql`): QuestRequired 0, Chance 100 (named single-source
+  quest drop). The core still hides the orb once the quest is taken or done (StartQuestID check).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart worldserver.
+
+### DB: Kaliri Nests do nothing
+- **Found** (Four, 2026-11-28): The Finest Down (9420), no feathers from the Kaliri Nests.
+- **Cause:** the feathers (Kaliri Feathers 23588) come from Kaliri Hatchlings that hatch out of the nests, and the
+  nests had no SAI, so opening one did nothing. TDB 8.3.7 hatches them through Invisible Location Trigger 19656
+  casting 29396/29397, but those spells are missing from the 8.3.7 client data, and 19656 is a shared trigger
+  (49 static Hellfire spawns, Amanitar in Ahn'kahet), so it can't carry a kaliri script.
+- **Changed** (`sql/fixes/world/2026_11_28_73_finest_down_kaliri_nests.sql`): Kaliri Nest 181582 runs a random
+  action list on open (18158200/18158201) that summons a Female (17034, 35.6% feather) or Male (17039, 22.6%)
+  Kaliri Hatchling at the nest; it despawns after 2 minutes if left alone.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart worldserver.
+
 ## 2026-11-28 (Holidays: Pilgrim's Bounty turkeys, commoner costumes)
 
 PR #127, merged 2026-11-29. All three fixes confirmed in game.
@@ -264,7 +363,7 @@ PR #127, merged 2026-11-29. All three fixes confirmed in game.
 
 ## 2026-11-28 (Quest fixes: The Dreghood Elders, Arzeth's Demise, The Seer's Relic)
 
-Draft PR, not merged yet.
+PR #125, merged 2026-11-28. All confirmed in game.
 
 ### DB: The Seer's Relic vision never plays
 - **Found** (Four, 2026-11-28): The Seer's Relic (9545) gives credit for the relic, and Vindicator Sedai is already
