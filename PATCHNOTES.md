@@ -19,7 +19,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-12-04): the sporelings in the Spawning Glen kill all the Starving Fungal Giants and Starving Bog Lords that Natural Enemies (9743) needs, and show orange. They are Sporeggar Spawn (18358), whose faction fights the starving giants' (TDB 8.3.7 has the same factions); ours had 87 of them against 35 giants and bog lords. They also had an aura TDB doesn't give them (35360, as did the Sporelok 18912), and the giants and bog lords took 10 minutes to respawn (TDB 5).
 - **Changed** (`sql/fixes/world/2026_12_04_31_spawning_glen_stalemate.sql`): a stalemate like our other staged battles (Four's pick): sporelings, starving giants and starving bog lords take no damage from other creatures below 85% health (flags_extra 0x400, `staged-npc-battles.patch`), so they fight on and none dies; players deal full damage and pull the mob they hit. Not blizzlike (TDB lets them kill each other). Aura 35360 removed; respawn 5 minutes for the giants, bog lords and sporelings, as TDB. Orange is their Unfriendly Sporeggar reputation; that stays.
 
-- **Status:** Spawning Glen stalemate confirmed in game by Four (2026-12-04); beacon skirmishes: both beacons and the Twin Spire Ruins standard confirmed in game by Four with eight waves (2026-12-04); the 10-minute reset untested.
+- **Status:** Spawning Glen stalemate confirmed in game by Four (2026-12-04); beacon skirmishes: both beacons and the Twin Spire Ruins standard confirmed in game by Four with eight waves, including the 10-minute reset (2026-12-04).
 - **Pick up:** apply the patch and rebuild, run both SQL files, restart `worldserver`. /pvp on to capture.
 
 ## 2026-12-01 (Slave Pens)
