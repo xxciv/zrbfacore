@@ -1590,7 +1590,7 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_01_01_slave_pens_skarthis_cell.sql` | Slave Pens: Skar'this the Heretic back inside his cell (Pandaria's spot) |
 | `2026_12_01_02_slave_pens_naturalist_bite_boon.sql` | Slave Pens: letting Naturalist Bite out opens his cage, grants Mark of Bite and he leaves |
 | `2026_12_01_03_black_morass_access.sql` | Caverns of Time: Black Morass entry no longer requires quest 10285, which is not in the 8.3.7 data |
-| `2026_12_04_00_cot_specimens_stand_still.sql` | Caverns of Time: the time-stopped Specimens outside the Black Morass stand still instead of sliding |
+| `2026_12_04_00_cot_specimens_stand_still.sql` | Caverns of Time: all 71 time-stopped Specimens (Black Morass, Old Hillsbrad and Culling of Stratholme entrances) stand still instead of sliding |
 | `2026_11_26_32_tower_skirmish_all_classes.sql` | Tower skirmishes: every class for `tower-skirmish-all-classes.patch` (Crusader, Confessor, Runeblade, Windwalker, Grovewarden, Felblade and an elite of every class for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100137-9100208); bigger kits for the first seven classes |
 | `2026_11_26_31_tower_skirmish_class_pool.sql` | Tower skirmishes: the class pool for `tower-skirmish-class-pool.patch` (Pyromancer, Tracker + pet, Earthcaller, Shadowcaller + imp, Cutthroat for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100113-9100136) |
 | `2026_11_26_30_terokkar_tower_skirmishers.sql` | Terokkar Spirit Towers: the six wave soldiers for `terokkar-tower-skirmish.patch` (Stonebreaker / Allerian Skirmisher, Battlemage and elite Warbringer / Vanguard, level-scaled 62-83, honor kill, no XP); removes five dead duplicate capture banners |

@@ -1,11 +1,21 @@
--- zrbfacore: Caverns of Time (Tanaris), the captured "Specimen" creatures outside the Black Morass slid around
--- with no animation (Four, 2026-12-04: "two crocolisk looking NPC that have zero animations - they just slide
--- around", then "Make that 3").
--- Cause: the Sable Jaguar (20025), Darkwater Crocolisk (20026) and Blackfang Tarantula (20027) Specimens carry
--- Time Stop (34712, frozen in time, animations stopped) from their template addon, but BFA gives every spawn
--- random movement (MovementType 1, 3 yards), so the frozen model drifts across the floor. AzerothCore has them
--- standing still (MovementType 0). Same here; Time Stop stays.
-UPDATE `creature` SET `MovementType` = 0, `spawndist` = 0 WHERE `map` = 1 AND `id` IN (20025, 20026, 20027);
+-- zrbfacore: Caverns of Time (Tanaris), the captured "Specimen" creatures slid around with no animation (Four,
+-- 2026-12-04: "two crocolisk looking NPC that have zero animations - they just slide around", then "Looks like its
+-- the same for all the NPCs around here. Same near The Culling of Stratholme").
+-- Cause: every Specimen (jaguars, crocolisks, tarantulas, wisps, Tarren Mill peasants, Lordaeron watchmen,
+-- sentries and footmen, Stratholme citizens, residents and children, the cat, the Imprisoned Infinite
+-- Dragonspawn) carries Time Stop (34712: frozen in time, animations stopped), but BFA gives them random movement
+-- (MovementType 1, 3 yards), so the frozen models drift across the floor. AzerothCore has them standing still.
+-- Here: every creature whose spawn or template addon carries Time Stop stands still (71 spawns, all on map 1);
+-- the aura stays.
+UPDATE `creature` c
+LEFT JOIN `creature_addon` a ON a.`guid` = c.`guid`
+LEFT JOIN `creature_template_addon` ta ON ta.`entry` = c.`id`
+SET c.`MovementType` = 0, c.`spawndist` = 0
+WHERE CONCAT(' ', COALESCE(a.`auras`, ta.`auras`, ''), ' ') LIKE '% 34712 %';
 
-SELECT CONCAT('Specimens wandering ', (SELECT COUNT(*) FROM `creature` WHERE `map` = 1 AND `id` IN (20025, 20026, 20027) AND (`MovementType` <> 0 OR `spawndist` <> 0)),
-  ', standing ', (SELECT COUNT(*) FROM `creature` WHERE `map` = 1 AND `id` IN (20025, 20026, 20027) AND `MovementType` = 0)) AS `check`;
+SELECT CONCAT('Time-stopped creatures wandering ', (SELECT COUNT(*) FROM `creature` c
+    LEFT JOIN `creature_addon` a ON a.`guid` = c.`guid` LEFT JOIN `creature_template_addon` ta ON ta.`entry` = c.`id`
+    WHERE CONCAT(' ', COALESCE(a.`auras`, ta.`auras`, ''), ' ') LIKE '% 34712 %' AND (c.`MovementType` <> 0 OR c.`spawndist` <> 0)),
+  ', standing ', (SELECT COUNT(*) FROM `creature` c
+    LEFT JOIN `creature_addon` a ON a.`guid` = c.`guid` LEFT JOIN `creature_template_addon` ta ON ta.`entry` = c.`id`
+    WHERE CONCAT(' ', COALESCE(a.`auras`, ta.`auras`, ''), ' ') LIKE '% 34712 %' AND c.`MovementType` = 0)) AS `check`;

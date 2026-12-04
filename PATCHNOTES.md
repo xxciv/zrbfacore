@@ -6,8 +6,8 @@ to do to pick it up (rebuild, restart, run SQL).
 ## 2026-12-01 (Dungeon Finder check, Caverns of Time)
 
 ### DB: Caverns of Time specimens stand still
-- **Found** (Four, 2026-12-04): outside the Black Morass, "crocolisk looking NPC that have zero animations - they just slide around". The Sable Jaguar, Darkwater Crocolisk and Blackfang Tarantula Specimens (20025-20027) are frozen by Time Stop (34712), but BFA gave all eight spawns random movement, so the frozen models drifted.
-- **Changed** (`sql/fixes/world/2026_12_04_00_cot_specimens_stand_still.sql`): the specimens stand still (as in AzerothCore); Time Stop stays.
+- **Found** (Four, 2026-12-04): outside the Black Morass, "crocolisk looking NPC that have zero animations - they just slide around", then "the same for all the NPCs around here. Same near The Culling of Stratholme". Every captured Specimen (jaguars, crocolisks, tarantulas, wisps, Tarren Mill peasants, Lordaeron watchmen, sentries and footmen, Stratholme citizens, residents and children, a cat, the Imprisoned Infinite Dragonspawn) is frozen by Time Stop (34712), but BFA gave them random movement, so the frozen models drifted.
+- **Changed** (`sql/fixes/world/2026_12_04_00_cot_specimens_stand_still.sql`): every creature carrying Time Stop stands still (71 spawns, as in AzerothCore); the aura stays.
 - **Status:** untested.
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
