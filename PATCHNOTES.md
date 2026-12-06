@@ -15,7 +15,7 @@ to do to pick it up (rebuild, restart, run SQL).
   138460): Outland 271657 58 -> 58, Northrend 271659 58 -> 68, Cataclysm 271661 78 -> 80, Pandaria
   271663 78 -> 85, Draenor 271665 88 -> 90, Legion 271673 98 -> 98 (the special lists had 0). Gold
   prices kept (Four). Fishing 271617 (level 5) unchanged.
-- **Status:** not yet tested in game.
+- **Status:** confirmed in game 2026-12-05 (Four).
 
 #### To pick up the fishing levels
 ```
