@@ -1,5 +1,5 @@
 diff --git a/src/server/game/Entities/GameObject/GameObject.cpp b/src/server/game/Entities/GameObject/GameObject.cpp
-index b034039..703bf1f 100644
+index b034039..6edf4ae 100644
 --- a/src/server/game/Entities/GameObject/GameObject.cpp
 +++ b/src/server/game/Entities/GameObject/GameObject.cpp
 @@ -26,6 +26,7 @@
@@ -25,58 +25,26 @@ index b034039..703bf1f 100644
  
                      int32 chance;
                      if (skill < zone_skill)
-@@ -1744,7 +1751,7 @@ void GameObject::Use(Unit* user)
+@@ -1744,7 +1751,18 @@ void GameObject::Use(Unit* user)
  
                      TC_LOG_DEBUG("misc", "Fishing check (skill: %i zone min skill: %i chance %i roll: %i", skill, zone_skill, chance, roll);
  
 -                    player->UpdateFishingSkill();
-+                    player->UpdateFishingSkill(tier.SkillId);
++                    if (tier.SkillId == SKILL_FISHING_2)
++                        player->UpdateFishingSkill();
++                    else if (uint16 tierValue = player->GetPureSkillValue(tier.SkillId))
++                    {
++                        // Raise the expansion's skill instead of Classic Fishing: one point per catch below 75,
++                        // above that on average one per (skill / 44) catches, as UpdateFishingSkill does.
++                        if (tierValue < player->GetPureMaxSkillValue(tier.SkillId))
++                        {
++                            int32 steps = tierValue < 75 ? 1 : std::max(1, tierValue / 44);
++                            player->UpdateSkillPro(tier.SkillId, 1000 / steps, sWorld->getIntConfig(CONFIG_SKILL_GAIN_GATHERING));
++                        }
++                    }
  
                      /// @todo find reasonable value for fishing hole search
                      GameObject* fishingPool = LookupFishingHoleAround(20.0f + CONTACT_DISTANCE);
-diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
-index 89162de..1812d61 100644
---- a/src/server/game/Entities/Player/Player.cpp
-+++ b/src/server/game/Entities/Player/Player.cpp
-@@ -5879,13 +5879,13 @@ uint8 GetFishingStepsNeededToLevelUp(uint32 SkillValue)
-     return SkillValue / 31;
- }
- 
--bool Player::UpdateFishingSkill()
-+bool Player::UpdateFishingSkill(uint16 skillId)
- {
-     TC_LOG_DEBUG("entities.player.skills", "Player::UpdateFishingSkill: Player '%s' (%s)", GetName().c_str(), GetGUID().ToString().c_str());
- 
--    uint32 SkillValue = GetPureSkillValue(SKILL_FISHING_2);
-+    uint32 SkillValue = GetPureSkillValue(skillId);
- 
--    if (SkillValue >= GetMaxSkillValue(SKILL_FISHING_2))
-+    if (SkillValue >= GetMaxSkillValue(skillId))
-         return false;
- 
-     uint8 stepsNeededToLevelUp = GetFishingStepsNeededToLevelUp(SkillValue);
-@@ -5896,7 +5896,7 @@ bool Player::UpdateFishingSkill()
-         m_fishingSteps = 0;
- 
-         uint32 gathering_skill_gain = sWorld->getIntConfig(CONFIG_SKILL_GAIN_GATHERING);
--        return UpdateSkillPro(SKILL_FISHING_2, 100*10, gathering_skill_gain);
-+        return UpdateSkillPro(skillId, 100*10, gathering_skill_gain);
-     }
- 
-     return false;
-diff --git a/src/server/game/Entities/Player/Player.h b/src/server/game/Entities/Player/Player.h
-index 9d4c713..6003d08 100644
---- a/src/server/game/Entities/Player/Player.h
-+++ b/src/server/game/Entities/Player/Player.h
-@@ -1948,7 +1948,7 @@ class TC_GAME_API Player : public Unit, public GridObject<Player>
-         bool UpdateSkillPro(uint16 skillId, int32 chance, uint32 step);
-         bool UpdateCraftSkill(uint32 spellid);
-         bool UpdateGatherSkill(uint32 SkillId, uint32 SkillValue, uint32 RedLevel, uint32 Multiplicator = 1);
--        bool UpdateFishingSkill();
-+        bool UpdateFishingSkill(uint16 skillId = SKILL_FISHING_2);
- 
-         float GetHealthBonusFromStamina();
- 
 diff --git a/src/server/game/Spells/FishingTiers.h b/src/server/game/Spells/FishingTiers.h
 new file mode 100644
 index 0000000..07526ff

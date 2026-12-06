@@ -29,8 +29,10 @@ Draft PR, not merged yet.
     525 (Pandaria), 600 (Draenor), 700 (Legion) or 800 (Kul Tiran), at least 1 and at most the bar's max minus 25.
     Zangarmarsh needs Outland 5, Nagrand 50 (cap); Classic zones keep their old values, capped at 300. Fishing pools
     still always give their fish. A bobber that lands in water of an expansion you haven't learned gives junk.
-  - `Player::UpdateFishingSkill(skillId)` raises the zone's expansion skill (default Classic Fishing).
-  - Compiles with GCC 13 on the full patch chain (GameObject.cpp, Player.cpp, Spell.cpp).
+  - The bobber raises the zone's expansion skill instead of Classic Fishing (one point per catch below 75, then
+    on average one per skill/44 catches, as Classic). Classic water still uses `Player::UpdateFishingSkill`.
+  - Only `GameObject.cpp` and `Spell.cpp` change (no header in the precompiled header), so the rebuild is short.
+  - Compiles with GCC 13 on the full patch chain.
 - **Status:** untested.
 - **Pick up:** rebuild (new patch only), restart worldserver.
 

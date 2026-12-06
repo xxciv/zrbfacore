@@ -767,7 +767,7 @@ Fishing. Casting without the skill fails with "Requires Outland Fishing (1)" and
 newer maps (Eversong, Azuremyst, Gilneas, the Lost Isles, the Wandering Isle, Acherus) and Darkmoon Island stay
 Classic. Junk-or-fish uses the zone's old `skill_fishing_base_level` value moved onto the expansion's own bar
 (1 up to the bar's max minus 25); lure and pole bonuses still count. Fishing pools still always give their fish.
-New header `Spells/FishingTiers.h`; `GameObject.cpp`, `Player.cpp/.h`, `Spell.cpp`. No SQL.
+New header `Spells/FishingTiers.h`; `GameObject.cpp`, `Spell.cpp`. No SQL.
 
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
