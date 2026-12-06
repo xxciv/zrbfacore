@@ -8,13 +8,13 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: the dead Fen Rays by The Black Stalker are scenery
 - **Found** (Four, 2026-12-06): "a bunch of fen rays are attackable but 'dead' around the black stalker". Nine Fen Rays there carry Permanent Feign Death (29266) but could still be targeted and attacked.
 - **Changed** (`sql/fixes/world/2026_12_05_02_underbog_fen_ray_corpses.sql`): those nine spawns are unselectable and immune (unit_flags 33555264, as AzerothCore's corpse rays). Living Fen Rays unchanged.
-- **Status:** untested.
+- **Status:** confirmed in game 2026-12-06 (Four: "Both are good").
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
 ### DB: Earthbinder Rayge is someone you talk to
 - **Found** (Four, 2026-12-06): "left clicking on Earthbinder Rayge gives you credit, but it also acts like you can attack him. the mouse over is a sword instead of gossip/talk". He had an attackable creature faction (7), no gossip flag, and gave the Rescuing the Expedition credit to anyone within 20 yards.
 - **Changed** (`sql/fixes/world/2026_12_05_01_underbog_earthbinder_rayge.sql`): faction 1660 (Cenarion Expedition prisoner, as Pandaria and AzerothCore), gossip flag, credit when you talk to him.
-- **Status:** untested.
+- **Status:** confirmed in game 2026-12-06 (Four: "Both are good").
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver, delete the client's Cache folder.
 
 ### DB: The Underbog first pass
