@@ -178,6 +178,7 @@ git apply ../tools-repo/tools/bfa/blood-furnace-channelers.patch
 git apply ../tools-repo/tools/bfa/broggok-lever-unstealth.patch
 git apply ../tools-repo/tools/bfa/broggok-breather.patch
 git apply ../tools-repo/tools/bfa/zangarmarsh-beacon-skirmish.patch
+git apply ../tools-repo/tools/bfa/fishing-tiers.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -759,6 +760,15 @@ Blessing ends. Needs `sql/fixes/world/2026_12_04_30_zangarmarsh_beacon_skirmishe
 `scripts/OutdoorPvP/OutdoorPvPZM.cpp/.h` and `OutdoorPvPSkirmish.h` (wave count and size become options; Hellfire and
 Terokkar keep four waves of one).
 
+`fishing-tiers.patch` (after `zangarmarsh-beacon-skirmish.patch`) splits fishing per expansion, as 8.0 did for
+the other gathering skills. Water in an expansion's zones is fished with that expansion's skill (Outland Fishing in
+Zangarmarsh, Cataclysm Fishing in Mount Hyjal or Vashj'ir), and fishing there raises that skill instead of Classic
+Fishing. Casting without the skill fails with "Requires Outland Fishing (1)" and so on. Classic starting zones on
+newer maps (Eversong, Azuremyst, Gilneas, the Lost Isles, the Wandering Isle, Acherus) and Darkmoon Island stay
+Classic. Junk-or-fish uses the zone's old `skill_fishing_base_level` value moved onto the expansion's own bar
+(1 up to the bar's max minus 25); lure and pole bonuses still count. Fishing pools still always give their fish.
+New header `Spells/FishingTiers.h`; `GameObject.cpp`, `Player.cpp/.h`, `Spell.cpp`. No SQL.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1338,6 +1348,7 @@ git apply ../tools-repo/tools/bfa/blood-furnace-channelers.patch
 git apply ../tools-repo/tools/bfa/broggok-lever-unstealth.patch
 git apply ../tools-repo/tools/bfa/broggok-breather.patch
 git apply ../tools-repo/tools/bfa/zangarmarsh-beacon-skirmish.patch
+git apply ../tools-repo/tools/bfa/fishing-tiers.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
