@@ -3,7 +3,7 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
-## 2026-12-06 (World: fishing loot for Outland, Northrend and the old world)
+## 2026-12-06 (World: fishing loot for every zone)
 
 Draft PR, not merged yet.
 
@@ -18,20 +18,23 @@ Draft PR, not merged yet.
   11005-11107; the others are already identical). Zangarmarsh now gives Spotted Feltail, Zangarian Sporefish and
   Barbed Gill Trout. Two quest fish keep TDB's quest conditions (Bloated Barbed Gill Trout 35313 with quest 11668,
   item 45328 with quest 13836). Areas that already had loot are untouched. Ran twice in a test database.
-- **Also** (`sql/fixes/world/2026_12_06_51_fishing_loot_cataclysm_pandaria.sql`): 28 zones no TDB covers, written
-  by hand in upstream's style (one group of the zone's fish; junk comes from the low-skill junk path):
-  - Cataclysm: Mount Hyjal (Mountain Trout, Striped Lurker, Sharptooth), Twilight Highlands (Deepsea Sagefish,
-    Highland Guppy, Striped Lurker, Murglesnout, Sharptooth, Fathom Eel), Vashj'ir and its three parts (Deepsea
-    Sagefish, Murglesnout, Fathom Eel), Deepholm (Albino Cavefish, Lavascale Catfish, Sharptooth), Tol Barad and
-    the Peninsula (Deepsea Sagefish, Fathom Eel).
-  - Pandaria: Golden Carp everywhere, plus Redbelly Mandarin (Jade Forest, Townlong), Emperor Salmon (Valley of the
-    Four Winds, Krasarang, Townlong), Krasarang Paddlefish (Valley, Krasarang), Tiger Gourami (Kun-Lai, Veiled
-    Stair); Dread Wastes, Timeless Isle, Isle of Thunder and Isle of Giants Golden Carp only. Pool-only fish stay in
-    pools. Fish lists from warcraft.wiki.gg fish pages; the split between them is ours (no published rates).
-  - Stormsong Valley (9042) and Kul Tiras zone 8717 get the four Kul Tiras fish (upstream wrote Stormsong as 9424).
-  - Starting zones use a Classic zone's reference of the same level: Southern Barrens (Dustwallow), Gilneas and
-    Ruins of Gilneas (Silverpine), Kezan and the Lost Isles (Durotar), the Wandering Isle (Elwynn).
-  - Not done: Legion Dalaran and the Argus zones.
+- **Also** (`sql/fixes/world/2026_12_06_51_fishing_loot_cataclysm_pandaria.sql`): 32 zones no TDB covers
+  (299 rows), built from Wowhead's fished tables per zone (compiled by Four), names matched to item IDs with the
+  client's ItemSparse.db2:
+  - Each zone gets one group, with each item's share of Wowhead's catch counts scaled to 100. Junk is left out, so
+    you only catch junk when your skill is too low (Four's call). Wowhead mixes pool and open-water catches, so open
+    water follows that mix; schools still give 100% their own fish.
+  - Cataclysm (Hyjal, Twilight Highlands, Vashj'ir and its parts, Deepholm, Tol Barad, Peninsula), Pandaria (all
+    nine zones and islands), Stormsong Valley (also used for Kul Tiras zone 8717), Southern Barrens, Gilneas, Ruins
+    of Gilneas, the Lost Isles, Legion Dalaran (Big Fountain Goldfish, Drowned Mana, fountain coins) and Argus
+    (Krokuun, Antoran Wastes, Mac'Aree: junk plus the Pond Nettle mount, as on retail).
+  - Mounts, pets, crates and rare fish (Sea Turtle, Great Sea Ray, Tiny Carp pets, Sealed Crate, Flying Tiger
+    Gourami, Mimic Octopus, Spinefish Alpha) are in at Wowhead's rates. Mob loot that Wowhead tags as fished (food,
+    cloth, Isle of Thunder gear) is left out.
+  - Quest catches only while on the quest, at our own rates: Sugar Minnow 50% in the Jade Forest (Snack Time),
+    Dojani Eel and Wolf Piranha 40% in Krasarang (Shocking!, Piranha!). Rusty Shipwreck Debris and Silver Goby stay
+    with their own nodes.
+  - No Wowhead data: Gilneas City, Kezan and the Wandering Isle use Silverpine, Durotar and Elwynn.
 - **Status:** untested in game.
 - **Pick up:** run both SQL files, restart worldserver.
 
