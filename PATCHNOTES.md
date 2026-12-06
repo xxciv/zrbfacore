@@ -24,6 +24,18 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** confirmed in game 2026-12-06 (Four: "underbog was clean. got credit for everything. all quests were completed. mechanics were good. mushrooms were summoned").
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
+## 2026-12-05 (Quest fixes: Withered Flesh drop rates)
+
+PR #135, merged 2026-12-05.
+
+### DB: Withered Flesh samples drop more often
+- **Found** (Four, 2026-12-04): Withered Flesh (10355) samples drop too rarely.
+- **Cause:** not a bug. Withered Bog Lord 19402 drops 29481 at 15.7% and Parched Hydra 20324 drops 29480 at 16.3%
+  (TDB 8.3.7: 15%), so 5 of each takes about 30 kills per mob type.
+- **Changed** (`sql/fixes/world/2026_12_05_70_withered_flesh_drop_rates.sql`): both to 50% (about 10 kills each).
+- **Status:** confirmed in game by Four (2026-12-04).
+- **Pick up:** run the SQL, restart worldserver.
+
 ## 2026-12-04 (Dungeon Finder check, Caverns of Time)
 
 ### DB: Caverns of Time, Time Watchers fly and named NPCs stand still
