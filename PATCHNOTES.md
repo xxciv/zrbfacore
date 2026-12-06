@@ -5,7 +5,7 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-06 (Core: fishing per expansion)
 
-Draft PR, not merged yet.
+PR #138, not merged yet.
 
 ### Core: expansion Fishing skills did nothing; any water could be fished with Classic Fishing
 - **Found** (Four, 2026-12-06, while the expansion Fishing trainer levels were matched to the other professions):
@@ -33,7 +33,8 @@ Draft PR, not merged yet.
     on average one per skill/44 catches, as Classic). Classic water still uses `Player::UpdateFishingSkill`.
   - Only `GameObject.cpp` and `Spell.cpp` change (no header in the precompiled header), so the rebuild is short.
   - Compiles with GCC 13 on the full patch chain.
-- **Status:** untested.
+- **Status:** confirmed in game by Four on 2026-12-06 (Zangarmarsh: refused without Outland Fishing, works after
+  learning it).
 - **Pick up:** rebuild (new patch only), restart worldserver.
 
 ## 2026-12-05 (Professions: fishing levels)
