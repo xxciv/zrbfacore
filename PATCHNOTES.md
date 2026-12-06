@@ -18,8 +18,22 @@ Draft PR, not merged yet.
   11005-11107; the others are already identical). Zangarmarsh now gives Spotted Feltail, Zangarian Sporefish and
   Barbed Gill Trout. Two quest fish keep TDB's quest conditions (Bloated Barbed Gill Trout 35313 with quest 11668,
   item 45328 with quest 13836). Areas that already had loot are untouched. Ran twice in a test database.
+- **Also** (`sql/fixes/world/2026_12_06_51_fishing_loot_cataclysm_pandaria.sql`): 28 zones no TDB covers, written
+  by hand in upstream's style (one group of the zone's fish; junk comes from the low-skill junk path):
+  - Cataclysm: Mount Hyjal (Mountain Trout, Striped Lurker, Sharptooth), Twilight Highlands (Deepsea Sagefish,
+    Highland Guppy, Striped Lurker, Murglesnout, Sharptooth, Fathom Eel), Vashj'ir and its three parts (Deepsea
+    Sagefish, Murglesnout, Fathom Eel), Deepholm (Albino Cavefish, Lavascale Catfish, Sharptooth), Tol Barad and
+    the Peninsula (Deepsea Sagefish, Fathom Eel).
+  - Pandaria: Golden Carp everywhere, plus Redbelly Mandarin (Jade Forest, Townlong), Emperor Salmon (Valley of the
+    Four Winds, Krasarang, Townlong), Krasarang Paddlefish (Valley, Krasarang), Tiger Gourami (Kun-Lai, Veiled
+    Stair); Dread Wastes, Timeless Isle, Isle of Thunder and Isle of Giants Golden Carp only. Pool-only fish stay in
+    pools. Fish lists from warcraft.wiki.gg fish pages; the split between them is ours (no published rates).
+  - Stormsong Valley (9042) and Kul Tiras zone 8717 get the four Kul Tiras fish (upstream wrote Stormsong as 9424).
+  - Starting zones use a Classic zone's reference of the same level: Southern Barrens (Dustwallow), Gilneas and
+    Ruins of Gilneas (Silverpine), Kezan and the Lost Isles (Durotar), the Wandering Isle (Elwynn).
+  - Not done: Legion Dalaran and the Argus zones.
 - **Status:** untested in game.
-- **Pick up:** run the SQL, restart worldserver.
+- **Pick up:** run both SQL files, restart worldserver.
 
 ## 2026-12-06 (Core: fishing per expansion)
 
