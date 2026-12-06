@@ -3,6 +3,27 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-05 (Underbog)
+
+### DB: the dead Fen Rays by The Black Stalker are scenery
+- **Found** (Four, 2026-12-06): "a bunch of fen rays are attackable but 'dead' around the black stalker". Nine Fen Rays there carry Permanent Feign Death (29266) but could still be targeted and attacked.
+- **Changed** (`sql/fixes/world/2026_12_05_02_underbog_fen_ray_corpses.sql`): those nine spawns are unselectable and immune (unit_flags 33555264, as AzerothCore's corpse rays). Living Fen Rays unchanged.
+- **Status:** confirmed in game 2026-12-06 (Four: "Both are good").
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
+### DB: Earthbinder Rayge is someone you talk to
+- **Found** (Four, 2026-12-06): "left clicking on Earthbinder Rayge gives you credit, but it also acts like you can attack him. the mouse over is a sword instead of gossip/talk". He had an attackable creature faction (7), no gossip flag, and gave the Rescuing the Expedition credit to anyone within 20 yards.
+- **Changed** (`sql/fixes/world/2026_12_05_01_underbog_earthbinder_rayge.sql`): faction 1660 (Cenarion Expedition prisoner, as Pandaria and AzerothCore), gossip flag, credit when you talk to him.
+- **Status:** confirmed in game 2026-12-06 (Four: "Both are good").
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver, delete the client's Cache folder.
+
+### DB: The Underbog first pass
+- **Found** (Delver, survey against Pandaria 5.4.8 and AzerothCore): the creature spawns are Pandaria's plus a few extras; quests, quest loot, objects and the scenario (Hungarfen, Ghaz'an, Swamplord Musel'ek, The Black Stalker) check out. Problems: ten Underbog Mushrooms stood permanently around Hungarfen (he grows them in the fight); a second Windcaller Claw stood beside Musel'ek and gave the Rescuing the Expedition credit before the fight (Claw himself turns into Windcaller Claw at 20% health); Swamplord Musel'ek, the Murkblood Oracles and the Murkblood Spearmen ran two or three overlapping scripts (Musel'ek: Shoot x4, Aimed Shot x3, Multi-Shot x3, Hunter's Mark x3, Knock Away x3; Spearman: Throw x5); the two invisible entrance bunnies had the shared template's fel aura, as at the Blood Furnace; two formation groups imported from AzerothCore named Naxxramas creatures as members.
+- **Changed** (`sql/fixes/world/2026_12_05_00_underbog_fixes.sql`): mushrooms 350754-350763 and Windcaller Claw 350603 parked in `zr_parked_ub_creatures`; Musel'ek 17826, Oracle 17771 and Spearman 17729 get Pandaria's scripts (14, 46, 24 rows; backup `zr_backup_ub_smart_scripts`); bunnies 355881/355882 get their own addon row with no aura and a spawn script that clears 251467; formation leaders 80219/80235 removed (backup `zr_backup_ub_formations`).
+- **Not changed:** the 7-mob Murkblood pack on the upper ramp (Pandaria has the same), Claw's and Ghaz'an's scripts.
+- **Status:** confirmed in game 2026-12-06 (Four: "underbog was clean. got credit for everything. all quests were completed. mechanics were good. mushrooms were summoned").
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
 ## 2026-12-05 (Quest fixes: Withered Flesh drop rates)
 
 PR #135, merged 2026-12-05.
@@ -34,6 +55,7 @@ PR #135, merged 2026-12-05.
 - **Changed** (`sql/fixes/world/2026_12_01_03_black_morass_access.sql`): the quest requirement is cleared on both difficulties; level 65 still applies.
 - **Status:** confirmed in game 2026-12-04 (Four: "I was able to enter The Black Morass. So, fixed.").
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
 ## 2026-12-04 (World fixes: Zangarmarsh beacon skirmishes, Spawning Glen)
 
 ### World: soldier waves at the Zangarmarsh beacons
