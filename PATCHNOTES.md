@@ -3,6 +3,28 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-05 (Professions: fishing levels)
+
+### World: expansion Fishing skills use the same levels as the other professions
+
+- **Found** (Four, 2026-12-05): Juno Dufrain (Zangarmarsh) listed Northrend Fishing at level 58,
+  Pandaria at 78 and Draenor at 88. 2026_11_09_02 gated every other profession's expansion skills but
+  left fishing on HavenCore's levels.
+- **Changed:** `sql/fixes/world/2026_12_05_80_fishing_tier_levels.sql` (`bfa_world`): `trainer_spell`
+  `ReqLevel` on every list (10, 875, 876 and the special fishing trainers 3332, 23896, 136102, 138026,
+  138460): Outland 271657 58 -> 58, Northrend 271659 58 -> 68, Cataclysm 271661 78 -> 80, Pandaria
+  271663 78 -> 85, Draenor 271665 88 -> 90, Legion 271673 98 -> 98 (the special lists had 0). Gold
+  prices kept (Four). Fishing 271617 (level 5) unchanged.
+- **Status:** not yet tested in game.
+
+#### To pick up the fishing levels
+```
+cd ~/bfa/source
+git -C ../tools-repo fetch origin claude/project-thread-2e6el5
+git -C ../tools-repo show FETCH_HEAD:sql/fixes/world/2026_12_05_80_fishing_tier_levels.sql | mysql -u root -p bfa_world
+```
+Then `server shutdown 1` in the worldserver console, and `cd ~/bfa/server/bin && ./worldserver`.
+
 ## 2026-12-05 (Underbog)
 
 ### DB: the dead Fen Rays by The Black Stalker are scenery
