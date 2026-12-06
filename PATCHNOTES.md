@@ -3,6 +3,40 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-06 (Core: fishing per expansion)
+
+PR #138, not merged yet.
+
+### Core: expansion Fishing skills did nothing; any water could be fished with Classic Fishing
+- **Found** (Four, 2026-12-06, while the expansion Fishing trainer levels were matched to the other professions):
+  can you fish in Outland without Outland Fishing?
+- **Cause:** HavenCore's fishing ignores the expansion skills. `GameObject::Use` (bobber) compares the Fishing skill
+  (356, which `profession-skill-sync.patch` keeps at the highest expansion skill, in practice Classic Fishing) with the
+  old single-bar `skill_fishing_base_level` (Zangarmarsh 305, Nagrand and most of Northrend 380, Wintergrasp 480;
+  Cataclysm and later zones have no row, so any skill catches fish there). `Player::UpdateFishingSkill` always raises
+  Classic Fishing (2592). So Outland to Kul Tiran Fishing never moved, buying them changed nothing, and Northrend water
+  gave junk about a third of the time at Classic 300 forever.
+- **Changed** (`tools/bfa/fishing-tiers.patch`, after `zangarmarsh-beacon-skirmish.patch`):
+  - New `src/server/game/Spells/FishingTiers.h`: `GetFishingTier(map, zone)` picks the expansion from `Map.db2`
+    ExpansionID, with Cataclysm's zones on the old continents (Hyjal, Uldum, Twilight Highlands, Vashj'ir, Tol Barad)
+    and Classic starting zones on newer maps (Eversong, Ghostlands, Silvermoon, Azuremyst, Bloodmyst, Exodar, Gilneas,
+    the Lost Isles, Kezan, the Wandering Isle, Acherus) plus Darkmoon Island listed by zone.
+  - `Spell::CheckCast`: a fishing cast (bobber summon) in an expansion zone without that expansion's skill fails with
+    `SPELL_FAILED_MIN_SKILL`, so the client says "Requires Outland Fishing (1)", like herbs and ore
+    (`gathering-tier-locks.patch`). Classic water needs nothing new.
+  - `GameObject::Use` (bobber): fish-or-junk uses the expansion skill (plus any lure or pole bonus on Fishing) against
+    the zone's old value moved onto that bar: old value minus 300 (Outland), 375 (Northrend), 425 (Cataclysm),
+    525 (Pandaria), 600 (Draenor), 700 (Legion) or 800 (Kul Tiran), at least 1 and at most the bar's max minus 25.
+    Zangarmarsh needs Outland 5, Nagrand 50 (cap); Classic zones keep their old values, capped at 300. Fishing pools
+    still always give their fish. A bobber that lands in water of an expansion you haven't learned gives junk.
+  - The bobber raises the zone's expansion skill instead of Classic Fishing (one point per catch below 75, then
+    on average one per skill/44 catches, as Classic). Classic water still uses `Player::UpdateFishingSkill`.
+  - Only `GameObject.cpp` and `Spell.cpp` change (no header in the precompiled header), so the rebuild is short.
+  - Compiles with GCC 13 on the full patch chain.
+- **Status:** confirmed in game by Four on 2026-12-06 (Zangarmarsh: refused without Outland Fishing, works after
+  learning it).
+- **Pick up:** rebuild (new patch only), restart worldserver.
+
 ## 2026-12-05 (Professions: fishing levels)
 
 ### World: expansion Fishing skills use the same levels as the other professions
