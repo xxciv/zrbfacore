@@ -3,6 +3,15 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-06 (Mana-Tombs)
+
+### DB: Mana-Tombs first pass
+- **Found** (Delver, survey against Pandaria 5.4.8 and AzerothCore): the creature spawns are Pandaria's plus critters and a few extras; the scenario (Pandemonius, Tavarok, Nexus-Prince Shaffar) and Safety is Job One check out. Problems: Shaffar summons his three Ethereal Beacons himself on every reset, yet three static beacons and three static Ethereal Apprentices stood beside him, doubling the opening adds; Intriguing Specimens (29574) could never finish, because Pandemonius's and Tavarok's items were only on the unused "(1)" loot tables; both mining spots held three nodes stacked (empty pools 2319/2320); the Ethereal Transporter Control Panel stood in Shaffar's corridor instead of beside the Consortium Transporter; four script slips (Ethereal Sorcerer cast Slow from two rows, Ethereal Scavenger cast Shield Bash on a timer too, Ethereal Crypt Raider said its enrage line twice, Nexus Terror's Curse of Impotence row cast Shadows Embrace).
+- **Changed** (`sql/fixes/world/2026_12_06_00_mana_tombs_fixes.sql`): beacons 59053/62756/65565 and apprentices 351720-351722 parked in `zr_parked_mt_creatures`; 72126 on Pandemonius and 72127 on Tavarok (100%, quest only); pool members from Pandaria (80/10/10); panel 55182 moved to Pandaria's and AzerothCore's spot; the three extra script rows removed and the curse fixed (34925), backup `zr_backup_mt_smart_scripts`.
+- **Not changed:** Shaffar's fight itself (a new beacon every 10 s, each becoming an apprentice), the Mana Leech groups (AzerothCore has the same), critters.
+- **Status:** untested.
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
 ## 2026-12-05 (Underbog)
 
 ### DB: the dead Fen Rays by The Black Stalker are scenery
