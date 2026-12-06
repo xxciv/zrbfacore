@@ -3,6 +3,24 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-06 (World: fishing loot for Outland, Northrend and the old world)
+
+Draft PR, not merged yet.
+
+### DB: open water in 177 areas caught Dun Morogh fish
+- **Found** (Four, 2026-12-06): Zangarmarsh gave Brilliant Smallfish and Longjaw Mud Snapper.
+- **Cause:** `GameObject::getFishLoot` uses `fishing_loot_template` for the subzone, then the zone, then area 1
+  (Dun Morogh). HavenCore's world DB has rows for only 53 areas (plus upstream's Cataclysm-and-later ones), so all of
+  Outland, Northrend and many old-world zones (Wetlands, Hillsbrad, Stranglethorn, Ashenvale, Eversong...) fell back
+  to Dun Morogh's table.
+- **Changed** (`sql/fixes/world/2026_12_06_50_fishing_loot_missing_areas.sql`): copies TDB 8.3.7's rows for the 177
+  missing areas (218 rows) and the 16 `reference_loot_template` groups they use that this DB lacks (169 rows,
+  11005-11107; the others are already identical). Zangarmarsh now gives Spotted Feltail, Zangarian Sporefish and
+  Barbed Gill Trout. Two quest fish keep TDB's quest conditions (Bloated Barbed Gill Trout 35313 with quest 11668,
+  item 45328 with quest 13836). Areas that already had loot are untouched. Ran twice in a test database.
+- **Status:** untested in game.
+- **Pick up:** run the SQL, restart worldserver.
+
 ## 2026-12-06 (Core: fishing per expansion)
 
 PR #138, not merged yet.
