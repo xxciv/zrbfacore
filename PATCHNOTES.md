@@ -5,12 +5,30 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-07 (World fixes: Broken Isles level message)
 
+PR #140, merged 2026-12-07. Confirmed in game.
+
 ### Core: the Stormwind Portal to Dalaran did nothing at level 60
 - **Found** (Four, 2026-12-07): the Portal to Dalaran in the Stormwind Wizard's Sanctum never sent a level 60 character anywhere. The portal is set up as in TDB 8.3.7 (244510, Teleport: Dalaran 192241 to Legion Dalaran); `Player::TeleportTo` refuses the Broken Isles (map 1220) below level 98, except GMs, Nightborne and Highmountain Tauren, and says nothing.
 - **Changed** (`tools/bfa/broken-isles-level-message.patch`, after `fishing-tiers.patch`, only `Player.cpp`): the refusal shows "You must be at least level 98 to enter." (the core's own level string 49, as level-gated dungeon entrances use) in red at the top of the screen. Applies to every route to the Broken Isles (portals, hearthstone, flight masters).
 - **Not changed:** the level 98 gate (Four: leave it).
 - **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** apply the patch and rebuild, restart `worldserver`. No SQL.
+
+## 2026-12-06 (Darkmoon Faire: race posts light up)
+
+PR #141, merged 2026-12-06. Confirmed in game.
+
+### Core: the next race post is hard to spot
+- **Found** (Four, 2026-12-06): the Racing Posts are plain poles, so unless you've run the course before it isn't
+  clear they are the targets. The pointer the race was meant to show over the next post never appeared.
+- **Cause:** the marker summoned at the next post was a small firework launcher model (display 36415) with a Trial Step
+  Visual (149390/149423/149429/149430), and those spells are dummies that show nothing.
+- **Changed** (`tools/bfa/darkmoon-race.patch`, only `scripts/DarkmoonIsland/DarkmoonIsland.cpp`): the marker keeps its
+  invisible bunny model and casts a colored skybeam on the next post, seen only by you: Blue Skybeam 62893 on the
+  Blue Post, Green 62895, Red 62894, and Lightning Skybeam 62897 on the Purple Post (there is no purple one). The beam
+  moves to the next post when you reach one and goes away when the race ends.
+- **Status:** confirmed in game by Four (2026-12-06).
+- **Pick up:** swap the race patch (block in the reply), rebuild, restart worldserver.
 
 ## 2026-12-06 (Core: fishing per expansion)
 
