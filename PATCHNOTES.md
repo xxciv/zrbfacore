@@ -5,7 +5,7 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-06 (Darkmoon Faire: race posts light up)
 
-Draft PR, not merged yet.
+Draft PR #141, not merged yet.
 
 ### Core: the next race post is hard to spot
 - **Found** (Four, 2026-12-06): the Racing Posts are plain poles, so unless you've run the course before it isn't
@@ -512,7 +512,7 @@ PR #125, merged 2026-11-28. All confirmed in game.
 
 ## 2026-11-27 (Quest fixes: Recruitment)
 
-Draft PR, not merged yet.
+Draft PR #141, not merged yet.
 
 ### DB: Recruitment corpses can be clicked over and over, Darnell never comes
 - **Found** (Four, 2026-11-27): on Recruitment (26800, Deathknell) a Scarlet Corpse stays after you click it and can
@@ -553,7 +553,7 @@ PR #123, not merged yet.
 
 ## 2026-11-27 (Core: conditional loot was never shown)
 
-Draft PR, not merged yet (same PR as the Helboar and Cursed Talisman changes below).
+Draft PR #141, not merged yet.(same PR as the Helboar and Cursed Talisman changes below).
 
 ### Core: loot items with loot conditions never appear
 - **Found** (2026-11-27, while fixing Tainted Helboar Meat): a loot item with any loot condition attached
@@ -573,7 +573,7 @@ Draft PR, not merged yet (same PR as the Helboar and Cursed Talisman changes bel
 
 ## 2026-11-27 (Quest fixes: Helboar meat)
 
-Draft PR, not merged yet (same PR as the Cursed Talisman change below).
+Draft PR #141, not merged yet.(same PR as the Cursed Talisman change below).
 
 ### DB: Tainted Helboar Meat never drops
 - **Found** (Four, 2026-11-27): Helboar, the Other White Meat (9361): over 10 boars killed, no Tainted Helboar Meat.
@@ -594,7 +594,7 @@ Draft PR, not merged yet (same PR as the Cursed Talisman change below).
 
 ## 2026-11-26 (Quest fixes: Cursed Talisman drop rate)
 
-Draft PR, not merged yet.
+Draft PR #141, not merged yet.
 
 ### DB: Cursed Talismans drop too rarely
 - **Found** (Four, 2026-11-26): Cursed Talisman 30157 drops far too rarely for Cursed Talismans (10484, needs 12),
@@ -782,7 +782,7 @@ Draft PR, not merged yet.
 - **Pick up:** run the SQL, restart `worldserver`.
 ## 2026-11-25 (Quest fixes: Disrupt Their Reinforcements)
 
-Draft PR, not merged yet (same PR as the holiday quest fix below).
+Draft PR #141, not merged yet.(same PR as the holiday quest fix below).
 
 ### DB: Gryphoneer Windbellow's Abyssal Shelf flight does nothing
 - **Found** (Four, 2026-11-25): on Mission: The Abyssal Shelf (10163) Gryphongar sends you to Gryphoneer
@@ -852,7 +852,7 @@ Draft PR, not merged yet (same PR as the holiday quest fix below).
 
 ## 2026-11-24 (Quest fixes: holiday quests outside their holiday)
 
-Draft PR, not merged yet.
+Draft PR #141, not merged yet.
 
 ### DB: City NPCs offer other holidays' quests (all cities)
 - **Found** (Four, 2026-11-24): during Pilgrim's Bounty the Troll Commoners in Orgrimmar offer Masked Orphan
@@ -2849,7 +2849,7 @@ Open in the same draft PR as the 2026-11-18 feedback below. Four walks Northern 
 
 ## 2026-11-18 (World fixes: feedback on the reviewed zones)
 
-Open in a draft PR, not merged yet. Four walks the reviewed zones one at a time and reports what is off.
+Open in a draft PR #141, not merged yet. Four walks the reviewed zones one at a time and reports what is off.
 
 ### World: Durotar, the Ticking Time Bomb can be seen
 - **Found** (Four, 2026-11-18, screenshot): "the bomb is not visible, and its health bar is in the air". The bomb creature 42776 uses an invisible trigger model (display 15294, scaled 2.25, so its health bar floats high). The bomb itself is the 5-second area effect Ticking Time Bomb 79727, which nothing cast: TDB 8.3.7 only casts Explosion 79728.
@@ -4115,7 +4115,7 @@ git -C ~/bfa/tools-repo show FETCH_HEAD:sql/fixes/world/2026_11_16_70_mulgore_qu
 Restart worldserver and delete the client's `Cache` folder.
 ## 2026-11-16 (World fixes: starter zones review)
 
-Open in a draft PR, not merged yet.
+Open in a draft PR #141, not merged yet.
 
 ### World: Lost Isles Pterrordax Scavengers glide instead of jittering
 
