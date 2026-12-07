@@ -3,6 +3,58 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-07 (World: fishing trainers teach the 1-300 Fishing)
+
+PR #139, merged (with the fishing loot below).
+
+### DB: Arnold Leland taught Fishing 1/75 and listed old ranks
+- **Found** (Four, 2026-12-07): Arnold Leland in Stormwind listed Journeyman to Grand Master Fishing, and his Fishing
+  gave a 1/75 skill instead of Classic Fishing 1-300.
+- **Cause:** upstream's trainer sync set gossip menu 0 on 15 fishing trainers, so "Train me!" (menu 0 option 3) had no
+  `creature_trainer` row and the core used the legacy `npc_trainer` list: 131476 (old single-bar Fishing, 1/75; our
+  2026_10_10_01 had copied it to 20 trainers) plus the pre-BfA ranks. Marcia Chase (Dalaran) and Nat Pagle had
+  click-path rows on the wrong menu.
+- **Changed** (`sql/fixes/world/2026_12_07_50_fishing_trainers_classic_fishing.sql`): click-path rows put all 17 on
+  trainer list 10 (Fishing 271617 plus Outland..Legion Fishing at the usual levels); the legacy lists keep only
+  271617. Characters that learned the old one just buy Fishing again. Ran twice in a test database.
+- **Status:** confirmed in game by Four, 2026-12-07 (Arnold Leland).
+- **Pick up:** run the SQL file, restart worldserver.
+
+## 2026-12-06 (World: fishing loot for every zone)
+
+PR #139, merged.
+
+### DB: open water in 177 areas caught Dun Morogh fish
+- **Found** (Four, 2026-12-06): Zangarmarsh gave Brilliant Smallfish and Longjaw Mud Snapper.
+- **Cause:** `GameObject::getFishLoot` uses `fishing_loot_template` for the subzone, then the zone, then area 1
+  (Dun Morogh). HavenCore's world DB has rows for only 53 areas (plus upstream's Cataclysm-and-later ones), so all of
+  Outland, Northrend and many old-world zones (Wetlands, Hillsbrad, Stranglethorn, Ashenvale, Eversong...) fell back
+  to Dun Morogh's table.
+- **Changed** (`sql/fixes/world/2026_12_06_50_fishing_loot_missing_areas.sql`): copies TDB 8.3.7's rows for the 177
+  missing areas (218 rows) and the 16 `reference_loot_template` groups they use that this DB lacks (169 rows,
+  11005-11107; the others are already identical). Zangarmarsh now gives Spotted Feltail, Zangarian Sporefish and
+  Barbed Gill Trout. Two quest fish keep TDB's quest conditions (Bloated Barbed Gill Trout 35313 with quest 11668,
+  item 45328 with quest 13836). Areas that already had loot are untouched. Ran twice in a test database.
+- **Also** (`sql/fixes/world/2026_12_06_51_fishing_loot_cataclysm_pandaria.sql`): 32 zones no TDB covers
+  (299 rows), built from Wowhead's fished tables per zone (compiled by Four), names matched to item IDs with the
+  client's ItemSparse.db2:
+  - Each zone gets one group, with each item's share of Wowhead's catch counts scaled to 100. Junk is left out, so
+    you only catch junk when your skill is too low (Four's call). Wowhead mixes pool and open-water catches, so open
+    water follows that mix; schools still give 100% their own fish.
+  - Cataclysm (Hyjal, Twilight Highlands, Vashj'ir and its parts, Deepholm, Tol Barad, Peninsula), Pandaria (all
+    nine zones and islands), Stormsong Valley (also used for Kul Tiras zone 8717), Southern Barrens, Gilneas, Ruins
+    of Gilneas, the Lost Isles, Legion Dalaran (Big Fountain Goldfish, Drowned Mana, fountain coins) and Argus
+    (Krokuun, Antoran Wastes, Mac'Aree: junk plus the Pond Nettle mount, as on retail).
+  - Mounts, pets, crates and rare fish (Sea Turtle, Great Sea Ray, Tiny Carp pets, Sealed Crate, Flying Tiger
+    Gourami, Mimic Octopus, Spinefish Alpha) are in at Wowhead's rates. Mob loot that Wowhead tags as fished (food,
+    cloth, Isle of Thunder gear) is left out.
+  - Quest catches only while on the quest, at our own rates: Sugar Minnow 50% in the Jade Forest (Snack Time),
+    Dojani Eel and Wolf Piranha 40% in Krasarang (Shocking!, Piranha!). Rusty Shipwreck Debris and Silver Goby stay
+    with their own nodes.
+  - No Wowhead data: Gilneas City, Kezan and the Wandering Isle use Silverpine, Durotar and Elwynn.
+- **Status:** confirmed in game by Four, 2026-12-07 (Zangarmarsh, Mount Hyjal or Jade Forest, Dalaran fountain).
+- **Pick up:** run both SQL files, restart worldserver.
+
 ## 2026-12-07 (World fixes: Broken Isles level message)
 
 PR #140, merged 2026-12-07. Confirmed in game.
