@@ -5,7 +5,7 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-06 (Darkmoon Faire: race posts light up)
 
-Draft PR, not merged yet.
+Draft PR #141, not merged yet.
 
 ### Core: the next race post is hard to spot
 - **Found** (Four, 2026-12-06): the Racing Posts are plain poles, so unless you've run the course before it isn't
