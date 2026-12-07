@@ -17,7 +17,7 @@ Draft PR, not merged yet (same PR as the fishing loot below).
 - **Changed** (`sql/fixes/world/2026_12_07_50_fishing_trainers_classic_fishing.sql`): click-path rows put all 17 on
   trainer list 10 (Fishing 271617 plus Outland..Legion Fishing at the usual levels); the legacy lists keep only
   271617. Characters that learned the old one just buy Fishing again. Ran twice in a test database.
-- **Status:** untested in game.
+- **Status:** confirmed in game by Four, 2026-12-07 (Arnold Leland).
 - **Pick up:** run the SQL file, restart worldserver.
 
 ## 2026-12-06 (World: fishing loot for every zone)
