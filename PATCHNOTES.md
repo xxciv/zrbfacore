@@ -16,7 +16,7 @@ Draft PR #141, not merged yet.
   invisible bunny model and casts a colored skybeam on the next post, seen only by you: Blue Skybeam 62893 on the
   Blue Post, Green 62895, Red 62894, and Lightning Skybeam 62897 on the Purple Post (there is no purple one). The beam
   moves to the next post when you reach one and goes away when the race ends.
-- **Status:** untested. Compiles.
+- **Status:** confirmed in game by Four (2026-12-06).
 - **Pick up:** swap the race patch (block in the reply), rebuild, restart worldserver.
 
 ## 2026-12-06 (Core: fishing per expansion)
