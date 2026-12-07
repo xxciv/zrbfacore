@@ -118,6 +118,8 @@ Warcraft: Battle for Azeroth 8.3.7 (build 35662) server emulator, on Debian 13.
 - [`tools/bfa/zangarmarsh-beacon-skirmish.patch`](tools/bfa/zangarmarsh-beacon-skirmish.patch): Zangarmarsh's
   beacons get the tower skirmish waves (eight, some with two soldiers), capture twice as fast solo, and reset to neutral 10 minutes after one side
   holds both. Needs `sql/fixes/world/2026_12_04_30_zangarmarsh_beacon_skirmishers.sql`.
+- [`tools/bfa/broken-isles-level-message.patch`](tools/bfa/broken-isles-level-message.patch): a teleport to the
+  Broken Isles below level 98 says "You must be at least level 98 to enter." instead of doing nothing.
 - [`tools/bfa/loot-conditions.patch`](tools/bfa/loot-conditions.patch): loot with loot conditions
   (quest, skill, faction...) is shown to players who meet them (it was never shown).
 - [`tools/bfa/taxi-nearest-node.patch`](tools/bfa/taxi-nearest-node.patch): flight masters use their
