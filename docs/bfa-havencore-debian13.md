@@ -179,6 +179,7 @@ git apply ../tools-repo/tools/bfa/broggok-lever-unstealth.patch
 git apply ../tools-repo/tools/bfa/broggok-breather.patch
 git apply ../tools-repo/tools/bfa/zangarmarsh-beacon-skirmish.patch
 git apply ../tools-repo/tools/bfa/fishing-tiers.patch
+git apply ../tools-repo/tools/bfa/broken-isles-level-message.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -769,6 +770,12 @@ Classic. Junk-or-fish uses the zone's old `skill_fishing_base_level` value moved
 (1 up to the bar's max minus 25); lure and pole bonuses still count. Fishing pools still always give their fish.
 New header `Spells/FishingTiers.h`; `GameObject.cpp`, `Spell.cpp`. No SQL.
 
+`broken-isles-level-message.patch` (after `fishing-tiers.patch`) says why a teleport to the Broken Isles does
+nothing below level 98: the core refuses it without a word (Legion content starts at 98; GMs, Nightborne and
+Highmountain Tauren are exempt), so the Stormwind Wizard's Sanctum Portal to Dalaran seemed dead at level 60. It
+now shows "You must be at least level 98 to enter." in red, as level-gated dungeon entrances do. The gate itself is
+unchanged. Only `Player.cpp`. No SQL.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1349,6 +1356,7 @@ git apply ../tools-repo/tools/bfa/broggok-lever-unstealth.patch
 git apply ../tools-repo/tools/bfa/broggok-breather.patch
 git apply ../tools-repo/tools/bfa/zangarmarsh-beacon-skirmish.patch
 git apply ../tools-repo/tools/bfa/fishing-tiers.patch
+git apply ../tools-repo/tools/bfa/broken-isles-level-message.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 

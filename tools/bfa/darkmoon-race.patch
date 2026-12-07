@@ -86,12 +86,12 @@ index 73dcec1..e06fe01 100644
 +        SPELL_WATER_WALKING         = 546,
 +        SPELL_ELECTRIFIED_TRIPWIRE  = 179807, // back to normal run speed
 +
-+        SPELL_STEP_VISUAL_BLUE      = 149390,
-+        SPELL_STEP_VISUAL_RED       = 149423,
-+        SPELL_STEP_VISUAL_GREEN     = 149429,
-+        SPELL_STEP_VISUAL_PURPLE    = 149430,
++        SPELL_POST_BEAM_BLUE        = 62893,  // Blue Skybeam: the next post shines
++        SPELL_POST_BEAM_RED         = 62894,  // Red Skybeam
++        SPELL_POST_BEAM_GREEN       = 62895,  // Green Skybeam
++        SPELL_POST_BEAM_PURPLE      = 62897,  // Lightning Skybeam (no purple one)
 +
-+        DISPLAY_POST_POINTER        = 36415,
++        // (Trial Step Visual 149390/149423/149429/149430 are dummies that show nothing)
 +
 +        // Achievement spells (criteria type 29). Real Race, Racing Strider.
 +        SPELL_ACH_RACE_ENTHUSIAST   = 179420, // 9755, first race
@@ -133,18 +133,18 @@ index 73dcec1..e06fe01 100644
 +    // on the northern course.
 +    Post const RealRacePosts[] =
 +    {
-+        { NPC_CREDIT_BLUE,   -4151.65f, 6779.30f, 13.94f, SPELL_STEP_VISUAL_BLUE,  "Blue Post"  },
-+        { NPC_CREDIT_GREEN,  -3894.34f, 6719.16f,  2.71f, SPELL_STEP_VISUAL_GREEN, "Green Post" },
-+        { NPC_CREDIT_RED,    -3943.51f, 6459.53f, 20.84f, SPELL_STEP_VISUAL_RED,   "Red Post"   },
++        { NPC_CREDIT_BLUE,   -4151.65f, 6779.30f, 13.94f, SPELL_POST_BEAM_BLUE,  "Blue Post"  },
++        { NPC_CREDIT_GREEN,  -3894.34f, 6719.16f,  2.71f, SPELL_POST_BEAM_GREEN, "Green Post" },
++        { NPC_CREDIT_RED,    -3943.51f, 6459.53f, 20.84f, SPELL_POST_BEAM_RED,   "Red Post"   },
 +    };
 +
 +    // The Big Race posts: the Purple/Green/Red Racing Post spawns (74369, 74365, 74368)
 +    // on the southern and eastern course. The checkpoint banners' arrows follow this order.
 +    Post const BigRacePosts[] =
 +    {
-+        { NPC_CREDIT_PURPLE, -4215.08f, 5960.93f, 108.38f, SPELL_STEP_VISUAL_PURPLE, "Purple Post" },
-+        { NPC_CREDIT_GREEN,  -3572.89f, 6066.56f,   5.92f, SPELL_STEP_VISUAL_GREEN,  "Green Post"  },
-+        { NPC_CREDIT_RED,    -3546.81f, 6325.67f, 120.75f, SPELL_STEP_VISUAL_RED,    "Red Post"    },
++        { NPC_CREDIT_PURPLE, -4215.08f, 5960.93f, 108.38f, SPELL_POST_BEAM_PURPLE, "Purple Post" },
++        { NPC_CREDIT_GREEN,  -3572.89f, 6066.56f,   5.92f, SPELL_POST_BEAM_GREEN,  "Green Post"  },
++        { NPC_CREDIT_RED,    -3546.81f, 6325.67f, 120.75f, SPELL_POST_BEAM_RED,    "Red Post"    },
 +    };
 +
 +    Position const RealRaceBanner = { -4417.79f, 6383.43f, 14.00f, 3.14f };
@@ -301,7 +301,7 @@ index 73dcec1..e06fe01 100644
 +
 +        if (TempSummon* marker = player->SummonCreature(post.Credit, post.X, post.Y, z, facing, TEMPSUMMON_TIMED_DESPAWN, RACE_MAX_MS, true))
 +        {
-+            marker->SetDisplayId(DISPLAY_POST_POINTER);
++            // The marker keeps its invisible bunny model; the skybeam marks the post.
 +            marker->SetUnitFlags(UnitFlags(UNIT_FLAG_NOT_SELECTABLE | UNIT_FLAG_IMMUNE_TO_PC | UNIT_FLAG_IMMUNE_TO_NPC));
 +            marker->SetReactState(REACT_PASSIVE);
 +            marker->CastSpell(marker, post.Visual, true);

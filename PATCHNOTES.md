@@ -55,6 +55,33 @@ PR #139, merged.
 - **Status:** confirmed in game by Four, 2026-12-07 (Zangarmarsh, Mount Hyjal or Jade Forest, Dalaran fountain).
 - **Pick up:** run both SQL files, restart worldserver.
 
+## 2026-12-07 (World fixes: Broken Isles level message)
+
+PR #140, merged 2026-12-07. Confirmed in game.
+
+### Core: the Stormwind Portal to Dalaran did nothing at level 60
+- **Found** (Four, 2026-12-07): the Portal to Dalaran in the Stormwind Wizard's Sanctum never sent a level 60 character anywhere. The portal is set up as in TDB 8.3.7 (244510, Teleport: Dalaran 192241 to Legion Dalaran); `Player::TeleportTo` refuses the Broken Isles (map 1220) below level 98, except GMs, Nightborne and Highmountain Tauren, and says nothing.
+- **Changed** (`tools/bfa/broken-isles-level-message.patch`, after `fishing-tiers.patch`, only `Player.cpp`): the refusal shows "You must be at least level 98 to enter." (the core's own level string 49, as level-gated dungeon entrances use) in red at the top of the screen. Applies to every route to the Broken Isles (portals, hearthstone, flight masters).
+- **Not changed:** the level 98 gate (Four: leave it).
+- **Status:** confirmed in game by Four (2026-12-07).
+- **Pick up:** apply the patch and rebuild, restart `worldserver`. No SQL.
+
+## 2026-12-06 (Darkmoon Faire: race posts light up)
+
+PR #141, merged 2026-12-06. Confirmed in game.
+
+### Core: the next race post is hard to spot
+- **Found** (Four, 2026-12-06): the Racing Posts are plain poles, so unless you've run the course before it isn't
+  clear they are the targets. The pointer the race was meant to show over the next post never appeared.
+- **Cause:** the marker summoned at the next post was a small firework launcher model (display 36415) with a Trial Step
+  Visual (149390/149423/149429/149430), and those spells are dummies that show nothing.
+- **Changed** (`tools/bfa/darkmoon-race.patch`, only `scripts/DarkmoonIsland/DarkmoonIsland.cpp`): the marker keeps its
+  invisible bunny model and casts a colored skybeam on the next post, seen only by you: Blue Skybeam 62893 on the
+  Blue Post, Green 62895, Red 62894, and Lightning Skybeam 62897 on the Purple Post (there is no purple one). The beam
+  moves to the next post when you reach one and goes away when the race ends.
+- **Status:** confirmed in game by Four (2026-12-06).
+- **Pick up:** swap the race patch (block in the reply), rebuild, restart worldserver.
+
 ## 2026-12-06 (Core: fishing per expansion)
 
 PR #138, not merged yet.
@@ -399,7 +426,7 @@ PR #126, merged 2026-12-01. World spawns in Zangarmarsh (Cenarion Refuge owls, o
     Confirmed in game by Four (2026-12-01).
   - The Ward of Wakening (10961) turn-in at Morthis Whisperwing: his script only had its linked half, so it never
     ran. TDB rows + action list 2283200 (kneel/stand pointed at himself).
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** run the SQL, restart worldserver. Fhwoor Smash! starts on accept, so abandon and retake it if it is already in the log; the others work as they are.
 
 ## 2026-11-28 (Quest fixes: The Finest Down, Avruu's Orb, Burning Legion Missive, quest-starting drops)
@@ -418,7 +445,7 @@ PR #126, merged 2026-12-01.
   quest is taken or done. Includes TBC named-mob starters (Conjurer Luminrath, Cohlien Frostweaver and friends),
   Ashenvale's Ursangous, Shadumbra and Sharptalon trophies, Damaged Necklace, Battered Hilt, many WoD/Legion/BFA starters and
   the Ancient Pilgrimage Scrollcasing (The Great Sea Scrolls) from BFA chests.
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** run the SQL, restart worldserver.
 
 ### DB: Burning Legion Missive never drops
@@ -428,7 +455,7 @@ PR #126, merged 2026-12-01.
   Razorsaw 20798 (Vile Plans 10393, 51.4%).
 - **Changed** (`sql/fixes/world/2026_11_28_75_burning_legion_missives.sql`): QuestRequired 0, Chance 100 on both, as
   TDB 8.3.7. The team conditions on the rows stay (they need loot-conditions.patch to show at all).
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** run the SQL, restart worldserver.
 
 ### DB: Avruu never drops Avruu's Orb
@@ -438,7 +465,7 @@ PR #126, merged 2026-12-01.
   quest can never drop with that flag. TDB 8.3.7 has QuestRequired=0 (80%).
 - **Changed** (`sql/fixes/world/2026_11_28_74_avruus_orb_drop.sql`): QuestRequired 0, Chance 100 (named single-source
   quest drop). The core still hides the orb once the quest is taken or done (StartQuestID check).
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** run the SQL, restart worldserver.
 
 ### DB: Kaliri Nests do nothing
@@ -450,7 +477,7 @@ PR #126, merged 2026-12-01.
 - **Changed** (`sql/fixes/world/2026_11_28_73_finest_down_kaliri_nests.sql`): Kaliri Nest 181582 runs a random
   action list on open (18158200/18158201) that summons a Female (17034, 35.6% feather) or Male (17039, 22.6%)
   Kaliri Hatchling at the nest; it despawns after 2 minutes if left alone.
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** run the SQL, restart worldserver.
 
 ## 2026-11-28 (Holidays: Pilgrim's Bounty turkeys, commoner costumes)
@@ -520,7 +547,7 @@ PR #125, merged 2026-11-28. All confirmed in game.
   down and kick him, Sedai talks, the ambushers attack the escorts, Krun walks in and executes Sedai, and everyone
   despawns 7 seconds later. TDB factions and IMMUNE_TO_PC flags on 17404/17405/17417/17418; Sedai's stand-in gossip
   (npcflag, menu 17404, SAI credit row) removed because the relic itself gives the credit (event 10745).
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** run the SQL, restart worldserver.
 
 ### DB: Arzeth the Merciless missing
@@ -531,7 +558,7 @@ PR #125, merged 2026-11-28. All confirmed in game.
 - **Changed** (`sql/fixes/world/2026_11_28_71_arzeths_demise.sql`): spawn guid 735490001 (TDB guid 69051 is taken
   here) with path 690510, 5 minute respawn; SAI 19354 rows 3-5 (OOC shout, Powerless shout linked from the staff
   hit, reset to 19354 on evade); TDB condition that spell 35460 only targets 19354.
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** run the SQL, restart worldserver.
 
 ### DB: Aylaan the Waterwaker can't be freed
@@ -543,7 +570,7 @@ PR #125, merged 2026-11-28. All confirmed in game.
 - **Changed** (`sql/fixes/world/2026_11_28_70_dreghood_elders_aylaan.sql`): Aylaan gets TDB 8.3.7's menu 8161
   ("Walk free, elder. Bring the spirits back to your tribe.", shown only while on 10368), and his credit row listens
   on 8161.
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** run the SQL, restart worldserver.
 
 ## 2026-11-27 (Quest fixes: Recruitment)
@@ -641,7 +668,7 @@ Draft PR, not merged yet.
     (about 24 kills for 12).
   - 100% on the named orcs Worg Master Kruush 19442 and Grillok "Darkeye" 19457.
   - Worgs and boars keep their tiny chances.
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** run the SQL, restart worldserver.
 ## 2026-11-27 (Core: personal XP rate)
 
@@ -1513,7 +1540,7 @@ Open in the same draft PR as the 2026-11-20 to 2026-11-18 world entries below. F
 - **Changed** (`tools/bfa/blackrock-depths.patch`, `blackrock_depths.cpp`): Grimstone is passive and
   immune to players on reset; each summoned beast and champion attacks the nearest player within 80
   yards (else walks to the middle of the ring, 596.8, -188.5).
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** swap in the new patch, rebuild, restart `worldserver`.
 
 ### Core and DB: one side's quest givers in Blackrock Depths
@@ -1567,7 +1594,7 @@ Open in the same draft PR as the 2026-11-20 to 2026-11-18 world entries below. F
     IMMUNE_TO_PC and IMMUNE_TO_NPC (768); the 12 Relic Coffer Doors closed, and each door (and the Dark
     Coffer door 174565) makes its coffer clickable when opened (AzerothCore scripts); 45824 and 45840
     faction 35.
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`.
 
 ## 2026-11-22 (core: "Already looted" with items still in the loot window)
@@ -4517,7 +4544,7 @@ Merged to `main` with PR #75 on 2026-11-16 (untested in game at merge).
     210320946, a still copy on the route Dockworker 280001893 walks, removed. The other 13 sniffed walkers already walk here.
     TDB 9.2.7 to 12.1.0 have no Warspear or Dazar'alor spawns and only the harbor of Boralus (110 Harbor Guards there, 104
     here), so the rest of these cities could not be compared.
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ## 2026-11-15 (Professions: trainer recipes)
