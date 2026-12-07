@@ -3,6 +3,15 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-07 (World fixes: Broken Isles level message)
+
+### Core: the Stormwind Portal to Dalaran did nothing at level 60
+- **Found** (Four, 2026-12-07): the Portal to Dalaran in the Stormwind Wizard's Sanctum never sent a level 60 character anywhere. The portal is set up as in TDB 8.3.7 (244510, Teleport: Dalaran 192241 to Legion Dalaran); `Player::TeleportTo` refuses the Broken Isles (map 1220) below level 98, except GMs, Nightborne and Highmountain Tauren, and says nothing.
+- **Changed** (`tools/bfa/broken-isles-level-message.patch`, after `fishing-tiers.patch`, only `Player.cpp`): the refusal shows "You must be at least level 98 to enter." (the core's own level string 49, as level-gated dungeon entrances use) in red at the top of the screen. Applies to every route to the Broken Isles (portals, hearthstone, flight masters).
+- **Not changed:** the level 98 gate (Four: leave it).
+- **Status:** untested.
+- **Pick up:** apply the patch and rebuild, restart `worldserver`. No SQL.
+
 ## 2026-12-06 (Core: fishing per expansion)
 
 PR #138, not merged yet.
