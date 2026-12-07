@@ -3,6 +3,22 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-06 (Darkmoon Faire: race posts light up)
+
+PR #141, merged 2026-12-06. Confirmed in game.
+
+### Core: the next race post is hard to spot
+- **Found** (Four, 2026-12-06): the Racing Posts are plain poles, so unless you've run the course before it isn't
+  clear they are the targets. The pointer the race was meant to show over the next post never appeared.
+- **Cause:** the marker summoned at the next post was a small firework launcher model (display 36415) with a Trial Step
+  Visual (149390/149423/149429/149430), and those spells are dummies that show nothing.
+- **Changed** (`tools/bfa/darkmoon-race.patch`, only `scripts/DarkmoonIsland/DarkmoonIsland.cpp`): the marker keeps its
+  invisible bunny model and casts a colored skybeam on the next post, seen only by you: Blue Skybeam 62893 on the
+  Blue Post, Green 62895, Red 62894, and Lightning Skybeam 62897 on the Purple Post (there is no purple one). The beam
+  moves to the next post when you reach one and goes away when the race ends.
+- **Status:** confirmed in game by Four (2026-12-06).
+- **Pick up:** swap the race patch (block in the reply), rebuild, restart worldserver.
+
 ## 2026-12-06 (Core: fishing per expansion)
 
 PR #138, not merged yet.
