@@ -5,7 +5,7 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-07 (World: fishing trainers teach the 1-300 Fishing)
 
-Draft PR, not merged yet (same PR as the fishing loot below).
+PR #139, merged (with the fishing loot below).
 
 ### DB: Arnold Leland taught Fishing 1/75 and listed old ranks
 - **Found** (Four, 2026-12-07): Arnold Leland in Stormwind listed Journeyman to Grand Master Fishing, and his Fishing
@@ -22,7 +22,7 @@ Draft PR, not merged yet (same PR as the fishing loot below).
 
 ## 2026-12-06 (World: fishing loot for every zone)
 
-Draft PR, not merged yet.
+PR #139, merged.
 
 ### DB: open water in 177 areas caught Dun Morogh fish
 - **Found** (Four, 2026-12-06): Zangarmarsh gave Brilliant Smallfish and Longjaw Mud Snapper.
@@ -52,7 +52,7 @@ Draft PR, not merged yet.
     Dojani Eel and Wolf Piranha 40% in Krasarang (Shocking!, Piranha!). Rusty Shipwreck Debris and Silver Goby stay
     with their own nodes.
   - No Wowhead data: Gilneas City, Kezan and the Wandering Isle use Silverpine, Durotar and Elwynn.
-- **Status:** untested in game.
+- **Status:** confirmed in game by Four, 2026-12-07 (Zangarmarsh, Mount Hyjal or Jade Forest, Dalaran fountain).
 - **Pick up:** run both SQL files, restart worldserver.
 
 ## 2026-12-06 (Core: fishing per expansion)
