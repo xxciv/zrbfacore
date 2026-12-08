@@ -9,7 +9,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-12-08): the Wrekt Slaves (18123, 55 spawns around Funggor Cavern) attack you but can't be selected or attacked. The dump's template has unit_flags 33587200 (NOT_SELECTABLE 0x2000000 on top of 0x8000) and unit_flags3 1; TDB 8.3.7 has 32768 and 0. No other Zangarmarsh mob has that flag where TDB doesn't. Their template idle state was also blank (TDB: mining emote 173).
 - **Changed** (`sql/fixes/world/2026_12_08_30_wrekt_slave_selectable.sql`): creature_template 18123 unit_flags 33587200 -> 32768, unit_flags3 1 -> 0; creature_template_addon 18123 bytes2 1 -> 4097, emote 0 -> 173 (slaves with their own spawn addon keep theirs). Prints `32768 0` and `4097 173`.
 - **Not changed:** spawn count (55; TDB 68), their spells (Shared Bonds, Kick).
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-08).
 - **Pick up:** run the SQL, restart `worldserver`, and delete the client's Cache folder (creature flags are cached).
 
 ## 2026-12-08 (Quest fixes: Gathering the Reagents drop rates)
