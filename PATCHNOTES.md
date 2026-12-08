@@ -3,6 +3,27 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-06 (Mana-Tombs)
+
+### DB: critters flee and drop combat again
+- **Found** (Four, 2026-12-08, Mana-Tombs): a Spider critter (spawn 355566) kept the player in combat until it was killed. The core gives critters their own AI (flee when hit, leave combat once nobody attacks them) only when the template names no AI; our dump named SmartAI on 1,630 critter templates, almost all with no script, so they got an empty SmartAI instead. Pandaria names none.
+- **Changed** (`sql/fixes/world/2026_12_06_02_critters_use_critter_ai.sql`): AIName cleared on the 1,548 critter templates with no script of their own or on their spawns (backup `zr_backup_critter_ainame`); the 82 scripted critters keep SmartAI. Two Spider spawns with their own scripts (190749 Swamp of Sorrows, 272803 Stonetalon) move to a copy template, 9101000, so their scripts still run.
+- **Status:** confirmed in game 2026-12-08 (Four: "Confirmed working").
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
+### DB: Spider critters give no Ashtongue Deathsworn reputation
+- **Found** (Four, 2026-12-08, Mana-Tombs): "Reputation with Ashtongue Deathsworn increased by 15" for each Spider critter killed. The generic Spider (14881, level 1, on 27 maps) had the Black Temple mobs' kill reward. Pandaria has none.
+- **Changed** (`sql/fixes/world/2026_12_06_01_spider_critter_reputation.sql`): the reward removed. Reputation already gained stays.
+- **Status:** confirmed in game 2026-12-08 (Four: "Confirmed working").
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
+### DB: Mana-Tombs first pass
+- **Found** (Delver, survey against Pandaria 5.4.8 and AzerothCore): the creature spawns are Pandaria's plus critters and a few extras; the scenario (Pandemonius, Tavarok, Nexus-Prince Shaffar) and Safety is Job One check out. Problems: Shaffar summons his three Ethereal Beacons himself on every reset, yet three static beacons and three static Ethereal Apprentices stood beside him, doubling the opening adds; Intriguing Specimens (29574) could never finish, because Pandemonius's and Tavarok's items were only on the unused "(1)" loot tables; both mining spots held three nodes stacked (empty pools 2319/2320); the Ethereal Transporter Control Panel stood in Shaffar's corridor instead of beside the Consortium Transporter; four script slips (Ethereal Sorcerer cast Slow from two rows, Ethereal Scavenger cast Shield Bash on a timer too, Ethereal Crypt Raider said its enrage line twice, Nexus Terror's Curse of Impotence row cast Shadows Embrace).
+- **Changed** (`sql/fixes/world/2026_12_06_00_mana_tombs_fixes.sql`): beacons 59053/62756/65565 and apprentices 351720-351722 parked in `zr_parked_mt_creatures`; 72126 on Pandemonius and 72127 on Tavarok (100%, quest only); pool members from Pandaria (80/10/10); panel 55182 moved to Pandaria's and AzerothCore's spot; the three extra script rows removed and the curse fixed (34925), backup `zr_backup_mt_smart_scripts`.
+- **Not changed:** Shaffar's fight itself (a new beacon every 10 s, each becoming an apprentice), the Mana Leech groups (AzerothCore has the same), critters.
+- **Status:** confirmed in game 2026-12-08 (Four: "Other than those two bugs, Mana-Tombs was clean").
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
 ## 2026-12-08 (World fixes: Wrekt Slaves)
 
 PR #143, merged 2026-12-08. Wrekt Slaves confirmed in game; the wider sweep merged untested.
