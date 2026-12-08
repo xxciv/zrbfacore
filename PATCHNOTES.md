@@ -20,6 +20,17 @@ Draft PR, not merged yet.
 - **Status:** confirmed in game by Four (2026-12-08): matches the strider in a retail race video.
 - **Pick up:** swap the race patch (block in the reply), rebuild, restart worldserver.
 
+### Core: toll counter on screen, tolls every 7 seconds
+- **Found** (Four, 2026-12-08, retail race video): retail shows the toll count at the top of the screen in a Darkmoon
+  counter frame during a race; ours only printed tolls in chat at each post. In the video the counter steps up every
+  7 seconds (13 clean steps of 7 s); ours tolled every 5 s, a guess from the achievement thresholds.
+- **Changed** (`tools/bfa/darkmoon-race.patch`, only `scripts/DarkmoonIsland/DarkmoonIsland.cpp`): the race start puts
+  Event - AO - Score Timer 179291 on you (alternate power bar 326 "Total Time", the Darkmoon counter) and each toll sets
+  the counter; it goes away when the race ends. A toll is now 7 s, so the achievement toll limits work out like
+  retail's (20 tolls = 140 s).
+- **Status:** untested.
+- **Pick up:** swap the race patch (block in the reply), rebuild, restart worldserver.
+
 ## 2026-12-06 (Mana-Tombs)
 
 ### DB: critters flee and drop combat again

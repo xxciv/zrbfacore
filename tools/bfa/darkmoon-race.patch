@@ -1,5 +1,5 @@
 diff --git a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
-index 73dcec1..854385e 100644
+index 73dcec1..b0f08ea 100644
 --- a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 +++ b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 @@ -1446,6 +1446,8 @@ public:
@@ -11,7 +11,7 @@ index 73dcec1..854385e 100644
  void AddSC_darkmoon_island()
  {
      new playerscript_darkmoon_carousel();
-@@ -1468,4 +1470,814 @@ void AddSC_darkmoon_island()
+@@ -1468,4 +1470,826 @@ void AddSC_darkmoon_island()
      new spell_put_up_darkmoon_banner();
      new spell_darkmoon_deathmatch();
      new spell_shoot_gallery_shoot();
@@ -83,6 +83,7 @@ index 73dcec1..854385e 100644
 +
 +        SPELL_RACING_STRIDER        = 179750,
 +        SPELL_ON_A_TRIAL            = 149669, // sees invisibility type 23
++        SPELL_SCORE_TIMER           = 179291, // alt power bar 326: the Darkmoon toll counter
 +        SPELL_SOUND_BELL            = 149648,
 +        SPELL_SPEED_BOOST           = 180927, // +100% speed, mounted too
 +        SPELL_WATER_WALKING         = 546,
@@ -111,7 +112,7 @@ index 73dcec1..854385e 100644
 +        SPELL_ACH_BIG_20            = 179598, // 9799 Roadhog
 +    };
 +
-+    uint32 const RACE_TOLL_MS           = 5 * IN_MILLISECONDS; // one toll of the bell
++    uint32 const RACE_TOLL_MS           = 7 * IN_MILLISECONDS; // one toll of the bell (retail race video: 7 s)
 +    uint32 const RACE_TICK_MS           = 200;
 +    uint32 const RACE_MAX_MS            = 10 * MINUTE * IN_MILLISECONDS;
 +    float  const START_RADIUS           = 7.0f;
@@ -315,6 +316,7 @@ index 73dcec1..854385e 100644
 +    {
 +        player->RemoveAurasDueToSpell(SPELL_RACING_STRIDER);
 +        player->RemoveAurasDueToSpell(SPELL_ON_A_TRIAL);
++        player->RemoveAurasDueToSpell(SPELL_SCORE_TIMER);
 +        player->RemoveAurasDueToSpell(SPELL_SPEED_BOOST);
 +        player->RemoveAurasDueToSpell(SPELL_ELECTRIFIED_TRIPWIRE);
 +        if (player->IsMounted() && !player->HasAuraType(SPELL_AURA_MOUNTED))
@@ -374,6 +376,15 @@ index 73dcec1..854385e 100644
 +            aura->SetMaxDuration(-1);
 +            aura->SetDuration(-1);
 +        }
++
++        // Toll counter at the top of the screen (Darkmoon counter frame).
++        player->RemoveAurasDueToSpell(SPELL_SCORE_TIMER);
++        if (Aura* aura = player->AddAura(SPELL_SCORE_TIMER, player))
++        {
++            aura->SetMaxDuration(-1);
++            aura->SetDuration(-1);
++        }
++        player->SetPower(POWER_ALTERNATE_POWER, 0);
 +
 +        Racer& racer = Racers[player->GetGUID()];
 +        racer = Racer();
@@ -603,6 +614,7 @@ index 73dcec1..854385e 100644
 +            {
 +                racer.TollTimer -= RACE_TOLL_MS;
 +                ++racer.Tolls;
++                player->SetPower(POWER_ALTERNATE_POWER, int32(racer.Tolls));
 +                player->CastSpell(player, SPELL_SOUND_BELL, true);
 +            }
 +
