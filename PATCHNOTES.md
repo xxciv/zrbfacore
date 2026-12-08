@@ -3,6 +3,44 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-08 (Quest fixes: Terokkar Forest quest pass)
+
+### DB: Terokkar Forest quests that couldn't be finished
+- **Asked** (Four, 2026-12-08): look over all the Terokkar Forest quests before Four gets there. Wayfarer is doing the spawns.
+- **Found:** I checked 126 quests against TDB 8.3.7 and the core scripts: givers, turn-ins, objective spawns, drops, credit scripts and spells. Five quests could not be finished, and some summon-only bosses were also permanent spawns:
+  - **The Final Code** (10446 / 10447): using the Mana Bomb gave no credit. The Mana Bomb object 184725 had no script. The only credit row was on Mana Bomb Kill Credit Trigger 21039, as "On Just Summoned", but 21039 is a static spawn, so that row never fires.
+  - **Who Are They?** (10040 / 10041): only the Shadowy Laborer gave credit. The Shadowy Initiate 18716 and Shadowy Advisor 18719 showed their gossip option, but nothing was scripted behind it.
+  - **Hungry Nether Rays** (11093): the ray never fed on Blackwind Warp Chasers. Both the warp chaser's death row and the ray's feed script were missing.
+  - **Veil Skith: Darkstone of Terokk** (10839): the Rod of Purification spell 38729 failed with no target. Its effect 2 searches units, but its condition named the Darkstone object. This is the same problem as Disrupt Their Reinforcements.
+  - **An Improper Burial** (10913): each Slain Auchenai Warrior counted twice (the credit row was duplicated), and the corpses vanished after 0.65 seconds.
+  - **Summon-only bosses with permanent spawns**: Torgos, Teribus the Cursed, Terokk, the Reanimated Exarch and the four Skettis descendants (Gezzarak, Darkscreecher Akkarai, Karrog, Vakkiz). Each was standing around all the time, even though its quest summons it. TDB has none of these spawns.
+  - **Ironjaw** 18670: 24 spawns along one path, so two dozen copies of a named boss were roaming. TDB has one.
+  - **Drops:** Ironjaw's Pelt dropped at 84% and Ishaal's Almanac (from Talonpriest Ishaal) at 15%. Each comes from a single named mob.
+- **Changed** (`sql/fixes/world/2026_12_08_71_terokkar_quest_pass.sql`):
+  - The Final Code: the TDB 8.3.7 SmartAI. Activating the Mana Bomb gives you and your party the credit. Then the trigger counts down from 5 to 1 and the bomb explodes with lightning (184725, 21039, actionlist 2103900, 20767, 21898; TDB guid 73864 = guid 122757 here). The broken Just Summoned row is removed.
+  - Who Are They?: gossip option rows for 18716 (menu 7759, casts 47068) and 18719 (menu 7760, casts 47070), as in TDB.
+  - Hungry Nether Rays: TDB rows. A dying Blackwind Warp Chaser 23219 tells Hungry Nether Rays 23439 within 50 yards. The ray emotes and casts Lucille Feed Credit Trigger 41427 on its owner.
+  - Darkstone: the conditions on 38729 now split by effect. Effect 0 targets the Darkstone 185191. Effect 2 targets the Terokkar Quest Target 22288 that stands on it.
+  - An Improper Burial: the TDB rows for 21846 and 21859. You get one credit per corpse, the corpse burns (59216) and despawns after 15 seconds, and a Sha'tar Vindicator also releases its guardian spirit (37759).
+  - Removed the permanent spawns, plus their addons:
+    - Torgos 65459. Summoned with Trachela's Carcass.
+    - Teribus 307686. Summoned with the Dread Relic and 20 Doom Skulls.
+    - Terokk 315423. Summoned with the Time-Lost Offering at the Ancient Skull Pile.
+    - Reanimated Exarch 314094. Summoned from the Auchenai Coffin.
+    - Gezzarak 308373, Akkarai 308374, Karrog 307689, Vakkiz 315424 and 318174. Summoned with 10 Time-Lost Scrolls at a Skull Pile.
+    - Two leftover per-guid rows on -308373 (a Dark Iron Golem summon from another zone).
+  - Ironjaw: 23 of the 24 spawns removed. The one left (78262) moved to the TDB spot, with a 5-minute respawn.
+  - Drops: Ironjaw's Pelt 25837 and Ishaal's Almanac 32523 (from Ishaal 23066) set to 100%, as in TDB.
+- **Not changed:**
+  - Hai'shulud and the ten Mature Bone Sifters keep their permanent spawns. Their Fumper summon spells (39240/39241) no longer exist in the 8.3.7 client, so these spawns are the only way to finish Fumping and The Big Bone Worm.
+  - Quest chains and breadcrumbs. TDB has a few more prerequisites than our data, such as Unruly Neighbors before The Firewing Liaison, and Wowhead lists none, so ours stay.
+  - Hero's Call / Warchief's Command: Terokkar Forest (39188 / 39182). No giver in our data or in TDB.
+  - The escorts (Escape from Firewing Point, Escaping the Tomb, Skywing), Missing Friends, Taken in the Night and The Infested Protectors are C++ scripted and look complete.
+  - Spirits of Auchindoun uses the tower skirmishes from 2026-11-26.
+  - The Avatar and Minions of Terokk statics were already removed by `2026_11_16_31`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-08 (World fixes: Wrekt Slaves)
 
 PR #143, merged 2026-12-08. Wrekt Slaves confirmed in game; the wider sweep merged untested.
