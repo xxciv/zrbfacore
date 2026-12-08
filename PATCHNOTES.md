@@ -3,6 +3,25 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-08 (World fixes: Wrekt Slaves)
+
+PR #143, merged 2026-12-08. Wrekt Slaves confirmed in game; the wider sweep merged untested.
+
+### World: Wrekt Slaves in Zangarmarsh aggro but can't be targeted
+- **Found** (Four, 2026-12-08): the Wrekt Slaves (18123, 55 spawns around Funggor Cavern) attack you but can't be selected or attacked. The dump's template has unit_flags 33587200 (NOT_SELECTABLE 0x2000000 on top of 0x8000) and unit_flags3 1; TDB 8.3.7 has 32768 and 0. No other Zangarmarsh mob has that flag where TDB doesn't. Their template idle state was also blank (TDB: mining emote 173).
+- **Changed** (`sql/fixes/world/2026_12_08_30_wrekt_slave_selectable.sql`): creature_template 18123 unit_flags 33587200 -> 32768, unit_flags3 1 -> 0; creature_template_addon 18123 bytes2 1 -> 4097, emote 0 -> 173 (slaves with their own spawn addon keep theirs). Prints `32768 0` and `4097 173`.
+- **Not changed:** spawn count (55; TDB 68), their spells (Shared Bonds, Kick).
+- **Status:** confirmed in game by Four (2026-12-08).
+- **Pick up:** run the SQL, restart `worldserver`, and delete the client's Cache folder (creature flags are cached).
+
+### World: other mobs that attack but can't be targeted
+- **Asked** (Four, 2026-12-08): fix the rest of the Wrekt Slave bug where one template fix covers every spawn.
+- **Found:** the dump sets NOT_SELECTABLE (0x2000000) on 1,618 creature templates where TDB 8.3.7 doesn't. Most are invisible helpers and triggers (where it does no harm), corpses, critters, friendly or story NPCs and summoned-only creatures.
+- **Changed** (`sql/fixes/world/2026_12_08_31_unselectable_mobs.sql`): clears only that bit (unit_flags & ~0x2000000) on 31 templates, 679 spawns: real mobs with 3 or more spawns, not friendly to players, with a visible model. The file lists each entry, name, spawn count and zone; the biggest are Southsea Boarder 40702 (Thousand Needles, 120), Azsh'ir Depthseeker 43473 (Vashj'ir, 105), Dark-swallowed croc 121563 (Argus, 60), Forgotten Ghoul 46569 (Tol Barad Peninsula, 46), Faceless Mauler 43476 (Vashj'ir, 43), Restless Ancestor 93094 (37), Plagued Bat 75459 (31), Cursed Falke 97163 (30). Prints `still_unselectable 0`.
+- **Not changed:** invisible helpers and triggers (TDB trigger flag, invisible models, helper names), corpses (feign death or dead state), critters and battle pets, NPCs friendly to players, mobs with fewer than 3 spawns, summoned-only creatures, C++-scripted creatures, SmartAI that sets or removes the flag, and every entry our earlier fixes touch. Those still go zone by zone.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client's Cache folder.
+
 ## 2026-12-08 (Quest fixes: Gathering the Reagents drop rates)
 
 PR #142, merged 2026-12-08.
