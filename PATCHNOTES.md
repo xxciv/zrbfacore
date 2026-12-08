@@ -8,13 +8,13 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: critters flee and drop combat again
 - **Found** (Four, 2026-12-08, Mana-Tombs): a Spider critter (spawn 355566) kept the player in combat until it was killed. The core gives critters their own AI (flee when hit, leave combat once nobody attacks them) only when the template names no AI; our dump named SmartAI on 1,630 critter templates, almost all with no script, so they got an empty SmartAI instead. Pandaria names none.
 - **Changed** (`sql/fixes/world/2026_12_06_02_critters_use_critter_ai.sql`): AIName cleared on the 1,548 critter templates with no script of their own or on their spawns (backup `zr_backup_critter_ainame`); the 82 scripted critters keep SmartAI. Two Spider spawns with their own scripts (190749 Swamp of Sorrows, 272803 Stonetalon) move to a copy template, 9101000, so their scripts still run.
-- **Status:** untested.
+- **Status:** confirmed in game 2026-12-08 (Four: "Confirmed working").
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
 ### DB: Spider critters give no Ashtongue Deathsworn reputation
 - **Found** (Four, 2026-12-08, Mana-Tombs): "Reputation with Ashtongue Deathsworn increased by 15" for each Spider critter killed. The generic Spider (14881, level 1, on 27 maps) had the Black Temple mobs' kill reward. Pandaria has none.
 - **Changed** (`sql/fixes/world/2026_12_06_01_spider_critter_reputation.sql`): the reward removed. Reputation already gained stays.
-- **Status:** untested.
+- **Status:** confirmed in game 2026-12-08 (Four: "Confirmed working").
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
 ### DB: Mana-Tombs first pass
