@@ -178,6 +178,8 @@ git apply ../tools-repo/tools/bfa/blood-furnace-channelers.patch
 git apply ../tools-repo/tools/bfa/broggok-lever-unstealth.patch
 git apply ../tools-repo/tools/bfa/broggok-breather.patch
 git apply ../tools-repo/tools/bfa/zangarmarsh-beacon-skirmish.patch
+git apply ../tools-repo/tools/bfa/fishing-tiers.patch
+git apply ../tools-repo/tools/bfa/broken-isles-level-message.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -759,6 +761,21 @@ Blessing ends. Needs `sql/fixes/world/2026_12_04_30_zangarmarsh_beacon_skirmishe
 `scripts/OutdoorPvP/OutdoorPvPZM.cpp/.h` and `OutdoorPvPSkirmish.h` (wave count and size become options; Hellfire and
 Terokkar keep four waves of one).
 
+`fishing-tiers.patch` (after `zangarmarsh-beacon-skirmish.patch`) splits fishing per expansion, as 8.0 did for
+the other gathering skills. Water in an expansion's zones is fished with that expansion's skill (Outland Fishing in
+Zangarmarsh, Cataclysm Fishing in Mount Hyjal or Vashj'ir), and fishing there raises that skill instead of Classic
+Fishing. Casting without the skill fails with "Requires Outland Fishing (1)" and so on. Classic starting zones on
+newer maps (Eversong, Azuremyst, Gilneas, the Lost Isles, the Wandering Isle, Acherus) and Darkmoon Island stay
+Classic. Junk-or-fish uses the zone's old `skill_fishing_base_level` value moved onto the expansion's own bar
+(1 up to the bar's max minus 25); lure and pole bonuses still count. Fishing pools still always give their fish.
+New header `Spells/FishingTiers.h`; `GameObject.cpp`, `Spell.cpp`. No SQL.
+
+`broken-isles-level-message.patch` (after `fishing-tiers.patch`) says why a teleport to the Broken Isles does
+nothing below level 98: the core refuses it without a word (Legion content starts at 98; GMs, Nightborne and
+Highmountain Tauren are exempt), so the Stormwind Wizard's Sanctum Portal to Dalaran seemed dead at level 60. It
+now shows "You must be at least level 98 to enter." in red, as level-gated dungeon entrances do. The gate itself is
+unchanged. Only `Player.cpp`. No SQL.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1338,6 +1355,8 @@ git apply ../tools-repo/tools/bfa/blood-furnace-channelers.patch
 git apply ../tools-repo/tools/bfa/broggok-lever-unstealth.patch
 git apply ../tools-repo/tools/bfa/broggok-breather.patch
 git apply ../tools-repo/tools/bfa/zangarmarsh-beacon-skirmish.patch
+git apply ../tools-repo/tools/bfa/fishing-tiers.patch
+git apply ../tools-repo/tools/bfa/broken-isles-level-message.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
@@ -1613,6 +1632,8 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_06_00_mana_tombs_fixes.sql` | Mana-Tombs: static Ethereal Beacons and Apprentices by Shaffar parked (`zr_parked_mt_creatures`, he summons his own); Intriguing Specimens items on Pandemonius and Tavarok; mining node pools 2319/2320 filled; transporter control panel beside the transporter; four script slips (doubled Slow, timed Shield Bash, doubled enrage line, wrong curse spell) |
 | `2026_12_04_30_zangarmarsh_beacon_skirmishers.sql` | Zangarmarsh beacons: the wave soldiers for `zangarmarsh-beacon-skirmish.patch` (Zabra'jin / Telredor copies of the Terokkar pool, 9100209-9100260, level-scaled 60-83); removes static duplicate capture banners and Field Scouts; the battle standard option works for both factions |
 | `2026_12_04_31_spawning_glen_stalemate.sql` | Spawning Glen: sporelings vs starving giants and bog lords made a stalemate (flags_extra 0x400) so the Natural Enemies mobs live; dump-only aura 35360 removed; respawn times as TDB |
+| `2026_12_08_30_wrekt_slave_selectable.sql` | Zangarmarsh: Wrekt Slaves can be targeted and attacked again (dump's unselectable unit_flags and unit_flags3 back to TDB 8.3.7); their idle mining emote as TDB |
+| `2026_12_08_31_unselectable_mobs.sql` | World-wide: 31 mob templates (679 spawns) the dump made unselectable while TDB 8.3.7 doesn't can be targeted and attacked (only the NOT_SELECTABLE bit cleared); helpers, corpses, critters, friendly and scripted NPCs left alone |
 | `2026_11_26_32_tower_skirmish_all_classes.sql` | Tower skirmishes: every class for `tower-skirmish-all-classes.patch` (Crusader, Confessor, Runeblade, Windwalker, Grovewarden, Felblade and an elite of every class for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100137-9100208); bigger kits for the first seven classes |
 | `2026_11_26_31_tower_skirmish_class_pool.sql` | Tower skirmishes: the class pool for `tower-skirmish-class-pool.patch` (Pyromancer, Tracker + pet, Earthcaller, Shadowcaller + imp, Cutthroat for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100113-9100136) |
 | `2026_11_26_30_terokkar_tower_skirmishers.sql` | Terokkar Spirit Towers: the six wave soldiers for `terokkar-tower-skirmish.patch` (Stonebreaker / Allerian Skirmisher, Battlemage and elite Warbringer / Vanguard, level-scaled 62-83, honor kill, no XP); removes five dead duplicate capture banners |

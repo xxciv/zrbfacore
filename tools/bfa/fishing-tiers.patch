@@ -1,0 +1,206 @@
+diff --git a/src/server/game/Entities/GameObject/GameObject.cpp b/src/server/game/Entities/GameObject/GameObject.cpp
+index b034039..6edf4ae 100644
+--- a/src/server/game/Entities/GameObject/GameObject.cpp
++++ b/src/server/game/Entities/GameObject/GameObject.cpp
+@@ -26,6 +26,7 @@
+ #include "GameObjectAI.h"
+ #include "GameObjectModel.h"
+ #include "GameObjectPackets.h"
++#include "FishingTiers.h"
+ #include "GameTime.h"
+ #include "GridNotifiersImpl.h"
+ #include "Group.h"
+@@ -1728,7 +1729,13 @@ void GameObject::Use(Unit* user)
+                     if (!zone_skill)
+                         TC_LOG_ERROR("sql.sql", "Fishable areaId %u are not properly defined in `skill_fishing_base_level`.", subzone);
+ 
+-                    int32 skill = player->GetSkillValue(SKILL_FISHING);
++                    // Each expansion's water uses its own fishing skill (FishingTiers.h). Without that skill learned
++                    // every catch is junk; the cast itself is refused before that (Spell::CheckCast).
++                    FishingTier const& tier = GetFishingTier(GetMapId(), zone);
++                    // lures and poles raise the Fishing skill (356) itself: count that bonus too
++                    int32 bonus = int32(player->GetSkillValue(SKILL_FISHING)) - int32(player->GetPureSkillValue(SKILL_FISHING));
++                    int32 skill = player->GetPureSkillValue(tier.SkillId) ? int32(player->GetSkillValue(tier.SkillId)) + std::max(bonus, 0) : 0;
++                    zone_skill = GetFishingTierRequirement(tier, zone_skill, player->GetPureMaxSkillValue(tier.SkillId));
+ 
+                     int32 chance;
+                     if (skill < zone_skill)
+@@ -1744,7 +1751,18 @@ void GameObject::Use(Unit* user)
+ 
+                     TC_LOG_DEBUG("misc", "Fishing check (skill: %i zone min skill: %i chance %i roll: %i", skill, zone_skill, chance, roll);
+ 
+-                    player->UpdateFishingSkill();
++                    if (tier.SkillId == SKILL_FISHING_2)
++                        player->UpdateFishingSkill();
++                    else if (uint16 tierValue = player->GetPureSkillValue(tier.SkillId))
++                    {
++                        // Raise the expansion's skill instead of Classic Fishing: one point per catch below 75,
++                        // above that on average one per (skill / 44) catches, as UpdateFishingSkill does.
++                        if (tierValue < player->GetPureMaxSkillValue(tier.SkillId))
++                        {
++                            int32 steps = tierValue < 75 ? 1 : std::max(1, tierValue / 44);
++                            player->UpdateSkillPro(tier.SkillId, 1000 / steps, sWorld->getIntConfig(CONFIG_SKILL_GAIN_GATHERING));
++                        }
++                    }
+ 
+                     /// @todo find reasonable value for fishing hole search
+                     GameObject* fishingPool = LookupFishingHoleAround(20.0f + CONTACT_DISTANCE);
+diff --git a/src/server/game/Spells/FishingTiers.h b/src/server/game/Spells/FishingTiers.h
+new file mode 100644
+index 0000000..07526ff
+--- /dev/null
++++ b/src/server/game/Spells/FishingTiers.h
+@@ -0,0 +1,107 @@
++/*
++ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
++ *
++ * This program is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License as published by the
++ * Free Software Foundation; either version 2 of the License, or (at your
++ * option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
++ * more details.
++ *
++ * You should have received a copy of the GNU General Public License along
++ * with this program. If not, see <http://www.gnu.org/licenses/>.
++ */
++
++#ifndef FishingTiers_h__
++#define FishingTiers_h__
++
++#include "DB2Stores.h"
++#include "SharedDefines.h"
++#include <algorithm>
++#include <iterator>
++
++// Since 8.0 fishing is split per expansion like the other gathering skills: water in an expansion's zones
++// is fished with that expansion's skill (Outland Fishing in Zangarmarsh), and fishing there raises it.
++struct FishingTier
++{
++    SkillType SkillId;
++    int32 OldBase;      // the pre-8.0 skill (skill_fishing_base_level scale) where the expansion's water starts
++};
++
++FishingTier const FishingTiers[] =
++{
++    { SKILL_FISHING_2,            0 },  // Classic Fishing, 1-300
++    { SKILL_OUTLAND_FISHING,    300 },  // 1-75
++    { SKILL_NORTHREND_FISHING,  375 },  // 1-75
++    { SKILL_CATACLYSM_FISHING,  425 },  // 1-75
++    { SKILL_PANDARIA_FISHING,   525 },  // 1-75
++    { SKILL_DRAENOR_FISHING,    600 },  // 1-100
++    { SKILL_LEGION_FISHING,     700 },  // 1-100
++    { SKILL_KUL_TIRAN_FISHING,  800 },  // 1-175
++};
++
++// The expansion whose fishing skill a zone uses. Most maps say it themselves (Map.db2 ExpansionID); the
++// exceptions are Cataclysm's zones on the old continents, and Classic starting zones on newer maps.
++inline FishingTier const& GetFishingTier(uint32 mapId, uint32 zoneId)
++{
++    switch (zoneId)
++    {
++        // Cataclysm zones on Eastern Kingdoms and Kalimdor
++        case 616:   // Mount Hyjal
++        case 4922:  // Twilight Highlands
++        case 5034:  // Uldum
++        case 5146:  // Vashj'ir
++        case 4815:  // Kelp'thar Forest
++        case 5144:  // Shimmering Expanse
++        case 5145:  // Abyssal Depths
++        case 5095:  // Tol Barad
++        case 5389:  // Tol Barad Peninsula
++            return FishingTiers[3];
++        // Classic starting zones on the Outland, Cataclysm and Pandaria maps
++        case 3430:  // Eversong Woods
++        case 3433:  // Ghostlands
++        case 3487:  // Silvermoon City
++        case 3524:  // Azuremyst Isle
++        case 3525:  // Bloodmyst Isle
++        case 3557:  // The Exodar
++        case 4714:  // Gilneas
++        case 4755:  // Gilneas City
++        case 4720:  // The Lost Isles
++        case 4737:  // Kezan
++        case 5736:  // The Wandering Isle
++        case 4298:  // Plaguelands: The Scarlet Enclave (Death Knights)
++        case 5861:  // Darkmoon Island
++            return FishingTiers[0];
++        default:
++            break;
++    }
++
++    if (mapId == 0 || mapId == 1)
++        return FishingTiers[0];
++
++    int32 expansion = 0;
++    if (MapEntry const* map = sMapStore.LookupEntry(mapId))
++        expansion = map->ExpansionID;
++
++    if (expansion < 0 || expansion >= int32(std::size(FishingTiers)))
++        expansion = expansion < 0 ? 0 : int32(std::size(FishingTiers)) - 1;
++
++    return FishingTiers[expansion];
++}
++
++// Skill needed in the tier to catch fish instead of junk every time. skill_fishing_base_level holds the old
++// single-bar values (Zangarmarsh 305, Nagrand 380, Wintergrasp 480); an expansion's water is moved onto its
++// own bar (1 to the bar's max minus 25). Zones the table doesn't list need 1.
++inline int32 GetFishingTierRequirement(FishingTier const& tier, int32 oldZoneSkill, int32 tierMax)
++{
++    if (tier.SkillId == SKILL_FISHING_2)
++        return std::min(oldZoneSkill, 300);
++
++    int32 top = std::max(1, tierMax - 25);
++    return std::clamp(oldZoneSkill - tier.OldBase, 1, top);
++}
++
++#endif // FishingTiers_h__
+diff --git a/src/server/game/Spells/Spell.cpp b/src/server/game/Spells/Spell.cpp
+index c655e58..349550c 100644
+--- a/src/server/game/Spells/Spell.cpp
++++ b/src/server/game/Spells/Spell.cpp
+@@ -48,6 +48,7 @@
+ #include "SpellInfo.h"
+ #include "SpellMgr.h"
+ #include "SkinningTiers.h"
++#include "FishingTiers.h"
+ #include "SpellPackets.h"
+ #include "SpellScript.h"
+ #include "TemporarySummon.h"
+@@ -5046,6 +5047,33 @@ SpellCastResult Spell::CheckCast(bool strict, uint32* param1 /*= nullptr*/, uint
+     if (strict && !(_triggeredCastFlags & TRIGGERED_IGNORE_GCD) && HasGlobalCooldown())
+         return !m_spellInfo->HasAttribute(SPELL_ATTR0_DISABLED_WHILE_ACTIVE) ? SPELL_FAILED_NOT_READY : SPELL_FAILED_DONT_REPORT;
+ 
++    // Fishing in an expansion's water needs that expansion's fishing skill (Outland Fishing in Zangarmarsh),
++    // as gathering herbs and ore there does. The client says "Requires Outland Fishing (1)".
++    if (Player* fisher = m_caster->ToPlayer())
++    {
++        for (SpellEffectInfo const* effect : GetEffects())
++        {
++            if (!effect || effect->Effect != SPELL_EFFECT_TRANS_DOOR)
++                continue;
++
++            GameObjectTemplate const* goInfo = sObjectMgr->GetGameObjectTemplate(effect->MiscValue);
++            if (!goInfo || goInfo->type != GAMEOBJECT_TYPE_FISHINGNODE)
++                continue;
++
++            FishingTier const& tier = GetFishingTier(fisher->GetMapId(), fisher->GetZoneId());
++            if (tier.SkillId != SKILL_FISHING_2 && !fisher->GetPureSkillValue(tier.SkillId))
++            {
++                if (param1 && param2)
++                {
++                    *param1 = tier.SkillId;
++                    *param2 = 1;
++                }
++                return SPELL_FAILED_MIN_SKILL;
++            }
++            break;
++        }
++    }
++
+     // only triggered spells can be processed an ended battleground
+     if (!IsTriggered() && m_caster->GetTypeId() == TYPEID_PLAYER)
+         if (Battleground* bg = m_caster->ToPlayer()->GetBattleground())

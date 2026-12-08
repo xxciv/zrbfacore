@@ -12,6 +12,175 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
+## 2026-12-08 (World fixes: Wrekt Slaves)
+
+PR #143, merged 2026-12-08. Wrekt Slaves confirmed in game; the wider sweep merged untested.
+
+### World: Wrekt Slaves in Zangarmarsh aggro but can't be targeted
+- **Found** (Four, 2026-12-08): the Wrekt Slaves (18123, 55 spawns around Funggor Cavern) attack you but can't be selected or attacked. The dump's template has unit_flags 33587200 (NOT_SELECTABLE 0x2000000 on top of 0x8000) and unit_flags3 1; TDB 8.3.7 has 32768 and 0. No other Zangarmarsh mob has that flag where TDB doesn't. Their template idle state was also blank (TDB: mining emote 173).
+- **Changed** (`sql/fixes/world/2026_12_08_30_wrekt_slave_selectable.sql`): creature_template 18123 unit_flags 33587200 -> 32768, unit_flags3 1 -> 0; creature_template_addon 18123 bytes2 1 -> 4097, emote 0 -> 173 (slaves with their own spawn addon keep theirs). Prints `32768 0` and `4097 173`.
+- **Not changed:** spawn count (55; TDB 68), their spells (Shared Bonds, Kick).
+- **Status:** confirmed in game by Four (2026-12-08).
+- **Pick up:** run the SQL, restart `worldserver`, and delete the client's Cache folder (creature flags are cached).
+
+### World: other mobs that attack but can't be targeted
+- **Asked** (Four, 2026-12-08): fix the rest of the Wrekt Slave bug where one template fix covers every spawn.
+- **Found:** the dump sets NOT_SELECTABLE (0x2000000) on 1,618 creature templates where TDB 8.3.7 doesn't. Most are invisible helpers and triggers (where it does no harm), corpses, critters, friendly or story NPCs and summoned-only creatures.
+- **Changed** (`sql/fixes/world/2026_12_08_31_unselectable_mobs.sql`): clears only that bit (unit_flags & ~0x2000000) on 31 templates, 679 spawns: real mobs with 3 or more spawns, not friendly to players, with a visible model. The file lists each entry, name, spawn count and zone; the biggest are Southsea Boarder 40702 (Thousand Needles, 120), Azsh'ir Depthseeker 43473 (Vashj'ir, 105), Dark-swallowed croc 121563 (Argus, 60), Forgotten Ghoul 46569 (Tol Barad Peninsula, 46), Faceless Mauler 43476 (Vashj'ir, 43), Restless Ancestor 93094 (37), Plagued Bat 75459 (31), Cursed Falke 97163 (30). Prints `still_unselectable 0`.
+- **Not changed:** invisible helpers and triggers (TDB trigger flag, invisible models, helper names), corpses (feign death or dead state), critters and battle pets, NPCs friendly to players, mobs with fewer than 3 spawns, summoned-only creatures, C++-scripted creatures, SmartAI that sets or removes the flag, and every entry our earlier fixes touch. Those still go zone by zone.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client's Cache folder.
+
+## 2026-12-08 (Quest fixes: Gathering the Reagents drop rates)
+
+PR #142, merged 2026-12-08.
+
+### DB: Sporebat Eyes and Fen Strider Tentacles drop more often
+- **Found** (Four, 2026-12-07): Gathering the Reagents (9801), sporebats don't seem to drop Sporebat Eyes and Fen
+  Strider Tentacles come about 1 in 10.
+- **Cause:** not a bug, low rates. Sporebat Eye 24426 drops from Sporebat 18128 (18%) and Young Sporebat 20387
+  (20%), but the most common one, Greater Sporebat 18129 (95 spawns), had only 1%. Fen Strider 18134 drops the
+  tentacle 24427 at 20.6% (TDB 8.3.7: 20%).
+- **Changed** (`sql/fixes/world/2026_12_08_70_gathering_the_reagents_drop_rates.sql`): eye 50% on all three
+  sporebats, tentacle 50% on Fen Strider. Marsh Walker (3.6%) and rare elites unchanged.
+- **Status:** confirmed in game by Four (2026-12-07).
+- **Pick up:** run the SQL, restart worldserver.
+
+## 2026-12-07 (World: fishing trainers teach the 1-300 Fishing)
+
+PR #139, merged (with the fishing loot below).
+
+### DB: Arnold Leland taught Fishing 1/75 and listed old ranks
+- **Found** (Four, 2026-12-07): Arnold Leland in Stormwind listed Journeyman to Grand Master Fishing, and his Fishing
+  gave a 1/75 skill instead of Classic Fishing 1-300.
+- **Cause:** upstream's trainer sync set gossip menu 0 on 15 fishing trainers, so "Train me!" (menu 0 option 3) had no
+  `creature_trainer` row and the core used the legacy `npc_trainer` list: 131476 (old single-bar Fishing, 1/75; our
+  2026_10_10_01 had copied it to 20 trainers) plus the pre-BfA ranks. Marcia Chase (Dalaran) and Nat Pagle had
+  click-path rows on the wrong menu.
+- **Changed** (`sql/fixes/world/2026_12_07_50_fishing_trainers_classic_fishing.sql`): click-path rows put all 17 on
+  trainer list 10 (Fishing 271617 plus Outland..Legion Fishing at the usual levels); the legacy lists keep only
+  271617. Characters that learned the old one just buy Fishing again. Ran twice in a test database.
+- **Status:** confirmed in game by Four, 2026-12-07 (Arnold Leland).
+- **Pick up:** run the SQL file, restart worldserver.
+
+## 2026-12-06 (World: fishing loot for every zone)
+
+PR #139, merged.
+
+### DB: open water in 177 areas caught Dun Morogh fish
+- **Found** (Four, 2026-12-06): Zangarmarsh gave Brilliant Smallfish and Longjaw Mud Snapper.
+- **Cause:** `GameObject::getFishLoot` uses `fishing_loot_template` for the subzone, then the zone, then area 1
+  (Dun Morogh). HavenCore's world DB has rows for only 53 areas (plus upstream's Cataclysm-and-later ones), so all of
+  Outland, Northrend and many old-world zones (Wetlands, Hillsbrad, Stranglethorn, Ashenvale, Eversong...) fell back
+  to Dun Morogh's table.
+- **Changed** (`sql/fixes/world/2026_12_06_50_fishing_loot_missing_areas.sql`): copies TDB 8.3.7's rows for the 177
+  missing areas (218 rows) and the 16 `reference_loot_template` groups they use that this DB lacks (169 rows,
+  11005-11107; the others are already identical). Zangarmarsh now gives Spotted Feltail, Zangarian Sporefish and
+  Barbed Gill Trout. Two quest fish keep TDB's quest conditions (Bloated Barbed Gill Trout 35313 with quest 11668,
+  item 45328 with quest 13836). Areas that already had loot are untouched. Ran twice in a test database.
+- **Also** (`sql/fixes/world/2026_12_06_51_fishing_loot_cataclysm_pandaria.sql`): 32 zones no TDB covers
+  (299 rows), built from Wowhead's fished tables per zone (compiled by Four), names matched to item IDs with the
+  client's ItemSparse.db2:
+  - Each zone gets one group, with each item's share of Wowhead's catch counts scaled to 100. Junk is left out, so
+    you only catch junk when your skill is too low (Four's call). Wowhead mixes pool and open-water catches, so open
+    water follows that mix; schools still give 100% their own fish.
+  - Cataclysm (Hyjal, Twilight Highlands, Vashj'ir and its parts, Deepholm, Tol Barad, Peninsula), Pandaria (all
+    nine zones and islands), Stormsong Valley (also used for Kul Tiras zone 8717), Southern Barrens, Gilneas, Ruins
+    of Gilneas, the Lost Isles, Legion Dalaran (Big Fountain Goldfish, Drowned Mana, fountain coins) and Argus
+    (Krokuun, Antoran Wastes, Mac'Aree: junk plus the Pond Nettle mount, as on retail).
+  - Mounts, pets, crates and rare fish (Sea Turtle, Great Sea Ray, Tiny Carp pets, Sealed Crate, Flying Tiger
+    Gourami, Mimic Octopus, Spinefish Alpha) are in at Wowhead's rates. Mob loot that Wowhead tags as fished (food,
+    cloth, Isle of Thunder gear) is left out.
+  - Quest catches only while on the quest, at our own rates: Sugar Minnow 50% in the Jade Forest (Snack Time),
+    Dojani Eel and Wolf Piranha 40% in Krasarang (Shocking!, Piranha!). Rusty Shipwreck Debris and Silver Goby stay
+    with their own nodes.
+  - No Wowhead data: Gilneas City, Kezan and the Wandering Isle use Silverpine, Durotar and Elwynn.
+- **Status:** confirmed in game by Four, 2026-12-07 (Zangarmarsh, Mount Hyjal or Jade Forest, Dalaran fountain).
+- **Pick up:** run both SQL files, restart worldserver.
+
+## 2026-12-07 (World fixes: Broken Isles level message)
+
+PR #140, merged 2026-12-07. Confirmed in game.
+
+### Core: the Stormwind Portal to Dalaran did nothing at level 60
+- **Found** (Four, 2026-12-07): the Portal to Dalaran in the Stormwind Wizard's Sanctum never sent a level 60 character anywhere. The portal is set up as in TDB 8.3.7 (244510, Teleport: Dalaran 192241 to Legion Dalaran); `Player::TeleportTo` refuses the Broken Isles (map 1220) below level 98, except GMs, Nightborne and Highmountain Tauren, and says nothing.
+- **Changed** (`tools/bfa/broken-isles-level-message.patch`, after `fishing-tiers.patch`, only `Player.cpp`): the refusal shows "You must be at least level 98 to enter." (the core's own level string 49, as level-gated dungeon entrances use) in red at the top of the screen. Applies to every route to the Broken Isles (portals, hearthstone, flight masters).
+- **Not changed:** the level 98 gate (Four: leave it).
+- **Status:** confirmed in game by Four (2026-12-07).
+- **Pick up:** apply the patch and rebuild, restart `worldserver`. No SQL.
+
+## 2026-12-06 (Darkmoon Faire: race posts light up)
+
+PR #141, merged 2026-12-06. Confirmed in game.
+
+### Core: the next race post is hard to spot
+- **Found** (Four, 2026-12-06): the Racing Posts are plain poles, so unless you've run the course before it isn't
+  clear they are the targets. The pointer the race was meant to show over the next post never appeared.
+- **Cause:** the marker summoned at the next post was a small firework launcher model (display 36415) with a Trial Step
+  Visual (149390/149423/149429/149430), and those spells are dummies that show nothing.
+- **Changed** (`tools/bfa/darkmoon-race.patch`, only `scripts/DarkmoonIsland/DarkmoonIsland.cpp`): the marker keeps its
+  invisible bunny model and casts a colored skybeam on the next post, seen only by you: Blue Skybeam 62893 on the
+  Blue Post, Green 62895, Red 62894, and Lightning Skybeam 62897 on the Purple Post (there is no purple one). The beam
+  moves to the next post when you reach one and goes away when the race ends.
+- **Status:** confirmed in game by Four (2026-12-06).
+- **Pick up:** swap the race patch (block in the reply), rebuild, restart worldserver.
+
+## 2026-12-06 (Core: fishing per expansion)
+
+PR #138, not merged yet.
+
+### Core: expansion Fishing skills did nothing; any water could be fished with Classic Fishing
+- **Found** (Four, 2026-12-06, while the expansion Fishing trainer levels were matched to the other professions):
+  can you fish in Outland without Outland Fishing?
+- **Cause:** HavenCore's fishing ignores the expansion skills. `GameObject::Use` (bobber) compares the Fishing skill
+  (356, which `profession-skill-sync.patch` keeps at the highest expansion skill, in practice Classic Fishing) with the
+  old single-bar `skill_fishing_base_level` (Zangarmarsh 305, Nagrand and most of Northrend 380, Wintergrasp 480;
+  Cataclysm and later zones have no row, so any skill catches fish there). `Player::UpdateFishingSkill` always raises
+  Classic Fishing (2592). So Outland to Kul Tiran Fishing never moved, buying them changed nothing, and Northrend water
+  gave junk about a third of the time at Classic 300 forever.
+- **Changed** (`tools/bfa/fishing-tiers.patch`, after `zangarmarsh-beacon-skirmish.patch`):
+  - New `src/server/game/Spells/FishingTiers.h`: `GetFishingTier(map, zone)` picks the expansion from `Map.db2`
+    ExpansionID, with Cataclysm's zones on the old continents (Hyjal, Uldum, Twilight Highlands, Vashj'ir, Tol Barad)
+    and Classic starting zones on newer maps (Eversong, Ghostlands, Silvermoon, Azuremyst, Bloodmyst, Exodar, Gilneas,
+    the Lost Isles, Kezan, the Wandering Isle, Acherus) plus Darkmoon Island listed by zone.
+  - `Spell::CheckCast`: a fishing cast (bobber summon) in an expansion zone without that expansion's skill fails with
+    `SPELL_FAILED_MIN_SKILL`, so the client says "Requires Outland Fishing (1)", like herbs and ore
+    (`gathering-tier-locks.patch`). Classic water needs nothing new.
+  - `GameObject::Use` (bobber): fish-or-junk uses the expansion skill (plus any lure or pole bonus on Fishing) against
+    the zone's old value moved onto that bar: old value minus 300 (Outland), 375 (Northrend), 425 (Cataclysm),
+    525 (Pandaria), 600 (Draenor), 700 (Legion) or 800 (Kul Tiran), at least 1 and at most the bar's max minus 25.
+    Zangarmarsh needs Outland 5, Nagrand 50 (cap); Classic zones keep their old values, capped at 300. Fishing pools
+    still always give their fish. A bobber that lands in water of an expansion you haven't learned gives junk.
+  - The bobber raises the zone's expansion skill instead of Classic Fishing (one point per catch below 75, then
+    on average one per skill/44 catches, as Classic). Classic water still uses `Player::UpdateFishingSkill`.
+  - Only `GameObject.cpp` and `Spell.cpp` change (no header in the precompiled header), so the rebuild is short.
+  - Compiles with GCC 13 on the full patch chain.
+- **Status:** confirmed in game by Four on 2026-12-06 (Zangarmarsh: refused without Outland Fishing, works after
+  learning it).
+- **Pick up:** rebuild (new patch only), restart worldserver.
+
+## 2026-12-05 (Professions: fishing levels)
+
+### World: expansion Fishing skills use the same levels as the other professions
+
+- **Found** (Four, 2026-12-05): Juno Dufrain (Zangarmarsh) listed Northrend Fishing at level 58,
+  Pandaria at 78 and Draenor at 88. 2026_11_09_02 gated every other profession's expansion skills but
+  left fishing on HavenCore's levels.
+- **Changed:** `sql/fixes/world/2026_12_05_80_fishing_tier_levels.sql` (`bfa_world`): `trainer_spell`
+  `ReqLevel` on every list (10, 875, 876 and the special fishing trainers 3332, 23896, 136102, 138026,
+  138460): Outland 271657 58 -> 58, Northrend 271659 58 -> 68, Cataclysm 271661 78 -> 80, Pandaria
+  271663 78 -> 85, Draenor 271665 88 -> 90, Legion 271673 98 -> 98 (the special lists had 0). Gold
+  prices kept (Four). Fishing 271617 (level 5) unchanged.
+- **Status:** confirmed in game 2026-12-05 (Four).
+
+#### To pick up the fishing levels
+```
+cd ~/bfa/source
+git -C ../tools-repo fetch origin claude/project-thread-2e6el5
+git -C ../tools-repo show FETCH_HEAD:sql/fixes/world/2026_12_05_80_fishing_tier_levels.sql | mysql -u root -p bfa_world
+```
+Then `server shutdown 1` in the worldserver console, and `cd ~/bfa/server/bin && ./worldserver`.
+
 ## 2026-12-05 (Underbog)
 
 ### DB: the dead Fen Rays by The Black Stalker are scenery
@@ -300,7 +469,7 @@ PR #126, merged 2026-12-01. World spawns in Zangarmarsh (Cenarion Refuge owls, o
     Confirmed in game by Four (2026-12-01).
   - The Ward of Wakening (10961) turn-in at Morthis Whisperwing: his script only had its linked half, so it never
     ran. TDB rows + action list 2283200 (kneel/stand pointed at himself).
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** run the SQL, restart worldserver. Fhwoor Smash! starts on accept, so abandon and retake it if it is already in the log; the others work as they are.
 
 ## 2026-11-28 (Quest fixes: The Finest Down, Avruu's Orb, Burning Legion Missive, quest-starting drops)
@@ -319,7 +488,7 @@ PR #126, merged 2026-12-01.
   quest is taken or done. Includes TBC named-mob starters (Conjurer Luminrath, Cohlien Frostweaver and friends),
   Ashenvale's Ursangous, Shadumbra and Sharptalon trophies, Damaged Necklace, Battered Hilt, many WoD/Legion/BFA starters and
   the Ancient Pilgrimage Scrollcasing (The Great Sea Scrolls) from BFA chests.
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** run the SQL, restart worldserver.
 
 ### DB: Burning Legion Missive never drops
@@ -329,7 +498,7 @@ PR #126, merged 2026-12-01.
   Razorsaw 20798 (Vile Plans 10393, 51.4%).
 - **Changed** (`sql/fixes/world/2026_11_28_75_burning_legion_missives.sql`): QuestRequired 0, Chance 100 on both, as
   TDB 8.3.7. The team conditions on the rows stay (they need loot-conditions.patch to show at all).
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** run the SQL, restart worldserver.
 
 ### DB: Avruu never drops Avruu's Orb
@@ -339,7 +508,7 @@ PR #126, merged 2026-12-01.
   quest can never drop with that flag. TDB 8.3.7 has QuestRequired=0 (80%).
 - **Changed** (`sql/fixes/world/2026_11_28_74_avruus_orb_drop.sql`): QuestRequired 0, Chance 100 (named single-source
   quest drop). The core still hides the orb once the quest is taken or done (StartQuestID check).
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** run the SQL, restart worldserver.
 
 ### DB: Kaliri Nests do nothing
@@ -351,7 +520,7 @@ PR #126, merged 2026-12-01.
 - **Changed** (`sql/fixes/world/2026_11_28_73_finest_down_kaliri_nests.sql`): Kaliri Nest 181582 runs a random
   action list on open (18158200/18158201) that summons a Female (17034, 35.6% feather) or Male (17039, 22.6%)
   Kaliri Hatchling at the nest; it despawns after 2 minutes if left alone.
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** run the SQL, restart worldserver.
 
 ## 2026-11-28 (Holidays: Pilgrim's Bounty turkeys, commoner costumes)
@@ -421,7 +590,7 @@ PR #125, merged 2026-11-28. All confirmed in game.
   down and kick him, Sedai talks, the ambushers attack the escorts, Krun walks in and executes Sedai, and everyone
   despawns 7 seconds later. TDB factions and IMMUNE_TO_PC flags on 17404/17405/17417/17418; Sedai's stand-in gossip
   (npcflag, menu 17404, SAI credit row) removed because the relic itself gives the credit (event 10745).
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** run the SQL, restart worldserver.
 
 ### DB: Arzeth the Merciless missing
@@ -432,7 +601,7 @@ PR #125, merged 2026-11-28. All confirmed in game.
 - **Changed** (`sql/fixes/world/2026_11_28_71_arzeths_demise.sql`): spawn guid 735490001 (TDB guid 69051 is taken
   here) with path 690510, 5 minute respawn; SAI 19354 rows 3-5 (OOC shout, Powerless shout linked from the staff
   hit, reset to 19354 on evade); TDB condition that spell 35460 only targets 19354.
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** run the SQL, restart worldserver.
 
 ### DB: Aylaan the Waterwaker can't be freed
@@ -444,7 +613,7 @@ PR #125, merged 2026-11-28. All confirmed in game.
 - **Changed** (`sql/fixes/world/2026_11_28_70_dreghood_elders_aylaan.sql`): Aylaan gets TDB 8.3.7's menu 8161
   ("Walk free, elder. Bring the spirits back to your tribe.", shown only while on 10368), and his credit row listens
   on 8161.
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** run the SQL, restart worldserver.
 
 ## 2026-11-27 (Quest fixes: Recruitment)
@@ -542,7 +711,7 @@ Draft PR, not merged yet.
     (about 24 kills for 12).
   - 100% on the named orcs Worg Master Kruush 19442 and Grillok "Darkeye" 19457.
   - Worgs and boars keep their tiny chances.
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** run the SQL, restart worldserver.
 ## 2026-11-27 (Core: personal XP rate)
 
@@ -1414,7 +1583,7 @@ Open in the same draft PR as the 2026-11-20 to 2026-11-18 world entries below. F
 - **Changed** (`tools/bfa/blackrock-depths.patch`, `blackrock_depths.cpp`): Grimstone is passive and
   immune to players on reset; each summoned beast and champion attacks the nearest player within 80
   yards (else walks to the middle of the ring, 596.8, -188.5).
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** swap in the new patch, rebuild, restart `worldserver`.
 
 ### Core and DB: one side's quest givers in Blackrock Depths
@@ -1468,7 +1637,7 @@ Open in the same draft PR as the 2026-11-20 to 2026-11-18 world entries below. F
     IMMUNE_TO_PC and IMMUNE_TO_NPC (768); the 12 Relic Coffer Doors closed, and each door (and the Dark
     Coffer door 174565) makes its coffer clickable when opened (AzerothCore scripts); 45824 and 45840
     faction 35.
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`.
 
 ## 2026-11-22 (core: "Already looted" with items still in the loot window)
@@ -4418,7 +4587,7 @@ Merged to `main` with PR #75 on 2026-11-16 (untested in game at merge).
     210320946, a still copy on the route Dockworker 280001893 walks, removed. The other 13 sniffed walkers already walk here.
     TDB 9.2.7 to 12.1.0 have no Warspear or Dazar'alor spawns and only the harbor of Boralus (110 Harbor Guards there, 104
     here), so the rest of these cities could not be compared.
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ## 2026-11-15 (Professions: trainer recipes)

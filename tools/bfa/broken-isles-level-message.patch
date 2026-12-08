@@ -1,0 +1,16 @@
+diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
+index 240d50c..4bcf302 100644
+--- a/src/server/game/Entities/Player/Player.cpp
++++ b/src/server/game/Entities/Player/Player.cpp
+@@ -1602,7 +1602,11 @@ bool Player::TeleportTo(uint32 mapid, float x, float y, float z, float orientati
+             return false;
+ 
+         if (mapid == MAP_BROKEN_ISLANDS && !IsGameMaster() && getLevel() < 98 && getRace() != RACE_NIGHTBORNE && getRace() != RACE_HIGHMOUNTAIN_TAUREN)
++        {
++            // tell the player why nothing happens (portals, hearthstones, flight masters)
++            GetSession()->SendNotification(GetSession()->GetTrinityString(LANG_LEVEL_MINREQUIRED), 98);
+             return false;
++        }
+ 
+         // far teleport to another map
+         Map* oldmap = IsInWorld() ? GetMap() : nullptr;
