@@ -1,0 +1,42 @@
+-- World: hostile and neutral mobs that attack but can't be targeted (the Wrekt Slave bug, world-wide).
+-- The dump set UNIT_FLAG_NOT_SELECTABLE (0x2000000) on 1,618 creature templates where TDB 8.3.7 doesn't.
+-- This clears only that bit, on the 31 templates that are real mobs placed in the world (3+ spawns,
+-- not friendly to players, visible model). Left alone: invisible helpers and triggers, corpses,
+-- critters and battle pets, friendly NPCs, single-spawn story NPCs, summoned-only creatures,
+-- C++-scripted creatures, SmartAI that toggles the flag, and anything our earlier fixes set.
+-- entry | name | spawns | zones
+--   40702 | Southsea Boarder | 120 | 400
+--   42556 | Jeweled Scarab | 7 | 4945
+--   43101 | Son of Kor | 16 | 5042
+--   43473 | Azsh'ir Depthseeker | 105 | 5145
+--   43476 | Faceless Mauler | 43 | 5145
+--   44913 | Orc Sea Dog | 20 | 130
+--   45602 | Forsaken Blightspreader | 5 | 130
+--   45637 | Forsaken Blightspreader | 10 | 130
+--   45847 | S.A.F.E. Operative | 28 | 1,6457
+--   46072 | Forsaken Blightspreader | 5 | 130
+--   46569 | Forgotten Ghoul | 46 | 5389
+--   47186 | Thundermar War Gryphon | 12 | 4922
+--   53090 | Lava Burster | 7 | 5733
+--   53102 | Inferno Hawk | 4 | 5723
+--   57864 | Alurmi | 3 | 5788,5789
+--   75459 | Plagued Bat | 31 | 6932
+--   76142 | Skyreach Sun Construct Prototype | 10 | 6988
+--   76696 | Emberscale Adolescent | 4 | 7307
+--   89003 | Weeping Spirit | 12 | 6932
+--   93094 | Restless Ancestor | 37 | 7541,8440
+--   94627 | Victim | 6 | 7545
+--   94838 | Spawnling | 4 | 7545
+--   96242 | Obsidian Reclaimer | 3 | 7503
+--   97163 | Cursed Falke | 30 | 7812
+--   99791 | Koralune Ettin | 4 | 7637
+--   105395 | Goldfish | 3 | 7637
+--   119828 | Argus Sentinel | 23 | 8701
+--   121563 | Dark-swallowed croc | 60 | 8701
+--   129031 | Manifested Hate | 7 | 8721
+--   139048 | Blood Simulacrum | 10 | 8500
+--   139396 | Mirelurk Guardian | 4 | 9591
+UPDATE creature_template SET unit_flags=unit_flags&~0x2000000
+WHERE entry IN (40702,42556,43101,43473,43476,44913,45602,45637,45847,46072,46569,47186,53090,53102,57864,75459,76142,76696,89003,93094,94627,94838,96242,97163,99791,105395,119828,121563,129031,139048,139396)
+  AND unit_flags&0x2000000;
+SELECT COUNT(*) AS still_unselectable FROM creature_template WHERE entry IN (40702,42556,43101,43473,43476,44913,45602,45637,45847,46072,46569,47186,53090,53102,57864,75459,76142,76696,89003,93094,94627,94838,96242,97163,99791,105395,119828,121563,129031,139048,139396) AND unit_flags&0x2000000;
