@@ -3,6 +3,15 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-08 (Escape from Durnholde)
+
+### DB: Escape from Durnholde first pass
+- **Found** (Delver, survey against Pandaria 5.4.8, AzerothCore and TDB 8.3.7): the town, keep and Tarren Mill spawns are Pandaria's, and the scenario (Lieutenant Drake, Captain Skarloc, Epoch Hunter) and instance scripts are bound. But the event's summons also stood as permanent spawns: Lieutenant Drake in the keep before any lodge burned, Captain Skarloc and his mount on the road, Epoch Hunter over the hills, 5 Durnholde Mages, 7 Infinite dragons and 26 Tarren Mill guards (copies of the escort ambushes), Image of Erozion on the inn balcony, two quest credit dummies and Don Carlos's pet Guerrero. Durnholde Rifleman, Lordaeron Sentry, Tarren Mill Lookout and Don Carlos ran two overlapping scripts. Thrall and Erozion each offered both Taretha's Diversion and Escape from Durnholde, and the Black Morass Andormu offered Old Hillsbrad.
+- **Changed** (`sql/fixes/world/2026_12_08_01_old_hillsbrad_fixes.sql`): the 47 static summons parked in `zr_parked_ohb_creatures` (the scripts still summon Drake after the 5th barrel, Skarloc and the ambushes during the escort, Epoch at the inn, Erozion at the end); Pandaria's scripts for the four doubled NPCs (backup `zr_backup_ohb_smart_scripts`); quest givers as TDB 8.3.7 (Erozion gives 29598, Thrall gives 29599, Andormu 20130 gives 10282).
+- **Not changed:** the 15 barrels (same as Pandaria), the Winter Veil decorations (on the Winter Veil event), Optimistic Benj, the Tarren Mill Horsehand.
+- **Status:** untested.
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
 ## 2026-12-08 (Auchenai Crypts)
 
 ### DB: Auchenai Crypts first pass
