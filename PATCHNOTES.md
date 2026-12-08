@@ -17,7 +17,7 @@ Draft PR, not merged yet.
 - **Changed** (`tools/bfa/darkmoon-race.patch`, only `scripts/DarkmoonIsland/DarkmoonIsland.cpp`): when the race
   starts and the mount has no model, the racer gets display 1281, the riding tallstrider the Darkmoon Striders on the
   island wear (same model as the Swift Forest Strider). Dismounting at the end of the race clears it as before.
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-08): matches the strider in a retail race video.
 - **Pick up:** swap the race patch (block in the reply), rebuild, restart worldserver.
 
 ## 2026-12-06 (Mana-Tombs)
