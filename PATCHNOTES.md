@@ -5,7 +5,7 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-08 (Quest fixes: Gathering the Reagents drop rates)
 
-Draft PR, not merged yet.
+PR #142, merged 2026-12-08.
 
 ### DB: Sporebat Eyes and Fen Strider Tentacles drop more often
 - **Found** (Four, 2026-12-07): Gathering the Reagents (9801), sporebats don't seem to drop Sporebat Eyes and Fen
@@ -15,7 +15,7 @@ Draft PR, not merged yet.
   tentacle 24427 at 20.6% (TDB 8.3.7: 20%).
 - **Changed** (`sql/fixes/world/2026_12_08_70_gathering_the_reagents_drop_rates.sql`): eye 50% on all three
   sporebats, tentacle 50% on Fen Strider. Marsh Walker (3.6%) and rare elites unchanged.
-- **Status:** untested.
+- **Status:** confirmed in game by Four (2026-12-07).
 - **Pick up:** run the SQL, restart worldserver.
 
 ## 2026-12-07 (World: fishing trainers teach the 1-300 Fishing)
