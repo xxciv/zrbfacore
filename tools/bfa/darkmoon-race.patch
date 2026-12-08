@@ -1,5 +1,5 @@
 diff --git a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
-index 73dcec1..e06fe01 100644
+index 73dcec1..854385e 100644
 --- a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 +++ b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 @@ -1446,6 +1446,8 @@ public:
@@ -11,7 +11,7 @@ index 73dcec1..e06fe01 100644
  void AddSC_darkmoon_island()
  {
      new playerscript_darkmoon_carousel();
-@@ -1468,4 +1470,811 @@ void AddSC_darkmoon_island()
+@@ -1468,4 +1470,814 @@ void AddSC_darkmoon_island()
      new spell_put_up_darkmoon_banner();
      new spell_darkmoon_deathmatch();
      new spell_shoot_gallery_shoot();
@@ -75,7 +75,9 @@ index 73dcec1..e06fe01 100644
 +        NPC_POWERUP_BLINK           = 74800,
 +        NPC_POWERUP_LOOT            = 74872,
 +        NPC_POWERUP_ROTATING        = 75063,
-+        NPC_DARKMOON_STRIDER        = 68491,
++        // Racing Strider 179750 mounts with no display (no Mount.db2 row, misc 0):
++        // use the riding tallstrider the Darkmoon Striders (68491) wear.
++        DISPLAY_RACING_STRIDER      = 1281,
 +
 +        ITEM_DARKMOON_GAME_TOKEN    = 71083,
 +
@@ -363,8 +365,9 @@ index 73dcec1..e06fe01 100644
 +            aura->SetDuration(-1);
 +        }
 +        if (!player->IsMounted())
-+            if (CreatureTemplate const* strider = sObjectMgr->GetCreatureTemplate(NPC_DARKMOON_STRIDER))
-+                player->Mount(ObjectMgr::ChooseDisplayId(strider)->CreatureDisplayID);
++            player->Mount(DISPLAY_RACING_STRIDER);
++        else if (!player->GetMountDisplayId())
++            player->SetMountDisplayId(DISPLAY_RACING_STRIDER);
 +
 +        if (Aura* aura = player->AddAura(SPELL_ON_A_TRIAL, player))
 +        {

@@ -3,6 +3,23 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-08 (Darkmoon Faire: ride a strider in the races)
+
+Draft PR, not merged yet.
+
+### Core: racers run on foot instead of riding the Racing Strider
+- **Found** (Four, 2026-12-08): the race achievements say "with the Racing Strider", but the player never looked
+  mounted during a race.
+- **Cause:** Racing Strider 179750 mounts you (Mounted aura, +120% mounted speed, the race action bar) but names no
+  creature and has no Mount.db2 row, so the core sets the mounted flag with display 0. The race patch's fallback only
+  added a model when you weren't mounted at all, so it never ran. On retail you get the Racing Strider when you cross
+  the start banner on foot; which model Blizzard's server shows isn't in the client data.
+- **Changed** (`tools/bfa/darkmoon-race.patch`, only `scripts/DarkmoonIsland/DarkmoonIsland.cpp`): when the race
+  starts and the mount has no model, the racer gets display 1281, the riding tallstrider the Darkmoon Striders on the
+  island wear (same model as the Swift Forest Strider). Dismounting at the end of the race clears it as before.
+- **Status:** untested.
+- **Pick up:** swap the race patch (block in the reply), rebuild, restart worldserver.
+
 ## 2026-12-06 (Mana-Tombs)
 
 ### DB: critters flee and drop combat again
