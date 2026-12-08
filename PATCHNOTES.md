@@ -7,13 +7,13 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ### World: Terokkar Forest spawns against TDB 8.3.7
 - **Asked** (Four, 2026-12-08): Terokkar Forest next; Herald takes the quests, Wayfarer the spawns.
-- **Found:** zone 3519 had 3,039 creatures. Some entries were sniffed many times over (Ironjaw 24, TDB 1; Bonechewer Messenger 21, TDB 1; Blackwind Warp Chaser 34, TDB 11), others thin (Blackwind Sabercat 13, TDB 70; Warp Hunter 23, TDB 66; Timber Worg Alpha 47, TDB 80; Time-Lost Skettis Reaver 8, TDB 33). Doomsayer Jurim (rare) had 4 unpooled spawn points, so up to 4 could be up at once.
+- **Found:** zone 3519 had 3,039 creatures. Some entries were sniffed many times over (Bonechewer Messenger 21, TDB 1; Blackwind Warp Chaser 34, TDB 11), others thin (Blackwind Sabercat 13, TDB 70; Warp Hunter 23, TDB 66; Timber Worg Alpha 47, TDB 80; Time-Lost Skettis Reaver 8, TDB 33). Doomsayer Jurim (rare) had 4 unpooled spawn points, so up to 4 could be up at once.
 - **Changed** (`sql/fixes/world/2026_12_08_32_terokkar_forest_review.sql`, same rules as the Hellfire review):
-  - 211 extra creatures removed: Blackwind Warp Chaser 23, Ironjaw 23, Bonechewer Messenger 20, Bonechewer Devastator 15, Skithian Dreadhawk 13, Bonechewer Marauder 10, Shadowy Hunter 10, Slain Auchenai Warrior 9, Auchenai Doomsayer 8, Ironspine Petrifier 7, Vicious Teromoth 7, Broken Skeleton 7, Slain Sha'tar Vindicator 6, and 2-5 each of 15 more (full list in the file). Each TDB spawn keeps its nearest match.
+  - 188 extra creatures removed: Blackwind Warp Chaser 23, Bonechewer Messenger 20, Bonechewer Devastator 15, Skithian Dreadhawk 13, Bonechewer Marauder 10, Shadowy Hunter 10, Slain Auchenai Warrior 9, Auchenai Doomsayer 8, Ironspine Petrifier 7, Vicious Teromoth 7, Broken Skeleton 7, Slain Sha'tar Vindicator 6, and 2-5 each of 15 more (full list in the file). Each TDB spawn keeps its nearest match.
   - 363 missing TDB spawns added (guids 735402168-735402530) where none of ours stand nearby: Blackwind Sabercat 56, Warp Hunter 43, Timber Worg Alpha 33, Time-Lost Skettis Reaver 25, Time-Lost Skettis High Priest 24, Dreadfang Widow 24, Royal Teromoth 19, Timber Worg 16, and 1-12 each of 17 more.
   - Doomsayer Jurim 18686: his 4 spawn points pooled (pool 5100656), one up at a time.
   - wander set to TDB's on 549 spawns (mostly Skettis arakkoa, Razorthorn Ravagers, Shadowy Summoners).
-- **Not changed:** critters and wild battle pets; anything linked to an event, pool, formation, path or script; mobs next to a hostile they fight; quest givers (all 67 still spawned); quest targets and quest-loot mobs stay at or above the TDB count. Gathering nodes and other game objects. Patrol paths (TDB has 129 patrolling spawns here, we have 29).
+- **Not changed:** critters and wild battle pets; anything linked to an event, pool, formation, path or script; mobs next to a hostile they fight; quest givers (all 67 still spawned); quest targets and quest-loot mobs stay at or above the TDB count. Gathering nodes and other game objects. Patrol paths (TDB has 129 patrolling spawns here, we have 29). Quest-summoned spawns Herald is handling: Ironjaw, Terokk, Hai'shulud, Teribus the Cursed, Avatar of Terokk, Mature Bone Sifter, Cursed Egg.
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
