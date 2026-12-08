@@ -1,5 +1,5 @@
 diff --git a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
-index 73dcec1..b0f08ea 100644
+index 73dcec1..7c7b785 100644
 --- a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 +++ b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 @@ -1446,6 +1446,8 @@ public:
@@ -11,7 +11,7 @@ index 73dcec1..b0f08ea 100644
  void AddSC_darkmoon_island()
  {
      new playerscript_darkmoon_carousel();
-@@ -1468,4 +1470,826 @@ void AddSC_darkmoon_island()
+@@ -1468,4 +1470,867 @@ void AddSC_darkmoon_island()
      new spell_put_up_darkmoon_banner();
      new spell_darkmoon_deathmatch();
      new spell_shoot_gallery_shoot();
@@ -69,6 +69,7 @@ index 73dcec1..b0f08ea 100644
 +
 +        NPC_CHECKPOINT              = 75718,
 +        NPC_TRIPWIRE_STAKE          = 75044,
++        NPC_RACE_MINIZEP            = 76016, // hazard: shoots and stuns racers who fly too close
 +        NPC_POWERUP_DASH            = 74153,
 +        NPC_POWERUP_JUMP            = 74157,
 +        NPC_POWERUP_ROCKET          = 74678,
@@ -88,6 +89,7 @@ index 73dcec1..b0f08ea 100644
 +        SPELL_SPEED_BOOST           = 180927, // +100% speed, mounted too
 +        SPELL_WATER_WALKING         = 546,
 +        SPELL_ELECTRIFIED_TRIPWIRE  = 179807, // back to normal run speed
++        SPELL_MINIZEP_STUN          = 35856,  // Stun (generic): the MiniZep's hit
 +
 +        SPELL_POST_BEAM_BLUE        = 62893,  // Blue Skybeam: the next post shines
 +        SPELL_POST_BEAM_RED         = 62894,  // Red Skybeam
@@ -123,6 +125,10 @@ index 73dcec1..b0f08ea 100644
 +    float  const TRIPWIRE_SPAN          = 14.0f; // a stake is wired to its nearest stake this close, if that stake picks it too
 +    uint32 const SPELL_TRIPWIRE_BEAM    = 33628; // Lightning Tether: only its channel visual is shown, never cast
 +    float  const TRIPWIRE_WIDTH         = 1.3f;
++    float  const MINIZEP_RANGE          = 12.0f; // a MiniZep fires at a racer this close (3D)
++    uint32 const MINIZEP_COOLDOWN_MS    = 6 * IN_MILLISECONDS; // per MiniZep and racer
++    int32  const MINIZEP_STUN_MS        = 1500;
++    uint32 const VISUAL_MINIZEP_SHOT    = 21552; // SpellVisual of the tonk Cannon 102211 (a cannonball)
 +
 +    struct Post
 +    {
@@ -199,6 +205,7 @@ index 73dcec1..b0f08ea 100644
 +        ObjectGuid Marker;
 +        std::unordered_set<ObjectGuid::LowType> Checkpoints;
 +        std::unordered_map<ObjectGuid::LowType, uint32> PowerupCooldowns;
++        std::unordered_map<ObjectGuid::LowType, uint32> ZepCooldowns;
 +    };
 +
 +    std::unordered_map<ObjectGuid, Racer> Racers;
@@ -319,6 +326,7 @@ index 73dcec1..b0f08ea 100644
 +        player->RemoveAurasDueToSpell(SPELL_SCORE_TIMER);
 +        player->RemoveAurasDueToSpell(SPELL_SPEED_BOOST);
 +        player->RemoveAurasDueToSpell(SPELL_ELECTRIFIED_TRIPWIRE);
++        player->RemoveAurasDueToSpell(SPELL_MINIZEP_STUN);
 +        if (player->IsMounted() && !player->HasAuraType(SPELL_AURA_MOUNTED))
 +            player->Dismount();
 +    }
@@ -485,6 +493,16 @@ index 73dcec1..b0f08ea 100644
 +                ++itr;
 +            }
 +        }
++        for (auto itr = racer.ZepCooldowns.begin(); itr != racer.ZepCooldowns.end();)
++        {
++            if (itr->second <= diff)
++                itr = racer.ZepCooldowns.erase(itr);
++            else
++            {
++                itr->second -= diff;
++                ++itr;
++            }
++        }
 +        racer.ZapImmune = racer.ZapImmune > diff ? racer.ZapImmune - diff : 0;
 +
 +        // Checkpoint banners: speed boost and 7 seconds of water walking, once each.
@@ -541,6 +559,29 @@ index 73dcec1..b0f08ea 100644
 +                player->RemoveAurasDueToSpell(SPELL_SPEED_BOOST);
 +                BoostAura(player, SPELL_ELECTRIFIED_TRIPWIRE, 2 * IN_MILLISECONDS);
 +                racer.ZapImmune = 3 * IN_MILLISECONDS;
++            }
++        }
++
++        // Race MiniZeps: a racer who comes close gets shot and stunned briefly. Jump To Banner,
++        // Jump To Racer and powerups leave a short immunity (ZapImmune), like the tripwires.
++        if (!racer.ZapImmune && !player->HasAura(SPELL_MINIZEP_STUN))
++        {
++            std::list<Creature*> zeps;
++            player->GetCreatureListWithEntryInGrid(zeps, NPC_RACE_MINIZEP, MINIZEP_RANGE);
++            for (Creature* zep : zeps)
++            {
++                if (!zep->IsAlive() || racer.ZepCooldowns.count(zep->GetSpawnId()))
++                    continue;
++                if (!zep->IsWithinLOSInMap(player))
++                    continue;
++
++                racer.ZepCooldowns[zep->GetSpawnId()] = MINIZEP_COOLDOWN_MS;
++                zep->SetFacingToObject(player);
++                zep->SendPlaySpellVisual(player->GetGUID(), VISUAL_MINIZEP_SHOT, 0, 0, 30.0f);
++                player->RemoveAurasDueToSpell(SPELL_SPEED_BOOST);
++                BoostAura(player, SPELL_MINIZEP_STUN, MINIZEP_STUN_MS);
++                racer.ZapImmune = 3 * IN_MILLISECONDS;
++                break;
 +            }
 +        }
 +    }

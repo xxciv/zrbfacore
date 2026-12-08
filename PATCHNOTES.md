@@ -31,6 +31,22 @@ Draft PR, not merged yet.
 - **Status:** untested.
 - **Pick up:** swap the race patch (block in the reply), rebuild, restart worldserver.
 
+### Core + DB: Race MiniZeps are hazards
+- **Found** (Four, 2026-12-08, retail Big Race video): the Race MiniZeps (76016) fly around the course, turn on racers
+  who come close, fire at them and put them in combat; outside a race they aren't there. Ours were friendly zeppelins
+  with an empty script, there all the time, sitting on the ground.
+- **Changed:**
+  - `tools/bfa/darkmoon-race.patch` (only `scripts/DarkmoonIsland/DarkmoonIsland.cpp`): a racer within 12 yd (line of
+    sight) of a MiniZep gets shot: cannonball visual (the tonk Cannon's, SpellVisual 21552), speed boost removed,
+    Stun 35856 for 1.5 s, then 3 s of immunity; each MiniZep fires at a racer once per 6 s. Jump To Banner, Jump To
+    Racer and powerups protect you the same way they do from the tripwires. The exact retail spell isn't in the data,
+    so the hit is our own.
+  - `sql/fixes/world/2026_12_08_20_darkmoon_race_minizeps.sql`: 76016 gets Invis to Non-Racers 179303 (only racers see
+    them), faction 7 (neutral, yellow name as in the video), unattackable, InhabitType 4 (stays in the air), no
+    SmartAI; the 19 spawns drift 6 yd around their spot.
+- **Status:** untested.
+- **Pick up:** swap the race patch, rebuild, run the SQL against `bfa_world`, restart worldserver.
+
 ## 2026-12-08 (Auchenai Crypts)
 
 ### DB: Auchenai Crypts first pass
