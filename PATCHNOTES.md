@@ -31,6 +31,15 @@ Draft PR, not merged yet.
 - **Status:** untested.
 - **Pick up:** swap the race patch (block in the reply), rebuild, restart worldserver.
 
+## 2026-12-08 (Auchenai Crypts)
+
+### DB: Auchenai Crypts first pass
+- **Found** (Delver, survey against Pandaria 5.4.8, AzerothCore and TDB 8.3.7): the creature spawns are Pandaria's plus critters and extras; the scenario (Shirrak the Dead Watcher, Exarch Maladaar) checks out. Problems: 30 Unliving Soldiers, Sorcerers, Clerics, Stalkers and Phantasmal Possessors stood as permanent spawns beside the Auchenai packs, though they are what the Auchenai Soulpriests summon when pulled; the Soulpriest script ran two overlapping sets (up to eight adds every 25 seconds); Exarch Maladaar's Avatar of the Martyred, a Stolen Soul and D'ore stood in place although he summons them; Phasing Sorcerer and Phasing Stalker scripts were doubled; Raging Spirits (29591) asks for 5 Raging Skeletons but only 3 existed.
+- **Changed** (`sql/fixes/world/2026_12_08_00_auchenai_crypts_fixes.sql`): the 33 static summons parked in `zr_parked_acr_creatures`; Pandaria's scripts for the Soulpriest, Phasing Sorcerer and Phasing Stalker (backup `zr_backup_acr_smart_scripts`), but each Soulpriest calls one random add on the pull, as AzerothCore (Pandaria calls all five); D'ore still appears by Maladaar's body for 10 minutes; two Raging Skeletons added at TDB 8.3.7 spots (735480001, 735480002).
+- **Not changed:** the Reanimated Bones crowds around the Auchenai Necromancers (Pandaria and AzerothCore have the same), the Flying Raging Souls (cosmetic, unselectable).
+- **Status:** confirmed in game 2026-12-08 (Four: clean run; single random Soulpriest add, scenario, quests and D'ore all checked). D'ore has nothing to offer Alliance characters: his quests are the Horde-only Mag'har chain, as in Pandaria and TDB 8.3.7.
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
 ## 2026-12-06 (Mana-Tombs)
 
 ### DB: critters flee and drop combat again
