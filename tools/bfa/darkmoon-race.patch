@@ -1,5 +1,5 @@
 diff --git a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
-index 38b69c3..c239da1 100644
+index 38b69c3..835745a 100644
 --- a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 +++ b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 @@ -1477,6 +1477,8 @@ public:
@@ -11,7 +11,7 @@ index 38b69c3..c239da1 100644
  void AddSC_darkmoon_island()
  {
      new playerscript_darkmoon_carousel();
-@@ -1499,4 +1501,1065 @@ void AddSC_darkmoon_island()
+@@ -1499,4 +1501,1212 @@ void AddSC_darkmoon_island()
      new spell_put_up_darkmoon_banner();
      new spell_darkmoon_deathmatch();
      new spell_shoot_gallery_shoot();
@@ -39,6 +39,8 @@ index 38b69c3..c239da1 100644
 + * buttons (Jump To Banner, Lasso Powerup, Jump To Racer) are
 + * spell_darkmoon_racer_button. Pick the Rocketeer instead at Malle or Patti
 + * (npc_darkmoon_race_official) or on its pitstop pad: Boosters and Giant Leap launch you.
++ * Or the Wanderluster (gossip only, no pad): it glides, jumps to hazards and
++ * dashes through tripwires (Danger Zone).
 + */
 +
 +#include "ObjectMgr.h"
@@ -83,6 +85,9 @@ index 38b69c3..c239da1 100644
 +        DISPLAY_RACING_STRIDER      = 1281,
 +        // Rocketeer 153675 has no display either: the X-51 Nether-Rocket.
 +        DISPLAY_ROCKETEER           = 23656,
++        // Wanderluster 179256 neither: the Swift Springstrider (a tallstrider, like the Wanderluster's missing bar 495 says).
++        DISPLAY_WANDERLUSTER        = 16992,
++        NPC_RACE_MINIZEP            = 76016,
 +
 +        NPC_PITSTOP_STRIDER         = 90148, // pitstop pads at the start banners: walk over one to pick that racer
 +        NPC_PITSTOP_ROCKETEER       = 89734,
@@ -97,6 +102,10 @@ index 38b69c3..c239da1 100644
 +        // Rocketeer button bar: OverrideSpellData 490 = Boosters, Giant Leap, Cancel Parachute.
 +        // No spell in the client data applies it (its own bar 497 isn't in 8.3.7), so it is set directly.
 +        OVERRIDE_BAR_ROCKETEER      = 490,
++        SPELL_WANDERLUSTER          = 179256, // +110% speed, its own bar 565 (Jump To Hazard, Lasso Powerup, Danger Zone, Cancel Glider)
++        SPELL_GLIDER                = 152887, // Self-Wrapping Glider: slow fall + steer while falling; Cancel Glider 179740 drops it
++        SPELL_DANGER_ZONE           = 152875, // 12 s: tripwires give a dash instead of a zap
++        SPELL_LIKE_THE_WIND         = 179768, // Darkmoon Like the Wind (9819): 10 s aloft on the glider, Wanderluster aura up
 +        SPELL_PARACHUTE             = 152952, // slow fall (Cancel Parachute's aura); not used, taken off at the end
 +        SPELL_ON_A_TRIAL            = 149669, // sees invisibility type 23
 +        SPELL_SCORE_TIMER           = 179291, // alt power bar 326: the Darkmoon toll counter
@@ -135,6 +144,15 @@ index 38b69c3..c239da1 100644
 +        SPELL_ACH_ROCKET_BIG_30     = 179606,
 +        SPELL_ACH_ROCKET_BIG_25     = 179608,
 +        SPELL_ACH_ROCKET_BIG_20     = 179611,
++        // Wanderluster
++        SPELL_ACH_WANDER_REAL_25    = 179463,
++        SPELL_ACH_WANDER_REAL_20    = 179464,
++        SPELL_ACH_WANDER_REAL_15    = 179466,
++        SPELL_ACH_WANDER_REAL_11    = 179468,
++        SPELL_ACH_WANDER_BIG_40     = 179603,
++        SPELL_ACH_WANDER_BIG_30     = 179600,
++        SPELL_ACH_WANDER_BIG_25     = 179602,
++        SPELL_ACH_WANDER_BIG_20     = 179605,
 +    };
 +
 +    // Racers you can pick at Malle/Patti or on a pitstop pad. Wanderluster and
@@ -143,15 +161,23 @@ index 38b69c3..c239da1 100644
 +    {
 +        RACER_STRIDER               = 0,
 +        RACER_ROCKETEER             = 1,
++        RACER_WANDERLUSTER          = 2,
++        RACER_MAX
 +    };
 +
 +    char const* RacerName(uint8 kind)
 +    {
-+        return kind == RACER_ROCKETEER ? "Rocketeer" : "Racing Strider";
++        switch (kind)
++        {
++            case RACER_ROCKETEER:    return "Rocketeer";
++            case RACER_WANDERLUSTER: return "Wanderluster";
++            default:                 return "Racing Strider";
++        }
 +    }
 +
 +    uint32 const RACE_TOLL_MS           = 7 * IN_MILLISECONDS; // one toll of the bell (retail race video: 7 s)
 +    uint32 const RACE_TICK_MS           = 200;
++    uint32 const LIKE_THE_WIND_MS       = 10 * IN_MILLISECONDS;
 +    uint32 const RACE_MAX_MS            = 10 * MINUTE * IN_MILLISECONDS;
 +    float  const START_RADIUS           = 7.0f;
 +    float  const POST_RADIUS            = 10.0f;
@@ -217,6 +243,18 @@ index 38b69c3..c239da1 100644
 +        { 25, SPELL_ACH_ROCKET_BIG_25 }, { 20, SPELL_ACH_ROCKET_BIG_20 },
 +    };
 +
++    TollAchievement const WanderlusterRealAchievements[] =
++    {
++        { 25, SPELL_ACH_WANDER_REAL_25 }, { 20, SPELL_ACH_WANDER_REAL_20 },
++        { 15, SPELL_ACH_WANDER_REAL_15 }, { 11, SPELL_ACH_WANDER_REAL_11 },
++    };
++
++    TollAchievement const WanderlusterBigAchievements[] =
++    {
++        { 40, SPELL_ACH_WANDER_BIG_40 }, { 30, SPELL_ACH_WANDER_BIG_30 },
++        { 25, SPELL_ACH_WANDER_BIG_25 }, { 20, SPELL_ACH_WANDER_BIG_20 },
++    };
++
 +    struct Course
 +    {
 +        uint32 QuestId;
@@ -247,6 +285,8 @@ index 38b69c3..c239da1 100644
 +        uint32 TickTimer = 0;
 +        uint32 ZapImmune = 0;
 +        uint8 Kind = RACER_STRIDER;
++        uint32 GlideMs = 0;         // Wanderluster: time aloft on the glider, this glide
++        bool LikeTheWind = false;
 +        ObjectGuid Marker;
 +        std::unordered_set<ObjectGuid::LowType> Checkpoints;
 +        std::unordered_map<ObjectGuid::LowType, uint32> PowerupCooldowns;
@@ -258,6 +298,7 @@ index 38b69c3..c239da1 100644
 +    std::unordered_map<ObjectGuid, uint8> ChosenRacers;  // missing = Racing Strider
 +
 +    void Notify(Player* player, std::string const& text);
++    void BoostAura(Player* player, uint32 spellId, int32 durationMs);
 +
 +    uint8 GetChosenRacer(Player* player)
 +    {
@@ -403,6 +444,9 @@ index 38b69c3..c239da1 100644
 +        player->RemoveAurasDueToSpell(SPELL_ROCKETEER);
 +        SetRocketeerBar(player, false);
 +        player->RemoveAurasDueToSpell(SPELL_PARACHUTE);
++        player->RemoveAurasDueToSpell(SPELL_WANDERLUSTER);
++        player->RemoveAurasDueToSpell(SPELL_GLIDER);
++        player->RemoveAurasDueToSpell(SPELL_DANGER_ZONE);
 +        player->RemoveAurasDueToSpell(SPELL_ON_A_TRIAL);
 +        player->RemoveAurasDueToSpell(SPELL_SCORE_TIMER);
 +        player->RemoveAurasDueToSpell(SPELL_SPEED_BOOST);
@@ -450,8 +494,18 @@ index 38b69c3..c239da1 100644
 +        player->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
 +
 +        uint8 kind = GetChosenRacer(player);
-+        uint32 mountSpell = kind == RACER_ROCKETEER ? SPELL_ROCKETEER : SPELL_RACING_STRIDER;
-+        uint32 display = kind == RACER_ROCKETEER ? DISPLAY_ROCKETEER : DISPLAY_RACING_STRIDER;
++        uint32 mountSpell = SPELL_RACING_STRIDER;
++        uint32 display = DISPLAY_RACING_STRIDER;
++        if (kind == RACER_ROCKETEER)
++        {
++            mountSpell = SPELL_ROCKETEER;
++            display = DISPLAY_ROCKETEER;
++        }
++        else if (kind == RACER_WANDERLUSTER)
++        {
++            mountSpell = SPELL_WANDERLUSTER;
++            display = DISPLAY_WANDERLUSTER;
++        }
 +        player->CastSpell(player, mountSpell, true);
 +        if (Aura* aura = player->GetAura(mountSpell))
 +        {
@@ -465,6 +519,8 @@ index 38b69c3..c239da1 100644
 +
 +        if (kind == RACER_ROCKETEER)
 +            SetRocketeerBar(player, true);
++        else if (kind == RACER_WANDERLUSTER)
++            BoostAura(player, SPELL_GLIDER, -1);
 +
 +        if (Aura* aura = player->AddAura(SPELL_ON_A_TRIAL, player))
 +        {
@@ -507,18 +563,16 @@ index 38b69c3..c239da1 100644
 +        // Each racer has its own toll achievements on the daily races.
 +        TollAchievement const* achievements = course->Achievements;
 +        uint8 achievementCount = course->AchievementCount;
++        bool real = achievements == RealRaceAchievements;
 +        if (achievements && racer.Kind == RACER_ROCKETEER)
 +        {
-+            if (achievements == RealRaceAchievements)
-+            {
-+                achievements = RocketeerRealAchievements;
-+                achievementCount = uint8(std::size(RocketeerRealAchievements));
-+            }
-+            else
-+            {
-+                achievements = RocketeerBigAchievements;
-+                achievementCount = uint8(std::size(RocketeerBigAchievements));
-+            }
++            achievements = real ? RocketeerRealAchievements : RocketeerBigAchievements;
++            achievementCount = real ? uint8(std::size(RocketeerRealAchievements)) : uint8(std::size(RocketeerBigAchievements));
++        }
++        else if (achievements && racer.Kind == RACER_WANDERLUSTER)
++        {
++            achievements = real ? WanderlusterRealAchievements : WanderlusterBigAchievements;
++            achievementCount = real ? uint8(std::size(WanderlusterRealAchievements)) : uint8(std::size(WanderlusterBigAchievements));
 +        }
 +
 +        for (uint8 i = 0; i < achievementCount; ++i)
@@ -600,6 +654,27 @@ index 38b69c3..c239da1 100644
 +        }
 +        racer.ZapImmune = racer.ZapImmune > diff ? racer.ZapImmune - diff : 0;
 +
++        // Wanderluster: the glider opens again once you are back on the ground (after
++        // Cancel Glider), and 10 s aloft on it in one glide is Darkmoon Like the Wind.
++        if (racer.Kind == RACER_WANDERLUSTER)
++        {
++            bool falling = player->IsFalling();
++            if (falling && player->HasAura(SPELL_GLIDER))
++            {
++                racer.GlideMs += diff;
++                if (racer.GlideMs >= LIKE_THE_WIND_MS && !racer.LikeTheWind)
++                {
++                    racer.LikeTheWind = true;
++                    player->CastSpell(player, SPELL_LIKE_THE_WIND, true);
++                }
++            }
++            else
++                racer.GlideMs = 0;
++
++            if (!falling && !player->HasAura(SPELL_GLIDER))
++                BoostAura(player, SPELL_GLIDER, -1);
++        }
++
 +        // Checkpoint banners: speed boost and 7 seconds of water walking, once each.
 +        std::list<Creature*> found;
 +        player->GetCreatureListWithEntryInGrid(found, NPC_CHECKPOINT, CHECKPOINT_RADIUS);
@@ -649,7 +724,13 @@ index 38b69c3..c239da1 100644
 +                }
 +            }
 +
-+            if (zapped)
++            if (zapped && player->HasAura(SPELL_DANGER_ZONE))
++            {
++                // Danger Zone: the wire throws you forward instead (Danger Dash).
++                BoostAura(player, SPELL_SPEED_BOOST, 3 * IN_MILLISECONDS);
++                racer.ZapImmune = 3 * IN_MILLISECONDS;
++            }
++            else if (zapped)
 +            {
 +                player->RemoveAurasDueToSpell(SPELL_SPEED_BOOST);
 +                BoostAura(player, SPELL_ELECTRIFIED_TRIPWIRE, 2 * IN_MILLISECONDS);
@@ -666,7 +747,8 @@ index 38b69c3..c239da1 100644
 +        void OnLogin(Player* player, bool /*firstLogin*/) override
 +        {
 +            // A race doesn't survive a logout.
-+            if (player->HasAura(SPELL_ON_A_TRIAL) || player->HasAura(SPELL_RACING_STRIDER) || player->HasAura(SPELL_ROCKETEER))
++            if (player->HasAura(SPELL_ON_A_TRIAL) || player->HasAura(SPELL_RACING_STRIDER) || player->HasAura(SPELL_ROCKETEER) ||
++                player->HasAura(SPELL_WANDERLUSTER))
 +                RemoveRaceAuras(player);
 +        }
 +
@@ -793,11 +875,14 @@ index 38b69c3..c239da1 100644
 +    {
 +        SPELL_JUMP_TO_BANNER    = 179748,
 +        SPELL_LASSO_POWERUP     = 316043,
++        SPELL_LASSO_POWERUP_2   = 152943, // the Wanderluster's Lasso Powerup
++        SPELL_JUMP_TO_HAZARD    = 153397, // Wanderluster
 +        SPELL_JUMP_TO_RACER     = 179804,
 +    };
 +
 +    float const JUMP_RANGE      = 100.0f;
 +    float const LASSO_RANGE     = 25.0f;
++    float const HAZARD_RANGE    = 48.0f;
 +
 +    // The client doesn't start the override bar buttons' cooldowns by itself,
 +    // so tell it what the server started.
@@ -883,7 +968,37 @@ index 38b69c3..c239da1 100644
 +                        }
 +                        break;
 +                    }
++                    case SPELL_JUMP_TO_HAZARD:
++                    {
++                        // Up onto the nearest MiniZep or tripwire stake ahead, then glide on;
++                        // with none in reach, a high leap straight ahead.
++                        Creature* best = nullptr;
++                        for (uint32 entry : { uint32(NPC_RACE_MINIZEP), uint32(NPC_TRIPWIRE_STAKE) })
++                        {
++                            std::list<Creature*> found;
++                            player->GetCreatureListWithEntryInGrid(found, entry, HAZARD_RANGE);
++                            for (Creature* hazard : found)
++                                if (player->GetExactDist2d(hazard) > 8.0f && player->HasInArc(float(M_PI) * 2.0f / 3.0f, hazard) &&
++                                    (!best || player->GetExactDist2d(hazard) < player->GetExactDist2d(best)))
++                                    best = hazard;
++                        }
++                        if (best)
++                        {
++                            float dist = player->GetExactDist2d(best);
++                            float z = best->GetPositionZ() + (best->GetEntry() == NPC_RACE_MINIZEP ? 6.0f : 10.0f);
++                            player->GetMotionMaster()->MoveJump(best->GetPositionX(), best->GetPositionY(), z,
++                                player->GetOrientation(), 40.0f, 15.0f + dist / 6.0f);
++                        }
++                        else
++                        {
++                            float angle = player->GetOrientation() + float(M_PI);
++                            player->KnockbackFrom(player->GetPositionX() + 3.0f * std::cos(angle), player->GetPositionY() + 3.0f * std::sin(angle), 20.0f, 22.0f);
++                        }
++                        racer.ZapImmune = 4 * IN_MILLISECONDS;
++                        break;
++                    }
 +                    case SPELL_LASSO_POWERUP:
++                    case SPELL_LASSO_POWERUP_2:
 +                    {
 +                        // Grab the nearest powerup pad in reach and use it at once.
 +                        static uint32 const pads[] = { NPC_POWERUP_DASH, NPC_POWERUP_JUMP, NPC_POWERUP_ROCKET, NPC_POWERUP_BLINK, NPC_POWERUP_LOOT, NPC_POWERUP_ROTATING };
@@ -916,7 +1031,7 @@ index 38b69c3..c239da1 100644
 +            void Register() override
 +            {
 +                AfterCast += SpellCastFn(spell_darkmoon_racer_button_SpellScript::ShowCooldown);
-+                if (m_scriptSpellId == SPELL_LASSO_POWERUP)
++                if (m_scriptSpellId == SPELL_LASSO_POWERUP || m_scriptSpellId == SPELL_LASSO_POWERUP_2)
 +                    OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_darkmoon_racer_button_SpellScript::ClearTargets, EFFECT_0, TARGET_UNIT_CONE_ENTRY);
 +                else
 +                    OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_darkmoon_racer_button_SpellScript::ClearTargets, EFFECT_0, TARGET_UNIT_CONE_ENTRY_110);
@@ -991,6 +1106,38 @@ index 38b69c3..c239da1 100644
 +        }
 +    };
 +
++    // Wanderluster: Danger Zone (152875, 12 s) has no cooldown in the client data, so it
++    // gets 20 s here; while it lasts tripwires dash you on instead of zapping you.
++    class spell_darkmoon_wanderluster_danger_zone : public SpellScriptLoader
++    {
++    public:
++        spell_darkmoon_wanderluster_danger_zone() : SpellScriptLoader("spell_darkmoon_wanderluster_danger_zone") { }
++
++        class spell_darkmoon_wanderluster_danger_zone_SpellScript : public SpellScript
++        {
++            PrepareSpellScript(spell_darkmoon_wanderluster_danger_zone_SpellScript);
++
++            void AfterZone()
++            {
++                Player* player = GetCaster()->ToPlayer();
++                if (!player)
++                    return;
++                player->GetSpellHistory()->AddCooldown(GetSpellInfo()->Id, 0, std::chrono::seconds(20));
++                SendButtonCooldown(player, GetSpellInfo());
++            }
++
++            void Register() override
++            {
++                AfterCast += SpellCastFn(spell_darkmoon_wanderluster_danger_zone_SpellScript::AfterZone);
++            }
++        };
++
++        SpellScript* GetSpellScript() const override
++        {
++            return new spell_darkmoon_wanderluster_danger_zone_SpellScript();
++        }
++    };
++
 +    // Malle Earnhard (74056) and Patti Earnhard (90473): race quests, plus picking
 +    // the racer for your next race.
 +    class npc_darkmoon_race_official : public CreatureScript
@@ -1004,8 +1151,7 @@ index 38b69c3..c239da1 100644
 +                player->PrepareQuestMenu(creature->GetGUID());
 +
 +            uint8 chosen = GetChosenRacer(player);
-+            static uint8 const kinds[] = { RACER_STRIDER, RACER_ROCKETEER };
-+            for (uint8 kind : kinds)
++            for (uint8 kind = RACER_STRIDER; kind < RACER_MAX; ++kind)
 +            {
 +                std::string text = std::string("I want to race as the ") + RacerName(kind) + "." +
 +                    (kind == chosen ? " |cFF00FF00(your racer)|r" : "");
@@ -1019,7 +1165,7 @@ index 38b69c3..c239da1 100644
 +        bool OnGossipSelect(Player* player, Creature* creature, uint32 /*sender*/, uint32 action) override
 +        {
 +            player->PlayerTalkClass->ClearMenus();
-+            if (action >= GOSSIP_ACTION_INFO_DEF && action <= uint32(GOSSIP_ACTION_INFO_DEF) + uint32(RACER_ROCKETEER))
++            if (action >= GOSSIP_ACTION_INFO_DEF && action < uint32(GOSSIP_ACTION_INFO_DEF) + uint32(RACER_MAX))
 +                ChooseRacer(player, uint8(action - GOSSIP_ACTION_INFO_DEF));
 +            return OnGossipHello(player, creature);
 +        }
@@ -1075,5 +1221,6 @@ index 38b69c3..c239da1 100644
 +    new DarkmoonRace::player_darkmoon_race();
 +    new DarkmoonRace::spell_darkmoon_racer_button();
 +    new DarkmoonRace::spell_darkmoon_rocketeer_boosters();
++    new DarkmoonRace::spell_darkmoon_wanderluster_danger_zone();
 +    new DarkmoonRace::npc_darkmoon_race_official();
 +}

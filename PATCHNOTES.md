@@ -110,6 +110,29 @@ Draft PR, not merged yet.
   version: Giant Leap was added), restart worldserver, clear the client Cache folder (Malle and Patti now have a
   gossip menu).
 
+
+### Core + DB: race as the Wanderluster
+- **Found** (Four, 2026-12-08): the Wanderluster's race achievements and Darkmoon Like the Wind (9819, "stay aloft with
+  the Wanderluster's Glider for more than 10 seconds") need the Wanderluster racer.
+- **Changed** (`tools/bfa/darkmoon-race.patch`, only `scripts/DarkmoonIsland/DarkmoonIsland.cpp`;
+  `sql/fixes/world/2026_12_09_21_darkmoon_wanderluster.sql`):
+  - Malle and Patti offer the Wanderluster too (there is no Wanderluster pitstop pad in the data).
+  - It rides on Wanderluster (179256, +110% speed, its own bar 565) shown as the Swift Springstrider (display 16992:
+    the spell has no model; our pick, a tallstrider like its missing bar 495 suggests).
+  - The Self-Wrapping Glider (152887: slow fall, steer while falling) is always on; Cancel Glider (179740) drops it
+    and it opens again once you land.
+  - Jump To Hazard (153397, 8 s): leaps up onto the nearest Race MiniZep or tripwire stake ahead within 48 yd, then you
+    glide on; with none in reach, a high leap straight ahead. Lasso Powerup (152943, 15 s) works like the Racing
+    Strider's.
+  - Danger Zone (152875, 12 s): while it lasts a tripwire gives you the speed boost instead of a zap. The client data
+    gives it no cooldown, so it gets 20 s.
+  - The Real Race and The Real Big Race award the Wanderluster's toll achievements (Real 25/20/15/11, Big 40/30/25/20).
+  - 10 s aloft on the glider in one glide during a race casts Like the Wind (179768; its criterion also needs the
+    Wanderluster aura).
+- **Our reading:** what Jump To Hazard and Danger Zone did on retail isn't in the client data (script effects and a
+  proc aura); the behaviour above is our design from their names.
+- **Status:** untested.
+- **Pick up:** swap the race patch (block in the reply), rebuild, run the SQL, restart worldserver.
 ## 2026-12-08 (Auchenai Crypts)
 
 ### DB: Auchenai Crypts first pass
