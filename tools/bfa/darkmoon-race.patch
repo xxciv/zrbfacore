@@ -1,5 +1,5 @@
 diff --git a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
-index 38b69c3..18e4544 100644
+index 38b69c3..26e1fbd 100644
 --- a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 +++ b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 @@ -1477,6 +1477,8 @@ public:
@@ -11,7 +11,7 @@ index 38b69c3..18e4544 100644
  void AddSC_darkmoon_island()
  {
      new playerscript_darkmoon_carousel();
-@@ -1499,4 +1501,1053 @@ void AddSC_darkmoon_island()
+@@ -1499,4 +1501,1047 @@ void AddSC_darkmoon_island()
      new spell_put_up_darkmoon_banner();
      new spell_darkmoon_deathmatch();
      new spell_shoot_gallery_shoot();
@@ -38,7 +38,7 @@ index 38b69c3..18e4544 100644
 + * stakes take your mount speed away for a moment. The Racing Strider's
 + * buttons (Jump To Banner, Lasso Powerup, Jump To Racer) are
 + * spell_darkmoon_racer_button. Pick the Rocketeer instead at Malle or Patti
-+ * (npc_darkmoon_race_official) or on its pitstop pad: Boosters + parachute.
++ * (npc_darkmoon_race_official) or on its pitstop pad: Boosters launches you.
 + */
 +
 +#include "ObjectMgr.h"
@@ -92,7 +92,7 @@ index 38b69c3..18e4544 100644
 +        SPELL_RACING_STRIDER        = 179750,
 +        SPELL_ROCKETEER             = 153675, // +100% speed; its own button bar 497 isn't in 8.3.7
 +        SPELL_ROCKETEER_BAR         = 179248, // Spellbar - Rocketeer, Mount, Basic: bar 561 (Boosters, Cancel Parachute)
-+        SPELL_PARACHUTE             = 152952, // slow fall + steer while falling, after Boosters
++        SPELL_PARACHUTE             = 152952, // slow fall (bar 561's Cancel Parachute); not used, taken off at the end
 +        SPELL_ON_A_TRIAL            = 149669, // sees invisibility type 23
 +        SPELL_SCORE_TIMER           = 179291, // alt power bar 326: the Darkmoon toll counter
 +        SPELL_SOUND_BELL            = 149648,
@@ -242,7 +242,6 @@ index 38b69c3..18e4544 100644
 +        uint32 TickTimer = 0;
 +        uint32 ZapImmune = 0;
 +        uint8 Kind = RACER_STRIDER;
-+        uint32 ParachuteTimer = 0;  // Rocketeer: parachute comes off on landing once this runs out
 +        ObjectGuid Marker;
 +        std::unordered_set<ObjectGuid::LowType> Checkpoints;
 +        std::unordered_map<ObjectGuid::LowType, uint32> PowerupCooldowns;
@@ -588,11 +587,6 @@ index 38b69c3..18e4544 100644
 +        }
 +        racer.ZapImmune = racer.ZapImmune > diff ? racer.ZapImmune - diff : 0;
 +
-+        // Rocketeer: the parachute comes off once you are back on the ground.
-+        racer.ParachuteTimer = racer.ParachuteTimer > diff ? racer.ParachuteTimer - diff : 0;
-+        if (!racer.ParachuteTimer && !player->IsFalling() && player->HasAura(SPELL_PARACHUTE))
-+            player->RemoveAurasDueToSpell(SPELL_PARACHUTE);
-+
 +        // Checkpoint banners: speed boost and 7 seconds of water walking, once each.
 +        std::list<Creature*> found;
 +        player->GetCreatureListWithEntryInGrid(found, NPC_CHECKPOINT, CHECKPOINT_RADIUS);
@@ -923,9 +917,13 @@ index 38b69c3..18e4544 100644
 +        }
 +    };
 +
-+    // Rocketeer: Boosters (316042) knocks you forward (away from a point just behind
-+    // you); then the parachute opens so you can steer down. Cancel Parachute
-+    // (153347) drops you. 10 s cooldown.
++    // Rocketeer: Boosters (316042) launches you forward the way you face, with a
++    // short speed boost for the landing. 10 s cooldown. The spell's own knockback
++    // (7.5 up, 27 forward from a point that can land on you = random direction) was
++    // a short hop no faster than running, so the launch is done here.
++    float const BOOSTERS_SPEED_XY   = 36.0f;  // yd/s forward
++    float const BOOSTERS_SPEED_Z    = 12.0f;  // yd/s up: about 1.2 s in the air, ~45 yd on flat ground
++    int32 const BOOSTERS_BOOST_MS   = 3 * IN_MILLISECONDS;
 +    class spell_darkmoon_rocketeer_boosters : public SpellScriptLoader
 +    {
 +    public:
@@ -935,13 +933,15 @@ index 38b69c3..18e4544 100644
 +        {
 +            PrepareSpellScript(spell_darkmoon_rocketeer_boosters_SpellScript);
 +
-+            // The point "behind the caster" is only the caster's size away and can land
-+            // on the caster itself (a wall behind you), which knocks you a random way.
-+            void SetBehind(SpellDestination& dest)
++            void Launch(SpellEffIndex effIndex)
 +            {
-+                Unit* caster = GetCaster();
-+                float angle = caster->GetOrientation() + float(M_PI);
-+                dest.Relocate(Position(caster->GetPositionX() + 3.0f * std::cos(angle), caster->GetPositionY() + 3.0f * std::sin(angle), caster->GetPositionZ()));
++                PreventHitDefaultEffect(effIndex);
++                Unit* target = GetHitUnit();
++                if (!target)
++                    return;
++                float angle = target->GetOrientation() + float(M_PI);
++                target->KnockbackFrom(target->GetPositionX() + 3.0f * std::cos(angle), target->GetPositionY() + 3.0f * std::sin(angle),
++                    BOOSTERS_SPEED_XY, BOOSTERS_SPEED_Z);
 +            }
 +
 +            void AfterBoost()
@@ -956,19 +956,13 @@ index 38b69c3..18e4544 100644
 +                if (itr == Racers.end())
 +                    return;
 +
-+                player->RemoveAurasDueToSpell(SPELL_PARACHUTE);
-+                if (Aura* aura = player->AddAura(SPELL_PARACHUTE, player))
-+                {
-+                    aura->SetMaxDuration(30 * IN_MILLISECONDS);
-+                    aura->SetDuration(30 * IN_MILLISECONDS);
-+                }
-+                itr->second.ParachuteTimer = 1 * IN_MILLISECONDS;
++                BoostAura(player, SPELL_SPEED_BOOST, BOOSTERS_BOOST_MS);
 +                itr->second.ZapImmune = std::max<uint32>(itr->second.ZapImmune, 3 * IN_MILLISECONDS);
 +            }
 +
 +            void Register() override
 +            {
-+                OnDestinationTargetSelect += SpellDestinationTargetSelectFn(spell_darkmoon_rocketeer_boosters_SpellScript::SetBehind, EFFECT_0, TARGET_DEST_CASTER_BACK);
++                OnEffectHitTarget += SpellEffectFn(spell_darkmoon_rocketeer_boosters_SpellScript::Launch, EFFECT_0, SPELL_EFFECT_KNOCK_BACK_DEST);
 +                AfterCast += SpellCastFn(spell_darkmoon_rocketeer_boosters_SpellScript::AfterBoost);
 +            }
 +        };

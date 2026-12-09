@@ -79,7 +79,7 @@ Draft PR, not merged yet.
 - **Changed** (`tools/bfa/darkmoon-faire-gossip.patch`, only `DarkmoonTonk.cpp`): the score bar starts at 0 and shows
   every hit of the game (Tonk Targets, Enemy Tonks, MiniZeps; enemy cannonballs only take away quest credit, not
   score). The cannon has a 1 s cooldown and the game lasts 60 s, so 45 needs about three hits in every four shots.
-- **Status:** untested.
+- **Status:** confirmed by Four 2026-12-09 (Ace Tonk Commander earned).
 - **Pick up:** swap both Darkmoon patches (block in the reply), rebuild, restart worldserver.
 
 ### Core + DB: race as the Rocketeer
@@ -92,13 +92,16 @@ Draft PR, not merged yet.
   - The Rocketeer rides on Rocketeer (153675, +100% speed) shown as the X-51 Nether-Rocket (display 23656: the spell
     has no model; our pick). Its own button bar (497) isn't in the 8.3.7 client, so it gets the Rocketeer bar 561:
     Boosters (316042) and Cancel Parachute (153347).
-  - Boosters (`spell_darkmoon_rocketeer_boosters`) throws you forward the way you face (the knockback point is set
-    3 yd behind you; the stock point can land on you and throw you a random way), opens the Parachute (152952: slow
-    fall, steer while falling) until you land or cancel it, keeps tripwires off you for 3 s and shows its 10 s cooldown.
+  - Boosters (`spell_darkmoon_rocketeer_boosters`) launches you forward the way you face (36 yd/s forward, 12 up:
+    about 1.2 s in the air, ~45 yd on flat ground), then gives the +100% speed boost (180927) for the rest of 3 s,
+    keeps tripwires off you for 3 s and shows its 10 s cooldown. The spell's own knockback (27 forward, 7.5 up, from
+    a point that can land on you and throw you a random way) was a short hop no faster than running. A first version
+    also opened the Parachute (152952); Four found it took away air control, so it's gone (Cancel Parachute does
+    nothing now).
   - The Real Race and The Real Big Race award the Rocketeer's own toll achievements (Real 25/20/15/11, Big
     40/30/25/20 tolls). Race Enthusiast counts for every racer.
-- **Not changed:** Wanderluster and Powermonger come next, after the Rocketeer is tested.
-- **Status:** untested.
+- **Not changed:** Wanderluster and Powermonger come next.
+- **Status:** racing as the Rocketeer confirmed by Four 2026-12-09; the stronger Boosters launch is untested.
 - **Pick up:** swap the race patch (block in the reply), rebuild, run the SQL, restart worldserver, clear the client
   Cache folder (Malle and Patti now have a gossip menu).
 
