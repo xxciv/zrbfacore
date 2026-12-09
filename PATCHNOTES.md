@@ -70,6 +70,26 @@ Draft PR, not merged yet.
 - **Status:** untested.
 - **Pick up:** swap both Darkmoon patches (block in the reply), rebuild, restart worldserver.
 
+### Core + DB: race as the Rocketeer
+- **Found** (Four, 2026-12-08): the Rocketeer, Powermonger and Wanderluster race achievements need those racers, and
+  every race used the Racing Strider. Four chose to let players pick the racer at the race official.
+- **Changed** (`tools/bfa/darkmoon-race.patch`, only `scripts/DarkmoonIsland/DarkmoonIsland.cpp`;
+  `sql/fixes/world/2026_12_09_20_darkmoon_rocketeer.sql`):
+  - Malle Earnhard and Patti Earnhard get a gossip option per racer (`npc_darkmoon_race_official`); walking over the
+    Rocketeer or Racing Strider pitstop pad at the start banners picks that racer too. The pick lasts until logout.
+  - The Rocketeer rides on Rocketeer (153675, +100% speed) shown as the X-51 Nether-Rocket (display 23656: the spell
+    has no model; our pick). Its own button bar (497) isn't in the 8.3.7 client, so it gets the Rocketeer bar 561:
+    Boosters (316042) and Cancel Parachute (153347).
+  - Boosters (`spell_darkmoon_rocketeer_boosters`) throws you forward the way you face (the knockback point is set
+    3 yd behind you; the stock point can land on you and throw you a random way), opens the Parachute (152952: slow
+    fall, steer while falling) until you land or cancel it, keeps tripwires off you for 3 s and shows its 10 s cooldown.
+  - The Real Race and The Real Big Race award the Rocketeer's own toll achievements (Real 25/20/15/11, Big
+    40/30/25/20 tolls). Race Enthusiast counts for every racer.
+- **Not changed:** Wanderluster and Powermonger come next, after the Rocketeer is tested.
+- **Status:** untested.
+- **Pick up:** swap the race patch (block in the reply), rebuild, run the SQL, restart worldserver, clear the client
+  Cache folder (Malle and Patti now have a gossip menu).
+
 ## 2026-12-08 (Auchenai Crypts)
 
 ### DB: Auchenai Crypts first pass

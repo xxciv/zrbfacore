@@ -1,5 +1,5 @@
 diff --git a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
-index 38b69c3..4eaa33c 100644
+index 38b69c3..18e4544 100644
 --- a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 +++ b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 @@ -1477,6 +1477,8 @@ public:
@@ -11,7 +11,7 @@ index 38b69c3..4eaa33c 100644
  void AddSC_darkmoon_island()
  {
      new playerscript_darkmoon_carousel();
-@@ -1499,4 +1501,847 @@ void AddSC_darkmoon_island()
+@@ -1499,4 +1501,1053 @@ void AddSC_darkmoon_island()
      new spell_put_up_darkmoon_banner();
      new spell_darkmoon_deathmatch();
      new spell_shoot_gallery_shoot();
@@ -37,7 +37,8 @@ index 38b69c3..4eaa33c 100644
 + * rocket and blink pads do what they say, the electrified tripwires between
 + * stakes take your mount speed away for a moment. The Racing Strider's
 + * buttons (Jump To Banner, Lasso Powerup, Jump To Racer) are
-+ * spell_darkmoon_racer_button.
++ * spell_darkmoon_racer_button. Pick the Rocketeer instead at Malle or Patti
++ * (npc_darkmoon_race_official) or on its pitstop pad: Boosters + parachute.
 + */
 +
 +#include "ObjectMgr.h"
@@ -80,10 +81,18 @@ index 38b69c3..4eaa33c 100644
 +        // Racing Strider 179750 mounts with no display (no Mount.db2 row, misc 0):
 +        // use the riding tallstrider the Darkmoon Striders (68491) wear.
 +        DISPLAY_RACING_STRIDER      = 1281,
++        // Rocketeer 153675 has no display either: the X-51 Nether-Rocket.
++        DISPLAY_ROCKETEER           = 23656,
++
++        NPC_PITSTOP_STRIDER         = 90148, // pitstop pads at the start banners: walk over one to pick that racer
++        NPC_PITSTOP_ROCKETEER       = 89734,
 +
 +        ITEM_DARKMOON_GAME_TOKEN    = 71083,
 +
 +        SPELL_RACING_STRIDER        = 179750,
++        SPELL_ROCKETEER             = 153675, // +100% speed; its own button bar 497 isn't in 8.3.7
++        SPELL_ROCKETEER_BAR         = 179248, // Spellbar - Rocketeer, Mount, Basic: bar 561 (Boosters, Cancel Parachute)
++        SPELL_PARACHUTE             = 152952, // slow fall + steer while falling, after Boosters
 +        SPELL_ON_A_TRIAL            = 149669, // sees invisibility type 23
 +        SPELL_SCORE_TIMER           = 179291, // alt power bar 326: the Darkmoon toll counter
 +        SPELL_SOUND_BELL            = 149648,
@@ -112,7 +121,29 @@ index 38b69c3..4eaa33c 100644
 +        SPELL_ACH_BIG_30            = 179594, // 9795 Jockey
 +        SPELL_ACH_BIG_25            = 179597, // 9797 Leadfoot
 +        SPELL_ACH_BIG_20            = 179598, // 9799 Roadhog
++        // Rocketeer (limits from the achievement texts)
++        SPELL_ACH_ROCKET_REAL_25    = 179451,
++        SPELL_ACH_ROCKET_REAL_20    = 179452,
++        SPELL_ACH_ROCKET_REAL_15    = 179454,
++        SPELL_ACH_ROCKET_REAL_11    = 179456,
++        SPELL_ACH_ROCKET_BIG_40     = 179609,
++        SPELL_ACH_ROCKET_BIG_30     = 179606,
++        SPELL_ACH_ROCKET_BIG_25     = 179608,
++        SPELL_ACH_ROCKET_BIG_20     = 179611,
 +    };
++
++    // Racers you can pick at Malle/Patti or on a pitstop pad. Wanderluster and
++    // Powermonger come later.
++    enum RacerKind : uint8
++    {
++        RACER_STRIDER               = 0,
++        RACER_ROCKETEER             = 1,
++    };
++
++    char const* RacerName(uint8 kind)
++    {
++        return kind == RACER_ROCKETEER ? "Rocketeer" : "Racing Strider";
++    }
 +
 +    uint32 const RACE_TOLL_MS           = 7 * IN_MILLISECONDS; // one toll of the bell (retail race video: 7 s)
 +    uint32 const RACE_TICK_MS           = 200;
@@ -169,6 +200,18 @@ index 38b69c3..4eaa33c 100644
 +        { 25, SPELL_ACH_BIG_25 }, { 20, SPELL_ACH_BIG_20 },
 +    };
 +
++    TollAchievement const RocketeerRealAchievements[] =
++    {
++        { 25, SPELL_ACH_ROCKET_REAL_25 }, { 20, SPELL_ACH_ROCKET_REAL_20 },
++        { 15, SPELL_ACH_ROCKET_REAL_15 }, { 11, SPELL_ACH_ROCKET_REAL_11 },
++    };
++
++    TollAchievement const RocketeerBigAchievements[] =
++    {
++        { 40, SPELL_ACH_ROCKET_BIG_40 }, { 30, SPELL_ACH_ROCKET_BIG_30 },
++        { 25, SPELL_ACH_ROCKET_BIG_25 }, { 20, SPELL_ACH_ROCKET_BIG_20 },
++    };
++
 +    struct Course
 +    {
 +        uint32 QuestId;
@@ -198,6 +241,8 @@ index 38b69c3..4eaa33c 100644
 +        uint32 TollTimer = 0;
 +        uint32 TickTimer = 0;
 +        uint32 ZapImmune = 0;
++        uint8 Kind = RACER_STRIDER;
++        uint32 ParachuteTimer = 0;  // Rocketeer: parachute comes off on landing once this runs out
 +        ObjectGuid Marker;
 +        std::unordered_set<ObjectGuid::LowType> Checkpoints;
 +        std::unordered_map<ObjectGuid::LowType, uint32> PowerupCooldowns;
@@ -206,6 +251,23 @@ index 38b69c3..4eaa33c 100644
 +    std::unordered_map<ObjectGuid, Racer> Racers;
 +    std::unordered_map<ObjectGuid, uint32> TokenWarnings;
 +    std::unordered_map<ObjectGuid, uint32> IdleTimers;
++    std::unordered_map<ObjectGuid, uint8> ChosenRacers;  // missing = Racing Strider
++
++    void Notify(Player* player, std::string const& text);
++
++    uint8 GetChosenRacer(Player* player)
++    {
++        auto itr = ChosenRacers.find(player->GetGUID());
++        return itr != ChosenRacers.end() ? itr->second : uint8(RACER_STRIDER);
++    }
++
++    void ChooseRacer(Player* player, uint8 kind)
++    {
++        if (GetChosenRacer(player) == kind)
++            return;
++        ChosenRacers[player->GetGUID()] = kind;
++        Notify(player, std::string("Your next race: the ") + RacerName(kind) + ".");
++    }
 +    // Tripwire stake spawn id -> the stake it is wired to (both directions), filled by the stakes' AI.
 +    std::unordered_map<ObjectGuid::LowType, ObjectGuid::LowType> TripwirePartners;
 +
@@ -317,6 +379,9 @@ index 38b69c3..4eaa33c 100644
 +    void RemoveRaceAuras(Player* player)
 +    {
 +        player->RemoveAurasDueToSpell(SPELL_RACING_STRIDER);
++        player->RemoveAurasDueToSpell(SPELL_ROCKETEER_BAR);
++        player->RemoveAurasDueToSpell(SPELL_ROCKETEER);
++        player->RemoveAurasDueToSpell(SPELL_PARACHUTE);
 +        player->RemoveAurasDueToSpell(SPELL_ON_A_TRIAL);
 +        player->RemoveAurasDueToSpell(SPELL_SCORE_TIMER);
 +        player->RemoveAurasDueToSpell(SPELL_SPEED_BOOST);
@@ -362,16 +427,32 @@ index 38b69c3..4eaa33c 100644
 +
 +        player->RemoveAurasByType(SPELL_AURA_MOUNTED);
 +        player->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
-+        player->CastSpell(player, SPELL_RACING_STRIDER, true);
-+        if (Aura* aura = player->GetAura(SPELL_RACING_STRIDER))
++
++        uint8 kind = GetChosenRacer(player);
++        uint32 mountSpell = kind == RACER_ROCKETEER ? SPELL_ROCKETEER : SPELL_RACING_STRIDER;
++        uint32 display = kind == RACER_ROCKETEER ? DISPLAY_ROCKETEER : DISPLAY_RACING_STRIDER;
++        player->CastSpell(player, mountSpell, true);
++        if (Aura* aura = player->GetAura(mountSpell))
 +        {
 +            aura->SetMaxDuration(-1);
 +            aura->SetDuration(-1);
 +        }
 +        if (!player->IsMounted())
-+            player->Mount(DISPLAY_RACING_STRIDER);
++            player->Mount(display);
 +        else if (!player->GetMountDisplayId())
-+            player->SetMountDisplayId(DISPLAY_RACING_STRIDER);
++            player->SetMountDisplayId(display);
++
++        // The Rocketeer's own bar (497) isn't in the client data: put the pedestrian
++        // Rocketeer bar (561, Boosters + Cancel Parachute) over it.
++        if (kind == RACER_ROCKETEER)
++        {
++            player->RemoveAurasDueToSpell(SPELL_ROCKETEER_BAR);
++            if (Aura* aura = player->AddAura(SPELL_ROCKETEER_BAR, player))
++            {
++                aura->SetMaxDuration(-1);
++                aura->SetDuration(-1);
++            }
++        }
 +
 +        if (Aura* aura = player->AddAura(SPELL_ON_A_TRIAL, player))
 +        {
@@ -391,11 +472,12 @@ index 38b69c3..4eaa33c 100644
 +        Racer& racer = Racers[player->GetGUID()];
 +        racer = Racer();
 +        racer.Track = course;
++        racer.Kind = kind;
 +        player->KilledMonsterCredit(NPC_CREDIT_START);
 +        player->CastSpell(player, SPELL_SOUND_BELL, true);
 +        SpawnMarker(player, racer);
 +
-+        Notify(player, std::string("The race is on! Head for the ") + course->Posts[0].Name +
++        Notify(player, std::string("The race is on, riding the ") + RacerName(kind) + "! Head for the " + course->Posts[0].Name +
 +            ". The bell tolls every " + std::to_string(RACE_TOLL_MS / IN_MILLISECONDS) + " seconds.");
 +    }
 +
@@ -410,9 +492,26 @@ index 38b69c3..4eaa33c 100644
 +        if (course->Enthusiast)
 +            player->CastSpell(player, SPELL_ACH_RACE_ENTHUSIAST, true);
 +
-+        for (uint8 i = 0; i < course->AchievementCount; ++i)
-+            if (tolls <= course->Achievements[i].MaxTolls)
-+                player->CastSpell(player, course->Achievements[i].Spell, true);
++        // Each racer has its own toll achievements on the daily races.
++        TollAchievement const* achievements = course->Achievements;
++        uint8 achievementCount = course->AchievementCount;
++        if (achievements && racer.Kind == RACER_ROCKETEER)
++        {
++            if (achievements == RealRaceAchievements)
++            {
++                achievements = RocketeerRealAchievements;
++                achievementCount = uint8(std::size(RocketeerRealAchievements));
++            }
++            else
++            {
++                achievements = RocketeerBigAchievements;
++                achievementCount = uint8(std::size(RocketeerBigAchievements));
++            }
++        }
++
++        for (uint8 i = 0; i < achievementCount; ++i)
++            if (tolls <= achievements[i].MaxTolls)
++                player->CastSpell(player, achievements[i].Spell, true);
 +
 +        Notify(player, "Race complete in " + std::to_string(tolls) + " tolls (" +
 +            std::to_string(racer.Elapsed / IN_MILLISECONDS) + " seconds). Turn in the quest at the race official.");
@@ -489,6 +588,11 @@ index 38b69c3..4eaa33c 100644
 +        }
 +        racer.ZapImmune = racer.ZapImmune > diff ? racer.ZapImmune - diff : 0;
 +
++        // Rocketeer: the parachute comes off once you are back on the ground.
++        racer.ParachuteTimer = racer.ParachuteTimer > diff ? racer.ParachuteTimer - diff : 0;
++        if (!racer.ParachuteTimer && !player->IsFalling() && player->HasAura(SPELL_PARACHUTE))
++            player->RemoveAurasDueToSpell(SPELL_PARACHUTE);
++
 +        // Checkpoint banners: speed boost and 7 seconds of water walking, once each.
 +        std::list<Creature*> found;
 +        player->GetCreatureListWithEntryInGrid(found, NPC_CHECKPOINT, CHECKPOINT_RADIUS);
@@ -555,7 +659,7 @@ index 38b69c3..4eaa33c 100644
 +        void OnLogin(Player* player, bool /*firstLogin*/) override
 +        {
 +            // A race doesn't survive a logout.
-+            if (player->HasAura(SPELL_ON_A_TRIAL) || player->HasAura(SPELL_RACING_STRIDER))
++            if (player->HasAura(SPELL_ON_A_TRIAL) || player->HasAura(SPELL_RACING_STRIDER) || player->HasAura(SPELL_ROCKETEER))
 +                RemoveRaceAuras(player);
 +        }
 +
@@ -571,6 +675,7 @@ index 38b69c3..4eaa33c 100644
 +            }
 +            TokenWarnings.erase(player->GetGUID());
 +            IdleTimers.erase(player->GetGUID());
++            ChosenRacers.erase(player->GetGUID());
 +        }
 +
 +        void OnUpdate(Player* player, uint32 diff) override
@@ -601,6 +706,12 @@ index 38b69c3..4eaa33c 100644
 +
 +                if (!player->IsAlive() || player->IsInFlight())
 +                    return;
++
++                // Pitstop pads at the start banners switch your racer.
++                if (player->FindNearestCreature(NPC_PITSTOP_ROCKETEER, 2.5f))
++                    ChooseRacer(player, RACER_ROCKETEER);
++                else if (player->FindNearestCreature(NPC_PITSTOP_STRIDER, 2.5f))
++                    ChooseRacer(player, RACER_STRIDER);
 +
 +                if (Course const* course = GetStartableCourse(player))
 +                    if (Dist2d(player->GetPosition(), course->Banner->GetPositionX(), course->Banner->GetPositionY()) <= START_RADIUS &&
@@ -680,6 +791,20 @@ index 38b69c3..4eaa33c 100644
 +
 +    float const JUMP_RANGE      = 100.0f;
 +    float const LASSO_RANGE     = 25.0f;
++
++    // The client doesn't start the override bar buttons' cooldowns by itself,
++    // so tell it what the server started.
++    void SendButtonCooldown(Player* player, SpellInfo const* spellInfo)
++    {
++        uint32 remaining = player->GetSpellHistory()->GetRemainingCooldown(spellInfo);
++        if (!remaining)
++            return;
++        WorldPackets::Spells::SpellCooldown cooldown;
++        cooldown.Caster = player->GetGUID();
++        cooldown.Flags = SPELL_COOLDOWN_FLAG_NONE;
++        cooldown.SpellCooldowns.emplace_back(spellInfo->Id, remaining);
++        player->SendDirectMessage(cooldown.Write());
++    }
 +
 +    void LeapTo(Player* player, WorldObject const* target)
 +    {
@@ -774,27 +899,16 @@ index 38b69c3..4eaa33c 100644
 +                }
 +            }
 +
-+            // The client doesn't start the override bar buttons' cooldowns by itself
-+            // (Jump To Banner 10 s category cooldown, Lasso 15 s, Jump To Racer 1.5 s),
-+            // so tell it what the server started.
-+            void SendButtonCooldown()
++            // Jump To Banner 10 s category cooldown, Lasso 15 s, Jump To Racer 1.5 s.
++            void ShowCooldown()
 +            {
-+                Player* player = GetCaster()->ToPlayer();
-+                if (!player)
-+                    return;
-+                uint32 remaining = player->GetSpellHistory()->GetRemainingCooldown(GetSpellInfo());
-+                if (!remaining)
-+                    return;
-+                WorldPackets::Spells::SpellCooldown cooldown;
-+                cooldown.Caster = player->GetGUID();
-+                cooldown.Flags = SPELL_COOLDOWN_FLAG_NONE;
-+                cooldown.SpellCooldowns.emplace_back(GetSpellInfo()->Id, remaining);
-+                player->SendDirectMessage(cooldown.Write());
++                if (Player* player = GetCaster()->ToPlayer())
++                    SendButtonCooldown(player, GetSpellInfo());
 +            }
 +
 +            void Register() override
 +            {
-+                AfterCast += SpellCastFn(spell_darkmoon_racer_button_SpellScript::SendButtonCooldown);
++                AfterCast += SpellCastFn(spell_darkmoon_racer_button_SpellScript::ShowCooldown);
 +                if (m_scriptSpellId == SPELL_LASSO_POWERUP)
 +                    OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_darkmoon_racer_button_SpellScript::ClearTargets, EFFECT_0, TARGET_UNIT_CONE_ENTRY);
 +                else
@@ -806,6 +920,96 @@ index 38b69c3..4eaa33c 100644
 +        SpellScript* GetSpellScript() const override
 +        {
 +            return new spell_darkmoon_racer_button_SpellScript();
++        }
++    };
++
++    // Rocketeer: Boosters (316042) knocks you forward (away from a point just behind
++    // you); then the parachute opens so you can steer down. Cancel Parachute
++    // (153347) drops you. 10 s cooldown.
++    class spell_darkmoon_rocketeer_boosters : public SpellScriptLoader
++    {
++    public:
++        spell_darkmoon_rocketeer_boosters() : SpellScriptLoader("spell_darkmoon_rocketeer_boosters") { }
++
++        class spell_darkmoon_rocketeer_boosters_SpellScript : public SpellScript
++        {
++            PrepareSpellScript(spell_darkmoon_rocketeer_boosters_SpellScript);
++
++            // The point "behind the caster" is only the caster's size away and can land
++            // on the caster itself (a wall behind you), which knocks you a random way.
++            void SetBehind(SpellDestination& dest)
++            {
++                Unit* caster = GetCaster();
++                float angle = caster->GetOrientation() + float(M_PI);
++                dest.Relocate(Position(caster->GetPositionX() + 3.0f * std::cos(angle), caster->GetPositionY() + 3.0f * std::sin(angle), caster->GetPositionZ()));
++            }
++
++            void AfterBoost()
++            {
++                Player* player = GetCaster()->ToPlayer();
++                if (!player)
++                    return;
++
++                SendButtonCooldown(player, GetSpellInfo());
++
++                auto itr = Racers.find(player->GetGUID());
++                if (itr == Racers.end())
++                    return;
++
++                player->RemoveAurasDueToSpell(SPELL_PARACHUTE);
++                if (Aura* aura = player->AddAura(SPELL_PARACHUTE, player))
++                {
++                    aura->SetMaxDuration(30 * IN_MILLISECONDS);
++                    aura->SetDuration(30 * IN_MILLISECONDS);
++                }
++                itr->second.ParachuteTimer = 1 * IN_MILLISECONDS;
++                itr->second.ZapImmune = std::max<uint32>(itr->second.ZapImmune, 3 * IN_MILLISECONDS);
++            }
++
++            void Register() override
++            {
++                OnDestinationTargetSelect += SpellDestinationTargetSelectFn(spell_darkmoon_rocketeer_boosters_SpellScript::SetBehind, EFFECT_0, TARGET_DEST_CASTER_BACK);
++                AfterCast += SpellCastFn(spell_darkmoon_rocketeer_boosters_SpellScript::AfterBoost);
++            }
++        };
++
++        SpellScript* GetSpellScript() const override
++        {
++            return new spell_darkmoon_rocketeer_boosters_SpellScript();
++        }
++    };
++
++    // Malle Earnhard (74056) and Patti Earnhard (90473): race quests, plus picking
++    // the racer for your next race.
++    class npc_darkmoon_race_official : public CreatureScript
++    {
++    public:
++        npc_darkmoon_race_official() : CreatureScript("npc_darkmoon_race_official") { }
++
++        bool OnGossipHello(Player* player, Creature* creature) override
++        {
++            if (creature->IsQuestGiver())
++                player->PrepareQuestMenu(creature->GetGUID());
++
++            uint8 chosen = GetChosenRacer(player);
++            static uint8 const kinds[] = { RACER_STRIDER, RACER_ROCKETEER };
++            for (uint8 kind : kinds)
++            {
++                std::string text = std::string("I want to race as the ") + RacerName(kind) + "." +
++                    (kind == chosen ? " |cFF00FF00(your racer)|r" : "");
++                AddGossipItemFor(player, GOSSIP_ICON_CHAT, text, GOSSIP_SENDER_MAIN, uint32(GOSSIP_ACTION_INFO_DEF) + kind);
++            }
++
++            SendGossipMenuFor(player, player->GetGossipTextId(creature), creature->GetGUID());
++            return true;
++        }
++
++        bool OnGossipSelect(Player* player, Creature* creature, uint32 /*sender*/, uint32 action) override
++        {
++            player->PlayerTalkClass->ClearMenus();
++            if (action >= GOSSIP_ACTION_INFO_DEF && action <= uint32(GOSSIP_ACTION_INFO_DEF) + uint32(RACER_ROCKETEER))
++                ChooseRacer(player, uint8(action - GOSSIP_ACTION_INFO_DEF));
++            return OnGossipHello(player, creature);
 +        }
 +    };
 +}
@@ -858,4 +1062,6 @@ index 38b69c3..4eaa33c 100644
 +    new GenericCreatureScript<DarkmoonRace::npc_darkmoon_race_tripwire_stake>("npc_darkmoon_race_tripwire_stake");
 +    new DarkmoonRace::player_darkmoon_race();
 +    new DarkmoonRace::spell_darkmoon_racer_button();
++    new DarkmoonRace::spell_darkmoon_rocketeer_boosters();
++    new DarkmoonRace::npc_darkmoon_race_official();
 +}
