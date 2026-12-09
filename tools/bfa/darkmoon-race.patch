@@ -1,8 +1,8 @@
 diff --git a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
-index 73dcec1..6320480 100644
+index 38b69c3..4eaa33c 100644
 --- a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 +++ b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
-@@ -1446,6 +1446,8 @@ public:
+@@ -1477,6 +1477,8 @@ public:
      }
  };
  
@@ -11,7 +11,7 @@ index 73dcec1..6320480 100644
  void AddSC_darkmoon_island()
  {
      new playerscript_darkmoon_carousel();
-@@ -1468,4 +1470,847 @@ void AddSC_darkmoon_island()
+@@ -1499,4 +1501,847 @@ void AddSC_darkmoon_island()
      new spell_put_up_darkmoon_banner();
      new spell_darkmoon_deathmatch();
      new spell_shoot_gallery_shoot();

@@ -52,6 +52,24 @@ Draft PR, not merged yet.
 - **Status:** untested.
 - **Pick up:** swap the race patch (block in the reply), rebuild, restart worldserver.
 
+### Core: Darkmoon game achievements that nothing awarded
+- **Found** (Four, 2026-12-08): Flying High (10 Blazing Rings in one Firebird flight) never completed, though Four
+  regularly catches 20+. Checking every Darkmoon achievement's criteria (client Achievement/CriteriaTree/Criteria data)
+  turned up four game achievements whose criterion is "cast spell X", where X is a win spell no script cast.
+- **Changed** (`tools/bfa/darkmoon-faire-gossip.patch`: `DarkmoonIsland.cpp`, `DarkmoonTonk.cpp`,
+  `DarkmoonWhackGnoll.cpp`):
+  - Flying High / Ringmaster / Brood of Alysrazor (9250-9252): Blazing Ring 170823 stacks up to 50 and lasts 15 s from
+    the last ring, so its stack count is the rings of one flight; at 10/25/50 stacks the player casts 170862/170863/170864.
+  - Triumphant Turtle Tossing (9894): all 10 rings of one Ring Toss game on Dubenko cast 181484.
+  - Ace Tonk Commander (9885): 45 cannon hits (targets, enemy tonks, MiniZeps) in one Tonk Challenge cast 181451.
+  - That's Whack! (9983): 45 points in one Whack-a-Gnoll game (gnoll 1, boss 3) cast 184616; the game score keeps
+    counting after the quest's 30.
+- **Not changed:** the race achievements for the Rocketeer, Powermonger and Wanderluster racers (and Darkmoon Like the
+  Wind) need those racers, which aren't built (every race uses the Racing Strider); the Blight Boar concert
+  achievements (11918-11921) need the concert event, which isn't on the island.
+- **Status:** untested.
+- **Pick up:** swap both Darkmoon patches (block in the reply), rebuild, restart worldserver.
+
 ## 2026-12-08 (Auchenai Crypts)
 
 ### DB: Auchenai Crypts first pass
