@@ -28,7 +28,7 @@ Draft PR, not merged yet.
   Event - AO - Score Timer 179291 on you (alternate power bar 326 "Total Time", the Darkmoon counter) and each toll sets
   the counter; it goes away when the race ends. A toll is now 7 s, so the achievement toll limits work out like
   retail's (20 tolls = 140 s).
-- **Status:** untested.
+- **Status:** confirmed in game (Four's races 2026-12-09: counter at the top, tolls every 7 s).
 - **Pick up:** swap the race patch (block in the reply), rebuild, restart worldserver.
 
 ### DB: Race MiniZeps only show during a race
@@ -49,7 +49,7 @@ Draft PR, not merged yet.
   Racer 1.5 s) started on the server, but the client didn't start them on its override bar by itself.
 - **Changed** (`tools/bfa/darkmoon-race.patch`, only `scripts/DarkmoonIsland/DarkmoonIsland.cpp`):
   `spell_darkmoon_racer_button` sends the cooldown the server started (SMSG_SPELL_COOLDOWN) after each cast.
-- **Status:** untested.
+- **Status:** confirmed in game (cooldown numbers on the race buttons, Four's video 2026-12-09).
 - **Pick up:** swap the race patch (block in the reply), rebuild, restart worldserver.
 
 ### Core: Darkmoon game achievements that nothing awarded
@@ -67,7 +67,7 @@ Draft PR, not merged yet.
 - **Not changed:** the race achievements for the Rocketeer, Powermonger and Wanderluster racers (and Darkmoon Like the
   Wind) need those racers, which aren't built (every race uses the Racing Strider); the Blight Boar concert
   achievements (11918-11921) need the concert event, which isn't on the island.
-- **Status:** untested.
+- **Status:** Flying High/Ringmaster/Brood of Alysrazor and Ace Tonk Commander confirmed by Four 2026-12-09; Triumphant Turtle Tossing and That's Whack! untested.
 - **Pick up:** swap both Darkmoon patches (block in the reply), rebuild, restart worldserver.
 
 ### Core: Tonk Challenge score on screen
