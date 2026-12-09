@@ -1,5 +1,5 @@
 diff --git a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
-index 38b69c3..48c1e54 100644
+index 38b69c3..abfcf07 100644
 --- a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 +++ b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 @@ -1477,6 +1477,8 @@ public:
@@ -11,7 +11,7 @@ index 38b69c3..48c1e54 100644
  void AddSC_darkmoon_island()
  {
      new playerscript_darkmoon_carousel();
-@@ -1499,4 +1501,1270 @@ void AddSC_darkmoon_island()
+@@ -1499,4 +1501,1394 @@ void AddSC_darkmoon_island()
      new spell_put_up_darkmoon_banner();
      new spell_darkmoon_deathmatch();
      new spell_shoot_gallery_shoot();
@@ -40,7 +40,9 @@ index 38b69c3..48c1e54 100644
 + * spell_darkmoon_racer_button. Pick the Rocketeer instead at Malle or Patti
 + * (npc_darkmoon_race_official) or on its pitstop pad: Boosters and Giant Leap launch you.
 + * Or the Wanderluster (gossip only, no pad): it glides, jumps to hazards and
-+ * dashes through tripwires (Danger Zone).
++ * dashes through tripwires (Danger Zone). Or the Powermonger (gossip only): jumps
++ * to powerups, keeps a copy of the last one in its Battery, Overwrite makes the next
++ * one a Rocket, aggrobots take the tripwires' zaps.
 + */
 +
 +#include "ObjectMgr.h"
@@ -87,6 +89,7 @@ index 38b69c3..48c1e54 100644
 +        // show (Powerup Visual - Pitstop - <racer>, Mount Advanced: 179281, 179273).
 +        DISPLAY_ROCKETEER           = 28571,  // Gnomeregan Mechanostrider (mount 63638); the pad shows the same model at 1.75 size (62471)
 +        DISPLAY_WANDERLUSTER        = 62493,  // gyrocopter
++        DISPLAY_POWERMONGER         = 58115,  // shredder (179277)
 +        NPC_RACE_MINIZEP            = 76016,
 +
 +        NPC_PITSTOP_STRIDER         = 90148, // pitstop pads at the start banners: walk over one to pick that racer
@@ -102,6 +105,7 @@ index 38b69c3..48c1e54 100644
 +        // Rocketeer button bar: OverrideSpellData 490 = Boosters, Giant Leap, Cancel Parachute.
 +        // No spell in the client data applies it (its own bar 497 isn't in 8.3.7), so it is set directly.
 +        OVERRIDE_BAR_ROCKETEER      = 490,
++        SPELL_POWERMONGER           = 179251, // +100% speed, its own bar 563 (Jump To Powerup, Battery, Overwrite, Summon Aggrobots)
 +        SPELL_WANDERLUSTER          = 179256, // +110% speed, its own bar 565 (Jump To Hazard, Lasso Powerup, Danger Zone, Cancel Glider)
 +        SPELL_GLIDER                = 152887, // Self-Wrapping Glider: slow fall + steer while falling; Cancel Glider 179740 drops it
 +        SPELL_DANGER_ZONE           = 152875, // 12 s: tripwires give a dash instead of a zap
@@ -153,6 +157,15 @@ index 38b69c3..48c1e54 100644
 +        SPELL_ACH_WANDER_BIG_30     = 179600,
 +        SPELL_ACH_WANDER_BIG_25     = 179602,
 +        SPELL_ACH_WANDER_BIG_20     = 179605,
++        // Powermonger
++        SPELL_ACH_POWER_REAL_25     = 179457,
++        SPELL_ACH_POWER_REAL_20     = 179458,
++        SPELL_ACH_POWER_REAL_15     = 179460,
++        SPELL_ACH_POWER_REAL_11     = 179462,
++        SPELL_ACH_POWER_BIG_40      = 179615,
++        SPELL_ACH_POWER_BIG_30      = 179612,
++        SPELL_ACH_POWER_BIG_25      = 179614,
++        SPELL_ACH_POWER_BIG_20      = 179617,
 +    };
 +
 +    // Racers you can pick at Malle/Patti or on a pitstop pad. Wanderluster and
@@ -162,6 +175,7 @@ index 38b69c3..48c1e54 100644
 +        RACER_STRIDER               = 0,
 +        RACER_ROCKETEER             = 1,
 +        RACER_WANDERLUSTER          = 2,
++        RACER_POWERMONGER           = 3,
 +        RACER_MAX
 +    };
 +
@@ -171,6 +185,7 @@ index 38b69c3..48c1e54 100644
 +        {
 +            case RACER_ROCKETEER:    return "Rocketeer";
 +            case RACER_WANDERLUSTER: return "Wanderluster";
++            case RACER_POWERMONGER:  return "Powermonger";
 +            default:                 return "Racing Strider";
 +        }
 +    }
@@ -255,6 +270,18 @@ index 38b69c3..48c1e54 100644
 +        { 25, SPELL_ACH_WANDER_BIG_25 }, { 20, SPELL_ACH_WANDER_BIG_20 },
 +    };
 +
++    TollAchievement const PowermongerRealAchievements[] =
++    {
++        { 25, SPELL_ACH_POWER_REAL_25 }, { 20, SPELL_ACH_POWER_REAL_20 },
++        { 15, SPELL_ACH_POWER_REAL_15 }, { 11, SPELL_ACH_POWER_REAL_11 },
++    };
++
++    TollAchievement const PowermongerBigAchievements[] =
++    {
++        { 40, SPELL_ACH_POWER_BIG_40 }, { 30, SPELL_ACH_POWER_BIG_30 },
++        { 25, SPELL_ACH_POWER_BIG_25 }, { 20, SPELL_ACH_POWER_BIG_20 },
++    };
++
 +    struct Course
 +    {
 +        uint32 QuestId;
@@ -287,6 +314,8 @@ index 38b69c3..48c1e54 100644
 +        uint8 Kind = RACER_STRIDER;
 +        uint32 GlideMs = 0;         // Wanderluster: time aloft on the glider, this glide
 +        bool LikeTheWind = false;
++        uint32 Battery = 0;         // Powermonger: copy of the last powerup taken (pad entry), 0 = empty
++        bool Overwrite = false;     // Powermonger: the next powerup taken is a Rocket
 +        ObjectGuid Marker;
 +        std::unordered_set<ObjectGuid::LowType> Checkpoints;
 +        std::unordered_map<ObjectGuid::LowType, uint32> PowerupCooldowns;
@@ -457,6 +486,7 @@ index 38b69c3..48c1e54 100644
 +        SetRocketeerBar(player, false);
 +        player->RemoveAurasDueToSpell(SPELL_PARACHUTE);
 +        player->RemoveAurasDueToSpell(SPELL_WANDERLUSTER);
++        player->RemoveAurasDueToSpell(SPELL_POWERMONGER);
 +        player->RemoveAurasDueToSpell(SPELL_GLIDER);
 +        player->RemoveAurasDueToSpell(SPELL_DANGER_ZONE);
 +        player->RemoveAurasDueToSpell(SPELL_ON_A_TRIAL);
@@ -517,6 +547,11 @@ index 38b69c3..48c1e54 100644
 +        {
 +            mountSpell = SPELL_WANDERLUSTER;
 +            display = DISPLAY_WANDERLUSTER;
++        }
++        else if (kind == RACER_POWERMONGER)
++        {
++            mountSpell = SPELL_POWERMONGER;
++            display = DISPLAY_POWERMONGER;
 +        }
 +        player->CastSpell(player, mountSpell, true);
 +        if (Aura* aura = player->GetAura(mountSpell))
@@ -586,6 +621,11 @@ index 38b69c3..48c1e54 100644
 +            achievements = real ? WanderlusterRealAchievements : WanderlusterBigAchievements;
 +            achievementCount = real ? uint8(std::size(WanderlusterRealAchievements)) : uint8(std::size(WanderlusterBigAchievements));
 +        }
++        else if (achievements && racer.Kind == RACER_POWERMONGER)
++        {
++            achievements = real ? PowermongerRealAchievements : PowermongerBigAchievements;
++            achievementCount = real ? uint8(std::size(PowermongerRealAchievements)) : uint8(std::size(PowermongerBigAchievements));
++        }
 +
 +        for (uint8 i = 0; i < achievementCount; ++i)
 +            if (tolls <= achievements[i].MaxTolls)
@@ -619,6 +659,8 @@ index 38b69c3..48c1e54 100644
 +        return std::sqrt(cx * cx + cy * cy);
 +    }
 +
++    void ApplyPowerupEffect(Player* player, Racer& racer, uint32 effect);
++
 +    void ApplyPowerup(Player* player, Racer& racer, Creature* pad)
 +    {
 +        racer.PowerupCooldowns[pad->GetSpawnId()] = 5 * IN_MILLISECONDS;
@@ -631,6 +673,21 @@ index 38b69c3..48c1e54 100644
 +            effect = shown != RotatingPowerups.end() ? shown->second : RAND(NPC_POWERUP_BLINK, NPC_POWERUP_ROCKET, NPC_POWERUP_JUMP);
 +        }
 +
++        if (racer.Kind == RACER_POWERMONGER)
++        {
++            if (racer.Overwrite)
++            {
++                racer.Overwrite = false;
++                effect = NPC_POWERUP_ROCKET;
++            }
++            racer.Battery = effect; // a copy goes into the Battery
++        }
++
++        ApplyPowerupEffect(player, racer, effect);
++    }
++
++    void ApplyPowerupEffect(Player* player, Racer& racer, uint32 effect)
++    {
 +        switch (effect)
 +        {
 +            case NPC_POWERUP_DASH:
@@ -766,7 +823,7 @@ index 38b69c3..48c1e54 100644
 +        {
 +            // A race doesn't survive a logout.
 +            if (player->HasAura(SPELL_ON_A_TRIAL) || player->HasAura(SPELL_RACING_STRIDER) || player->HasAura(SPELL_ROCKETEER) ||
-+                player->HasAura(SPELL_WANDERLUSTER))
++                player->HasAura(SPELL_WANDERLUSTER) || player->HasAura(SPELL_POWERMONGER))
 +                RemoveRaceAuras(player);
 +        }
 +
@@ -897,11 +954,16 @@ index 38b69c3..48c1e54 100644
 +        SPELL_LASSO_POWERUP     = 316043,
 +        SPELL_LASSO_POWERUP_2   = 152943, // the Wanderluster's Lasso Powerup
 +        SPELL_JUMP_TO_HAZARD    = 153397, // Wanderluster
++        SPELL_JUMP_TO_POWERUP   = 152725, // Powermonger, 4 s
++        SPELL_BATTERY           = 153026, // Powermonger, 1.5 s
++        SPELL_OVERWRITE         = 152985, // Powermonger, 1.5 s
++        SPELL_SUMMON_AGGROBOTS  = 153503, // Powermonger, 20 s
 +        SPELL_JUMP_TO_RACER     = 179804,
 +    };
 +
 +    float const JUMP_RANGE      = 100.0f;
 +    float const LASSO_RANGE     = 25.0f;
++    float const POWERUP_JUMP_RANGE   = 80.0f;
 +    float const HAZARD_JUMP_SPEED_XY = 28.0f;  // yd/s forward, kept while gliding
 +    float const HAZARD_JUMP_SPEED_Z  = 22.0f;  // yd/s up: ~12 yd high before the glide
 +
@@ -1005,6 +1067,56 @@ index 38b69c3..48c1e54 100644
 +                        racer.ZapImmune = 4 * IN_MILLISECONDS;
 +                        break;
 +                    }
++                    case SPELL_JUMP_TO_POWERUP:
++                    {
++                        // Leap onto the nearest powerup pad in front of you (60 degrees, 80 yd);
++                        // landing on it takes it as usual.
++                        static uint32 const pads[] = { NPC_POWERUP_DASH, NPC_POWERUP_JUMP, NPC_POWERUP_ROCKET, NPC_POWERUP_BLINK, NPC_POWERUP_LOOT, NPC_POWERUP_ROTATING };
++                        Creature* best = nullptr;
++                        for (uint32 entry : pads)
++                        {
++                            std::list<Creature*> found;
++                            player->GetCreatureListWithEntryInGrid(found, entry, POWERUP_JUMP_RANGE);
++                            for (Creature* pad : found)
++                                if (pad->IsAlive() && !racer.PowerupCooldowns.count(pad->GetSpawnId()) && player->GetExactDist2d(pad) > 5.0f &&
++                                    player->HasInArc(float(M_PI) / 3.0f, pad) &&
++                                    (!best || player->GetExactDist2d(pad) < player->GetExactDist2d(best)))
++                                    best = pad;
++                        }
++                        if (best)
++                        {
++                            LeapTo(player, best);
++                            racer.ZapImmune = 4 * IN_MILLISECONDS;
++                        }
++                        else
++                            _missed = "No powerup in front of you within 80 yards.";
++                        break;
++                    }
++                    case SPELL_BATTERY:
++                    {
++                        // Use the stored copy of the last powerup you took.
++                        if (racer.Battery)
++                        {
++                            uint32 effect = racer.Battery;
++                            racer.Battery = 0;
++                            ApplyPowerupEffect(player, racer, effect);
++                        }
++                        else
++                            _missed = "Your Battery is empty: take a powerup to charge it.";
++                        break;
++                    }
++                    case SPELL_OVERWRITE:
++                    {
++                        racer.Overwrite = true;
++                        Notify(player, "Overwrite: the next powerup you take is a Rocket.");
++                        break;
++                    }
++                    case SPELL_SUMMON_AGGROBOTS:
++                    {
++                        // The aggrobots draw the tripwires' zaps for 6 seconds.
++                        racer.ZapImmune = std::max<uint32>(racer.ZapImmune, 6 * IN_MILLISECONDS);
++                        break;
++                    }
 +                    case SPELL_LASSO_POWERUP:
 +                    case SPELL_LASSO_POWERUP_2:
 +                    {
@@ -1052,10 +1164,22 @@ index 38b69c3..48c1e54 100644
 +            void Register() override
 +            {
 +                AfterCast += SpellCastFn(spell_darkmoon_racer_button_SpellScript::ShowCooldown);
-+                if (m_scriptSpellId == SPELL_LASSO_POWERUP || m_scriptSpellId == SPELL_LASSO_POWERUP_2)
-+                    OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_darkmoon_racer_button_SpellScript::ClearTargets, EFFECT_0, TARGET_UNIT_CONE_ENTRY);
-+                else
-+                    OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_darkmoon_racer_button_SpellScript::ClearTargets, EFFECT_0, TARGET_UNIT_CONE_ENTRY_110);
++                switch (m_scriptSpellId)
++                {
++                    case SPELL_LASSO_POWERUP:
++                    case SPELL_LASSO_POWERUP_2:
++                    case SPELL_OVERWRITE:
++                        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_darkmoon_racer_button_SpellScript::ClearTargets, EFFECT_0, TARGET_UNIT_CONE_ENTRY);
++                        break;
++                    case SPELL_JUMP_TO_BANNER:
++                    case SPELL_JUMP_TO_RACER:
++                    case SPELL_JUMP_TO_HAZARD:
++                    case SPELL_JUMP_TO_POWERUP:
++                        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_darkmoon_racer_button_SpellScript::ClearTargets, EFFECT_0, TARGET_UNIT_CONE_ENTRY_110);
++                        break;
++                    default: // Battery, Summon Aggrobots: no area targets
++                        break;
++                }
 +                OnCast += SpellCastFn(spell_darkmoon_racer_button_SpellScript::HandleCast);
 +            }
 +        };

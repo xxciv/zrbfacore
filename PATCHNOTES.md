@@ -149,7 +149,27 @@ Draft PR, not merged yet.
   a pad switches your racer only when you stand within 1.5 yd of its middle. (Affects the Rocketeer too.)
 - **Our reading:** what Jump To Hazard and Danger Zone did on retail isn't in the client data (script effects and a
   proc aura); the behaviour above is our design from their names.
-- **Status:** confirmed by Four 2026-12-09 (22 tolls on More Big Racing after the Jump To Hazard rework).
+- **Status:** confirmed by Four 2026-12-09 (22 tolls on More Big Racing after the Jump To Hazard rework; Like the Wind earned).
+- **Pick up:** swap the race patch (block in the reply), rebuild, run the SQL, restart worldserver.
+
+### Core + DB: race as the Powermonger
+- **Found** (Four, 2026-12-08): the Powermonger's race achievements need the Powermonger racer.
+- **Changed** (`tools/bfa/darkmoon-race.patch`, only `scripts/DarkmoonIsland/DarkmoonIsland.cpp`;
+  `sql/fixes/world/2026_12_09_23_darkmoon_powermonger.sql`):
+  - Malle and Patti offer the Powermonger too (no Powermonger pitstop pad is spawned).
+  - It rides on Powermonger (179251, +100% speed, its own bar 563) shown as the shredder its pitstop visual shows
+    (display 58115, from Powerup Visual 179277).
+  - Jump To Powerup (152725, 4 s): leaps onto the nearest powerup pad in front of you (60 degrees, 80 yd); you take it
+    on landing.
+  - Battery (153026, 1.5 s): every powerup you take leaves a copy in the Battery; pressing it uses that copy.
+  - Overwrite (152985, 1.5 s): the next powerup you take is a Rocket.
+  - Summon Aggrobots (153503, 20 s): its own effects summon three Aggravator Bots (76086); tripwires don't zap you for
+    6 s.
+  - Buttons with nothing to use (no pad ahead, empty Battery) say so and give the cooldown back.
+  - The Real Race and The Real Big Race award the Powermonger's toll achievements (Real 25/20/15/11, Big 40/30/25/20).
+- **Our reading:** the client data has only the button names and script effects; what each one does above is our
+  design from the names.
+- **Status:** untested.
 - **Pick up:** swap the race patch (block in the reply), rebuild, run the SQL, restart worldserver.
 ## 2026-12-08 (Auchenai Crypts)
 
