@@ -112,6 +112,16 @@ Draft PR, not merged yet.
   gossip menu).
 
 
+### Core + DB: empty powerup pads on the race courses
+- **Found** (Four, 2026-12-09): some powerup pads on the courses were empty.
+- **Cause:** the Rotating powerup (75063, "BlinkRocketJump (Not Consumable)", 26 spawns) wears Powerup Rotating Effect
+  151031, which shows no model; on retail a script cycled it. Our race also used it up like the other pads.
+- **Changed** (`tools/bfa/darkmoon-race.patch`; `sql/fixes/world/2026_12_09_22_darkmoon_race_rotating_powerups.sql`):
+  `npc_darkmoon_race_rotating_powerup` cycles the pad through the Blink, Rocket and Jump visuals every 2 s; running
+  through it gives the one it shows, and it stays (5 s per racer before it works for you again).
+- **Status:** untested.
+- **Pick up:** swap the race patch (block in the reply), rebuild, run the SQL, restart worldserver.
+
 ### Core + DB: race as the Wanderluster
 - **Found** (Four, 2026-12-08): the Wanderluster's race achievements and Darkmoon Like the Wind (9819, "stay aloft with
   the Wanderluster's Glider for more than 10 seconds") need the Wanderluster racer.

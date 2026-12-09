@@ -1,5 +1,5 @@
 diff --git a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
-index 38b69c3..ece1fc2 100644
+index 38b69c3..48c1e54 100644
 --- a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 +++ b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 @@ -1477,6 +1477,8 @@ public:
@@ -11,7 +11,7 @@ index 38b69c3..ece1fc2 100644
  void AddSC_darkmoon_island()
  {
      new playerscript_darkmoon_carousel();
-@@ -1499,4 +1501,1225 @@ void AddSC_darkmoon_island()
+@@ -1499,4 +1501,1270 @@ void AddSC_darkmoon_island()
      new spell_put_up_darkmoon_banner();
      new spell_darkmoon_deathmatch();
      new spell_shoot_gallery_shoot();
@@ -325,6 +325,8 @@ index 38b69c3..ece1fc2 100644
 +    }
 +    // Tripwire stake spawn id -> the stake it is wired to (both directions), filled by the stakes' AI.
 +    std::unordered_map<ObjectGuid::LowType, ObjectGuid::LowType> TripwirePartners;
++    // Rotating powerup spawn id -> the powerup it shows now (Blink, Rocket or Jump pad entry).
++    std::unordered_map<ObjectGuid::LowType, uint32> RotatingPowerups;
 +
 +    Creature* NearestStake(Creature* stake)
 +    {
@@ -623,7 +625,11 @@ index 38b69c3..ece1fc2 100644
 +
 +        uint32 effect = pad->GetEntry();
 +        if (effect == NPC_POWERUP_ROTATING)
-+            effect = RAND(NPC_POWERUP_BLINK, NPC_POWERUP_ROCKET, NPC_POWERUP_JUMP);
++        {
++            // Whatever the pad shows right now (npc_darkmoon_race_rotating_powerup).
++            auto shown = RotatingPowerups.find(pad->GetSpawnId());
++            effect = shown != RotatingPowerups.end() ? shown->second : RAND(NPC_POWERUP_BLINK, NPC_POWERUP_ROCKET, NPC_POWERUP_JUMP);
++        }
 +
 +        switch (effect)
 +        {
@@ -707,8 +713,10 @@ index 38b69c3..ece1fc2 100644
 +                if (racer.PowerupCooldowns.count(pad->GetSpawnId()) || !pad->IsAlive())
 +                    continue;
 +                ApplyPowerup(player, racer, pad);
-+                // Picked up: the pad disappears and comes back after a while.
-+                pad->DespawnOrUnsummon(1, Seconds(POWERUP_RESPAWN_S));
++                // Picked up: the pad disappears and comes back after a while. Rotating
++                // pads are "Not Consumable" (their name says so) and stay.
++                if (entry != NPC_POWERUP_ROTATING)
++                    pad->DespawnOrUnsummon(1, Seconds(POWERUP_RESPAWN_S));
 +            }
 +        }
 +
@@ -1228,8 +1236,45 @@ index 38b69c3..ece1fc2 100644
 +    };
 +}
 +
++namespace DarkmoonRace
++{
++    // Rotating powerup (75063, "BlinkRocketJump"): its own visual (151031) shows no
++    // model, so the pad looked empty. It cycles Blink -> Rocket -> Jump every 2 s,
++    // wearing that powerup's visual, and gives whichever it shows (ApplyPowerup).
++    struct npc_darkmoon_race_rotating_powerup : public ScriptedAI
++    {
++        npc_darkmoon_race_rotating_powerup(Creature* creature) : ScriptedAI(creature) { }
++
++        uint32 _timer = 0;
++        uint8 _index = urand(0, 2);
++
++        void Reset() override { }
++        void AttackStart(Unit* /*who*/) override { }
++        void MoveInLineOfSight(Unit* /*who*/) override { }
++
++        void UpdateAI(uint32 diff) override
++        {
++            if (_timer > diff)
++            {
++                _timer -= diff;
++                return;
++            }
++            _timer = 2 * IN_MILLISECONDS;
++
++            static uint32 const entries[] = { NPC_POWERUP_BLINK, NPC_POWERUP_ROCKET, NPC_POWERUP_JUMP };
++            static uint32 const visuals[] = { 150430, 150104, 149415 }; // Powerup Visual - Blink/Rocket/Jump
++
++            me->RemoveAurasDueToSpell(visuals[_index]);
++            _index = (_index + 1) % 3;
++            me->AddAura(visuals[_index], me);
++            RotatingPowerups[me->GetSpawnId()] = entries[_index];
++        }
++    };
++}
++
 +void AddSC_darkmoon_race()
 +{
++    new GenericCreatureScript<DarkmoonRace::npc_darkmoon_race_rotating_powerup>("npc_darkmoon_race_rotating_powerup");
 +    new GenericCreatureScript<DarkmoonRace::npc_darkmoon_race_tripwire_stake>("npc_darkmoon_race_tripwire_stake");
 +    new DarkmoonRace::player_darkmoon_race();
 +    new DarkmoonRace::spell_darkmoon_racer_button();
