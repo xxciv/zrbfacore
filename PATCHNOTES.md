@@ -119,7 +119,7 @@ Draft PR, not merged yet.
 - **Changed** (`tools/bfa/darkmoon-race.patch`; `sql/fixes/world/2026_12_09_22_darkmoon_race_rotating_powerups.sql`):
   `npc_darkmoon_race_rotating_powerup` cycles the pad through the Blink, Rocket and Jump visuals every 2 s; running
   through it gives the one it shows, and it stays (5 s per racer before it works for you again).
-- **Status:** untested.
+- **Status:** confirmed by Four 2026-12-09.
 - **Pick up:** swap the race patch (block in the reply), rebuild, run the SQL, restart worldserver.
 
 ### Core + DB: race as the Wanderluster
@@ -169,7 +169,7 @@ Draft PR, not merged yet.
   - The Real Race and The Real Big Race award the Powermonger's toll achievements (Real 25/20/15/11, Big 40/30/25/20).
 - **Our reading:** the client data has only the button names and script effects; what each one does above is our
   design from the names.
-- **Status:** untested.
+- **Status:** confirmed by Four 2026-12-09 (first run, everything worked).
 - **Pick up:** swap the race patch (block in the reply), rebuild, run the SQL, restart worldserver.
 ## 2026-12-08 (Auchenai Crypts)
 
