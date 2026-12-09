@@ -4,8 +4,7 @@
 -- and fire at racers who come too close; they are not there outside a race. Ours stood around all
 -- the time as friendly (faction 35) zeppelins with an empty SmartAI and fell to the ground.
 --
--- The hit itself is in darkmoon-race.patch (shot visual + 1.5 s stun, Jump To Banner protects).
--- Here:
+-- On retail they also shoot racers; Four chose (2026-12-08) to leave that out, so they are scenery.
 --   * Event - AO - Invis to Non-Racers (179303), as the other course bunnies: only racers see them
 --   * faction 7 (neutral, yellow name as in the video), not attackable (IMMUNE_TO_PC|IMMUNE_TO_NPC)
 --   * InhabitType 4 (air) so they stay at their spawn height, AIName '' (no script rows)
