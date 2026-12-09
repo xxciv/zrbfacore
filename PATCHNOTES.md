@@ -89,8 +89,9 @@ Draft PR, not merged yet.
   `sql/fixes/world/2026_12_09_20_darkmoon_rocketeer.sql`):
   - Malle Earnhard and Patti Earnhard get a gossip option per racer (`npc_darkmoon_race_official`); walking over the
     Rocketeer or Racing Strider pitstop pad at the start banners picks that racer too. The pick lasts until logout.
-  - The Rocketeer rides on Rocketeer (153675, +100% speed) shown as the X-51 Nether-Rocket (display 23656: the spell
-    has no model; our pick). Its own button bar (497) isn't in the 8.3.7 client and no spell applies the advanced
+  - The Rocketeer rides on Rocketeer (153675, +100% speed) shown as the racing mechanostrider (display 62471: the spell
+    has no model; it's the one the Rocketeer pitstop pad shows, Powerup Visual 179281; Four spotted it 2026-12-09, first
+    version used the X-51 Nether-Rocket). Its own button bar (497) isn't in the 8.3.7 client and no spell applies the advanced
     Rocketeer bar 490, so the race sets bar 490 directly: Boosters (316042, 10 s), Giant Leap (179533, 15 s) and
     Cancel Parachute (153347, does nothing now).
   - Boosters and Giant Leap (`spell_darkmoon_rocketeer_boosters`) launch you forward the way you face: Boosters 40
@@ -117,8 +118,8 @@ Draft PR, not merged yet.
 - **Changed** (`tools/bfa/darkmoon-race.patch`, only `scripts/DarkmoonIsland/DarkmoonIsland.cpp`;
   `sql/fixes/world/2026_12_09_21_darkmoon_wanderluster.sql`):
   - Malle and Patti offer the Wanderluster too (there is no Wanderluster pitstop pad in the data).
-  - It rides on Wanderluster (179256, +110% speed, its own bar 565) shown as the Swift Springstrider (display 16992:
-    the spell has no model; our pick, a tallstrider like its missing bar 495 suggests).
+  - It rides on Wanderluster (179256, +110% speed, its own bar 565) shown as a gyrocopter (display 62493: the spell
+    has no model; it's what the Wanderluster pitstop visual 179273 shows, though no Wanderluster pad is spawned).
   - The Self-Wrapping Glider (152887: slow fall, steer while falling) is always on; Cancel Glider (179740) drops it
     and it opens again once you land.
   - Jump To Hazard (153397, 8 s): leaps up onto the nearest Race MiniZep or tripwire stake ahead within 48 yd, then you

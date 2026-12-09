@@ -1,5 +1,5 @@
 diff --git a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
-index 38b69c3..e112336 100644
+index 38b69c3..485eab8 100644
 --- a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 +++ b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 @@ -1477,6 +1477,8 @@ public:
@@ -83,10 +83,10 @@ index 38b69c3..e112336 100644
 +        // Racing Strider 179750 mounts with no display (no Mount.db2 row, misc 0):
 +        // use the riding tallstrider the Darkmoon Striders (68491) wear.
 +        DISPLAY_RACING_STRIDER      = 1281,
-+        // Rocketeer 153675 has no display either: the X-51 Nether-Rocket.
-+        DISPLAY_ROCKETEER           = 23656,
-+        // Wanderluster 179256 neither: the Swift Springstrider (a tallstrider, like the Wanderluster's missing bar 495 says).
-+        DISPLAY_WANDERLUSTER        = 16992,
++        // The other racers have no display either: use the ones their pitstop pad visuals
++        // show (Powerup Visual - Pitstop - <racer>, Mount Advanced: 179281, 179273).
++        DISPLAY_ROCKETEER           = 62471,  // racing mechanostrider
++        DISPLAY_WANDERLUSTER        = 62493,  // gyrocopter
 +        NPC_RACE_MINIZEP            = 76016,
 +
 +        NPC_PITSTOP_STRIDER         = 90148, // pitstop pads at the start banners: walk over one to pick that racer
