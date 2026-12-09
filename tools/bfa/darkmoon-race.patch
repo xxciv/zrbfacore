@@ -1,5 +1,5 @@
 diff --git a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
-index 38b69c3..485eab8 100644
+index 38b69c3..b9cee2a 100644
 --- a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 +++ b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 @@ -1477,6 +1477,8 @@ public:
@@ -85,7 +85,7 @@ index 38b69c3..485eab8 100644
 +        DISPLAY_RACING_STRIDER      = 1281,
 +        // The other racers have no display either: use the ones their pitstop pad visuals
 +        // show (Powerup Visual - Pitstop - <racer>, Mount Advanced: 179281, 179273).
-+        DISPLAY_ROCKETEER           = 62471,  // racing mechanostrider
++        DISPLAY_ROCKETEER           = 28571,  // Gnomeregan Mechanostrider (mount 63638); the pad shows the same model at 1.75 size (62471)
 +        DISPLAY_WANDERLUSTER        = 62493,  // gyrocopter
 +        NPC_RACE_MINIZEP            = 76016,
 +

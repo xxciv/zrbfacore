@@ -89,9 +89,9 @@ Draft PR, not merged yet.
   `sql/fixes/world/2026_12_09_20_darkmoon_rocketeer.sql`):
   - Malle Earnhard and Patti Earnhard get a gossip option per racer (`npc_darkmoon_race_official`); walking over the
     Rocketeer or Racing Strider pitstop pad at the start banners picks that racer too. The pick lasts until logout.
-  - The Rocketeer rides on Rocketeer (153675, +100% speed) shown as the racing mechanostrider (display 62471: the spell
-    has no model; it's the one the Rocketeer pitstop pad shows, Powerup Visual 179281; Four spotted it 2026-12-09, first
-    version used the X-51 Nether-Rocket). Its own button bar (497) isn't in the 8.3.7 client and no spell applies the advanced
+  - The Rocketeer rides on Rocketeer (153675, +100% speed) shown as the Gnomeregan Mechanostrider (display 28571, mount
+    63638: the spell has no model; the Rocketeer pitstop pad's visual 179281 shows the same model at 1.75 size, 62471;
+    Four spotted it 2026-12-09, first version used the X-51 Nether-Rocket). Its own button bar (497) isn't in the 8.3.7 client and no spell applies the advanced
     Rocketeer bar 490, so the race sets bar 490 directly: Boosters (316042, 10 s), Giant Leap (179533, 15 s) and
     Cancel Parachute (153347, does nothing now).
   - Boosters and Giant Leap (`spell_darkmoon_rocketeer_boosters`) launch you forward the way you face: Boosters 40
