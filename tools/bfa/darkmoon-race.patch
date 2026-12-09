@@ -1,5 +1,5 @@
 diff --git a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
-index 38b69c3..835745a 100644
+index 38b69c3..e112336 100644
 --- a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 +++ b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 @@ -1477,6 +1477,8 @@ public:
@@ -11,7 +11,7 @@ index 38b69c3..835745a 100644
  void AddSC_darkmoon_island()
  {
      new playerscript_darkmoon_carousel();
-@@ -1499,4 +1501,1212 @@ void AddSC_darkmoon_island()
+@@ -1499,4 +1501,1224 @@ void AddSC_darkmoon_island()
      new spell_put_up_darkmoon_banner();
      new spell_darkmoon_deathmatch();
      new spell_shoot_gallery_shoot();
@@ -304,6 +304,16 @@ index 38b69c3..835745a 100644
 +    {
 +        auto itr = ChosenRacers.find(player->GetGUID());
 +        return itr != ChosenRacers.end() ? itr->second : uint8(RACER_STRIDER);
++    }
++
++    bool OnPad(Player* player, uint32 padEntry)
++    {
++        std::list<Creature*> pads;
++        player->GetCreatureListWithEntryInGrid(pads, padEntry, 10.0f);
++        for (Creature* pad : pads)
++            if (player->GetExactDist2d(pad) <= 1.5f && std::fabs(player->GetPositionZ() - pad->GetPositionZ()) < 3.0f)
++                return true;
++        return false;
 +    }
 +
 +    void ChooseRacer(Player* player, uint8 kind)
@@ -796,10 +806,12 @@ index 38b69c3..835745a 100644
 +                if (!player->IsAlive() || player->IsInFlight())
 +                    return;
 +
-+                // Pitstop pads at the start banners switch your racer.
-+                if (player->FindNearestCreature(NPC_PITSTOP_ROCKETEER, 2.5f))
++                // Pitstop pads at the start banners switch your racer when you step onto the
++                // middle of one. (The range search counts both bodies' sizes, so it reached
++                // ~5 yd and caught players talking to Patti, whose Rocketeer pad is 5 yd away.)
++                if (OnPad(player, NPC_PITSTOP_ROCKETEER))
 +                    ChooseRacer(player, RACER_ROCKETEER);
-+                else if (player->FindNearestCreature(NPC_PITSTOP_STRIDER, 2.5f))
++                else if (OnPad(player, NPC_PITSTOP_STRIDER))
 +                    ChooseRacer(player, RACER_STRIDER);
 +
 +                if (Course const* course = GetStartableCourse(player))

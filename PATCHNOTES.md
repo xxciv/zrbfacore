@@ -129,6 +129,9 @@ Draft PR, not merged yet.
   - The Real Race and The Real Big Race award the Wanderluster's toll achievements (Real 25/20/15/11, Big 40/30/25/20).
   - 10 s aloft on the glider in one glide during a race casts Like the Wind (179768; its criterion also needs the
     Wanderluster aura).
+- **Fixed** (Four, 2026-12-09): picking a racer at Patti kept flipping back to the Rocketeer. Patti stands 5 yd from
+  the Rocketeer pitstop pad and the pad check's range search counts both bodies' sizes, so it reached about 5 yd. Now
+  a pad switches your racer only when you stand within 1.5 yd of its middle. (Affects the Rocketeer too.)
 - **Our reading:** what Jump To Hazard and Danger Zone did on retail isn't in the client data (script effects and a
   proc aura); the behaviour above is our design from their names.
 - **Status:** untested.
