@@ -1,4 +1,4 @@
--- Darkmoon races: Race MiniZeps are racer-only flying hazards (zrbfacore)
+-- Darkmoon races: Race MiniZeps are racer-only flying scenery (zrbfacore)
 --
 -- From Four, 2026-12-08 (retail Big Race video): the Race MiniZeps (76016) fly around the course
 -- and fire at racers who come too close; they are not there outside a race. Ours stood around all
