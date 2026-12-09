@@ -979,7 +979,7 @@ index b65819e..38b69c3 100644
      new spell_darkmoon_carousel_whee();
      new spell_darkmoon_staging_area_teleport();
 diff --git a/src/server/scripts/DarkmoonIsland/DarkmoonTonk.cpp b/src/server/scripts/DarkmoonIsland/DarkmoonTonk.cpp
-index e90fb3a..7fd6586 100644
+index e90fb3a..6d4b684 100644
 --- a/src/server/scripts/DarkmoonIsland/DarkmoonTonk.cpp
 +++ b/src/server/scripts/DarkmoonIsland/DarkmoonTonk.cpp
 @@ -26,6 +26,15 @@
@@ -1079,7 +1079,7 @@ index e90fb3a..7fd6586 100644
          }
  
          if (action == GOSSIP_ACTION_INFO_DEF + 2)
-@@ -334,9 +377,15 @@ public:
+@@ -334,9 +377,16 @@ public:
                  player->RemoveAurasByType(SPELL_AURA_MOUNTED);
                  player->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
  
@@ -1087,6 +1087,7 @@ index e90fb3a..7fd6586 100644
 +                CAST_AI(npc_finlay_coolshot::npc_finlay_coolshotAI, creature->AI())->StartPositions[player->GetGUID()] = player->GetPosition();
 +
                  player->AddAura(102178, player);
++                player->SetPower(POWER_ALTERNATE_POWER, 0);
 +                sTonkGameHits[player->GetGUID()] = 0;
  
 -                if (Creature* summon = creature->SummonCreature(54588, -4131.37f, 6317.32f, 13.11f, 4.31f, TEMPSUMMON_TIMED_DESPAWN, 60000))
@@ -1096,7 +1097,7 @@ index e90fb3a..7fd6586 100644
                      player->CastSpell(summon, 46598, false);
  
                  CAST_AI(npc_finlay_coolshot::npc_finlay_coolshotAI, creature->AI())->StartGame();
-@@ -345,7 +394,11 @@ public:
+@@ -345,7 +395,11 @@ public:
                  return true;
              }
              else
@@ -1109,7 +1110,7 @@ index e90fb3a..7fd6586 100644
          }
  
          if (action == GOSSIP_ACTION_INFO_DEF + 3)
-@@ -358,15 +411,163 @@ public:
+@@ -358,15 +412,167 @@ public:
              if (!player->HasAura(101612) && !player->HasAura(110230) && !player->HasAura(102121) && !player->HasAura(102178) && !player->HasAura(102058) && !player->HasAura(101871))
                  AddGossipItemFor(player, GOSSIP_ICON_CHAT, GOSSIP_BUTTON_2, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF + 2);
  
@@ -1181,7 +1182,11 @@ index e90fb3a..7fd6586 100644
 +                player = tonk->GetCharmerOrOwnerPlayerOrPlayerItself();
 +            if (!player)
 +                return;
-+            if (++sTonkGameHits[player->GetGUID()] == TONK_ACHIEVEMENT_HITS)
++            uint32 hits = ++sTonkGameHits[player->GetGUID()];
++            // Score bar of Tonk! (102178: alt power bar 129 "Score as many hits as possible!", 0-100).
++            if (player->HasAura(SPELL_PROGRESS_BAR))
++                player->SetPower(POWER_ALTERNATE_POWER, int32(hits));
++            if (hits == TONK_ACHIEVEMENT_HITS)
 +                player->CastSpell(player, SPELL_TONK_ACHIEVEMENT, true);
 +        }
 +

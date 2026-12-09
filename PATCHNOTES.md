@@ -70,6 +70,18 @@ Draft PR, not merged yet.
 - **Status:** untested.
 - **Pick up:** swap both Darkmoon patches (block in the reply), rebuild, restart worldserver.
 
+### Core: Tonk Challenge score on screen
+- **Found** (Four, 2026-12-09): Ace Tonk Commander (45 hits in one game) didn't come; the only counter on screen
+  (the quest's 30 Tonk Targets) stops at 30, so the real hit count couldn't be seen.
+- **Cause:** Tonk! (102178) opens the Tonk Challenge score bar (alt power bar 129, "Score as many hits as
+  possible!", 0-100), but nothing set it, so it sat at 0. The achievement itself is criteria "cast 181451", which the
+  game casts at 45 hits.
+- **Changed** (`tools/bfa/darkmoon-faire-gossip.patch`, only `DarkmoonTonk.cpp`): the score bar starts at 0 and shows
+  every hit of the game (Tonk Targets, Enemy Tonks, MiniZeps; enemy cannonballs only take away quest credit, not
+  score). The cannon has a 1 s cooldown and the game lasts 60 s, so 45 needs about three hits in every four shots.
+- **Status:** untested.
+- **Pick up:** swap both Darkmoon patches (block in the reply), rebuild, restart worldserver.
+
 ### Core + DB: race as the Rocketeer
 - **Found** (Four, 2026-12-08): the Rocketeer, Powermonger and Wanderluster race achievements need those racers, and
   every race used the Racing Strider. Four chose to let players pick the racer at the race official.
