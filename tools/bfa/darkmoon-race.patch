@@ -1,5 +1,5 @@
 diff --git a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
-index 38b69c3..b9cee2a 100644
+index 38b69c3..ece1fc2 100644
 --- a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 +++ b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 @@ -1477,6 +1477,8 @@ public:
@@ -11,7 +11,7 @@ index 38b69c3..b9cee2a 100644
  void AddSC_darkmoon_island()
  {
      new playerscript_darkmoon_carousel();
-@@ -1499,4 +1501,1224 @@ void AddSC_darkmoon_island()
+@@ -1499,4 +1501,1225 @@ void AddSC_darkmoon_island()
      new spell_put_up_darkmoon_banner();
      new spell_darkmoon_deathmatch();
      new spell_shoot_gallery_shoot();
@@ -894,7 +894,8 @@ index 38b69c3..b9cee2a 100644
 +
 +    float const JUMP_RANGE      = 100.0f;
 +    float const LASSO_RANGE     = 25.0f;
-+    float const HAZARD_RANGE    = 48.0f;
++    float const HAZARD_JUMP_SPEED_XY = 28.0f;  // yd/s forward, kept while gliding
++    float const HAZARD_JUMP_SPEED_Z  = 22.0f;  // yd/s up: ~12 yd high before the glide
 +
 +    // The client doesn't start the override bar buttons' cooldowns by itself,
 +    // so tell it what the server started.
@@ -959,6 +960,8 @@ index 38b69c3..b9cee2a 100644
 +                            LeapTo(player, best);
 +                            racer.ZapImmune = 4 * IN_MILLISECONDS;
 +                        }
++                        else
++                            _missed = "No checkpoint banner ahead in reach.";
 +                        break;
 +                    }
 +                    case SPELL_JUMP_TO_RACER:
@@ -978,34 +981,19 @@ index 38b69c3..b9cee2a 100644
 +                            LeapTo(player, best);
 +                            racer.ZapImmune = 4 * IN_MILLISECONDS;
 +                        }
++                        else
++                            _missed = "No other racer ahead in reach.";
 +                        break;
 +                    }
 +                    case SPELL_JUMP_TO_HAZARD:
 +                    {
-+                        // Up onto the nearest MiniZep or tripwire stake ahead, then glide on;
-+                        // with none in reach, a high leap straight ahead.
-+                        Creature* best = nullptr;
-+                        for (uint32 entry : { uint32(NPC_RACE_MINIZEP), uint32(NPC_TRIPWIRE_STAKE) })
-+                        {
-+                            std::list<Creature*> found;
-+                            player->GetCreatureListWithEntryInGrid(found, entry, HAZARD_RANGE);
-+                            for (Creature* hazard : found)
-+                                if (player->GetExactDist2d(hazard) > 8.0f && player->HasInArc(float(M_PI) * 2.0f / 3.0f, hazard) &&
-+                                    (!best || player->GetExactDist2d(hazard) < player->GetExactDist2d(best)))
-+                                    best = hazard;
-+                        }
-+                        if (best)
-+                        {
-+                            float dist = player->GetExactDist2d(best);
-+                            float z = best->GetPositionZ() + (best->GetEntry() == NPC_RACE_MINIZEP ? 6.0f : 10.0f);
-+                            player->GetMotionMaster()->MoveJump(best->GetPositionX(), best->GetPositionY(), z,
-+                                player->GetOrientation(), 40.0f, 15.0f + dist / 6.0f);
-+                        }
-+                        else
-+                        {
-+                            float angle = player->GetOrientation() + float(M_PI);
-+                            player->KnockbackFrom(player->GetPositionX() + 3.0f * std::cos(angle), player->GetPositionY() + 3.0f * std::sin(angle), 20.0f, 22.0f);
-+                        }
++                        // Wanderluster: launch up and forward the way you face; the glider keeps
++                        // the forward speed while you sink slowly. (A first version jumped onto
++                        // the nearest MiniZep or tripwire stake: it went wherever the nearest one
++                        // was and stopped dead in the air, so the glide went nowhere.)
++                        float angle = player->GetOrientation() + float(M_PI);
++                        player->KnockbackFrom(player->GetPositionX() + 3.0f * std::cos(angle), player->GetPositionY() + 3.0f * std::sin(angle),
++                            HAZARD_JUMP_SPEED_XY, HAZARD_JUMP_SPEED_Z);
 +                        racer.ZapImmune = 4 * IN_MILLISECONDS;
 +                        break;
 +                    }
@@ -1026,6 +1014,8 @@ index 38b69c3..b9cee2a 100644
 +                        }
 +                        if (best)
 +                            ApplyPowerup(player, racer, best);
++                        else
++                            _missed = "No powerup within 25 yards to lasso.";
 +                        break;
 +                    }
 +                    default:
@@ -1034,11 +1024,22 @@ index 38b69c3..b9cee2a 100644
 +            }
 +
 +            // Jump To Banner 10 s category cooldown, Lasso 15 s, Jump To Racer 1.5 s.
++            // A button that found nothing to use gets its cooldown back and says why.
 +            void ShowCooldown()
 +            {
-+                if (Player* player = GetCaster()->ToPlayer())
-+                    SendButtonCooldown(player, GetSpellInfo());
++                Player* player = GetCaster()->ToPlayer();
++                if (!player)
++                    return;
++                if (_missed)
++                {
++                    player->GetSpellHistory()->ResetCooldown(GetSpellInfo()->Id, true);
++                    Notify(player, _missed);
++                    return;
++                }
++                SendButtonCooldown(player, GetSpellInfo());
 +            }
++
++            char const* _missed = nullptr;
 +
 +            void Register() override
 +            {

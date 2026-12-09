@@ -122,9 +122,13 @@ Draft PR, not merged yet.
     has no model; it's what the Wanderluster pitstop visual 179273 shows, though no Wanderluster pad is spawned).
   - The Self-Wrapping Glider (152887: slow fall, steer while falling) is always on; Cancel Glider (179740) drops it
     and it opens again once you land.
-  - Jump To Hazard (153397, 8 s): leaps up onto the nearest Race MiniZep or tripwire stake ahead within 48 yd, then you
-    glide on; with none in reach, a high leap straight ahead. Lasso Powerup (152943, 15 s) works like the Racing
-    Strider's.
+  - Jump To Hazard (153397, 8 s): launches you up and forward the way you face (28 yd/s forward, 22 up, ~12 yd high);
+    the glider keeps the forward speed while you sink. (First version, Four 2026-12-09: it leapt onto the nearest
+    MiniZep or tripwire stake, which went wherever that was and stopped dead in the air, so the glide went nowhere.)
+    Lasso Powerup (152943, 15 s) works like the Racing Strider's.
+  - Racer buttons that find nothing to use (Lasso with no powerup within 25 yd, Jump To Banner with no banner ahead,
+    Jump To Racer with no racer) now say so in chat and give the cooldown back (all racers; Four couldn't tell
+    whether the Wanderluster's Lasso did anything).
   - Danger Zone (152875, 12 s): while it lasts a tripwire gives you the speed boost instead of a zap. The client data
     gives it no cooldown, so it gets 20 s.
   - The Real Race and The Real Big Race award the Wanderluster's toll achievements (Real 25/20/15/11, Big 40/30/25/20).
