@@ -149,7 +149,7 @@ Draft PR, not merged yet.
   a pad switches your racer only when you stand within 1.5 yd of its middle. (Affects the Rocketeer too.)
 - **Our reading:** what Jump To Hazard and Danger Zone did on retail isn't in the client data (script effects and a
   proc aura); the behaviour above is our design from their names.
-- **Status:** untested.
+- **Status:** confirmed by Four 2026-12-09 (22 tolls on More Big Racing after the Jump To Hazard rework).
 - **Pick up:** swap the race patch (block in the reply), rebuild, run the SQL, restart worldserver.
 ## 2026-12-08 (Auchenai Crypts)
 
