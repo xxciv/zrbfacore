@@ -5,7 +5,7 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-08 (Darkmoon Faire: ride a strider in the races)
 
-Draft PR, not merged yet.
+Merged to main (PR #147, 2026-12-09).
 
 ### Core: racers run on foot instead of riding the Racing Strider
 - **Found** (Four, 2026-12-08): the race achievements say "with the Racing Strider", but the player never looked
