@@ -105,7 +105,7 @@ Draft PR, not merged yet.
   - The Real Race and The Real Big Race award the Rocketeer's own toll achievements (Real 25/20/15/11, Big
     40/30/25/20 tolls). Race Enthusiast counts for every racer.
 - **Not changed:** Wanderluster and Powermonger come next.
-- **Status:** racing as the Rocketeer confirmed by Four 2026-12-09; the current buttons are untested.
+- **Status:** confirmed by Four 2026-12-09 (22 tolls on More Big Racing; "a good place").
 - **Pick up:** swap the race patch (block in the reply), rebuild, run the SQL (rerun it if you ran the first
   version: Giant Leap was added), restart worldserver, clear the client Cache folder (Malle and Patti now have a
   gossip menu).
