@@ -90,20 +90,25 @@ Draft PR, not merged yet.
   - Malle Earnhard and Patti Earnhard get a gossip option per racer (`npc_darkmoon_race_official`); walking over the
     Rocketeer or Racing Strider pitstop pad at the start banners picks that racer too. The pick lasts until logout.
   - The Rocketeer rides on Rocketeer (153675, +100% speed) shown as the X-51 Nether-Rocket (display 23656: the spell
-    has no model; our pick). Its own button bar (497) isn't in the 8.3.7 client, so it gets the Rocketeer bar 561:
-    Boosters (316042) and Cancel Parachute (153347).
-  - Boosters (`spell_darkmoon_rocketeer_boosters`) launches you forward the way you face (36 yd/s forward, 12 up:
-    about 1.2 s in the air, ~45 yd on flat ground), then gives the +100% speed boost (180927) for the rest of 3 s,
-    keeps tripwires off you for 3 s and shows its 10 s cooldown. The spell's own knockback (27 forward, 7.5 up, from
-    a point that can land on you and throw you a random way) was a short hop no faster than running. A first version
-    also opened the Parachute (152952); Four found it took away air control, so it's gone (Cancel Parachute does
-    nothing now).
+    has no model; our pick). Its own button bar (497) isn't in the 8.3.7 client and no spell applies the advanced
+    Rocketeer bar 490, so the race sets bar 490 directly: Boosters (316042, 10 s), Giant Leap (179533, 15 s) and
+    Cancel Parachute (153347, does nothing now).
+  - Boosters and Giant Leap (`spell_darkmoon_rocketeer_boosters`) launch you forward the way you face: Boosters 40
+    yd/s forward and 18 up (~1.9 s in the air, ~75 yd on flat ground), Giant Leap the spell data's 25 forward and 25
+    up (~2.6 s, ~16 yd high, ~65 yd far). Then 5 s of the +100% speed boost (180927) and water walking, so a landing in
+    water doesn't sink you; tripwires are off you for 4 s. Both show their cooldown. (The spells' own knockbacks start
+    from a point that can land on you and throw you a random way, and Boosters' was a short hop no faster than
+    running.)
+  - Tuning history (Four): first Boosters 27/7.5 + Parachute 152952 (parachute took away air control, removed), then
+    36/12 + 3 s boost (still too little height and speed; one button not enough: 27 tolls on More Big Racing,
+    stranded in water after a missed checkpoint), now 40/18 + Giant Leap + water walking.
   - The Real Race and The Real Big Race award the Rocketeer's own toll achievements (Real 25/20/15/11, Big
     40/30/25/20 tolls). Race Enthusiast counts for every racer.
 - **Not changed:** Wanderluster and Powermonger come next.
-- **Status:** racing as the Rocketeer confirmed by Four 2026-12-09; the stronger Boosters launch is untested.
-- **Pick up:** swap the race patch (block in the reply), rebuild, run the SQL, restart worldserver, clear the client
-  Cache folder (Malle and Patti now have a gossip menu).
+- **Status:** racing as the Rocketeer confirmed by Four 2026-12-09; the current buttons are untested.
+- **Pick up:** swap the race patch (block in the reply), rebuild, run the SQL (rerun it if you ran the first
+  version: Giant Leap was added), restart worldserver, clear the client Cache folder (Malle and Patti now have a
+  gossip menu).
 
 ## 2026-12-08 (Auchenai Crypts)
 

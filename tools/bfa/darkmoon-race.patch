@@ -1,5 +1,5 @@
 diff --git a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
-index 38b69c3..26e1fbd 100644
+index 38b69c3..c239da1 100644
 --- a/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 +++ b/src/server/scripts/DarkmoonIsland/DarkmoonIsland.cpp
 @@ -1477,6 +1477,8 @@ public:
@@ -11,7 +11,7 @@ index 38b69c3..26e1fbd 100644
  void AddSC_darkmoon_island()
  {
      new playerscript_darkmoon_carousel();
-@@ -1499,4 +1501,1047 @@ void AddSC_darkmoon_island()
+@@ -1499,4 +1501,1065 @@ void AddSC_darkmoon_island()
      new spell_put_up_darkmoon_banner();
      new spell_darkmoon_deathmatch();
      new spell_shoot_gallery_shoot();
@@ -38,7 +38,7 @@ index 38b69c3..26e1fbd 100644
 + * stakes take your mount speed away for a moment. The Racing Strider's
 + * buttons (Jump To Banner, Lasso Powerup, Jump To Racer) are
 + * spell_darkmoon_racer_button. Pick the Rocketeer instead at Malle or Patti
-+ * (npc_darkmoon_race_official) or on its pitstop pad: Boosters launches you.
++ * (npc_darkmoon_race_official) or on its pitstop pad: Boosters and Giant Leap launch you.
 + */
 +
 +#include "ObjectMgr.h"
@@ -91,8 +91,13 @@ index 38b69c3..26e1fbd 100644
 +
 +        SPELL_RACING_STRIDER        = 179750,
 +        SPELL_ROCKETEER             = 153675, // +100% speed; its own button bar 497 isn't in 8.3.7
-+        SPELL_ROCKETEER_BAR         = 179248, // Spellbar - Rocketeer, Mount, Basic: bar 561 (Boosters, Cancel Parachute)
-+        SPELL_PARACHUTE             = 152952, // slow fall (bar 561's Cancel Parachute); not used, taken off at the end
++        SPELL_BOOSTERS              = 316042, // Rocketeer button 1: launch forward
++        SPELL_GIANT_LEAP            = 179533, // Rocketeer button 2: high leap forward
++        SPELL_CANCEL_PARACHUTE      = 153347,
++        // Rocketeer button bar: OverrideSpellData 490 = Boosters, Giant Leap, Cancel Parachute.
++        // No spell in the client data applies it (its own bar 497 isn't in 8.3.7), so it is set directly.
++        OVERRIDE_BAR_ROCKETEER      = 490,
++        SPELL_PARACHUTE             = 152952, // slow fall (Cancel Parachute's aura); not used, taken off at the end
 +        SPELL_ON_A_TRIAL            = 149669, // sees invisibility type 23
 +        SPELL_SCORE_TIMER           = 179291, // alt power bar 326: the Darkmoon toll counter
 +        SPELL_SOUND_BELL            = 149648,
@@ -375,11 +380,28 @@ index 38b69c3..26e1fbd 100644
 +        }
 +    }
 +
++    void SetRocketeerBar(Player* player, bool on)
++    {
++        static uint32 const spells[] = { SPELL_BOOSTERS, SPELL_GIANT_LEAP, SPELL_CANCEL_PARACHUTE };
++        if (on)
++        {
++            player->SetOverrideSpellsId(OVERRIDE_BAR_ROCKETEER);
++            for (uint32 spell : spells)
++                player->AddTemporarySpell(spell);
++        }
++        else if (player->HasSpell(SPELL_BOOSTERS))
++        {
++            for (uint32 spell : spells)
++                player->RemoveTemporarySpell(spell);
++            player->SetOverrideSpellsId(0);
++        }
++    }
++
 +    void RemoveRaceAuras(Player* player)
 +    {
 +        player->RemoveAurasDueToSpell(SPELL_RACING_STRIDER);
-+        player->RemoveAurasDueToSpell(SPELL_ROCKETEER_BAR);
 +        player->RemoveAurasDueToSpell(SPELL_ROCKETEER);
++        SetRocketeerBar(player, false);
 +        player->RemoveAurasDueToSpell(SPELL_PARACHUTE);
 +        player->RemoveAurasDueToSpell(SPELL_ON_A_TRIAL);
 +        player->RemoveAurasDueToSpell(SPELL_SCORE_TIMER);
@@ -441,17 +463,8 @@ index 38b69c3..26e1fbd 100644
 +        else if (!player->GetMountDisplayId())
 +            player->SetMountDisplayId(display);
 +
-+        // The Rocketeer's own bar (497) isn't in the client data: put the pedestrian
-+        // Rocketeer bar (561, Boosters + Cancel Parachute) over it.
 +        if (kind == RACER_ROCKETEER)
-+        {
-+            player->RemoveAurasDueToSpell(SPELL_ROCKETEER_BAR);
-+            if (Aura* aura = player->AddAura(SPELL_ROCKETEER_BAR, player))
-+            {
-+                aura->SetMaxDuration(-1);
-+                aura->SetDuration(-1);
-+            }
-+        }
++            SetRocketeerBar(player, true);
 +
 +        if (Aura* aura = player->AddAura(SPELL_ON_A_TRIAL, player))
 +        {
@@ -917,13 +930,16 @@ index 38b69c3..26e1fbd 100644
 +        }
 +    };
 +
-+    // Rocketeer: Boosters (316042) launches you forward the way you face, with a
-+    // short speed boost for the landing. 10 s cooldown. The spell's own knockback
-+    // (7.5 up, 27 forward from a point that can land on you = random direction) was
-+    // a short hop no faster than running, so the launch is done here.
-+    float const BOOSTERS_SPEED_XY   = 36.0f;  // yd/s forward
-+    float const BOOSTERS_SPEED_Z    = 12.0f;  // yd/s up: about 1.2 s in the air, ~45 yd on flat ground
-+    int32 const BOOSTERS_BOOST_MS   = 3 * IN_MILLISECONDS;
++    // Rocketeer buttons: Boosters (316042, 10 s) and Giant Leap (179533, 15 s) launch
++    // you forward the way you face. Their own knockbacks start from a point that can
++    // land on you (= random direction), and Boosters' was a short hop (27 forward,
++    // 7.5 up) no faster than running, so the launch is done here. After a launch you
++    // get the speed boost and water walking, so a landing in water doesn't sink you.
++    float const BOOSTERS_SPEED_XY   = 40.0f;  // yd/s forward
++    float const BOOSTERS_SPEED_Z    = 18.0f;  // yd/s up: ~1.9 s in the air, ~75 yd on flat ground
++    float const LEAP_SPEED_XY       = 25.0f;  // Giant Leap as in the spell data: 25 forward, 25 up,
++    float const LEAP_SPEED_Z        = 25.0f;  // ~2.6 s in the air, ~16 yd high, ~65 yd far
++    int32 const BOOSTERS_BOOST_MS   = 5 * IN_MILLISECONDS;
 +    class spell_darkmoon_rocketeer_boosters : public SpellScriptLoader
 +    {
 +    public:
@@ -939,9 +955,10 @@ index 38b69c3..26e1fbd 100644
 +                Unit* target = GetHitUnit();
 +                if (!target)
 +                    return;
++                bool leap = GetSpellInfo()->Id == SPELL_GIANT_LEAP;
 +                float angle = target->GetOrientation() + float(M_PI);
 +                target->KnockbackFrom(target->GetPositionX() + 3.0f * std::cos(angle), target->GetPositionY() + 3.0f * std::sin(angle),
-+                    BOOSTERS_SPEED_XY, BOOSTERS_SPEED_Z);
++                    leap ? LEAP_SPEED_XY : BOOSTERS_SPEED_XY, leap ? LEAP_SPEED_Z : BOOSTERS_SPEED_Z);
 +            }
 +
 +            void AfterBoost()
@@ -957,7 +974,8 @@ index 38b69c3..26e1fbd 100644
 +                    return;
 +
 +                BoostAura(player, SPELL_SPEED_BOOST, BOOSTERS_BOOST_MS);
-+                itr->second.ZapImmune = std::max<uint32>(itr->second.ZapImmune, 3 * IN_MILLISECONDS);
++                BoostAura(player, SPELL_WATER_WALKING, BOOSTERS_BOOST_MS);
++                itr->second.ZapImmune = std::max<uint32>(itr->second.ZapImmune, 4 * IN_MILLISECONDS);
 +            }
 +
 +            void Register() override
