@@ -3,6 +3,174 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-08 (Darkmoon Faire: ride a strider in the races)
+
+Merged to main (PR #147, 2026-12-09).
+
+### Core: racers run on foot instead of riding the Racing Strider
+- **Found** (Four, 2026-12-08): the race achievements say "with the Racing Strider", but the player never looked
+  mounted during a race.
+- **Cause:** Racing Strider 179750 mounts you (Mounted aura, +120% mounted speed, the race action bar) but names no
+  creature and has no Mount.db2 row, so the core sets the mounted flag with display 0. The race patch's fallback only
+  added a model when you weren't mounted at all, so it never ran. On retail you get the Racing Strider when you cross
+  the start banner on foot; which model Blizzard's server shows isn't in the client data.
+- **Changed** (`tools/bfa/darkmoon-race.patch`, only `scripts/DarkmoonIsland/DarkmoonIsland.cpp`): when the race
+  starts and the mount has no model, the racer gets display 1281, the riding tallstrider the Darkmoon Striders on the
+  island wear (same model as the Swift Forest Strider). Dismounting at the end of the race clears it as before.
+- **Status:** confirmed in game by Four (2026-12-08): matches the strider in a retail race video.
+- **Pick up:** swap the race patch (block in the reply), rebuild, restart worldserver.
+
+### Core: toll counter on screen, tolls every 7 seconds
+- **Found** (Four, 2026-12-08, retail race video): retail shows the toll count at the top of the screen in a Darkmoon
+  counter frame during a race; ours only printed tolls in chat at each post. In the video the counter steps up every
+  7 seconds (13 clean steps of 7 s); ours tolled every 5 s, a guess from the achievement thresholds.
+- **Changed** (`tools/bfa/darkmoon-race.patch`, only `scripts/DarkmoonIsland/DarkmoonIsland.cpp`): the race start puts
+  Event - AO - Score Timer 179291 on you (alternate power bar 326 "Total Time", the Darkmoon counter) and each toll sets
+  the counter; it goes away when the race ends. A toll is now 7 s, so the achievement toll limits work out like
+  retail's (20 tolls = 140 s).
+- **Status:** confirmed in game (Four's races 2026-12-09: counter at the top, tolls every 7 s).
+- **Pick up:** swap the race patch (block in the reply), rebuild, restart worldserver.
+
+### DB: Race MiniZeps only show during a race
+- **Found** (Four, 2026-12-08, retail Big Race video): the Race MiniZeps (76016) fly around the course during a race
+  and aren't there otherwise. Ours were friendly zeppelins with an empty script, there all the time, sitting on the
+  ground.
+- **Changed** (`sql/fixes/world/2026_12_08_20_darkmoon_race_minizeps.sql`): 76016 gets Invis to Non-Racers 179303
+  (only racers see them), faction 7 (neutral, yellow name as in the video), unattackable, InhabitType 4 (stays in the
+  air), no SmartAI; the 19 spawns drift 6 yd around their spot.
+- **Not changed:** on retail they also shoot racers who come close. A first version (1.5 s stun) was taken back out on
+  Four's call (2026-12-08: "just annoying and not really making the race better"); they are scenery only.
+- **Status:** untested.
+- **Pick up:** run the SQL against `bfa_world`, restart worldserver.
+
+### Core: racer buttons show their cooldown
+- **Found** (Four, 2026-12-08): Jump To Banner (button 1) showed no cooldown, so you couldn't see when it was ready.
+- **Cause:** the button spells' cooldowns (Jump To Banner 10 s category cooldown 1461, Lasso Powerup 15 s, Jump To
+  Racer 1.5 s) started on the server, but the client didn't start them on its override bar by itself.
+- **Changed** (`tools/bfa/darkmoon-race.patch`, only `scripts/DarkmoonIsland/DarkmoonIsland.cpp`):
+  `spell_darkmoon_racer_button` sends the cooldown the server started (SMSG_SPELL_COOLDOWN) after each cast.
+- **Status:** confirmed in game (cooldown numbers on the race buttons, Four's video 2026-12-09).
+- **Pick up:** swap the race patch (block in the reply), rebuild, restart worldserver.
+
+### Core: Darkmoon game achievements that nothing awarded
+- **Found** (Four, 2026-12-08): Flying High (10 Blazing Rings in one Firebird flight) never completed, though Four
+  regularly catches 20+. Checking every Darkmoon achievement's criteria (client Achievement/CriteriaTree/Criteria data)
+  turned up four game achievements whose criterion is "cast spell X", where X is a win spell no script cast.
+- **Changed** (`tools/bfa/darkmoon-faire-gossip.patch`: `DarkmoonIsland.cpp`, `DarkmoonTonk.cpp`,
+  `DarkmoonWhackGnoll.cpp`):
+  - Flying High / Ringmaster / Brood of Alysrazor (9250-9252): Blazing Ring 170823 stacks up to 50 and lasts 15 s from
+    the last ring, so its stack count is the rings of one flight; at 10/25/50 stacks the player casts 170862/170863/170864.
+  - Triumphant Turtle Tossing (9894): all 10 rings of one Ring Toss game on Dubenko cast 181484.
+  - Ace Tonk Commander (9885): 45 cannon hits (targets, enemy tonks, MiniZeps) in one Tonk Challenge cast 181451.
+  - That's Whack! (9983): 45 points in one Whack-a-Gnoll game (gnoll 1, boss 3) cast 184616; the game score keeps
+    counting after the quest's 30.
+- **Not changed:** the race achievements for the Rocketeer, Powermonger and Wanderluster racers (and Darkmoon Like the
+  Wind) need those racers, which aren't built (every race uses the Racing Strider); the Blight Boar concert
+  achievements (11918-11921) need the concert event, which isn't on the island.
+- **Status:** Flying High/Ringmaster/Brood of Alysrazor and Ace Tonk Commander confirmed by Four 2026-12-09; Triumphant Turtle Tossing and That's Whack! untested.
+- **Pick up:** swap both Darkmoon patches (block in the reply), rebuild, restart worldserver.
+
+### Core: Tonk Challenge score on screen
+- **Found** (Four, 2026-12-09): Ace Tonk Commander (45 hits in one game) didn't come; the only counter on screen
+  (the quest's 30 Tonk Targets) stops at 30, so the real hit count couldn't be seen.
+- **Cause:** Tonk! (102178) opens the Tonk Challenge score bar (alt power bar 129, "Score as many hits as
+  possible!", 0-100), but nothing set it, so it sat at 0. The achievement itself is criteria "cast 181451", which the
+  game casts at 45 hits.
+- **Changed** (`tools/bfa/darkmoon-faire-gossip.patch`, only `DarkmoonTonk.cpp`): the score bar starts at 0 and shows
+  every hit of the game (Tonk Targets, Enemy Tonks, MiniZeps; enemy cannonballs only take away quest credit, not
+  score). The cannon has a 1 s cooldown and the game lasts 60 s, so 45 needs about three hits in every four shots.
+- **Status:** confirmed by Four 2026-12-09 (Ace Tonk Commander earned).
+- **Pick up:** swap both Darkmoon patches (block in the reply), rebuild, restart worldserver.
+
+### Core + DB: race as the Rocketeer
+- **Found** (Four, 2026-12-08): the Rocketeer, Powermonger and Wanderluster race achievements need those racers, and
+  every race used the Racing Strider. Four chose to let players pick the racer at the race official.
+- **Changed** (`tools/bfa/darkmoon-race.patch`, only `scripts/DarkmoonIsland/DarkmoonIsland.cpp`;
+  `sql/fixes/world/2026_12_09_20_darkmoon_rocketeer.sql`):
+  - Malle Earnhard and Patti Earnhard get a gossip option per racer (`npc_darkmoon_race_official`); walking over the
+    Rocketeer or Racing Strider pitstop pad at the start banners picks that racer too. The pick lasts until logout.
+  - The Rocketeer rides on Rocketeer (153675, +100% speed) shown as the Gnomeregan Mechanostrider (display 28571, mount
+    63638: the spell has no model; the Rocketeer pitstop pad's visual 179281 shows the same model at 1.75 size, 62471;
+    Four spotted it 2026-12-09, first version used the X-51 Nether-Rocket). Its own button bar (497) isn't in the 8.3.7 client and no spell applies the advanced
+    Rocketeer bar 490, so the race sets bar 490 directly: Boosters (316042, 10 s), Giant Leap (179533, 15 s) and
+    Cancel Parachute (153347, does nothing now).
+  - Boosters and Giant Leap (`spell_darkmoon_rocketeer_boosters`) launch you forward the way you face: Boosters 40
+    yd/s forward and 18 up (~1.9 s in the air, ~75 yd on flat ground), Giant Leap the spell data's 25 forward and 25
+    up (~2.6 s, ~16 yd high, ~65 yd far). Then 5 s of the +100% speed boost (180927) and water walking, so a landing in
+    water doesn't sink you; tripwires are off you for 4 s. Both show their cooldown. (The spells' own knockbacks start
+    from a point that can land on you and throw you a random way, and Boosters' was a short hop no faster than
+    running.)
+  - Tuning history (Four): first Boosters 27/7.5 + Parachute 152952 (parachute took away air control, removed), then
+    36/12 + 3 s boost (still too little height and speed; one button not enough: 27 tolls on More Big Racing,
+    stranded in water after a missed checkpoint), now 40/18 + Giant Leap + water walking.
+  - The Real Race and The Real Big Race award the Rocketeer's own toll achievements (Real 25/20/15/11, Big
+    40/30/25/20 tolls). Race Enthusiast counts for every racer.
+- **Not changed:** Wanderluster and Powermonger come next.
+- **Status:** confirmed by Four 2026-12-09 (22 tolls on More Big Racing; "a good place").
+- **Pick up:** swap the race patch (block in the reply), rebuild, run the SQL (rerun it if you ran the first
+  version: Giant Leap was added), restart worldserver, clear the client Cache folder (Malle and Patti now have a
+  gossip menu).
+
+
+### Core + DB: empty powerup pads on the race courses
+- **Found** (Four, 2026-12-09): some powerup pads on the courses were empty.
+- **Cause:** the Rotating powerup (75063, "BlinkRocketJump (Not Consumable)", 26 spawns) wears Powerup Rotating Effect
+  151031, which shows no model; on retail a script cycled it. Our race also used it up like the other pads.
+- **Changed** (`tools/bfa/darkmoon-race.patch`; `sql/fixes/world/2026_12_09_22_darkmoon_race_rotating_powerups.sql`):
+  `npc_darkmoon_race_rotating_powerup` cycles the pad through the Blink, Rocket and Jump visuals every 2 s; running
+  through it gives the one it shows, and it stays (5 s per racer before it works for you again).
+- **Status:** confirmed by Four 2026-12-09.
+- **Pick up:** swap the race patch (block in the reply), rebuild, run the SQL, restart worldserver.
+
+### Core + DB: race as the Wanderluster
+- **Found** (Four, 2026-12-08): the Wanderluster's race achievements and Darkmoon Like the Wind (9819, "stay aloft with
+  the Wanderluster's Glider for more than 10 seconds") need the Wanderluster racer.
+- **Changed** (`tools/bfa/darkmoon-race.patch`, only `scripts/DarkmoonIsland/DarkmoonIsland.cpp`;
+  `sql/fixes/world/2026_12_09_21_darkmoon_wanderluster.sql`):
+  - Malle and Patti offer the Wanderluster too (there is no Wanderluster pitstop pad in the data).
+  - It rides on Wanderluster (179256, +110% speed, its own bar 565) shown as a gyrocopter (display 62493: the spell
+    has no model; it's what the Wanderluster pitstop visual 179273 shows, though no Wanderluster pad is spawned).
+  - The Self-Wrapping Glider (152887: slow fall, steer while falling) is always on; Cancel Glider (179740) drops it
+    and it opens again once you land.
+  - Jump To Hazard (153397, 8 s): launches you up and forward the way you face (28 yd/s forward, 22 up, ~12 yd high);
+    the glider keeps the forward speed while you sink. (First version, Four 2026-12-09: it leapt onto the nearest
+    MiniZep or tripwire stake, which went wherever that was and stopped dead in the air, so the glide went nowhere.)
+    Lasso Powerup (152943, 15 s) works like the Racing Strider's.
+  - Racer buttons that find nothing to use (Lasso with no powerup within 25 yd, Jump To Banner with no banner ahead,
+    Jump To Racer with no racer) now say so in chat and give the cooldown back (all racers; Four couldn't tell
+    whether the Wanderluster's Lasso did anything).
+  - Danger Zone (152875, 12 s): while it lasts a tripwire gives you the speed boost instead of a zap. The client data
+    gives it no cooldown, so it gets 20 s.
+  - The Real Race and The Real Big Race award the Wanderluster's toll achievements (Real 25/20/15/11, Big 40/30/25/20).
+  - 10 s aloft on the glider in one glide during a race casts Like the Wind (179768; its criterion also needs the
+    Wanderluster aura).
+- **Fixed** (Four, 2026-12-09): picking a racer at Patti kept flipping back to the Rocketeer. Patti stands 5 yd from
+  the Rocketeer pitstop pad and the pad check's range search counts both bodies' sizes, so it reached about 5 yd. Now
+  a pad switches your racer only when you stand within 1.5 yd of its middle. (Affects the Rocketeer too.)
+- **Our reading:** what Jump To Hazard and Danger Zone did on retail isn't in the client data (script effects and a
+  proc aura); the behaviour above is our design from their names.
+- **Status:** confirmed by Four 2026-12-09 (22 tolls on More Big Racing after the Jump To Hazard rework; Like the Wind earned).
+- **Pick up:** swap the race patch (block in the reply), rebuild, run the SQL, restart worldserver.
+
+### Core + DB: race as the Powermonger
+- **Found** (Four, 2026-12-08): the Powermonger's race achievements need the Powermonger racer.
+- **Changed** (`tools/bfa/darkmoon-race.patch`, only `scripts/DarkmoonIsland/DarkmoonIsland.cpp`;
+  `sql/fixes/world/2026_12_09_23_darkmoon_powermonger.sql`):
+  - Malle and Patti offer the Powermonger too (no Powermonger pitstop pad is spawned).
+  - It rides on Powermonger (179251, +100% speed, its own bar 563) shown as the shredder its pitstop visual shows
+    (display 58115, from Powerup Visual 179277).
+  - Jump To Powerup (152725, 4 s): leaps onto the nearest powerup pad in front of you (60 degrees, 80 yd); you take it
+    on landing.
+  - Battery (153026, 1.5 s): every powerup you take leaves a copy in the Battery; pressing it uses that copy.
+  - Overwrite (152985, 1.5 s): the next powerup you take is a Rocket.
+  - Summon Aggrobots (153503, 20 s): its own effects summon three Aggravator Bots (76086); tripwires don't zap you for
+    6 s.
+  - Buttons with nothing to use (no pad ahead, empty Battery) say so and give the cooldown back.
+  - The Real Race and The Real Big Race award the Powermonger's toll achievements (Real 25/20/15/11, Big 40/30/25/20).
+- **Our reading:** the client data has only the button names and script effects; what each one does above is our
+  design from the names.
+- **Status:** confirmed by Four 2026-12-09 (first run, everything worked).
+- **Pick up:** swap the race patch (block in the reply), rebuild, run the SQL, restart worldserver.
 ## 2026-12-08 (Auchenai Crypts)
 
 ### DB: Auchenai Crypts first pass
