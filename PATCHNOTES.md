@@ -17,7 +17,7 @@ to do to pick it up (rebuild, restart, run SQL).
   - The Durnholde Armorer stood five yards from where Thrall knocks him out. He now stands at the AzerothCore spot next to Thrall's mark (SQL `2026_12_10_01`).
 - **Drake after the fifth barrel (2026-12-10):** Lieutenant Drake stood at the bottom of the camp stairs where his old static spawn was and never yelled. He now appears on the keep wall, walks down to the gate, yells "You there, fetch water quickly!", and patrols the camp, using AzerothCore's paths.
 - **Not changed:** the inn's missing collision (map data, not the database); the long run from the entrance (Blizzard's layout).
-- **Status:** untested; all five script files compile.
+- **Status:** CONFIRMED by Four 2026-12-10: perfect run (barrels, fire, Drake, Thrall, Skarloc, Tarren Mill, Epoch, quests).
 - **Pick up:** reverse the old escort patch, apply the new one, rebuild, run the SQL, restart the worldserver.
 
 ## 2026-12-08 (Escape from Durnholde)
