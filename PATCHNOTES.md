@@ -13,6 +13,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Four's second run (2026-12-10):** barrels, fire and Drake worked. Fixed after it:
   - Thrall died to the Infinite dragons and never came back, which locked the instance. A real death sent him through the respawn system, which rebuilt him at his cell in the keep, in an unloaded part of the map. Now he never truly dies: when a hit would kill him, he fades out, the Image of Erozion appears, and ten seconds later he is back at his last checkpoint (keep, Skarloc's road, Tarren Mill or Taretha) waiting for you to talk to him.
   - The barn guards appeared outside the barn and charged straight through the wall (the barn has no server collision). They now walk in through the door on AzerothCore's paths before they attack.
+  - The Tarren Mill Guardsman, Protector and Lookout were skinnable (Knothide Leather). Four chose to remove it, matching TrinityCore and AzerothCore (SQL `2026_12_10_02`).
   - The Durnholde Armorer stood five yards from where Thrall knocks him out. He now stands at the AzerothCore spot next to Thrall's mark (SQL `2026_12_10_01`).
 - **Drake after the fifth barrel (2026-12-10):** Lieutenant Drake stood at the bottom of the camp stairs where his old static spawn was and never yelled. He now appears on the keep wall, walks down to the gate, yells "You there, fetch water quickly!", and patrols the camp, using AzerothCore's paths.
 - **Not changed:** the inn's missing collision (map data, not the database); the long run from the entrance (Blizzard's layout).
