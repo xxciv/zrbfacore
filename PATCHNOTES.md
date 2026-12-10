@@ -18,6 +18,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
+### DB: stray burning-corpse scripts (world-wide)
+- **Found** (Four, Escape from Durnholde): a Durnholde Cook and a Tracking Hound lay dead and burning in the keep, with a tooltip but no way to interact. Their spawns ran guid scripts "Feign Death/Flames for Fledgling Brave": in the source database those guids were Fledgling Braves, here they are other creatures. 36 spawns world-wide were affected (6 in Old Hillsbrad; elsewhere Miner Grumnal, Foreman Stonebrow, Tisa Martine, Daera Brightspear, Amberstill Mountaineers, Sergeant Flinthammer, Argent Peacekeepers, Ruby Sanctum drakonids and more). Six Old Hillsbrad spawns also had a guid script that attacked the closest enemy within 30 yards out of combat. Pandaria and TDB 8.3.7 have neither.
+- **Changed** (`sql/fixes/world/2026_12_08_03_stray_burning_corpse_scripts.sql`): the 72 Fledgling Brave guid rows and the 6 attack rows removed (backup `zr_backup_stray_guid_smart_scripts`); the Vrykul Corpse entry row with the same comment stays.
+- **Status:** untested.
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
 ## 2026-12-08 (Auchenai Crypts)
 
 ### DB: Auchenai Crypts first pass
