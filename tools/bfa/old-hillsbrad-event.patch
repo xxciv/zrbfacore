@@ -358,7 +358,7 @@ index d1d9457..10edb13 100644
                  SandBreath_Timer = urand(10000, 20000);
              } else SandBreath_Timer -= diff;
 diff --git a/src/server/scripts/Kalimdor/CavernsOfTime/EscapeFromDurnholdeKeep/boss_leutenant_drake.cpp b/src/server/scripts/Kalimdor/CavernsOfTime/EscapeFromDurnholdeKeep/boss_leutenant_drake.cpp
-index d198a0c..dad8cd1 100644
+index d198a0c..57a0490 100644
 --- a/src/server/scripts/Kalimdor/CavernsOfTime/EscapeFromDurnholdeKeep/boss_leutenant_drake.cpp
 +++ b/src/server/scripts/Kalimdor/CavernsOfTime/EscapeFromDurnholdeKeep/boss_leutenant_drake.cpp
 @@ -23,11 +23,11 @@ SDCategory: Caverns of Time, Old Hillsbrad Foothills
@@ -374,7 +374,7 @@ index d198a0c..dad8cd1 100644
  
  /*######
  ## go_barrel_old_hillsbrad
-@@ -40,12 +40,14 @@ public:
+@@ -40,15 +40,20 @@ public:
  
      bool OnGossipHello(Player* /*player*/, GameObject* go) override
      {
@@ -392,8 +392,15 @@ index d198a0c..dad8cd1 100644
 +            instance->SetGuidData(DATA_BOMBS_PLACED, go->GetGUID());
          }
  
-         return false;
-@@ -72,27 +74,45 @@ enum LieutenantDrake
+-        return false;
++        // zrbfacore: handled here. Letting the goober run would close it after 3 s,
++        // and with animprogress 100 the core then resets its flags from the
++        // template (0), so the used barrel became clickable again.
++        return true;
+     }
+ 
+ };
+@@ -72,27 +77,45 @@ enum LieutenantDrake
      SPELL_FRIGHTENING_SHOUT = 33789
  };
  
@@ -459,7 +466,7 @@ index d198a0c..dad8cd1 100644
  };
  
  class boss_lieutenant_drake : public CreatureScript
-@@ -114,23 +134,66 @@ public:
+@@ -114,23 +137,66 @@ public:
  
          void Initialize()
          {
@@ -531,7 +538,7 @@ index d198a0c..dad8cd1 100644
          void Reset() override
          {
              Initialize();
-@@ -149,15 +212,30 @@ public:
+@@ -149,15 +215,30 @@ public:
          void JustDied(Unit* /*killer*/) override
          {
              Talk(SAY_DEATH);
