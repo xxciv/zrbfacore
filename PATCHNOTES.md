@@ -3,6 +3,51 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-10 (Escape from Durnholde: Thrall's event from AzerothCore)
+
+### Core + DB: Thrall's escort rewritten after AzerothCore
+- **Found** (Four's filmed run, 2026-12-09): the same barrel could be used again and counted again; two Durnholde Armorers (the spawned one and one the script summoned); Thrall still did not get back on the horse after road fights; silent barn and church scenes; the inn ambush spawned upstairs, fell to the ground floor and sank in; Thrall said little, and the Epoch Hunter scene was quiet. Causes: the old TrinityCore Thrall script (barrel count per use, its own armorer, half of Blizzard's lines, no Infinite waves). The server also has no collision for the Tarren Mill inn: `.gps` upstairs reports "outdoors" with the ground at Z 56.3 under a floor at 61.9, so anything that chases or paths in there drops through.
+- **Changed** (`tools/bfa/old-hillsbrad-event.patch` replaces `old-hillsbrad-escort.patch`; `sql/fixes/world/2026_12_10_00_old_hillsbrad_event.sql`): AzerothCore's event ported to HavenCore. Each barrel counts once and greys out; after the 5th the lodges burn (Roaring Flames), the orc prisoners break out and cheer, then Drake comes. Thrall offers the escape once Drake is dead. The spawned armorer is knocked out (no extra one); Thrall dresses, Wardens and Mages come at the armory and the courtyard; Skarloc rides in with two guards, dismounts, taunts and attacks; Thrall rides his horse, remounts after every fight, scares the horse at Tarren Mill and hides in the barn while the Lookout talks; the church and the inn have their lines; Taretha greets him, Epoch Hunter appears, strikes her down, sends three Infinite waves (the "Tarren Mill" guards turn into Infinites), then comes down to fight; Taretha walks out, Erozion appears, wipes their memories and takes the quest. Thrall respawns at the last checkpoint if he dies (armory, ambushes, Skarloc, Tarren Mill, inn), and the instance remembers the step. Thrall and Taretha walk their paths in straight lines (no pathfinding), so they still go up and down the inn stairs. Your pick: the inn guards come out of the door and fight Thrall on the road (Blizzard has them upstairs). The SQL brings AzerothCore's paths for Thrall and Taretha, the missing lines (Thrall, Taretha, Armorer, Lookout, Erozion), Epoch's intro lines in order, and Pandaria's scripts for the doubled Infinite Defiler and Durnholde Mage.
+- **Fixed after Four's first try (2026-12-10):** a used barrel could still be clicked (it only counted once); it now refuses the click and the client shows it as not usable. The lodges never caught fire: the Roaring Flames are traps, and the instance helper that spawns objects refuses traps, so they are now spawned directly.
+- **Barrels, second try (2026-12-10):** the flag alone didn't hold. The barrel ran its normal open-and-close, and when it closed three seconds later the core reset its flags from the template, so it became clickable again. The script now handles the click itself and the barrel never closes, so it stays greyed out.
+- **Four's second run (2026-12-10):** barrels, fire and Drake worked. Fixed after it:
+  - Thrall died to the Infinite dragons and never came back, which locked the instance. A real death sent him through the respawn system, which rebuilt him at his cell in the keep, in an unloaded part of the map. Now he never truly dies: when a hit would kill him, he fades out, the Image of Erozion appears, and ten seconds later he is back at his last checkpoint (keep, Skarloc's road, Tarren Mill or Taretha) waiting for you to talk to him.
+  - The barn guards appeared outside the barn and charged straight through the wall (the barn has no server collision). They now walk in through the door on AzerothCore's paths before they attack.
+  - The Tarren Mill Guardsman, Protector and Lookout were skinnable (Knothide Leather). Four chose to remove it, matching TrinityCore and AzerothCore (SQL `2026_12_10_02`).
+  - The Durnholde Armorer stood five yards from where Thrall knocks him out. He now stands at the AzerothCore spot next to Thrall's mark (SQL `2026_12_10_01`).
+- **Drake after the fifth barrel (2026-12-10):** Lieutenant Drake stood at the bottom of the camp stairs where his old static spawn was and never yelled. He now appears on the keep wall, walks down to the gate, yells "You there, fetch water quickly!", and patrols the camp, using AzerothCore's paths.
+- **Not changed:** the inn's missing collision (map data, not the database); the long run from the entrance (Blizzard's layout).
+- **Status:** CONFIRMED by Four 2026-12-10: perfect run (barrels, fire, Drake, Thrall, Skarloc, Tarren Mill, Epoch, quests).
+- **Pick up:** reverse the old escort patch, apply the new one, rebuild, run the SQL, restart the worldserver.
+
+## 2026-12-08 (Escape from Durnholde)
+
+### Core + DB: Thrall's escort in Escape from Durnholde
+- **Found** (Four's run): Thrall's "Start walking" option showed only after reopening his window; he sank into the keep's floors and walls and into the inn's floor; Captain Skarloc and Thrall never fought each other; after the first fight on the road he never got back on the horse; Epoch Hunter despawned two minutes after Taretha's gossip whatever happened, never fought Thrall, and the quest credit came whether he was dead or not. Lordaeron Watchmen carried a stuck FLEEING flag. Causes: the old script sent the quest window and the gossip menu as two packets; escort movement pathfinds between script waypoints that were laid out for straight lines; the templates of Skarloc, the Wardens and Veterans (and TDB's too) carry IMMUNE_TO_NPC, which the script never cleared; the escort AI skips Reset while escorting, where the remount lived.
+- **Changed** (`tools/bfa/old-hillsbrad-escort.patch`, `sql/fixes/world/2026_12_08_04_old_hillsbrad_watchman_flags.sql`): one gossip window with quests and the event option; straight-line waypoint walking for Thrall; summoned enemies attackable by NPCs before they attack him; remount after a fight; Epoch despawns a minute after death instead of two minutes after the gossip, and Thrall waits outside the inn, fights him, then gives the credit and calls Erozion. Watchman unit_flags 32832 (TDB).
+- **Not changed:** the road guards stay neutral to players (faction 1749, Blizzard's setup: they only want Thrall); the barn guards still do not attack (scripted so); Epoch's Infinite dragon waves are still missing (not in this script, nor Pandaria's).
+- **Status:** replaced by `old-hillsbrad-event.patch` (2026-12-10); the Watchman SQL stays.
+- **Pick up:** see 2026-12-10.
+
+### DB: Escape from Durnholde first pass
+- **Found** (Delver, survey against Pandaria 5.4.8, AzerothCore and TDB 8.3.7): the town, keep and Tarren Mill spawns are Pandaria's, and the scenario (Lieutenant Drake, Captain Skarloc, Epoch Hunter) and instance scripts are bound. But the event's summons also stood as permanent spawns: Lieutenant Drake in the keep before any lodge burned, Captain Skarloc and his mount on the road, Epoch Hunter over the hills, 5 Durnholde Mages, 7 Infinite dragons and 26 Tarren Mill guards (copies of the escort ambushes), Image of Erozion on the inn balcony, two quest credit dummies and Don Carlos's pet Guerrero. Durnholde Rifleman, Lordaeron Sentry, Tarren Mill Lookout and Don Carlos ran two overlapping scripts. Thrall and Erozion each offered both Taretha's Diversion and Escape from Durnholde, and the Black Morass Andormu offered Old Hillsbrad.
+- **Changed** (`sql/fixes/world/2026_12_08_01_old_hillsbrad_fixes.sql`): the 47 static summons parked in `zr_parked_ohb_creatures` (the scripts still summon Drake after the 5th barrel, Skarloc and the ambushes during the escort, Epoch at the inn, Erozion at the end); Pandaria's scripts for the four doubled NPCs (backup `zr_backup_ohb_smart_scripts`); quest givers as TDB 8.3.7 (Erozion gives 29598, Thrall gives 29599, Andormu 20130 gives 10282).
+- **Not changed:** the 15 barrels (same as Pandaria), the Winter Veil decorations (on the Winter Veil event), Optimistic Benj, the Tarren Mill Horsehand.
+- **Status:** untested.
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
+### DB: Old Hillsbrad quest prerequisite
+- **Found** (Four): Erozion offered no quests inside the instance, only the Incendiary Bombs gossip. Old Hillsbrad (10282), the start of the in-dungeon chain, required The Caverns of Time (10277, the Steward of Time tour); TDB 8.3.7 has no prerequisite on it.
+- **Changed** (`sql/fixes/world/2026_12_08_02_old_hillsbrad_quest_prereq.sql`): 10282 has no prerequisite; Erozion (and Andormu outside) offer it, then Taretha's Diversion and Escape from Durnholde follow as before.
+- **Status:** untested.
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
+### DB: stray burning-corpse scripts (world-wide)
+- **Found** (Four, Escape from Durnholde): a Durnholde Cook and a Tracking Hound lay dead and burning in the keep, with a tooltip but no way to interact. Their spawns ran guid scripts "Feign Death/Flames for Fledgling Brave": in the source database those guids were Fledgling Braves, here they are other creatures. 36 spawns world-wide were affected (6 in Old Hillsbrad; elsewhere Miner Grumnal, Foreman Stonebrow, Tisa Martine, Daera Brightspear, Amberstill Mountaineers, Sergeant Flinthammer, Argent Peacekeepers, Ruby Sanctum drakonids and more). Six Old Hillsbrad spawns also had a guid script that attacked the closest enemy within 30 yards out of combat. Pandaria and TDB 8.3.7 have neither.
+- **Changed** (`sql/fixes/world/2026_12_08_03_stray_burning_corpse_scripts.sql`): the 72 Fledgling Brave guid rows and the 6 attack rows removed (backup `zr_backup_stray_guid_smart_scripts`); the Vrykul Corpse entry row with the same comment stays.
+- **Status:** untested.
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
 ## 2026-12-08 (Darkmoon Faire: ride a strider in the races)
 
 Merged to main (PR #147, 2026-12-09).
