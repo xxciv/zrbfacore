@@ -358,7 +358,7 @@ index d1d9457..10edb13 100644
                  SandBreath_Timer = urand(10000, 20000);
              } else SandBreath_Timer -= diff;
 diff --git a/src/server/scripts/Kalimdor/CavernsOfTime/EscapeFromDurnholdeKeep/boss_leutenant_drake.cpp b/src/server/scripts/Kalimdor/CavernsOfTime/EscapeFromDurnholdeKeep/boss_leutenant_drake.cpp
-index d198a0c..605d003 100644
+index d198a0c..dad8cd1 100644
 --- a/src/server/scripts/Kalimdor/CavernsOfTime/EscapeFromDurnholdeKeep/boss_leutenant_drake.cpp
 +++ b/src/server/scripts/Kalimdor/CavernsOfTime/EscapeFromDurnholdeKeep/boss_leutenant_drake.cpp
 @@ -23,11 +23,11 @@ SDCategory: Caverns of Time, Old Hillsbrad Foothills
@@ -393,7 +393,145 @@ index d198a0c..605d003 100644
          }
  
          return false;
-@@ -149,6 +151,9 @@ public:
+@@ -72,27 +74,45 @@ enum LieutenantDrake
+     SPELL_FRIGHTENING_SHOUT = 33789
+ };
+ 
+-Position const DrakeWP[]=
++// zrbfacore: AzerothCore's paths. Drake comes down from the keep wall after the lodges burn, yells at the
++// gate, then patrols the internment camp back and forth.
++static Position const DrakeEntry[11] =
+ {
+-    { 2125.84f, 88.2535f, 54.8830f },
+-    { 2111.01f, 93.8022f, 52.6356f },
+-    { 2106.70f, 114.753f, 53.1965f },
+-    { 2107.76f, 138.746f, 52.5109f },
+-    { 2114.83f, 160.142f, 52.4738f },
+-    { 2125.24f, 178.909f, 52.7283f },
+-    { 2151.02f, 208.901f, 53.1551f },
+-    { 2177.00f, 233.069f, 52.4409f },
+-    { 2190.71f, 227.831f, 53.2742f },
+-    { 2178.14f, 214.219f, 53.0779f },
+-    { 2154.99f, 202.795f, 52.6446f },
+-    { 2132.00f, 191.834f, 52.5709f },
+-    { 2117.59f, 166.708f, 52.7686f },
+-    { 2093.61f, 139.441f, 52.7616f },
+-    { 2086.29f, 104.950f, 52.9246f },
+-    { 2094.23f, 81.2788f, 52.6946f },
+-    { 2108.70f, 85.3075f, 53.3294f },
+-    { 2125.50f, 88.9481f, 54.7953f },
+-    { 2128.20f, 70.9763f, 64.4221f }
++    { 2145.61f, 124.776f, 76.185f },
++    { 2146.51f, 117.586f, 76.0429f },
++    { 2148.43f, 101.629f, 73.0413f },
++    { 2151.86f, 88.8378f, 69.4851f },
++    { 2149.07f, 83.5385f, 69.1086f },
++    { 2142.12f, 79.2137f, 68.0623f },
++    { 2132.09f, 73.2001f, 64.7712f },
++    { 2128.24f, 71.1794f, 64.412f },    // gate: "fetch water quickly!"
++    { 2125.25f, 89.3763f, 54.7178f },
++    { 2119.83f, 93.3725f, 52.5659f },
++    { 2113.86f, 93.3423f, 52.5906f }
++};
++
++static Position const DrakePatrol[14] =
++{
++    { 2113.86f, 93.3423f, 52.5906f },
++    { 2111.24f, 103.429f, 52.5659f },
++    { 2109.17f, 113.16f, 52.9028f },
++    { 2107.65f, 126.179f, 52.5659f },
++    { 2107.98f, 138.137f, 52.546f },
++    { 2112.66f, 153.5f, 52.5659f },
++    { 2120.51f, 168.897f, 52.8159f },
++    { 2124.64f, 175.819f, 52.9249f },
++    { 2128.94f, 182.76f, 53.1799f },
++    { 2138.42f, 195.358f, 52.5659f },
++    { 2147.34f, 204.567f, 52.9264f },
++    { 2160.05f, 214.067f, 52.5654f },
++    { 2172.48f, 224.482f, 52.5655f },
++    { 2179.85f, 230.772f, 52.5659f }
++};
++
++enum DrakeMovement
++{
++    POINT_DRAKE_ENTRY       = 1,    // 1-11
++    POINT_DRAKE_PATROL      = 100   // 100-113
+ };
+ 
+ class boss_lieutenant_drake : public CreatureScript
+@@ -114,23 +134,66 @@ public:
+ 
+         void Initialize()
+         {
+-            CanPatrol = true;
+-            wpId = 0;
+-
+             Whirlwind_Timer = 20000;
+             Fear_Timer = 30000;
+             MortalStrike_Timer = 45000;
+             ExplodingShout_Timer = 25000;
+         }
+ 
+-        bool CanPatrol;
+-        uint32 wpId;
++        bool _started = false;
++        bool _patrolling = false;
++        int32 _patrolIndex = 0;
++        int32 _patrolStep = 1;
++        uint32 _moveTimer = 0;
+ 
+         uint32 Whirlwind_Timer;
+         uint32 Fear_Timer;
+         uint32 MortalStrike_Timer;
+         uint32 ExplodingShout_Timer;
+ 
++        void MoveNext()
++        {
++            if (!_patrolling)
++                me->GetMotionMaster()->MovePoint(POINT_DRAKE_ENTRY + _patrolIndex, DrakeEntry[_patrolIndex], false);
++            else
++                me->GetMotionMaster()->MovePoint(POINT_DRAKE_PATROL + _patrolIndex, DrakePatrol[_patrolIndex], false);
++        }
++
++        void MovementInform(uint32 type, uint32 id) override
++        {
++            if (type != POINT_MOTION_TYPE)
++                return;
++
++            if (!_patrolling && id >= POINT_DRAKE_ENTRY && id < POINT_DRAKE_ENTRY + 11)
++            {
++                _moveTimer = 1;
++                if (id == POINT_DRAKE_ENTRY + 7)
++                {
++                    Talk(SAY_ENTER);
++                    _moveTimer = 1200;
++                }
++                if (++_patrolIndex >= 11)
++                {
++                    _patrolling = true;
++                    _patrolIndex = 1;
++                    _patrolStep = 1;
++                }
++            }
++            else if (_patrolling && id >= POINT_DRAKE_PATROL && id < POINT_DRAKE_PATROL + 14)
++            {
++                if (_patrolIndex + _patrolStep < 0 || _patrolIndex + _patrolStep >= 14)
++                    _patrolStep = -_patrolStep;
++                _patrolIndex += _patrolStep;
++                _moveTimer = 1;
++            }
++        }
++
++        // back on the walk after a fight he left
++        void JustReachedHome() override
++        {
++            _moveTimer = 1;
++        }
++
+         void Reset() override
+         {
+             Initialize();
+@@ -149,15 +212,30 @@ public:
          void JustDied(Unit* /*killer*/) override
          {
              Talk(SAY_DEATH);
@@ -403,8 +541,33 @@ index d198a0c..605d003 100644
          }
  
          void UpdateAI(uint32 diff) override
+         {
+-            /// @todo make this work
+-            if (CanPatrol && wpId == 0)
++            if (!_started && me->IsInWorld())
++            {
++                _started = true;
++                me->SetWalk(false);
++                MoveNext();
++            }
++
++            if (_moveTimer && !me->IsInCombat())
+             {
+-                me->GetMotionMaster()->MovePoint(wpId, DrakeWP[wpId]);
+-                ++wpId;
++                if (_moveTimer <= diff)
++                {
++                    _moveTimer = 0;
++                    me->SetHomePosition(me->GetPosition());
++                    MoveNext();
++                }
++                else
++                    _moveTimer -= diff;
+             }
+ 
+             //Return since we have no target
 diff --git a/src/server/scripts/Kalimdor/CavernsOfTime/EscapeFromDurnholdeKeep/instance_old_hillsbrad.cpp b/src/server/scripts/Kalimdor/CavernsOfTime/EscapeFromDurnholdeKeep/instance_old_hillsbrad.cpp
-index 267dc62..cda2898 100644
+index 267dc62..1c853f7 100644
 --- a/src/server/scripts/Kalimdor/CavernsOfTime/EscapeFromDurnholdeKeep/instance_old_hillsbrad.cpp
 +++ b/src/server/scripts/Kalimdor/CavernsOfTime/EscapeFromDurnholdeKeep/instance_old_hillsbrad.cpp
 @@ -17,29 +17,43 @@
@@ -594,7 +757,7 @@ index 267dc62..cda2898 100644
 +                for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
 +                    if (Player* player = itr->GetSource())
 +                    {
-+                        player->SummonCreature(NPC_LIEUTENANT_DRAKE, 2128.43f, 71.01f, 64.42f, 1.74f, TEMPSUMMON_CORPSE_TIMED_DESPAWN, 300000);
++                        player->SummonCreature(NPC_LIEUTENANT_DRAKE, 2172.76f, 149.54f, 87.981f, 4.19f, TEMPSUMMON_CORPSE_TIMED_DESPAWN, 300000);
 +                        break;
 +                    }
 +
