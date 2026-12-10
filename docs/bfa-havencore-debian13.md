@@ -180,6 +180,7 @@ git apply ../tools-repo/tools/bfa/broggok-breather.patch
 git apply ../tools-repo/tools/bfa/zangarmarsh-beacon-skirmish.patch
 git apply ../tools-repo/tools/bfa/fishing-tiers.patch
 git apply ../tools-repo/tools/bfa/broken-isles-level-message.patch
+git apply ../tools-repo/tools/bfa/old-hillsbrad-escort.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -776,6 +777,15 @@ Highmountain Tauren are exempt), so the Stormwind Wizard's Sanctum Portal to Dal
 now shows "You must be at least level 98 to enter." in red, as level-gated dungeon entrances do. The gate itself is
 unchanged. Only `Player.cpp`. No SQL.
 
+`old-hillsbrad-escort.patch` (after `broken-isles-level-message.patch`) fixes Thrall's escort in Escape from
+Durnholde (`old_hillsbrad.cpp`). Thrall's quests and the event option now share one window (the option used to
+show only after reopening it). He walks the `script_waypoint` path in straight lines instead of pathfinding
+between the points, which sank him into the keep's floors and walls and into the inn's floor. Summoned enemies drop
+their IMMUNE_TO_NPC flag before attacking him, so Captain Skarloc and the ambushes actually fight Thrall. He
+gets back on Skarloc's horse after a fight (the escort AI never called Reset while escorting). Epoch Hunter no
+longer despawns two minutes after Taretha's gossip; outside the inn Thrall waits for him, fights him, and gives
+the quest credit and Erozion only after he dies. SQL `2026_12_08_04` goes with it.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1357,6 +1367,7 @@ git apply ../tools-repo/tools/bfa/broggok-breather.patch
 git apply ../tools-repo/tools/bfa/zangarmarsh-beacon-skirmish.patch
 git apply ../tools-repo/tools/bfa/fishing-tiers.patch
 git apply ../tools-repo/tools/bfa/broken-isles-level-message.patch
+git apply ../tools-repo/tools/bfa/old-hillsbrad-escort.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
@@ -1641,6 +1652,7 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_08_01_old_hillsbrad_fixes.sql` | Escape from Durnholde: 47 static event summons parked (`zr_parked_ohb_creatures`: Drake, Skarloc and mount, Epoch Hunter, ambush copies, Infinite dragons, Image of Erozion, quest dummies, Guerrero); Durnholde Rifleman, Lordaeron Sentry, Tarren Mill Lookout and Don Carlos scripts from Pandaria; quest givers for 29598/29599/10282 as TDB 8.3.7 |
 | `2026_12_08_02_old_hillsbrad_quest_prereq.sql` | Escape from Durnholde: Old Hillsbrad (10282) no longer requires The Caverns of Time (10277), as TDB 8.3.7, so Erozion offers the in-dungeon chain |
 | `2026_12_08_03_stray_burning_corpse_scripts.sql` | World-wide: 72 stray guid scripts "Feign Death/Flames for Fledgling Brave" removed (36 unrelated spawns lay dead and burning, 6 in Old Hillsbrad); 6 Old Hillsbrad "OOC attack nearby enemies" guid scripts removed (backup `zr_backup_stray_guid_smart_scripts`) |
+| `2026_12_08_04_old_hillsbrad_watchman_flags.sql` | Escape from Durnholde: Lordaeron Watchman unit_flags 32832 as TDB 8.3.7 (dropped the stuck FLEEING flag). Goes with `old-hillsbrad-escort.patch` |
 | `2026_12_04_30_zangarmarsh_beacon_skirmishers.sql` | Zangarmarsh beacons: the wave soldiers for `zangarmarsh-beacon-skirmish.patch` (Zabra'jin / Telredor copies of the Terokkar pool, 9100209-9100260, level-scaled 60-83); removes static duplicate capture banners and Field Scouts; the battle standard option works for both factions |
 | `2026_12_04_31_spawning_glen_stalemate.sql` | Spawning Glen: sporelings vs starving giants and bog lords made a stalemate (flags_extra 0x400) so the Natural Enemies mobs live; dump-only aura 35360 removed; respawn times as TDB |
 | `2026_12_08_30_wrekt_slave_selectable.sql` | Zangarmarsh: Wrekt Slaves can be targeted and attacked again (dump's unselectable unit_flags and unit_flags3 back to TDB 8.3.7); their idle mining emote as TDB |

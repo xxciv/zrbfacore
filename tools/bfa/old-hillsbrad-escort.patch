@@ -1,0 +1,160 @@
+diff --git a/src/server/scripts/Kalimdor/CavernsOfTime/EscapeFromDurnholdeKeep/old_hillsbrad.cpp b/src/server/scripts/Kalimdor/CavernsOfTime/EscapeFromDurnholdeKeep/old_hillsbrad.cpp
+index 1b07ad8..a59eae0 100644
+--- a/src/server/scripts/Kalimdor/CavernsOfTime/EscapeFromDurnholdeKeep/old_hillsbrad.cpp
++++ b/src/server/scripts/Kalimdor/CavernsOfTime/EscapeFromDurnholdeKeep/old_hillsbrad.cpp
+@@ -31,11 +31,14 @@ EndContentData */
+ #include "ScriptMgr.h"
+ #include "InstanceScript.h"
+ #include "Map.h"
++#include "MotionMaster.h"
+ #include "ObjectAccessor.h"
+ #include "old_hillsbrad.h"
+ #include "Player.h"
+ #include "ScriptedEscortAI.h"
+ #include "ScriptedGossip.h"
++#include "ScriptSystem.h"
++#include "TemporarySummon.h"
+ 
+ enum Erozion
+ {
+@@ -243,33 +246,39 @@ public:
+ 
+     bool OnGossipHello(Player* player, Creature* creature) override
+     {
++        // zr: one window with the quests and the event option together. Sending the quest window and then the
++        // gossip menu as two packets left the "Start walking" option hidden until the window was reopened.
++        ClearGossipMenuFor(player);
+         if (creature->IsQuestGiver())
+-        {
+             player->PrepareQuestMenu(creature->GetGUID());
+-            player->SendPreparedQuest(creature);
+-        }
+ 
++        uint32 textId = 0;
+         InstanceScript* instance = creature->GetInstanceScript();
+         if (instance)
+         {
+             if (instance->GetData(TYPE_BARREL_DIVERSION) == DONE && !instance->GetData(TYPE_THRALL_EVENT))
+             {
+                 AddGossipItemFor(player, GOSSIP_ICON_CHAT, GOSSIP_ITEM_WALKING, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF+1);
+-                SendGossipMenuFor(player, GOSSIP_ID_START, creature->GetGUID());
++                textId = GOSSIP_ID_START;
+             }
+ 
+             if (instance->GetData(TYPE_THRALL_PART1) == DONE && !instance->GetData(TYPE_THRALL_PART2))
+             {
+                 AddGossipItemFor(player, GOSSIP_ICON_CHAT, GOSSIP_ITEM_SKARLOC1, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF+2);
+-                SendGossipMenuFor(player, GOSSIP_ID_SKARLOC1, creature->GetGUID());
++                textId = GOSSIP_ID_SKARLOC1;
+             }
+ 
+             if (instance->GetData(TYPE_THRALL_PART2) == DONE && !instance->GetData(TYPE_THRALL_PART3))
+             {
+                 AddGossipItemFor(player, GOSSIP_ICON_CHAT, GOSSIP_ITEM_TARREN, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF+3);
+-                SendGossipMenuFor(player, GOSSIP_ID_TARREN, creature->GetGUID());
++                textId = GOSSIP_ID_TARREN;
+             }
+         }
++
++        if (textId)
++            SendGossipMenuFor(player, textId, creature->GetGUID());
++        else if (creature->IsQuestGiver())
++            player->SendPreparedQuest(creature);
+         return true;
+     }
+ 
+@@ -292,6 +301,33 @@ public:
+ 
+         bool LowHp;
+         bool HadMount;
++        bool WaitingForEpoch = false;
++
++        // zr: walk the script_waypoint path in straight lines. The points are dense and were laid out for
++        // movement without a navmesh; pathfinding between them sank Thrall into the keep's floors and walls
++        // and into the inn's floor.
++        void WaypointStart(uint32 waypointId) override
++        {
++            if (ScriptPointVector const* points = sScriptSystemMgr->GetPointMoveList(me->GetEntry()))
++                for (ScriptPointMove const& point : *points)
++                    if (point.uiPointId == waypointId)
++                    {
++                        me->GetMotionMaster()->MovePoint(waypointId, point.fX, point.fY, point.fZ, false);
++                        break;
++                    }
++        }
++
++        // zr: the escort AI does not call Reset() after a fight while escorting, so Thrall never got back on
++        // Skarloc's horse after the first fight on the road.
++        void EnterEvadeMode(EvadeReason why) override
++        {
++            npc_escortAI::EnterEvadeMode(why);
++            if (HadMount && HasEscortState(STATE_ESCORT_ESCORTING) && me->IsAlive())
++            {
++                DoMount();
++                HadMount = false;
++            }
++        }
+ 
+         void WaypointReached(uint32 waypointId) override
+         {
+@@ -424,6 +460,25 @@ public:
+                     //trigger epoch Yell("Thrall! Come outside and face your fate! ....")
+                     //from here, thrall should not never be allowed to move to point 106 which he currently does.
+                     break;
++                case 105:
++                    // zr: Epoch Hunter comes down and fights Thrall here; Thrall waits until he is dead before the
++                    // quest credit and Erozion (point 106).
++                    if (instance->GetData(TYPE_THRALL_PART4) != DONE)
++                    {
++                        if (Creature* epoch = ObjectAccessor::GetCreature(*me, instance->GetGuidData(DATA_EPOCH)))
++                        {
++                            if (epoch->IsAlive())
++                            {
++                                epoch->SetImmuneToAll(false);
++                                if (!epoch->IsInCombat())
++                                    epoch->AI()->AttackStart(me);
++                                AttackStart(epoch);
++                                SetEscortPaused(true);
++                                WaitingForEpoch = true;
++                            }
++                        }
++                    }
++                    break;
+                 case 106:
+                     {
+                         //trigger taretha to run down outside
+@@ -509,6 +564,9 @@ public:
+              case EROZION_ENTRY:
+                  break;
+              default:
++                 // zr: the templates carry IMMUNE_TO_NPC (Skarloc, Wardens, Veterans), so the attack failed and
++                 // Skarloc and Thrall stood still.
++                 summoned->SetImmuneToAll(false);
+                  summoned->AI()->AttackStart(me);
+                  break;
+              }
+@@ -533,6 +591,12 @@ public:
+         {
+             npc_escortAI::UpdateAI(diff);
+ 
++            if (WaitingForEpoch && !me->IsInCombat() && instance->GetData(TYPE_THRALL_PART4) == DONE)
++            {
++                WaitingForEpoch = false;
++                SetEscortPaused(false);
++            }
++
+             if (!UpdateVictim())
+                 return;
+ 
+@@ -585,8 +649,10 @@ public:
+             if (instance->GetData(TYPE_THRALL_EVENT) == IN_PROGRESS)
+             {
+                 instance->SetData(TYPE_THRALL_PART4, IN_PROGRESS);
++                // zr: despawn only a minute after death (was 2 minutes after the gossip, fight or not)
+                 if (instance->GetGuidData(DATA_EPOCH).IsEmpty())
+-                     creature->SummonCreature(ENTRY_EPOCH, 2639.13f, 698.55f, 65.43f, 4.59f, TEMPSUMMON_TIMED_OR_DEAD_DESPAWN, 120000);
++                     if (Creature* epoch = creature->SummonCreature(ENTRY_EPOCH, 2639.13f, 698.55f, 65.43f, 4.59f, TEMPSUMMON_CORPSE_TIMED_DESPAWN, 60000))
++                         epoch->SetImmuneToAll(false);
+ 
+                 if (Creature* thrall = (ObjectAccessor::GetCreature(*creature, instance->GetGuidData(DATA_THRALL))))
+                     ENSURE_AI(npc_thrall_old_hillsbrad::npc_thrall_old_hillsbradAI, thrall->AI())->StartWP();
