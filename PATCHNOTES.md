@@ -12,6 +12,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
 
+### DB: Old Hillsbrad quest prerequisite
+- **Found** (Four): Erozion offered no quests inside the instance, only the Incendiary Bombs gossip. Old Hillsbrad (10282), the start of the in-dungeon chain, required The Caverns of Time (10277, the Steward of Time tour); TDB 8.3.7 has no prerequisite on it.
+- **Changed** (`sql/fixes/world/2026_12_08_02_old_hillsbrad_quest_prereq.sql`): 10282 has no prerequisite; Erozion (and Andormu outside) offer it, then Taretha's Diversion and Escape from Durnholde follow as before.
+- **Status:** untested.
+- **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
 ## 2026-12-08 (Auchenai Crypts)
 
 ### DB: Auchenai Crypts first pass
