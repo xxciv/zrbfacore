@@ -358,7 +358,7 @@ index d1d9457..10edb13 100644
                  SandBreath_Timer = urand(10000, 20000);
              } else SandBreath_Timer -= diff;
 diff --git a/src/server/scripts/Kalimdor/CavernsOfTime/EscapeFromDurnholdeKeep/boss_leutenant_drake.cpp b/src/server/scripts/Kalimdor/CavernsOfTime/EscapeFromDurnholdeKeep/boss_leutenant_drake.cpp
-index d198a0c..fe60f05 100644
+index d198a0c..605d003 100644
 --- a/src/server/scripts/Kalimdor/CavernsOfTime/EscapeFromDurnholdeKeep/boss_leutenant_drake.cpp
 +++ b/src/server/scripts/Kalimdor/CavernsOfTime/EscapeFromDurnholdeKeep/boss_leutenant_drake.cpp
 @@ -23,11 +23,11 @@ SDCategory: Caverns of Time, Old Hillsbrad Foothills
@@ -374,20 +374,26 @@ index d198a0c..fe60f05 100644
  
  /*######
  ## go_barrel_old_hillsbrad
-@@ -42,10 +42,8 @@ public:
+@@ -40,12 +40,14 @@ public:
+ 
+     bool OnGossipHello(Player* /*player*/, GameObject* go) override
      {
++        // zrbfacore: a barrel that already has a bomb in it can't be used again
++        if (go->HasFlag(GO_FLAG_NOT_SELECTABLE))
++            return true;
++
          if (InstanceScript* instance = go->GetInstanceScript())
          {
 -            if (instance->GetData(TYPE_BARREL_DIVERSION) == DONE)
 -                return false;
 -
 -            instance->SetData(TYPE_BARREL_DIVERSION, IN_PROGRESS);
-+            // zrbfacore: each barrel counts once; the instance greys it out after use
++            // each barrel counts once; the instance greys it out after use
 +            instance->SetGuidData(DATA_BOMBS_PLACED, go->GetGUID());
          }
  
          return false;
-@@ -149,6 +147,9 @@ public:
+@@ -149,6 +151,9 @@ public:
          void JustDied(Unit* /*killer*/) override
          {
              Talk(SAY_DEATH);
@@ -398,7 +404,7 @@ index d198a0c..fe60f05 100644
  
          void UpdateAI(uint32 diff) override
 diff --git a/src/server/scripts/Kalimdor/CavernsOfTime/EscapeFromDurnholdeKeep/instance_old_hillsbrad.cpp b/src/server/scripts/Kalimdor/CavernsOfTime/EscapeFromDurnholdeKeep/instance_old_hillsbrad.cpp
-index 267dc62..8ff9728 100644
+index 267dc62..cda2898 100644
 --- a/src/server/scripts/Kalimdor/CavernsOfTime/EscapeFromDurnholdeKeep/instance_old_hillsbrad.cpp
 +++ b/src/server/scripts/Kalimdor/CavernsOfTime/EscapeFromDurnholdeKeep/instance_old_hillsbrad.cpp
 @@ -17,29 +17,43 @@
@@ -456,7 +462,7 @@ index 267dc62..8ff9728 100644
  
  class instance_old_hillsbrad : public InstanceMapScript
  {
-@@ -56,175 +70,271 @@ public:
+@@ -56,175 +70,277 @@ public:
          instance_old_hillsbrad_InstanceMapScript(InstanceMap* map) : InstanceScript(map)
          {
              SetHeaders(DataHeader);
@@ -536,7 +542,7 @@ index 267dc62..8ff9728 100644
 +                case GO_BARREL:
 +                    _barrels.insert(go->GetGUID());
 +                    if (_encounterProgress >= ENCOUNTER_PROGRESS_BARRELS || _usedBarrels.count(go->GetGUID()))
-+                        go->AddFlag(GO_FLAG_NOT_SELECTABLE);
++                        go->AddFlag(GameObjectFlags(GO_FLAG_NOT_SELECTABLE | GO_FLAG_INTERACT_COND));
 +                    break;
 +                case GO_ROARING_FLAME:
 +                    _flames.insert(go->GetGUID());
@@ -567,145 +573,79 @@ index 267dc62..8ff9728 100644
 +            // each barrel counts once and cannot be used again
 +            if (!_usedBarrels.insert(data).second)
                  return;
--            }
- 
--            switch (type)
--            {
--                case TYPE_BARREL_DIVERSION:
--                {
--                    if (data == IN_PROGRESS)
--                    {
--                        if (mBarrelCount >= 5)
--                            return;
++
 +            if (GameObject* barrel = instance->GetGameObject(data))
-+                barrel->AddFlag(GO_FLAG_NOT_SELECTABLE);
- 
--                        ++mBarrelCount;
--                        DoUpdateWorldState(WORLD_STATE_OH, mBarrelCount);
++                barrel->AddFlag(GameObjectFlags(GO_FLAG_NOT_SELECTABLE | GO_FLAG_INTERACT_COND));
++
 +            DoUpdateWorldState(WORLD_STATE_OH, uint32(_usedBarrels.size()));
- 
--                        TC_LOG_DEBUG("scripts", "Instance Old Hillsbrad: go_barrel_old_hillsbrad count %u", mBarrelCount);
++
 +            if (_usedBarrels.size() >= 5)
 +            {
 +                for (ObjectGuid const& guid : _barrels)
 +                    if (GameObject* barrel = instance->GetGameObject(guid))
-+                        barrel->AddFlag(GO_FLAG_NOT_SELECTABLE);
- 
--                        m_auiEncounter[0] = IN_PROGRESS;
++                        barrel->AddFlag(GameObjectFlags(GO_FLAG_NOT_SELECTABLE | GO_FLAG_INTERACT_COND));
++
 +                // quest credit for Taretha's Diversion
 +                Map::PlayerList const& players = instance->GetPlayers();
 +                for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
 +                    if (Player* player = itr->GetSource())
 +                        player->KilledMonsterCredit(NPC_LODGE_QUEST_TRIGGER);
- 
--                        if (mBarrelCount == 5)
--                        {
--                            UpdateQuestCredit();
--                            player->SummonCreature(DRAKE_ENTRY, 2128.43f, 71.01f, 64.42f, 1.74f, TEMPSUMMON_TIMED_OR_DEAD_DESPAWN, 1800000);
--                            m_auiEncounter[0] = DONE;
--                        }
++
 +                for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
 +                    if (Player* player = itr->GetSource())
 +                    {
 +                        player->SummonCreature(NPC_LIEUTENANT_DRAKE, 2128.43f, 71.01f, 64.42f, 1.74f, TEMPSUMMON_CORPSE_TIMED_DESPAWN, 300000);
 +                        break;
-                     }
--                    break;
--                }
--                case TYPE_THRALL_EVENT:
--                {
--                    if (data == FAIL)
++                    }
 +
 +                _events.ScheduleEvent(EVENT_INITIAL_BARRELS_FLAME, 4s);
 +                _events.ScheduleEvent(EVENT_FINAL_BARRELS_FLAME, 12s);
-+            }
+             }
 +        }
-+
+ 
 +        void SetData(uint32 type, uint32 data) override
 +        {
-+            switch (type)
-+            {
+             switch (type)
+             {
+-                case TYPE_BARREL_DIVERSION:
+-                {
+-                    if (data == IN_PROGRESS)
 +                case DATA_ESCORT_PROGRESS:
 +                    if (_encounterProgress < data)
                      {
--                        if (mThrallEventCount <= 20)
--                        {
--                            ++mThrallEventCount;
--                            m_auiEncounter[1] = NOT_STARTED;
--                            TC_LOG_DEBUG("scripts", "Instance Old Hillsbrad: Thrall event failed %u times. Resetting all sub-events.", mThrallEventCount);
--                            m_auiEncounter[2] = NOT_STARTED;
--                            m_auiEncounter[3] = NOT_STARTED;
--                            m_auiEncounter[4] = NOT_STARTED;
--                            m_auiEncounter[5] = NOT_STARTED;
--                        }
--                        else if (mThrallEventCount > 20)
--                        {
--                            m_auiEncounter[1] = data;
--                            m_auiEncounter[2] = data;
--                            m_auiEncounter[3] = data;
--                            m_auiEncounter[4] = data;
--                            m_auiEncounter[5] = data;
--                            TC_LOG_DEBUG("scripts", "Instance Old Hillsbrad: Thrall event failed %u times. Resetting all sub-events.", mThrallEventCount);
--                        }
+-                        if (mBarrelCount >= 5)
+-                            return;
 +                        _encounterProgress = data;
 +                        SaveToDB();
-                     }
--                    else
--                        m_auiEncounter[1] = data;
--                    TC_LOG_DEBUG("scripts", "Instance Old Hillsbrad: Thrall escort event adjusted to data %u.", data);
-                     break;
--                }
--                case TYPE_THRALL_PART1:
--                    m_auiEncounter[2] = data;
--                    TC_LOG_DEBUG("scripts", "Instance Old Hillsbrad: Thrall event part I adjusted to data %u.", data);
++                    }
++                    break;
 +                case DATA_LIEUTENANT_DRAKE:
 +                    _drakeDead = data ? 1 : 0;
 +                    SaveToDB();
 +                    if (Creature* thrall = instance->GetCreature(_thrallGUID))
 +                        thrall->AddNpcFlag(UNIT_NPC_FLAG_GOSSIP);
-                     break;
--                case TYPE_THRALL_PART2:
--                    m_auiEncounter[3] = data;
--                    TC_LOG_DEBUG("scripts", "Instance Old Hillsbrad: Thrall event part II adjusted to data %u.", data);
++                    break;
 +                case DATA_THRALL_REPOSITION:
 +                    if (data > 1)
 +                        _events.ScheduleEvent(EVENT_THRALL_REPOSITION, data == 2 ? 0s : 10s);
 +                    else if (Creature* thrall = instance->GetCreature(_thrallGUID))
 +                        Reposition(thrall);
-                     break;
--                case TYPE_THRALL_PART3:
--                    m_auiEncounter[4] = data;
--                    TC_LOG_DEBUG("scripts", "Instance Old Hillsbrad: Thrall event part III adjusted to data %u.", data);
++                    break;
 +                case DATA_THRALL_ADD_FLAG:
 +                    if (Creature* thrall = instance->GetCreature(_thrallGUID))
 +                        thrall->AddNpcFlag(UNIT_NPC_FLAG_GOSSIP);
-                     break;
--                case TYPE_THRALL_PART4:
--                    m_auiEncounter[5] = data;
--                     TC_LOG_DEBUG("scripts", "Instance Old Hillsbrad: Thrall event part IV adjusted to data %u.", data);
++                    break;
 +                default:
-                     break;
-             }
-         }
++                    break;
++            }
++        }
  
--        uint32 GetData(uint32 data) const override
+-                        ++mBarrelCount;
+-                        DoUpdateWorldState(WORLD_STATE_OH, mBarrelCount);
 +        uint32 GetData(uint32 type) const override
-         {
--            switch (data)
++        {
 +            switch (type)
-             {
--                case TYPE_BARREL_DIVERSION:
--                    return m_auiEncounter[0];
--                case TYPE_THRALL_EVENT:
--                    return m_auiEncounter[1];
--                case TYPE_THRALL_PART1:
--                    return m_auiEncounter[2];
--                case TYPE_THRALL_PART2:
--                    return m_auiEncounter[3];
--                case TYPE_THRALL_PART3:
--                    return m_auiEncounter[4];
--                case TYPE_THRALL_PART4:
--                    return m_auiEncounter[5];
++            {
 +                case DATA_ESCORT_PROGRESS:
 +                    return _encounterProgress;
 +                case DATA_ATTEMPTS_COUNT:
@@ -714,41 +654,45 @@ index 267dc62..8ff9728 100644
 +                    return _drakeDead;
 +                default:
 +                    return 0;
-             }
--            return 0;
-         }
++            }
++        }
  
--        ObjectGuid GetGuidData(uint32 data) const override
+-                        TC_LOG_DEBUG("scripts", "Instance Old Hillsbrad: go_barrel_old_hillsbrad count %u", mBarrelCount);
 +        ObjectGuid GetGuidData(uint32 type) const override
-         {
--            switch (data)
++        {
 +            switch (type)
-             {
--                case DATA_THRALL:
--                    return ThrallGUID;
--                case DATA_TARETHA:
--                    return TarethaGUID;
--                case DATA_EPOCH:
--                    return EpochGUID;
++            {
 +                case DATA_THRALL_GUID:
 +                    return _thrallGUID;
 +                case DATA_TARETHA_GUID:
 +                    return _tarethaGUID;
 +                default:
 +                    return ObjectGuid::Empty;
-             }
--            return ObjectGuid::Empty;
-         }
--    };
++            }
++        }
  
+-                        m_auiEncounter[0] = IN_PROGRESS;
 +        void Update(uint32 diff) override
 +        {
 +            _events.Update(diff);
-+
+ 
+-                        if (mBarrelCount == 5)
+-                        {
+-                            UpdateQuestCredit();
+-                            player->SummonCreature(DRAKE_ENTRY, 2128.43f, 71.01f, 64.42f, 1.74f, TEMPSUMMON_TIMED_OR_DEAD_DESPAWN, 1800000);
+-                            m_auiEncounter[0] = DONE;
+-                        }
+-                    }
+-                    break;
+-                }
+-                case TYPE_THRALL_EVENT:
 +            while (uint32 eventId = _events.ExecuteEvent())
 +            {
 +                switch (eventId)
-+                {
+                 {
+-                    if (data == FAIL)
+-                    {
+-                        if (mThrallEventCount <= 20)
 +                    case EVENT_INITIAL_BARRELS_FLAME:
 +                        // the prisoners break out and gather in the yards
 +                        for (ObjectGuid const& guid : _prisoners)
@@ -766,7 +710,14 @@ index 267dc62..8ff9728 100644
 +                    case EVENT_FINAL_BARRELS_FLAME:
 +                        LightFlames();
 +                        if (_encounterProgress == ENCOUNTER_PROGRESS_NONE)
-+                        {
+                         {
+-                            ++mThrallEventCount;
+-                            m_auiEncounter[1] = NOT_STARTED;
+-                            TC_LOG_DEBUG("scripts", "Instance Old Hillsbrad: Thrall event failed %u times. Resetting all sub-events.", mThrallEventCount);
+-                            m_auiEncounter[2] = NOT_STARTED;
+-                            m_auiEncounter[3] = NOT_STARTED;
+-                            m_auiEncounter[4] = NOT_STARTED;
+-                            m_auiEncounter[5] = NOT_STARTED;
 +                            for (ObjectGuid const& guid : _prisoners)
 +                                if (Creature* orc = instance->GetCreature(guid))
 +                                    if (orc->IsAlive() && roll_chance_i(25))
@@ -774,11 +725,18 @@ index 267dc62..8ff9728 100644
 +
 +                            SetData(DATA_ESCORT_PROGRESS, ENCOUNTER_PROGRESS_BARRELS);
 +                            DoUpdateWorldState(WORLD_STATE_OH, 0);
-+                        }
+                         }
+-                        else if (mThrallEventCount > 20)
 +                        break;
 +                    case EVENT_THRALL_REPOSITION:
 +                        if (Creature* thrall = instance->GetCreature(_thrallGUID))
-+                        {
+                         {
+-                            m_auiEncounter[1] = data;
+-                            m_auiEncounter[2] = data;
+-                            m_auiEncounter[3] = data;
+-                            m_auiEncounter[4] = data;
+-                            m_auiEncounter[5] = data;
+-                            TC_LOG_DEBUG("scripts", "Instance Old Hillsbrad: Thrall event failed %u times. Resetting all sub-events.", mThrallEventCount);
 +                            if (!thrall->IsAlive())
 +                            {
 +                                ++_attemptsCount;
@@ -787,7 +745,7 @@ index 267dc62..8ff9728 100644
 +                            }
 +                            else
 +                                thrall->AI()->EnterEvadeMode();
-+                        }
+                         }
 +                        break;
 +                    default:
 +                        break;
@@ -797,8 +755,17 @@ index 267dc62..8ff9728 100644
 +
 +        void LightFlames()
 +        {
++            // Roaring Flames are traps, which DoRespawnGameObject refuses; spawn them directly
 +            for (ObjectGuid const& guid : _flames)
-+                DoRespawnGameObject(guid, 2 * HOUR);
++                if (GameObject* flame = instance->GetGameObject(guid))
++                    if (!flame->isSpawned())
++                    {
++                        flame->SetRespawnTime(2 * HOUR);
++                        flame->UpdateObjectVisibility();
+                     }
+-                    else
+-                        m_auiEncounter[1] = data;
+-                    TC_LOG_DEBUG("scripts", "Instance Old Hillsbrad: Thrall escort event adjusted to data %u.", data);
 +        }
 +
 +        void Reposition(Creature* thrall)
@@ -815,25 +782,69 @@ index 267dc62..8ff9728 100644
 +                    thrall->SetHomePosition(pos);
 +                    if (thrall->IsInWorld())
 +                        thrall->NearTeleportTo(pos);
-+                    break;
-+                }
+                     break;
+                 }
+-                case TYPE_THRALL_PART1:
+-                    m_auiEncounter[2] = data;
+-                    TC_LOG_DEBUG("scripts", "Instance Old Hillsbrad: Thrall event part I adjusted to data %u.", data);
+-                    break;
+-                case TYPE_THRALL_PART2:
+-                    m_auiEncounter[3] = data;
+-                    TC_LOG_DEBUG("scripts", "Instance Old Hillsbrad: Thrall event part II adjusted to data %u.", data);
+-                    break;
+-                case TYPE_THRALL_PART3:
+-                    m_auiEncounter[4] = data;
+-                    TC_LOG_DEBUG("scripts", "Instance Old Hillsbrad: Thrall event part III adjusted to data %u.", data);
+-                    break;
+-                case TYPE_THRALL_PART4:
+-                    m_auiEncounter[5] = data;
+-                     TC_LOG_DEBUG("scripts", "Instance Old Hillsbrad: Thrall event part IV adjusted to data %u.", data);
 +                default:
-+                    break;
-+            }
-+        }
-+
+                     break;
+             }
+         }
+ 
+-        uint32 GetData(uint32 data) const override
 +        void ReadSaveDataMore(std::istringstream& data) override
-+        {
+         {
+-            switch (data)
+-            {
+-                case TYPE_BARREL_DIVERSION:
+-                    return m_auiEncounter[0];
+-                case TYPE_THRALL_EVENT:
+-                    return m_auiEncounter[1];
+-                case TYPE_THRALL_PART1:
+-                    return m_auiEncounter[2];
+-                case TYPE_THRALL_PART2:
+-                    return m_auiEncounter[3];
+-                case TYPE_THRALL_PART3:
+-                    return m_auiEncounter[4];
+-                case TYPE_THRALL_PART4:
+-                    return m_auiEncounter[5];
+-            }
+-            return 0;
 +            data >> _encounterProgress;
 +            data >> _attemptsCount;
 +            data >> _drakeDead;
-+        }
-+
+         }
+ 
+-        ObjectGuid GetGuidData(uint32 data) const override
 +        void WriteSaveDataMore(std::ostringstream& data) override
-+        {
+         {
+-            switch (data)
+-            {
+-                case DATA_THRALL:
+-                    return ThrallGUID;
+-                case DATA_TARETHA:
+-                    return TarethaGUID;
+-                case DATA_EPOCH:
+-                    return EpochGUID;
+-            }
+-            return ObjectGuid::Empty;
 +            data << _encounterProgress << ' ' << _attemptsCount << ' ' << _drakeDead;
-+        }
-+
+         }
+-    };
+ 
 +    private:
 +        uint32 _encounterProgress;
 +        uint32 _attemptsCount;
