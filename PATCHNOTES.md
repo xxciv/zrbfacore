@@ -8,7 +8,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: spawns, Ikiss's gate, trash scripts, mining, quests
 - **Found** (survey against Pandaria 5.4.8, AzerothCore and TDB 8.3.7): spawns are Pandaria's plus critters; scenario and boss scripts fine. Avian Ripper flocks of 8-10 (42 rippers; AzerothCore and TDB have 25, five per flock); four static Brood of Anzu hanging above Anzu's room; no gate for Talon King Ikiss's shortcut (the script opens Gate 177203 when he dies, but none was spawned); an older trash script set where heroic cast both the normal and heroic spells and the Time-Lost Scryer cast the heroic Arcane Missiles in normal; three mining spots each with Adamantite, Khorium and Rich Adamantite stacked and no pools; the Eyes of Desire item dropping for everyone; Lakka's "let you out" option shown without her quest.
 - **Changed** (`sql/fixes/world/2026_12_10_03_sethekk_halls_fixes.sql`): 17 extra rippers and the 4 static brood parked (`zr_parked_seh_creatures`); Gate 177203 added at the TDB spot (guid 735560001) and the uncontrolled swinging door 183398 parked (`zr_parked_seh_gameobjects`); Pandaria's scripts for 13 trash entries (backup `zr_backup_seh_smart_scripts`); Pandaria's mining pools 2316-2318 (80% Adamantite, 10% Khorium, 10% Rich Adamantite); Cobalt Serpent's item 72480 quest-only; Lakka's gossip needs Brother Against Brother (29605).
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-10: clean run, everything worked.
 - **Pick up:** run the SQL, restart the worldserver.
 
 ## 2026-12-10 (Escape from Durnholde: Thrall's event from AzerothCore)
