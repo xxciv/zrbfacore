@@ -18,6 +18,14 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+### World: other NPCs that say "Greetings" instead of their own text
+- **Asked** (Four, 2026-12-11): fix the other NPCs with the Broken Corpse bug in one go.
+- **Found:** 151 gossip or quest-giver NPC templates have gossip_menu_id 0 where TDB 8.3.7 has a menu that our world DB already holds.
+- **Changed** (`sql/fixes/world/2026_12_11_32_text_only_gossip_menus.sql`): TDB's menu set on 73 of them (107 spawns, e.g. Crier Goodman, Field Commander Romus, Makuru, Kurgatok, Tooki, Lieutenant Meridian, Earthmender Torlok, Wyrmcult Zealots). The file lists each entry, name, menu, spawn count and zone. Only where still 0. Prints `still_no_menu 0`.
+- **Not changed:** the 78 others: menus with options (58, which need their option scripts checked one by one), NPCs whose SmartAI handles gossip, C++-scripted NPCs, and anything with a vendor, trainer or other service, whose option could disappear with a menu change.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-10 (Sethekk Halls: first pass)
 
 ### DB: spawns, Ikiss's gate, trash scripts, mining, quests
