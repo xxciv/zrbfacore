@@ -11,6 +11,13 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+### World: the Broken Corpse says "Greetings"
+- **Found** (Four, 2026-12-11): talking to the Broken Corpse (18480, guid 65134, Terokkar) gives the generic "Greetings, <name>." It has gossip (npcflag 1) as in TDB 8.3.7, but the dump left its gossip_menu_id at 0. TDB gives it menu 7703 (npc_text 9401), which our world DB already has.
+- **Changed** (`sql/fixes/world/2026_12_11_31_broken_corpse_gossip.sql`): creature_template 18480 gossip_menu_id 0 -> 7703 (only when still 0). Prints `7703`.
+- **Not changed:** its auras and SmartAI (Blue Radiation 32423 and Bone Shards Proc 32900 on top of TDB's feign death 29266).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-10 (Sethekk Halls: first pass)
 
 ### DB: spawns, Ikiss's gate, trash scripts, mining, quests
