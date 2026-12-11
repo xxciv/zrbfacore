@@ -18,6 +18,14 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+### World: NPCs with "Not specified" under their name
+- **Asked** (Four, 2026-12-11): many NPCs lately show "Not specified" under their name (Caravan Defender, Terokkar).
+- **Found:** that line is the creature type, and type 10 is "Not specified". Caravan Defender 22407 has it in TDB 8.3.7 too (type 10, level 1, no level scaling), so it stays. But 877 templates (373 of them spawned, 2,878 spawns) are type 10 in our dump where TDB 8.3.7 has a real type, e.g. Neophyte Guardian 21312 and Vindicator Haylen 22462 in Terokkar (Humanoid). The core treats them as having no type, so type-limited spells (Polymorph, Sap, Banish, Shackle Undead, Hibernate, Scare Beast) miss them.
+- **Changed** (`sql/fixes/world/2026_12_11_33_creature_types_from_tdb.sql`): each gets TDB's type: Beast 102, Dragonkin 4, Demon 12, Elemental 53, Giant 30, Undead 38, Humanoid 153, Mechanical 7, Totem 165, Gas Cloud 12, Aberration 301. The 63 beasts with pet family 0 also get TDB's family. Only rows still at type 10. Prints `still_type10 0`.
+- **Not changed:** templates TDB also has as "Not specified" (Caravan Defender among them), and ones TDB has as Critter, Wild Pet or None. Tameable flags.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client `Cache` folder (the client caches creature types).
+
 ### World: other NPCs that say "Greetings" instead of their own text
 - **Asked** (Four, 2026-12-11): fix the other NPCs with the Broken Corpse bug in one go.
 - **Found:** 151 gossip or quest-giver NPC templates have gossip_menu_id 0 where TDB 8.3.7 has a menu that our world DB already holds.
