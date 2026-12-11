@@ -31,6 +31,7 @@ to do to pick it up (rebuild, restart, run SQL).
     - Two leftover per-guid rows on -308373 (a Dark Iron Golem summon from another zone).
   - Ironjaw (`sql/fixes/world/2026_12_08_72_ironjaw_patrol.sql`, self-contained, runs after or without `_71`): exactly one Ironjaw, guid 78262. He spawns on the quest marker and walks a loop through 17 of the sniffed points around it (path 782620), pausing 15 seconds at three of them, with a 5-minute respawn. The file deletes every 18670 spawn first, so it also restores him if an earlier SQL removed all of them.
   - Drops: Ironjaw's Pelt 25837 and Ishaal's Almanac 32523 (from Ishaal 23066) set to 100%, as in TDB.
+  - Strange Energy 9968 (`sql/fixes/world/2026_12_08_73_strange_energy_drop_rates.sql`, added 2026-12-11): Four killed every Vicious Teromoth without one Vicious Teromoth Sample. Ours dropped at 36% (TDB 80%); the loot link, quest objective and item data are fine. Vicious Teromoth Sample 24279 (Vicious Teromoth 18437) set to 80% as in TDB, Teromoth Sample 25672 (Teromoth 18468) from 38% to 50%.
 - **Not changed:**
   - Hai'shulud and the ten Mature Bone Sifters keep their permanent spawns. Their Fumper summon spells (39240/39241) no longer exist in the 8.3.7 client, so these spawns are the only way to finish Fumping and The Big Bone Worm.
   - Quest chains and breadcrumbs. TDB has a few more prerequisites than our data, such as Unruly Neighbors before The Firewing Liaison, and Wowhead lists none, so ours stay.
