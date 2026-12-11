@@ -18,6 +18,13 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+### World: NPCs sitting on nothing (Scryer Retainers and 49 other templates)
+- **Found** (Four, 2026-12-11): Scryer Retainers (18593, guids 65842, 66070, 66072) on the Scryer terrace in Shattrath sit in the air. The dump's creature_template_addon gives the whole entry stand state 6 (sit on a high chair); TDB 8.3.7 has the entry standing and sits only the one Retainer that has a seat. 84 templates differ from TDB 8.3.7 this way.
+- **Changed** (`sql/fixes/world/2026_12_11_35_stand_states_from_tdb.sql`): 50 templates get TDB's stand state (sit, kneel, sleep or stand; the file lists each with its old and new state and spawn count). Our spawns matched to a TDB spawn within 3 yards also get that spawn's own stand state (34 creature_addon updates, 34 new rows). Prints `templates_not_tdb 0`, Retainer 57267 (Netherstorm, has a seat in TDB too) `6`, template `0`.
+- **Not changed:** dead and feign-death states (quest corpses, 31 templates), C++ scripted NPCs, NPCs whose SmartAI sets the stand state, critters, Stone Sleepers 3869/3870 and Cromush 47294 (earlier dungeon fixes).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### World: a ghostly Dark Iron Golem chases players in Lower City
 - **Found** (Four, 2026-12-11): on the ramp down to Lower City in Shattrath a ghostly Dark Iron Golem kept appearing and chasing; the player had aura 88811 (CSA Area Trigger Dummy Timer Aura) from the Quagmirran Image. The dump has a per-spawn SmartAI script on guid 308372 (dummy aura on a nearby player, then summon Dark Iron Golem 77167 on them) that belonged to another creature with that guid; here the guid is the Quagmirran Image 24419. TDB 8.3.7 has no script there. The image is one of 24 heroic boss images the dump stacks unphased on two spots; TDB 8.3.7 has two (Vazruden the Herald Image, Sister of Torment Image).
 - **Changed** (`sql/fixes/world/2026_12_11_34_shattrath_boss_images.sql`): the guid script removed; the 22 extra images removed (Vazruden 85120 and Sister of Torment 85123 kept). Prints `golem_script 0`, `images_left 2`.
