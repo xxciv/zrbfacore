@@ -105,14 +105,6 @@ DELETE FROM `creature_addon` WHERE `guid` IN (65459,307686,315423,314094,308373,
 DELETE FROM `smart_scripts` WHERE `entryorguid`=-308373 AND `source_type`=0;
 
 -- ---------------------------------------------------------------------------------------------
--- Ironjaw 18670 (The Elusive Ironjaw 10022 / Patriarch Ironjaw 10023) had 24 spawns along one
--- path (guids 78249-78272), so two dozen copies of a named boss roamed the forest. TDB 8.3.7 has a
--- single spawn. Keep one (78262) and put it where TDB has it.
-DELETE FROM `creature` WHERE `id`=18670 AND `guid` BETWEEN 78249 AND 78272 AND `guid`<>78262;
-DELETE FROM `creature_addon` WHERE `guid` BETWEEN 78249 AND 78272 AND `guid`<>78262;
-UPDATE `creature` SET `position_x`=-2257.22, `position_y`=3547.44, `position_z`=-21.6101, `orientation`=1.83568, `spawntimesecs`=300, `spawndist`=0, `MovementType`=0 WHERE `guid`=78262;
-
--- ---------------------------------------------------------------------------------------------
 -- Single-source named quest drops to 100% (Four's rule; TDB 8.3.7 has 100 for both).
 --   Ironjaw's Pelt 25837 from Ironjaw: 84% (left out of 2026_11_01_03 because of the 24 spawns).
 --   Ishaal's Almanac 32523 from Talonpriest Ishaal 23066: 15%. It starts Ishaal's Almanac 11021.

@@ -14,9 +14,9 @@ to do to pick it up (rebuild, restart, run SQL).
   - **Veil Skith: Darkstone of Terokk** (10839): the Rod of Purification spell 38729 failed with no target. Its effect 2 searches units, but its condition named the Darkstone object. This is the same problem as Disrupt Their Reinforcements.
   - **An Improper Burial** (10913): each Slain Auchenai Warrior counted twice (the credit row was duplicated), and the corpses vanished after 0.65 seconds.
   - **Summon-only bosses with permanent spawns**: Torgos, Teribus the Cursed, Terokk, the Reanimated Exarch and the four Skettis descendants (Gezzarak, Darkscreecher Akkarai, Karrog, Vakkiz). Each was standing around all the time, even though its quest summons it. TDB has none of these spawns.
-  - **Ironjaw** 18670: 24 spawns along one path, so two dozen copies of a named boss were roaming. TDB has one.
+  - **Ironjaw** 18670: 24 spawns along one path, so two dozen copies of a named boss were roaming. TDB has one, but it stands about 210 yards north-west of the quest map marker. Four stood on the marker (-2195.67 3345.63 -30.10) on 2026-12-11 and found no Ironjaw there.
   - **Drops:** Ironjaw's Pelt dropped at 84% and Ishaal's Almanac (from Talonpriest Ishaal) at 15%. Each comes from a single named mob.
-- **Changed** (`sql/fixes/world/2026_12_08_71_terokkar_quest_pass.sql`):
+- **Changed** (`sql/fixes/world/2026_12_08_71_terokkar_quest_pass.sql` unless noted):
   - The Final Code: the TDB 8.3.7 SmartAI. Activating the Mana Bomb gives you and your party the credit. Then the trigger counts down from 5 to 1 and the bomb explodes with lightning (184725, 21039, actionlist 2103900, 20767, 21898; TDB guid 73864 = guid 122757 here). The broken Just Summoned row is removed.
   - Who Are They?: gossip option rows for 18716 (menu 7759, casts 47068) and 18719 (menu 7760, casts 47070), as in TDB.
   - Hungry Nether Rays: TDB rows. A dying Blackwind Warp Chaser 23219 tells Hungry Nether Rays 23439 within 50 yards. The ray emotes and casts Lucille Feed Credit Trigger 41427 on its owner.
@@ -29,7 +29,7 @@ to do to pick it up (rebuild, restart, run SQL).
     - Reanimated Exarch 314094. Summoned from the Auchenai Coffin.
     - Gezzarak 308373, Akkarai 308374, Karrog 307689, Vakkiz 315424 and 318174. Summoned with 10 Time-Lost Scrolls at a Skull Pile.
     - Two leftover per-guid rows on -308373 (a Dark Iron Golem summon from another zone).
-  - Ironjaw: 23 of the 24 spawns removed. The one left (78262) moved to the TDB spot, with a 5-minute respawn.
+  - Ironjaw (`sql/fixes/world/2026_12_08_72_ironjaw_patrol.sql`, self-contained, runs after or without `_71`): exactly one Ironjaw, guid 78262. He spawns on the quest marker and walks a loop through 17 of the sniffed points around it (path 782620), pausing 15 seconds at three of them, with a 5-minute respawn. The file deletes every 18670 spawn first, so it also restores him if an earlier SQL removed all of them.
   - Drops: Ironjaw's Pelt 25837 and Ishaal's Almanac 32523 (from Ishaal 23066) set to 100%, as in TDB.
 - **Not changed:**
   - Hai'shulud and the ten Mature Bone Sifters keep their permanent spawns. Their Fumper summon spells (39240/39241) no longer exist in the 8.3.7 client, so these spawns are the only way to finish Fumping and The Big Bone Worm.
