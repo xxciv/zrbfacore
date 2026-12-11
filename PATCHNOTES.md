@@ -22,7 +22,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-12-11): Scryer Retainers (18593, guids 65842, 66070, 66072) on the Scryer terrace in Shattrath sit in the air. The dump's creature_template_addon gives the whole entry stand state 6 (sit on a high chair); TDB 8.3.7 has the entry standing and sits only the one Retainer that has a seat. 84 templates differ from TDB 8.3.7 this way.
 - **Changed** (`sql/fixes/world/2026_12_11_35_stand_states_from_tdb.sql`): 50 templates get TDB's stand state (sit, kneel, sleep or stand; the file lists each with its old and new state and spawn count). Our spawns matched to a TDB spawn within 3 yards also get that spawn's own stand state (34 creature_addon updates, 34 new rows). Prints `templates_not_tdb 0`, Retainer 57267 (Netherstorm, has a seat in TDB too) `6`, template `0`.
 - **Not changed:** dead and feign-death states (quest corpses, 31 templates), C++ scripted NPCs, NPCs whose SmartAI sets the stand state, critters, Stone Sleepers 3869/3870 and Cromush 47294 (earlier dungeon fixes).
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-11 (Scryer Retainers); rest of the sweep untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: a ghostly Dark Iron Golem chases players in Lower City
