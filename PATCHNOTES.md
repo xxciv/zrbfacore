@@ -18,6 +18,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+### World: a ghostly Dark Iron Golem chases players in Lower City
+- **Found** (Four, 2026-12-11): on the ramp down to Lower City in Shattrath a ghostly Dark Iron Golem kept appearing and chasing; the player had aura 88811 (CSA Area Trigger Dummy Timer Aura) from the Quagmirran Image. The dump has a per-spawn SmartAI script on guid 308372 (dummy aura on a nearby player, then summon Dark Iron Golem 77167 on them) that belonged to another creature with that guid; here the guid is the Quagmirran Image 24419. TDB 8.3.7 has no script there. The image is one of 24 heroic boss images the dump stacks unphased on two spots; TDB 8.3.7 has two (Vazruden the Herald Image, Sister of Torment Image).
+- **Changed** (`sql/fixes/world/2026_12_11_34_shattrath_boss_images.sql`): the guid script removed; the 22 extra images removed (Vazruden 85120 and Sister of Torment 85123 kept). Prints `golem_script 0`, `images_left 2`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### World: NPCs with "Not specified" under their name
 - **Asked** (Four, 2026-12-11): many NPCs lately show "Not specified" under their name (Caravan Defender, Terokkar).
 - **Found:** that line is the creature type, and type 10 is "Not specified". Caravan Defender 22407 has it in TDB 8.3.7 too (type 10, level 1, no level scaling), so it stays. But 877 templates (373 of them spawned, 2,878 spawns) are type 10 in our dump where TDB 8.3.7 has a real type, e.g. Neophyte Guardian 21312 and Vindicator Haylen 22462 in Terokkar (Humanoid). The core treats them as having no type, so type-limited spells (Polymorph, Sap, Banish, Shackle Undead, Hibernate, Scare Beast) miss them.
