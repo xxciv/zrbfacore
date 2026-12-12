@@ -3,6 +3,50 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-11 (World fixes: Terokkar stacked pairs)
+
+### World: two Terokkar spawn points filled twice with different mobs
+- **Found** (Four, 2026-12-11): a Wrekt Warrior (17142, guid 65203) stood inside a Wrekt Seer (17143, guid 72546) at -2097.91 4284.26. A check of the whole zone for spots shared by two different mobs (events, critters and scripted scenes aside) found one more: Ethereal Nethermancer 21370 (guid 71964) inside Ethereal Plunderer 21368 (guid 65329) in the Tomb of Lights.
+- **Changed** (`sql/fixes/world/2026_12_11_30_terokkar_stacked_pairs.sql`): Wrekt Warrior 65203 removed (TDB 8.3.7 has only the Seer there; 7 Warriors remain, as TDB). Nethermancer 71964 moved 2.5 yards (x -2985.3 -> -2982.8) instead of removed, because both are The Tomb of Lights (10840) targets at exactly TDB's counts. Prints `warrior_left 0` and `nethermancer_x -2982.8`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: the Broken Corpse says "Greetings"
+- **Found** (Four, 2026-12-11): talking to the Broken Corpse (18480, guid 65134, Terokkar) gives the generic "Greetings, <name>." It has gossip (npcflag 1) as in TDB 8.3.7, but the dump left its gossip_menu_id at 0. TDB gives it menu 7703 (npc_text 9401), which our world DB already has.
+- **Changed** (`sql/fixes/world/2026_12_11_31_broken_corpse_gossip.sql`): creature_template 18480 gossip_menu_id 0 -> 7703 (only when still 0). Prints `7703`.
+- **Not changed:** its auras and SmartAI (Blue Radiation 32423 and Bone Shards Proc 32900 on top of TDB's feign death 29266).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: NPCs sitting on nothing (Scryer Retainers and 49 other templates)
+- **Found** (Four, 2026-12-11): Scryer Retainers (18593, guids 65842, 66070, 66072) on the Scryer terrace in Shattrath sit in the air. The dump's creature_template_addon gives the whole entry stand state 6 (sit on a high chair); TDB 8.3.7 has the entry standing and sits only the one Retainer that has a seat. 84 templates differ from TDB 8.3.7 this way.
+- **Changed** (`sql/fixes/world/2026_12_11_35_stand_states_from_tdb.sql`): 50 templates get TDB's stand state (sit, kneel, sleep or stand; the file lists each with its old and new state and spawn count). Our spawns matched to a TDB spawn within 3 yards also get that spawn's own stand state (34 creature_addon updates, 34 new rows). Prints `templates_not_tdb 0`, Retainer 57267 (Netherstorm, has a seat in TDB too) `6`, template `0`.
+- **Not changed:** dead and feign-death states (quest corpses, 31 templates), C++ scripted NPCs, NPCs whose SmartAI sets the stand state, critters, Stone Sleepers 3869/3870 and Cromush 47294 (earlier dungeon fixes).
+- **Status:** CONFIRMED by Four 2026-12-11 (Scryer Retainers); rest of the sweep untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: a ghostly Dark Iron Golem chases players in Lower City
+- **Found** (Four, 2026-12-11): on the ramp down to Lower City in Shattrath a ghostly Dark Iron Golem kept appearing and chasing; the player had aura 88811 (CSA Area Trigger Dummy Timer Aura) from the Quagmirran Image. The dump has a per-spawn SmartAI script on guid 308372 (dummy aura on a nearby player, then summon Dark Iron Golem 77167 on them) that belonged to another creature with that guid; here the guid is the Quagmirran Image 24419. TDB 8.3.7 has no script there. The image is one of 24 heroic boss images the dump stacks unphased on two spots; TDB 8.3.7 has two (Vazruden the Herald Image, Sister of Torment Image).
+- **Changed** (`sql/fixes/world/2026_12_11_34_shattrath_boss_images.sql`): the guid script removed; the 22 extra images removed (Vazruden 85120 and Sister of Torment 85123 kept). Prints `golem_script 0`, `images_left 2`.
+- **Status:** CONFIRMED by Four 2026-12-11.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: NPCs with "Not specified" under their name
+- **Asked** (Four, 2026-12-11): many NPCs lately show "Not specified" under their name (Caravan Defender, Terokkar).
+- **Found:** that line is the creature type, and type 10 is "Not specified". Caravan Defender 22407 has it in TDB 8.3.7 too (type 10, level 1, no level scaling), so it stays. But 877 templates (373 of them spawned, 2,878 spawns) are type 10 in our dump where TDB 8.3.7 has a real type, e.g. Neophyte Guardian 21312 and Vindicator Haylen 22462 in Terokkar (Humanoid). The core treats them as having no type, so type-limited spells (Polymorph, Sap, Banish, Shackle Undead, Hibernate, Scare Beast) miss them.
+- **Changed** (`sql/fixes/world/2026_12_11_33_creature_types_from_tdb.sql`): each gets TDB's type: Beast 102, Dragonkin 4, Demon 12, Elemental 53, Giant 30, Undead 38, Humanoid 153, Mechanical 7, Totem 165, Gas Cloud 12, Aberration 301. The 63 beasts with pet family 0 also get TDB's family. Only rows still at type 10. Prints `still_type10 0`.
+- **Not changed:** templates TDB also has as "Not specified" (Caravan Defender among them), and ones TDB has as Critter, Wild Pet or None. Tameable flags.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client `Cache` folder (the client caches creature types).
+
+### World: other NPCs that say "Greetings" instead of their own text
+- **Asked** (Four, 2026-12-11): fix the other NPCs with the Broken Corpse bug in one go.
+- **Found:** 151 gossip or quest-giver NPC templates have gossip_menu_id 0 where TDB 8.3.7 has a menu that our world DB already holds.
+- **Changed** (`sql/fixes/world/2026_12_11_32_text_only_gossip_menus.sql`): TDB's menu set on 73 of them (107 spawns, e.g. Crier Goodman, Field Commander Romus, Makuru, Kurgatok, Tooki, Lieutenant Meridian, Earthmender Torlok, Wyrmcult Zealots). The file lists each entry, name, menu, spawn count and zone. Only where still 0. Prints `still_no_menu 0`.
+- **Not changed:** the 78 others: menus with options (58, which need their option scripts checked one by one), NPCs whose SmartAI handles gossip, C++-scripted NPCs, and anything with a vendor, trainer or other service, whose option could disappear with a menu change.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-10 (Sethekk Halls: first pass)
 
 ### DB: spawns, Ikiss's gate, trash scripts, mining, quests
@@ -253,6 +297,20 @@ Merged to main (PR #147, 2026-12-09).
 - **Not changed:** Shaffar's fight itself (a new beacon every 10 s, each becoming an apprentice), the Mana Leech groups (AzerothCore has the same), critters.
 - **Status:** confirmed in game 2026-12-08 (Four: "Other than those two bugs, Mana-Tombs was clean").
 - **Pick up:** run the SQL against `bfa_world`, restart the worldserver.
+
+## 2026-12-08 (World fixes: Terokkar Forest review)
+
+### World: Terokkar Forest spawns against TDB 8.3.7
+- **Asked** (Four, 2026-12-08): Terokkar Forest next; Herald takes the quests, Wayfarer the spawns.
+- **Found:** zone 3519 had 3,039 creatures. Some entries were sniffed many times over (Bonechewer Messenger 21, TDB 1; Blackwind Warp Chaser 34, TDB 11), others thin (Blackwind Sabercat 13, TDB 70; Warp Hunter 23, TDB 66; Timber Worg Alpha 47, TDB 80; Time-Lost Skettis Reaver 8, TDB 33). Doomsayer Jurim (rare) had 4 unpooled spawn points, so up to 4 could be up at once.
+- **Changed** (`sql/fixes/world/2026_12_08_32_terokkar_forest_review.sql`, same rules as the Hellfire review):
+  - 188 extra creatures removed: Blackwind Warp Chaser 23, Bonechewer Messenger 20, Bonechewer Devastator 15, Skithian Dreadhawk 13, Bonechewer Marauder 10, Shadowy Hunter 10, Slain Auchenai Warrior 9, Auchenai Doomsayer 8, Ironspine Petrifier 7, Vicious Teromoth 7, Broken Skeleton 7, Slain Sha'tar Vindicator 6, and 2-5 each of 15 more (full list in the file). Each TDB spawn keeps its nearest match.
+  - 363 missing TDB spawns added (guids 735402168-735402530) where none of ours stand nearby: Blackwind Sabercat 56, Warp Hunter 43, Timber Worg Alpha 33, Time-Lost Skettis Reaver 25, Time-Lost Skettis High Priest 24, Dreadfang Widow 24, Royal Teromoth 19, Timber Worg 16, and 1-12 each of 17 more.
+  - Doomsayer Jurim 18686: his 4 spawn points pooled (pool 5100656), one up at a time.
+  - wander set to TDB's on 549 spawns (mostly Skettis arakkoa, Razorthorn Ravagers, Shadowy Summoners).
+- **Not changed:** critters and wild battle pets; anything linked to an event, pool, formation, path or script; mobs next to a hostile they fight; quest givers (all 67 still spawned); quest targets and quest-loot mobs stay at or above the TDB count. Gathering nodes and other game objects. Patrol paths (TDB has 129 patrolling spawns here, we have 29). Quest-summoned spawns Herald is handling: Ironjaw, Terokk, Hai'shulud, Teribus the Cursed, Avatar of Terokk, Mature Bone Sifter, Cursed Egg.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
 
 ## 2026-12-08 (World fixes: Wrekt Slaves)
 
