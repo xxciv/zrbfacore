@@ -65,7 +65,7 @@ to do to pick it up (rebuild, restart, run SQL).
   - The escorts (Escape from Firewing Point, Escaping the Tomb, Skywing), Missing Friends, Taken in the Night and The Infested Protectors are C++ scripted and look complete.
   - Spirits of Auchindoun uses the tower skirmishes from 2026-11-26.
   - The Avatar and Minions of Terokk statics were already removed by `2026_11_16_31`.
-- **Status:** Ironjaw patrol (`_72`) and Strange Energy drops (`_73`: 4 of 5 Vicious Teromoths, 4 of 9 Teromoths) confirmed in game by Four (2026-12-11), Torgos attackable (`_77`), The Final Code drop (`_79`) and both Fumper patches (2026-12-12) confirmed too; `_74`, `_75`, `_76`, `_80`, the static removal (`2026_12_12_71`), Teribus and the rest untested.
+- **Status:** Ironjaw patrol (`_72`) and Strange Energy drops (`_73`: 4 of 5 Vicious Teromoths, 4 of 9 Teromoths) confirmed in game by Four (2026-12-11), Torgos attackable (`_77`), The Final Code drop (`_79`) and both Fumper patches and the static removal (`2026_12_12_71`, 2026-12-12) confirmed too; `_74`, `_75`, `_76`, `_80`, Teribus and the rest untested.
 - **Pick up:** run the SQL; for the Fumpers, apply `fumping-summons.patch` and `big-bone-worm-fumping.patch` and rebuild; restart `worldserver`.
 
 ## 2026-12-10 (Sethekk Halls: first pass)
