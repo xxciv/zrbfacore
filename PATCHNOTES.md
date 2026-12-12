@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-12 (World fixes: Dread Relic chest)
 
+### World: Mountain Shardlings in Skettis
+- **Found** (Four, 2026-12-12): Mountain Shardlings (22390) stand around Skettis (guid 78391). They were summoned by the Mountain Colossus as it lost health, and both were removed when Skettis became a questing area in 2.1. TDB 8.3.7 spawns neither; the dump had 6 static Shardlings. No quest uses them.
+- **Changed** (`sql/fixes/world/2026_12_12_32_skettis_mountain_shardlings.sql`): the 6 removed (guids 78384, 78387, 78389, 78390, 78391, 78397). Prints `shardlings_left 0`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### World: Monstrous Kaliri jitter in the air over Skettis
 - **Found** (Four, 2026-12-12): Monstrous Kaliri (23051) all over Skettis twitch back and forth in the air (guids 81158, 735402253). All of ours had random movement with a 5 or 8 yard radius; a flying creature on random movement keeps picking a new point in that small space without pausing. TDB 8.3.7 has 30 Kaliri: 21 fly long patrol paths, 9 wander. We had 22 (14 from the dump, plus 8 that `2026_12_08_32` added at TDB's wander spots).
 - **Changed** (`sql/fixes/world/2026_12_12_31_skettis_kaliri_flight_paths.sql`): our 22 replaced by TDB's 30 spawns (guids 735402531-735402560). The 21 patrollers fly TDB's paths (ids = TDB guid x 10; all 580 points rewritten from TDB, the dump had them unused with one path differing). TDB's 9 wanderers hover in place instead (own choice, since that wander is what jitters). Template MovementType 1 -> 0 as TDB. Prints `kaliri 30`, `patrolling 21`, `path_points 580`.
