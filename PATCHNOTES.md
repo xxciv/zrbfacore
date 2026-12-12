@@ -5,6 +5,13 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-12 (World fixes: Dread Relic chest)
 
+### World: Skyguard Windchargers float, glow and lie "dead" at Blackwind Landing
+- **Found** (Four, 2026-12-12): Windchargers (23257) float above the ground, guid 92142 shows a glowing beam, and 92143 lies feign-dead while alive. All 7 stood exactly 1 yard above TDB 8.3.7's spots. The dump also has per-spawn SmartAI scripts on these guids that belong to other creatures: "Minchar Beam Stalker - Channel beam" on 92142/92144/92145, "Spawn, cast feign death" on 92143, War Stomp on 92147. TDB 8.3.7 has none. TDB's 8th Windcharger (mounted) was missing.
+- **Changed** (`sql/fixes/world/2026_12_12_33_skettis_windchargers.sql`): the 5 stray guid scripts removed; heights (and 92144's spot) set to TDB's; the mounted Windcharger added (guid 735402561, TDB spot, mount 21156). Prints `stray_scripts 0`, `windchargers 8`.
+- **Not changed:** the work animation with weapons drawn on 92141, 92142 and 92144 (emote 234, sheath state melee, equipment 32371) is the same in TDB 8.3.7.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### World: Mountain Shardlings in Skettis
 - **Found** (Four, 2026-12-12): Mountain Shardlings (22390) stand around Skettis (guid 78391). They were summoned by the Mountain Colossus as it lost health, and both were removed when Skettis became a questing area in 2.1. TDB 8.3.7 spawns neither; the dump had 6 static Shardlings. No quest uses them.
 - **Changed** (`sql/fixes/world/2026_12_12_32_skettis_mountain_shardlings.sql`): the 6 removed (guids 78384, 78387, 78389, 78390, 78391, 78397). Prints `shardlings_left 0`.
