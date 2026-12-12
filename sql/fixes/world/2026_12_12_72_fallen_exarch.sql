@@ -7,7 +7,7 @@
 -- 2) Greatfather Aldrimus 19698 (starts Everything Will Be Alright 29595, the Auchenai Crypts quest)
 --    stood up top beside the coffin; he is not part of The Fallen Exarch. TDB has him down in the Ring
 --    of Observance by the Auchenai Crypts entrance. Moved there (guid 84743 kept).
--- The "fire" on the coffin is Ethereal Particles 184807, a spell focus TDB has on the same spot: left as is.
+-- The fire on the coffin is handled in 2026_12_12_73 (Ethereal Particles linked fire trap).
 
 UPDATE `creature_template` SET `unit_flags`=768 WHERE `entry`=22452;
 
