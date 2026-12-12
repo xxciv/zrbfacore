@@ -18,7 +18,7 @@ to do to pick it up (rebuild, restart, run SQL).
   - Bash'ir Phasing Device 34248 and Sunfury Attack Plans 35231 set to 50%.
   - Khadgar 18166: TDB's "On Quest Accept City of Light - Say Line 1".
 - **Not changed:** the 10231 fight script (Larry and his two guards) works once the option shows. Aldor/Scryer turn-ins are covered by the game-wide `_75`. Trial of the Naaru and the WANTED dailies are dungeon quests.
-- **Status:** untested.
+- **Status:** What Book? (Larry's gossip option) confirmed in game by Four (2026-12-11); the rest untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ## 2026-12-08 (Quest fixes: Terokkar Forest quest pass)
