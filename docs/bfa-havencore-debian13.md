@@ -182,6 +182,7 @@ git apply ../tools-repo/tools/bfa/fishing-tiers.patch
 git apply ../tools-repo/tools/bfa/broken-isles-level-message.patch
 git apply ../tools-repo/tools/bfa/old-hillsbrad-event.patch
 git apply ../tools-repo/tools/bfa/fumping-summons.patch
+git apply ../tools-repo/tools/bfa/big-bone-worm-fumping.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -796,6 +797,12 @@ but neither spell is in the 8.3.7 client, so the script failed validation and th
 Fumping aura runs out it now spawns a Sand Gnome 22483 or a Mature Bone Sifter 22482 (50/50) next to the player,
 which attacks. Only `spell_quest.cpp`. No SQL.
 
+`big-bone-worm-fumping.patch` (after `fumping-summons.patch`) adds the missing script for the second Fumper
+(31825, spell 39246) used in The Big Bone Worm (10930) on a dead Decrepit Clefthoof. It summons Hai'shulud
+(1 in 3), two Sand Gnomes or two Mature Bone Sifters at the corpse, all attacking the player, and the
+corpse vanishes. Only `spell_quest.cpp`; needs `sql/fixes/world/2026_12_12_70_big_bone_worm_fumping.sql`
+(spell_script_names row).
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1379,6 +1386,7 @@ git apply ../tools-repo/tools/bfa/fishing-tiers.patch
 git apply ../tools-repo/tools/bfa/broken-isles-level-message.patch
 git apply ../tools-repo/tools/bfa/old-hillsbrad-event.patch
 git apply ../tools-repo/tools/bfa/fumping-summons.patch
+git apply ../tools-repo/tools/bfa/big-bone-worm-fumping.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
