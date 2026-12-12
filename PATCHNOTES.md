@@ -43,7 +43,7 @@ to do to pick it up (rebuild, restart, run SQL).
   - The escorts (Escape from Firewing Point, Escaping the Tomb, Skywing), Missing Friends, Taken in the Night and The Infested Protectors are C++ scripted and look complete.
   - Spirits of Auchindoun uses the tower skirmishes from 2026-11-26.
   - The Avatar and Minions of Terokk statics were already removed by `2026_11_16_31`.
-- **Status:** Ironjaw patrol (`_72`) and Strange Energy drops (`_73`: 4 of 5 Vicious Teromoths, 4 of 9 Teromoths) confirmed in game by Four (2026-12-11); `_74`, `_75`, `_76`, `_77` and the rest untested.
+- **Status:** Ironjaw patrol (`_72`) and Strange Energy drops (`_73`: 4 of 5 Vicious Teromoths, 4 of 9 Teromoths) confirmed in game by Four (2026-12-11), and Torgos attackable (`_77`) confirmed too; `_74`, `_75`, `_76`, Teribus and the rest untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ## 2026-12-08 (World fixes: Wrekt Slaves)
