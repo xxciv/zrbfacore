@@ -8,7 +8,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### World: the Dread Relic chest stands beside its pillar of light
 - **Found** (Four, 2026-12-12): at the Derelict Caravan in Terokkar the Massive Treasure Chest (185220) for The Dread Relic (10877) stands about 33 yards from the green pillar of light (185221, guid 103119). TDB 8.3.7 has the chest at -3750.31 4711.77 -17.3205, inside the beam; the dump had it (guid 39556) at -3748.43 4745.0 -19.5233.
 - **Changed** (`sql/fixes/world/2026_12_12_30_dread_relic_coffer.sql`): chest 39556 moved to TDB's spot and facing. Prints its new position.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-12.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ## 2026-12-11 (World fixes: Terokkar stacked pairs)
