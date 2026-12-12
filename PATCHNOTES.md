@@ -3,6 +3,16 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-12 (Quest rewards: item level matches the preview)
+
+### Core: quest reward items get their scaling bonus
+- **Asked** (Four, 2026-12-12): every quest reward item comes out weaker than the quest window's preview. Example: Dib'Muad's Crysknife from The Big Bone Worm shows item level 73 and "Requires Level 65" in the reward list, but the dagger received is item level 66 with lower stats. Four thought it was down to spec.
+- **Found:** not spec. Most quest reward items have a default item bonus tree (ItemXBonusTree/ItemBonusTreeNode). Its bonus list sets a fixed-level scaling (bonus type 13): the item scales to your level when you receive it. The client applies that tree when it draws the preview. `Player::RewardQuest` and `Player::RewardQuestPackage` created the item with no context and no bonus lists, so you got the bare base item. The item code already handles these bonuses (`BonusData`, `Item::SetFixedLevel`); nothing asked for them.
+- **Changed:** `tools/bfa/quest-reward-scaling.patch` (after `big-bone-worm-fumping.patch`, only `Player.cpp`): choice rewards, fixed rewards and quest package rewards are created with `ItemContext::Quest_Reward` and `sDB2Manager.GetItemBonusTreeVector(item, ItemContext::Quest_Reward)`. `StoreNewItem` already fixes the level to the player's level once the bonus is there.
+- **Not changed:** items you already own keep their stats. Loot from mobs and chests and vendor items are not touched. Rewards mailed by Dungeon Finder quests already passed the context.
+- **Status:** untested, not compiled here.
+- **Pick up:** apply `quest-reward-scaling.patch`, rebuild, restart `worldserver`.
+
 ## 2026-12-11 (Quest fixes: Shattrath City quest pass)
 
 ### DB: Shattrath quests
