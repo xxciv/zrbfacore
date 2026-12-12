@@ -15,14 +15,18 @@
 --   Voren'thal's Visions 10024 / More Basilisk Eyes 10025 (Dampscale Basilisk Eye 25744): Dampscale Basilisk,
 --   Dampscale Devourer, Ironspine Petrifier, Stonegazer 33-37% -> 50%
 --   Not changed: Aldor/Scryer rep tokens (Marks of Kil'jaeden/Sargeras, Firewing Signets) and Runecloth.
+--  Quest drops that are not objectives (quest ItemDrop items, added 2026-12-11):
+--   Missing Friends 10852 (Veil Skith Prison Key 31655): Skithian Dreadhawk 13%, Windripper 14% (TDB 33%) -> 50%
+--   Discovering Your Roots 11520 / 11521 (34255): Razorthorn Flayer 31% -> 50%
+--   Revenge is Tasty 11377 (cooking daily, 33838): Monstrous Kaliri 28% -> 50%
 --  Unique single-source drops -> 100%: Torgos's Head 25852 (Torgos), Hai'shulud 31826,
 --  the four Skettis descendants' tokens 32715-32718. (Ironjaw's Pelt and Ishaal's Almanac: 100% in _71.)
 UPDATE `creature_loot_template` SET `Chance`=50
- WHERE `Item` IN (25807,25812,25891,27861,31707,25719,32388,25672,25802,25744) AND `Chance`>=0.5 AND `Chance`<50;
+ WHERE `Item` IN (25807,25812,25891,27861,31707,25719,32388,25672,25802,25744,31655,34255,33838) AND `Chance`>=0.5 AND `Chance`<50;
 UPDATE `creature_loot_template` SET `Chance`=50 WHERE `Entry`=18437 AND `Item`=24279;
 UPDATE `creature_loot_template` SET `Chance`=100 WHERE `Entry`=18707 AND `Item`=25852;
 UPDATE `creature_loot_template` SET `Chance`=100 WHERE `Entry`=22038 AND `Item`=31826;
 UPDATE `creature_loot_template` SET `Chance`=100 WHERE (`Entry`,`Item`) IN ((23161,32715),(23163,32716),(23165,32717),(23162,32718));
 SELECT `Item`,`Entry`,`Chance` FROM `creature_loot_template`
- WHERE `Item` IN (25802,25744,24279,25672,25807,25812,25891,27861,31707,25719,32388,25852,31826,32715,32716,32717,32718) AND `Chance`>=0.5
+ WHERE `Item` IN (31655,34255,33838,25802,25744,24279,25672,25807,25812,25891,27861,31707,25719,32388,25852,31826,32715,32716,32717,32718) AND `Chance`>=0.5
  ORDER BY `Item`,`Entry`;
