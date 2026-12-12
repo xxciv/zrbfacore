@@ -3,6 +3,24 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-11 (Quest fixes: Shattrath City quest pass)
+
+### DB: Shattrath quests
+- **Asked** (Four, 2026-12-11): a pass over the Shattrath quests, since they overlap Terokkar. What Book? I Don't See Any Book (10231) didn't work.
+- **Found:**
+  - The core only shows a creature's gossip option when the option's npc flag matches the NPC. Twelve options in our dump have flag 0, so they never appear. TDB 8.3.7 has real values for them. "Dirty" Larry's "Ezekiel said that you might have a certain book..." is one of them, so What Book? could never start its fight.
+  - Stonegazer's Blood (A Cure for Zahlia) dropped at 53% from its only source, the single Stonegazer.
+  - Bash'ir Phasing Device (Maintaining the Sunwell Portal) dropped at about 3%, and Sunfury Attack Plans at 1-3%.
+  - Archmage Khadgar had SmartAI with no rows, so his line on accepting City of Light was missing.
+- **Changed** (`sql/fixes/world/2026_12_08_78_shattrath_quest_pass.sql`):
+  - Gossip options: OptionType and OptionNpcFlag (and the broadcast text where ours was 0) copied from TDB for 11 options. These are "Dirty" Larry 8033, Sal'salabim 7725, Ravandwyr 7981, Oronok Torn-heart 8259 (both), Cenarion Emissary Blackhoof 12125, Danath Trollbane 7352/2, Lord Itharius 13390, Taryel Firestrike 8521, Brann 9669 and menu 11017. Windbellow 8096 was already fixed in `2026_11_25_74`.
+  - Stonegazer's Blood 25815 set to 100% (TDB 100%).
+  - Bash'ir Phasing Device 34248 and Sunfury Attack Plans 35231 set to 50%.
+  - Khadgar 18166: TDB's "On Quest Accept City of Light - Say Line 1".
+- **Not changed:** the 10231 fight script (Larry and his two guards) works once the option shows. Aldor/Scryer turn-ins are covered by the game-wide `_75`. Trial of the Naaru and the WANTED dailies are dungeon quests.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-08 (Quest fixes: Terokkar Forest quest pass)
 
 ### DB: Terokkar Forest quests that couldn't be finished
