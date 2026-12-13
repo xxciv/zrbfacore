@@ -3,7 +3,8 @@
 -- Hellfire, Terokkar and Zangarmarsh skirmishes. Halaa starts neutral (no guards). While players of one faction stand
 -- at the Halaa banner with no enemy players there, waves of the other faction's soldiers attack them: as the
 -- Zangarmarsh beacons, waves 1-4 one soldier, 5-7 one or two, wave 8 an elite, and the bar holds just short of
--- capture until the elite is dead. Then the town is yours (its guards, vendors and roosts spawn, as before).
+-- capture until the elite is dead. Then the town is yours (its guards, vendors and roosts spawn, as before) until
+-- midnight, server time, when Halaa goes back to neutral.
 -- Each soldier gives honor and an honorable kill, a Halaa Battle Token and credit for In Defense of Halaa /
 -- Enemies, Old and New (the kill credit an enemy player gives).
 -- This file is the soldiers; the waves are in tools/bfa/halaa-skirmish.patch (after quest-reward-scaling.patch).

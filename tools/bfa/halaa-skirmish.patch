@@ -1,7 +1,15 @@
 diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPNA.cpp b/src/server/scripts/OutdoorPvP/OutdoorPvPNA.cpp
 --- a/src/server/scripts/OutdoorPvP/OutdoorPvPNA.cpp
 +++ b/src/server/scripts/OutdoorPvP/OutdoorPvPNA.cpp
-@@ -24,6 +24,24 @@
+@@ -17,6 +17,7 @@
+ 
+ #include "ScriptMgr.h"
+ #include "Creature.h"
++#include "GameTime.h"
+ #include "GameObject.h"
+ #include "MapManager.h"
+ #include "ObjectMgr.h"
+@@ -24,14 +25,57 @@
  #include "Player.h"
  #include "WorldStatePackets.h"
  
@@ -23,10 +31,25 @@ diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPNA.cpp b/src/server/scripts
 +static OPvPSkirmishSoldiers const NAHordeSoldiers = MakeSkirmishSoldiers(NAHordeFirst, NPC_NA_HORDE_WARBRINGER,
 +    NPC_NA_HORDE_POOL, NPC_SKIRMISH_HORDE_WORG, NPC_SKIRMISH_HORDE_IMP);
 +
++// the next midnight after now, server time
++static time_t GetNextHalaaReset(time_t now)
++{
++    tm local;
++    localtime_r(&now, &local);
++    local.tm_hour = 0;
++    local.tm_min = 0;
++    local.tm_sec = 0;
++    local.tm_mday += 1;
++    local.tm_isdst = -1;
++    return mktime(&local);
++}
++
  OutdoorPvPNA::OutdoorPvPNA()
  {
      m_TypeId = OUTDOOR_PVP_NA;
-@@ -32,6 +50,17 @@ OutdoorPvPNA::OutdoorPvPNA()
+     m_obj = nullptr;
++    m_nextReset = 0;
+ }
  
  void OutdoorPvPNA::HandleKillImpl(Player* player, Unit* killed)
  {
@@ -44,7 +67,7 @@ diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPNA.cpp b/src/server/scripts
      if (killed->GetTypeId() == TYPEID_PLAYER && player->GetTeam() != killed->ToPlayer()->GetTeam())
      {
          player->KilledMonsterCredit(NA_CREDIT_MARKER); // 0 guid, btw it isn't even used in killedmonster function :S
-@@ -180,11 +209,37 @@ void OPvPCapturePointNA::FactionTakeOver(uint32 team)
+@@ -180,11 +224,68 @@ void OPvPCapturePointNA::FactionTakeOver(uint32 team)
  }
  
  OPvPCapturePointNA::OPvPCapturePointNA(OutdoorPvP* pvp) :
@@ -58,6 +81,37 @@ diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPNA.cpp b/src/server/scripts
 +    // a neutral zone, so the bar has a way to go and the waves time to come
 +    m_neutralValuePct = NA_SKIRMISH_NEUTRAL_PCT;
 +    m_minValue = CalculatePct(m_maxValue, m_neutralValuePct);
++}
++
++void OPvPCapturePointNA::ResetHalaa()
++{
++    if (m_ControllingFaction)
++        sObjectMgr->RemoveGraveYardLink(NA_HALAA_GRAVEYARD, NA_HALAA_GRAVEYARD_ZONE, m_ControllingFaction, false);
++
++    m_ControllingFaction = 0;
++    DeSpawnGOs();
++    DeSpawnNPCs();
++    m_GuardsAlive = 0;
++    m_capturable = true;
++    m_RespawnTimer = NA_RESPAWN_TIME;
++
++    m_WyvernStateNorth = 0;
++    m_WyvernStateSouth = 0;
++    m_WyvernStateEast = 0;
++    m_WyvernStateWest = 0;
++    UpdateWyvernRoostWorldState(NA_ROOST_S);
++    UpdateWyvernRoostWorldState(NA_ROOST_N);
++    UpdateWyvernRoostWorldState(NA_ROOST_W);
++    UpdateWyvernRoostWorldState(NA_ROOST_E);
++
++    m_PvP->SendUpdateWorldState(NA_UI_HORDE_GUARDS_SHOW, 0);
++    m_PvP->SendUpdateWorldState(NA_UI_ALLIANCE_GUARDS_SHOW, 0);
++    m_PvP->SendUpdateWorldState(NA_UI_GUARDS_LEFT, 0);
++
++    // soldiers gone, bar back to the middle (the neutral banner and map icon come with the state change)
++    ResetToNeutral();
++    m_HalaaState = HALAA_N;
++    UpdateHalaaWorldState();
 +}
 +
 +float OPvPCapturePointNA::GetSimulatedPresence() const
@@ -83,7 +137,32 @@ diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPNA.cpp b/src/server/scripts
  }
  
  bool OutdoorPvPNA::SetupOutdoorPvP()
-@@ -534,8 +589,12 @@ bool OPvPCapturePointNA::Update(uint32 diff)
+@@ -198,6 +299,7 @@ bool OutdoorPvPNA::SetupOutdoorPvP()
+     m_obj = new OPvPCapturePointNA(this);
+ 
+     AddCapturePoint(m_obj);
++    m_nextReset = GetNextHalaaReset(GameTime::GetGameTime());
+     return true;
+ }
+ 
+@@ -300,6 +402,16 @@ void OutdoorPvPNA::SendRemoveWorldStates(Player* player)
+ 
+ bool OutdoorPvPNA::Update(uint32 diff)
+ {
++    // midnight: Halaa back to neutral, the strength of the halaani gone
++    time_t const now = GameTime::GetGameTime();
++    if (now >= m_nextReset)
++    {
++        m_nextReset = GetNextHalaaReset(now);
++        m_obj->ResetHalaa();
++        TeamCastSpell(TEAM_ALLIANCE, -int32(NA_CAPTURE_BUFF));
++        TeamCastSpell(TEAM_HORDE, -int32(NA_CAPTURE_BUFF));
++    }
++
+     return m_obj->Update(diff);
+ }
+ 
+@@ -534,8 +646,12 @@ bool OPvPCapturePointNA::Update(uint32 diff)
              m_RespawnTimer = NA_RESPAWN_TIME;
          } else m_RespawnTimer -= diff;
  
@@ -108,7 +187,7 @@ diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPNA.h b/src/server/scripts/O
  
  enum DefenseMessages
  {
-@@ -54,6 +55,26 @@ const uint32 NA_RESPAWN_TIME = 3600000; // one hour to capture after defeating a
+@@ -54,6 +55,28 @@ const uint32 NA_RESPAWN_TIME = 3600000; // one hour to capture after defeating a
  
  const uint32 NA_GUARD_CHECK_TIME = 500; // every half second
  
@@ -132,10 +211,12 @@ diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPNA.h b/src/server/scripts/O
 +// town at once). 80 as the Zangarmarsh and Terokkar banners: 480 of 600 points from neutral to capture
 +const uint32 NA_SKIRMISH_NEUTRAL_PCT = 80;
 +
++// Four, 2026-12-13: Halaa goes back to neutral every day at midnight (server time), so it can be taken again
++
  enum OutdoorPvPNAWorldStates
  {
      NA_UI_HORDE_GUARDS_SHOW = 2503,
-@@ -256,7 +277,8 @@ class Unit;
+@@ -256,7 +279,8 @@ class Unit;
  class Creature;
  class OutdoorPvPNA;
  
@@ -145,12 +226,15 @@ diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPNA.h b/src/server/scripts/O
  {
      public:
          OPvPCapturePointNA(OutdoorPvP* pvp);
-@@ -274,7 +296,12 @@ class OPvPCapturePointNA : public OPvPCapturePoint
+@@ -274,7 +298,15 @@ class OPvPCapturePointNA : public OPvPCapturePoint
          uint32 GetAliveGuardsCount();
          uint32 GetControllingFaction() const;
  
 +        // a lone faction captures twice as fast, as at the Zangarmarsh beacons
 +        float GetSimulatedPresence() const override;
++
++        // the daily reset: town, guards and roosts gone, graveyard unlinked, banner back to neutral
++        void ResetHalaa();
 +
      protected:
 +        uint8 GetWaveSize(uint32 wave) const override;
@@ -158,6 +242,15 @@ diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPNA.h b/src/server/scripts/O
          // called when a faction takes control
          void FactionTakeOver(uint32 team);
  
+@@ -326,6 +358,8 @@ class OutdoorPvPNA : public OutdoorPvP
+ 
+     private:
+         OPvPCapturePointNA * m_obj;
++
++        time_t m_nextReset; // next midnight, server time
+ };
+ 
+ #endif
 diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPSkirmish.h b/src/server/scripts/OutdoorPvP/OutdoorPvPSkirmish.h
 --- a/src/server/scripts/OutdoorPvP/OutdoorPvPSkirmish.h
 +++ b/src/server/scripts/OutdoorPvP/OutdoorPvPSkirmish.h

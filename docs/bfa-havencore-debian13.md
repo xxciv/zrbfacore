@@ -815,7 +815,7 @@ beacons: while players of one faction stand at the Halaa banner with no enemy pl
 faction's soldiers attack (1-4 one soldier, 5-7 one or two, 8 an elite) and the bar holds just short of capture
 until the elite is dead. The banner gets an 80% neutral zone in the core (its data has 0, which took the town in a
 second) and a lone faction captures twice as fast. Soldier kills give a Halaa Battle Token and the enemy-kill quest
-credit. `OutdoorPvPNA.cpp/.h` and a `StopSkirmish()` helper in `OutdoorPvPSkirmish.h`; needs
+credit. Every day at midnight (server time) Halaa goes back to neutral, town and all. `OutdoorPvPNA.cpp/.h` and a `StopSkirmish()` helper in `OutdoorPvPSkirmish.h`; needs
 `sql/fixes/world/2026_12_13_38_halaa_skirmishers.sql`.
 
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a

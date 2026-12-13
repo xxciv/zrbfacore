@@ -13,8 +13,9 @@ to do to pick it up (rebuild, restart, run SQL).
   - Soldiers: Garadar (Horde, 9100261-9100286) attack Alliance players, Telaar (Alliance, 9100287-9100312) attack Horde players. Copies of the Zangarmarsh soldiers (13 classes, hunters and warlocks bring a pet); the warriors wear the Halaani Guard looks and weapons. Levels scale 64-83 like Nagrand's mobs, elites one above.
   - Each soldier gives honor and an honorable kill, a Halaa Battle Token, and the enemy-kill credit for In Defense of Halaa (11502) / Enemies, Old and New (11503).
   - Taking Halaa back from the other side still needs its 15 guards dead first; the waves come then too. No waves while the guards stand.
+  - Every day at midnight (server time) Halaa goes back to neutral (Four, 2026-12-13): the town, guards and roosts go, the graveyard is unlinked, Strength of the Halaani is removed and the banner returns to the middle, so it can be taken again.
   - The SQL prints `52 52 140 46 268 0`.
-- **Not changed:** Halaa stays yours until a restart (it starts neutral at every start, as before); no timed reset like Zangarmarsh, so the town's vendors and quests stay up.
+- **Not changed:** Halaa's guards, vendors and roosts are the script's own (as before); a server start still begins neutral.
 - **Status:** untested. Compiled `OutdoorPvPNA.cpp`, `OutdoorPvPZM.cpp` and `OutdoorPvPHP.cpp` with the patch.
 - **Pick up:** apply the patch (after `quest-reward-scaling.patch`), rebuild, run the SQL, restart `worldserver`, delete the client Cache folder.
 
