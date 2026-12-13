@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-13 (Quests: Nagrand and Zangarmarsh quest passes)
 
+### Quests: Lump stands up for Not On My Watch!
+- **Found** (Four, 2026-12-13): Lump fought, gave up and talked while still lying in his sleeping pose.
+- **Changed** (`sql/fixes/world/2026_12_13_75_lump_wakes_up.sql`): removed the dump's addon row for Lump (18351), which forced a permanent sleep pose (stand state 3) and the aura Self Visual - Sleep Until Cancelled (16093). TDB 8.3.7 has none; his sleep now comes only from Sleeping Sleep (42648), which the fight breaks and his give-up script removes.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### Quests: gossip reachability pass (Lantresor, Lump, Private Weeks, Empoor)
 - **Asked** (Four, 2026-12-13): why did the zone passes miss Altruis, and what check should be added? The passes compared ours against TDB 8.3.7, and TDB has the same broken gossip; the credit check only looked for a credit script, not whether its option can be reached and shows. New scan walks every quest NPC's gossip menu chain in Nagrand, Zangarmarsh, Terokkar and Shattrath and flags options that are hidden (OptionType/OptionNpcFlag vs the NPC's npcflag), options that do nothing, scripts on menus the NPC never opens, and differences from TDB.
 - **Changed** (`sql/fixes/world/2026_12_13_74_gossip_reachability_fixes.sql`):
