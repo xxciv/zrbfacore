@@ -8,7 +8,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### World: Blackwind Warp Chasers back for Hungry Nether Rays
 - **Found** (Four, 2026-12-12): only 2 Blackwind Warp Chasers (23219) near the caged ray for Hungry Nether Rays (11093, feed it 10), among dozens of Sabercats. The Terokkar review (`2026_12_08_32`) had cut our 34 Warp Chasers to TDB 8.3.7's 11. Sabercats match TDB (69).
 - **Changed** (`sql/fixes/world/2026_12_13_33_skettis_warp_chasers.sql`): the 23 come back at their dump spots, wandering 5 yards with a 3-minute respawn like TDB's own (own tuning, quest first). `2026_12_08_32` no longer removes them (its delete list drops from 188 to 165). Prints `warp_chasers 34`.
-- **Status:** untested.
+- **Status:** Terokkar signed off by Four 2026-12-13 (zone walk-through).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Outland mobs with a fixed level now scale like their neighbours
@@ -16,7 +16,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found:** most Outland mobs have a creature_template_scaling row and show the player's level within the zone's range. 162 hostile templates (1,103 spawns) have none, in TDB 8.3.7 too (missing sniff data), so they keep a fixed 70-72 (Skettis Time-Shifters, Sentinels, Eviscerators, Blackwind Sabercats, Razorthorn Ravagers, Gan'arg Peons, ...).
 - **Changed** (`sql/fixes/world/2026_12_13_32_outland_level_scaling.sql`): each gets the scaling row most mobs of its zone use (Hellfire 58-83, Zangarmarsh 60-83, Terokkar 62-83, Nagrand 64-83, Blade's Edge 65-83, Netherstorm and Shadowmoon 67-83). Only Outland-only, level 58+, hostile/neutral templates with no npcflag; no bosses, critters or helpers; elites stay elite. INSERT IGNORE keeps existing rows. Prints `scaled 162`.
 - **Not changed:** friendly and faction-guard NPCs (125), vendors/quest givers, bosses, dungeon mobs.
-- **Status:** untested.
+- **Status:** Terokkar signed off by Four 2026-12-13 (zone walk-through); other Outland zones untested.
 - **Pick up:** run the SQL, restart `worldserver`, delete the client `Cache` folder.
 
 ### World: Skettis second spawn pass
@@ -24,13 +24,13 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (against TDB 8.3.7): 48 TDB spawns missing (Wing Guards 12, Surgers 9, Windwalkers 6, Skettis Kaliri 4, Eviscerators 3, Time-Shifters, Soulcallers and Sentinels 2 each, a Worshipper and one set of the arakkoa ritual helpers); our 4 Talonsworn Forest-Ragers wandered at spots TDB doesn't use (TDB: 3 standing); static copies of quest-fight summons TDB never spawns (Karrog Shardlings 307690-307692, Skettis Assassin 307687).
 - **Changed** (`sql/fixes/world/2026_12_13_31_skettis_second_pass.sql`): the 48 added at TDB's spots with TDB's wander (guids 735402562-735402609, 10 with TDB's creature_addon); Forest-Ragers replaced by TDB's 3 (735402610-735402612); the 4 summon statics removed. Prints `added 51`, `forest_ragers 3`, `summon_statics 0`.
 - **Not changed:** Talonpriests Ishaal/Zellek and the Kaliri egg triggers (Herald's quest content); Sabercats, High Priests and Reavers (TDB's count, other spots); critters. Levels: see the scaling question.
-- **Status:** untested.
+- **Status:** Terokkar signed off by Four 2026-12-13 (zone walk-through).
 - **Pick up:** run the SQL (after `2026_12_08_32` and `2026_12_12_31`), restart `worldserver`.
 
 ### World: three Skyguard Aces stuck on a mountainside above Skettis
 - **Found** (Four, 2026-12-12): three Skyguard Aces (23377, guids 308413-308415) stand on the slopes above Skettis, two with a nether ray mount display but not moving. TDB 8.3.7 spawns no Skyguard Ace and no script summons one; the dump's three are static and tied to no quest, pool, event or script.
 - **Changed** (`sql/fixes/world/2026_12_13_30_skettis_skyguard_aces.sql`): the three removed. Prints `aces_left 0`.
-- **Status:** untested.
+- **Status:** Terokkar signed off by Four 2026-12-13 (zone walk-through).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ## 2026-12-12 (World fixes: Dread Relic chest)
@@ -51,14 +51,14 @@ to do to pick it up (rebuild, restart, run SQL).
 ### World: Mountain Shardlings in Skettis
 - **Found** (Four, 2026-12-12): Mountain Shardlings (22390) stand around Skettis (guid 78391). They were summoned by the Mountain Colossus as it lost health, and both were removed when Skettis became a questing area in 2.1. TDB 8.3.7 spawns neither; the dump had 6 static Shardlings. No quest uses them.
 - **Changed** (`sql/fixes/world/2026_12_12_32_skettis_mountain_shardlings.sql`): the 6 removed (guids 78384, 78387, 78389, 78390, 78391, 78397). Prints `shardlings_left 0`.
-- **Status:** untested.
+- **Status:** Terokkar signed off by Four 2026-12-13 (zone walk-through).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Monstrous Kaliri jitter in the air over Skettis
 - **Found** (Four, 2026-12-12): Monstrous Kaliri (23051) all over Skettis twitch back and forth in the air (guids 81158, 735402253). All of ours had random movement with a 5 or 8 yard radius; a flying creature on random movement keeps picking a new point in that small space without pausing. TDB 8.3.7 has 30 Kaliri: 21 fly long patrol paths, 9 wander. We had 22 (14 from the dump, plus 8 that `2026_12_08_32` added at TDB's wander spots).
 - **Changed** (`sql/fixes/world/2026_12_12_31_skettis_kaliri_flight_paths.sql`): our 22 replaced by TDB's 30 spawns (guids 735402531-735402560). The 21 patrollers fly TDB's paths (ids = TDB guid x 10; all 580 points rewritten from TDB, the dump had them unused with one path differing). TDB's 9 wanderers hover in place instead (own choice, since that wander is what jitters). Template MovementType 1 -> 0 as TDB. Prints `kaliri 30`, `patrolling 21`, `path_points 580`.
 - **Not changed:** loot (Giant Kaliri Wing for Revenge is Tasty is Herald's). Run after `2026_12_08_32`; running that one again later brings its 8 back.
-- **Status:** untested.
+- **Status:** Terokkar signed off by Four 2026-12-13 (zone walk-through).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: the Dread Relic chest stands beside its pillar of light
@@ -72,14 +72,14 @@ to do to pick it up (rebuild, restart, run SQL).
 ### World: two Terokkar spawn points filled twice with different mobs
 - **Found** (Four, 2026-12-11): a Wrekt Warrior (17142, guid 65203) stood inside a Wrekt Seer (17143, guid 72546) at -2097.91 4284.26. A check of the whole zone for spots shared by two different mobs (events, critters and scripted scenes aside) found one more: Ethereal Nethermancer 21370 (guid 71964) inside Ethereal Plunderer 21368 (guid 65329) in the Tomb of Lights.
 - **Changed** (`sql/fixes/world/2026_12_11_30_terokkar_stacked_pairs.sql`): Wrekt Warrior 65203 removed (TDB 8.3.7 has only the Seer there; 7 Warriors remain, as TDB). Nethermancer 71964 moved 2.5 yards (x -2985.3 -> -2982.8) instead of removed, because both are The Tomb of Lights (10840) targets at exactly TDB's counts. Prints `warrior_left 0` and `nethermancer_x -2982.8`.
-- **Status:** untested.
+- **Status:** Terokkar signed off by Four 2026-12-13 (zone walk-through).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: the Broken Corpse says "Greetings"
 - **Found** (Four, 2026-12-11): talking to the Broken Corpse (18480, guid 65134, Terokkar) gives the generic "Greetings, <name>." It has gossip (npcflag 1) as in TDB 8.3.7, but the dump left its gossip_menu_id at 0. TDB gives it menu 7703 (npc_text 9401), which our world DB already has.
 - **Changed** (`sql/fixes/world/2026_12_11_31_broken_corpse_gossip.sql`): creature_template 18480 gossip_menu_id 0 -> 7703 (only when still 0). Prints `7703`.
 - **Not changed:** its auras and SmartAI (Blue Radiation 32423 and Bone Shards Proc 32900 on top of TDB's feign death 29266).
-- **Status:** untested.
+- **Status:** Terokkar signed off by Four 2026-12-13 (zone walk-through).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: NPCs sitting on nothing (Scryer Retainers and 49 other templates)
@@ -100,7 +100,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found:** that line is the creature type, and type 10 is "Not specified". Caravan Defender 22407 has it in TDB 8.3.7 too (type 10, level 1, no level scaling), so it stays. But 877 templates (373 of them spawned, 2,878 spawns) are type 10 in our dump where TDB 8.3.7 has a real type, e.g. Neophyte Guardian 21312 and Vindicator Haylen 22462 in Terokkar (Humanoid). The core treats them as having no type, so type-limited spells (Polymorph, Sap, Banish, Shackle Undead, Hibernate, Scare Beast) miss them.
 - **Changed** (`sql/fixes/world/2026_12_11_33_creature_types_from_tdb.sql`): each gets TDB's type: Beast 102, Dragonkin 4, Demon 12, Elemental 53, Giant 30, Undead 38, Humanoid 153, Mechanical 7, Totem 165, Gas Cloud 12, Aberration 301. The 63 beasts with pet family 0 also get TDB's family. Only rows still at type 10. Prints `still_type10 0`.
 - **Not changed:** templates TDB also has as "Not specified" (Caravan Defender among them), and ones TDB has as Critter, Wild Pet or None. Tameable flags.
-- **Status:** untested.
+- **Status:** Terokkar signed off by Four 2026-12-13 (zone walk-through); rest of the sweep untested.
 - **Pick up:** run the SQL, restart `worldserver`, delete the client `Cache` folder (the client caches creature types).
 
 ### World: other NPCs that say "Greetings" instead of their own text
@@ -108,7 +108,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found:** 151 gossip or quest-giver NPC templates have gossip_menu_id 0 where TDB 8.3.7 has a menu that our world DB already holds.
 - **Changed** (`sql/fixes/world/2026_12_11_32_text_only_gossip_menus.sql`): TDB's menu set on 73 of them (107 spawns, e.g. Crier Goodman, Field Commander Romus, Makuru, Kurgatok, Tooki, Lieutenant Meridian, Earthmender Torlok, Wyrmcult Zealots). The file lists each entry, name, menu, spawn count and zone. Only where still 0. Prints `still_no_menu 0`.
 - **Not changed:** the 78 others: menus with options (58, which need their option scripts checked one by one), NPCs whose SmartAI handles gossip, C++-scripted NPCs, and anything with a vendor, trainer or other service, whose option could disappear with a menu change.
-- **Status:** untested.
+- **Status:** Terokkar signed off by Four 2026-12-13 (zone walk-through); rest of the sweep untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ## 2026-12-10 (Sethekk Halls: first pass)
@@ -373,7 +373,7 @@ Merged to main (PR #147, 2026-12-09).
   - Doomsayer Jurim 18686: his 4 spawn points pooled (pool 5100656), one up at a time.
   - wander set to TDB's on 549 spawns (mostly Skettis arakkoa, Razorthorn Ravagers, Shadowy Summoners).
 - **Not changed:** critters and wild battle pets; anything linked to an event, pool, formation, path or script; mobs next to a hostile they fight; quest givers (all 67 still spawned); quest targets and quest-loot mobs stay at or above the TDB count. Gathering nodes and other game objects. Patrol paths (TDB has 129 patrolling spawns here, we have 29). Quest-summoned spawns Herald is handling: Ironjaw, Terokk, Hai'shulud, Teribus the Cursed, Avatar of Terokk, Mature Bone Sifter, Cursed Egg.
-- **Status:** untested.
+- **Status:** Terokkar signed off by Four 2026-12-13 (zone walk-through).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ## 2026-12-08 (World fixes: Wrekt Slaves)
