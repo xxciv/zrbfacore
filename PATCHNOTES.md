@@ -3,6 +3,94 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-13 (World fixes: Nagrand zone review)
+
+### World: Nagrand spawns, paths, poses and stray scripts set to TDB
+- **Asked** (Four, 2026-12-13): Nagrand is the next zone ("fire at will").
+- **Found** (against TDB 8.3.7, every Nagrand spawn matched within 40 yards):
+  - 76 Nagrand spawns carried per-spawn scripts from unrelated creatures that once used the same guid ("Spawn Lumber Object", "Naxx Military Wing event", "Summon Initiate", "Emote attack").
+  - Warmaul Hill held 99 Warmaul Brutes (TDB 25), mostly standing in tight crowds.
+  - 74 static copies of NPCs TDB never spawns:
+    - Deathshadow Agents (the quest credit; every Deathshadow mob gives it).
+    - Darkened Spirits (Soul Mirror turns Ancient Orc Ancestors into them).
+    - Windroc Hunters/Huntresses.
+    - Kil'sorrow Invaders and Boulderfist Saboteurs standing in the Laughing Skull courtyard.
+    - Visions of the Forgotten.
+    - 5 level-1 Telaari Watchers.
+    - A lone Drek'Thar.
+  - 372 TDB spawns missing (Talbuk Thorngrazer 99, Tortured Earth Spirit 25, Windroc 24, Shattered Rumbler 21, Storm Rager 15, Bull Elekk 14, Warmaul Reaver 13, plus the Garadar/Telaar Air Force guard bots and Bat Rider Guards, Minions of Gurok, Avatar of Sathal).
+  - 35 patrols (Terrorguards, Deathshadow Hounds and Archons, Wild Elekks, Kil'sorrow Spellbinders) stood still: their TDB paths were already in waypoint_data, but nothing pointed to them.
+  - 103 spawns sat 1 yard in the air.
+  - Pose problems:
+    - Every Aged Clefthoof lay dead.
+    - Gan'arg Tinkerers and the Vir'aani renegades played a work animation with weapons in hand.
+    - Captives didn't kneel.
+    - Two Telaari Elekk Riders were on foot.
+  - Goretooth, Bro'Gaz the Clanless and Gankly Rottenfist had all their spawn points up at once.
+  - A Kil'sorrow Cultist and two Deathshadow Hounds followed "leaders" that are creatures in Western Plaguelands and in dungeons.
+- **Changed** (`sql/fixes/world/2026_12_13_34_nagrand_zone_review.sql`):
+  - The stray scripts are removed.
+  - 98 extras are removed: Warmaul Brute 69, Sunspring Post Orphan 9 (stacked copies), Agitated Orc Spirit 6, Gan'arg Tinkerer 5, and a few singles.
+  - The 74 statics are removed.
+  - The 372 missing spawns are added (guids 735402613-735402984, with TDB's creature_addon, the Midsummer bonfire event link and a Spellbinder formation).
+  - The 35 patrols are linked to their paths.
+  - Wander is set to TDB on 490 spawns, and height to TDB on 103.
+  - Stand state, emote and mount are set to TDB on 135 spawns.
+  - The 3 rares are pooled (5100657-5100659).
+  - The broken formations are re-linked to TDB's leaders.
+  - Prints `nagrand_creatures 3099` and `stray_scripts 0`.
+- **Quest rule:** quest mobs only lose spawns down to 3x their quest count or the TDB count, whichever is higher (Warp Chaser lesson), so Warmaul Brutes stop at 30 (War on the Warmaul needs 8). Every Nagrand quest giver stays.
+- **Not changed:**
+  - Critters and wild pets.
+  - Elemental Unrest (event 48) and Midsummer spawns.
+  - Ring of Blood fighters and Mogor.
+  - Seer Nakha and the arena vendor Grikkin Copperspring (TDB doesn't spawn them, but they carry a quest or a vendor list).
+  - Reth'hedron's invisible targets.
+  - Herbs.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Halaa runs on its PvP script
+- **Found:** our Halaa held both towns at once:
+  - Alliance and Horde quartermasters, researchers and merchants.
+  - 28 guards from both sides.
+  - Every wyvern roost, bomb wagon and destroyed roost stacked on the same four spots.
+  - A second Halaa capture point.
+
+  TDB 8.3.7 has none of them. The server's Halaa script (OutdoorPvPNA) spawns the controlling side's town and objects when a side takes the center.
+- **Changed** (`sql/fixes/world/2026_12_13_35_halaa_outdoor_pvp.sql`): the 39 static NPCs and 25 static objects are removed. Halaa starts empty and neutral. Take the center with `/pvp` on and your side's town (vendors, Oshu'gun Crystal Powder researchers, guards, roosts) appears. Prints `halaa_statics 0`.
+- **Status:** untested. Your choice on the decision card: capture it, a permanent Horde town, or leave as is.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Nagrand mining spots show one node at a time
+- **Found:** the dump stacks every ore a spot can hold on one point, all unpooled, so they're all up at once:
+  - 131 spots have Adamantite, Rich Adamantite and a Khorium Vein together.
+  - 61 spots have Fel Iron and a Khorium Vein.
+
+  That's 192 Khorium Veins in the zone (TDB 7). Terokkar has the same pattern.
+- **Changed** (`sql/fixes/world/2026_12_13_36_nagrand_mining_spots.sql`): each spot is a pool showing one node (pools 5100660-5100851):
+  - Adamantite 70%, Rich Adamantite 25%, Khorium 5%.
+  - Fel Iron 92%, Khorium 8%.
+
+  Nothing is deleted. Same idea as the stacked fishing schools. Prints `mining_spots 192`, `pooled_nodes 515`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Nagrand NPC templates set to TDB
+- **Changed** (`sql/fixes/world/2026_12_13_37_nagrand_templates.sql`, template-wide):
+  - 33 friendly quest givers, captives, orphans and holiday NPCs get IMMUNE_TO_PC as in TDB (players could attack them). Examples: Hemet Nesingwary, Kurenai/Mag'har Captives, Gurgthock, the Telaar and Garadar children, the Nagrand flame keepers.
+  - Ravenous Windroc loses PLAYER_CONTROLLED. The server treated it like a player's pet in PvP checks.
+  - 12 invisible triggers and quest-credit markers become unselectable.
+  - Wilda Bearmane (Telaar) is a stable master again. TDB flags and the default menu replace a menu whose stable option never showed (Spanish text, OptionNpcFlag 0).
+  - The trade-supply menu moves from Mathar G'ochar to Borto, and Corki gets his text (all as TDB).
+  - Aged Clefthoofs stand up.
+  - Kurenai Captives kneel.
+  - Mo'arg Engineers and Sparik work.
+  - Prints `attackable_friendlies 0`, `wilda_npcflag 4194433`.
+- **Not changed:** Fel Cannons and the Orc Ancestors. Quest spells target them, so they stay attackable.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client `Cache` folder.
+
 ## 2026-12-13 (World fixes: Skettis Skyguard Aces)
 
 ### World: Blackwind Warp Chasers back for Hungry Nether Rays
