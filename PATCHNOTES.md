@@ -5,6 +5,14 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-13 (World fixes: Skettis Skyguard Aces)
 
+### World: Skettis second spawn pass
+- **Asked** (Four, 2026-12-12): Skettis looks like a mish-mash of strays and missing mobs.
+- **Found** (against TDB 8.3.7): 48 TDB spawns missing (Wing Guards 12, Surgers 9, Windwalkers 6, Skettis Kaliri 4, Eviscerators 3, Time-Shifters, Soulcallers and Sentinels 2 each, a Worshipper and one set of the arakkoa ritual helpers); our 4 Talonsworn Forest-Ragers wandered at spots TDB doesn't use (TDB: 3 standing); static copies of quest-fight summons TDB never spawns (Karrog Shardlings 307690-307692, Skettis Assassin 307687).
+- **Changed** (`sql/fixes/world/2026_12_13_31_skettis_second_pass.sql`): the 48 added at TDB's spots with TDB's wander (guids 735402562-735402609, 10 with TDB's creature_addon); Forest-Ragers replaced by TDB's 3 (735402610-735402612); the 4 summon statics removed. Prints `added 51`, `forest_ragers 3`, `summon_statics 0`.
+- **Not changed:** Talonpriests Ishaal/Zellek and the Kaliri egg triggers (Herald's quest content); Sabercats, High Priests and Reavers (TDB's count, other spots); critters. Levels: see the scaling question.
+- **Status:** untested.
+- **Pick up:** run the SQL (after `2026_12_08_32` and `2026_12_12_31`), restart `worldserver`.
+
 ### World: three Skyguard Aces stuck on a mountainside above Skettis
 - **Found** (Four, 2026-12-12): three Skyguard Aces (23377, guids 308413-308415) stand on the slopes above Skettis, two with a nether ray mount display but not moving. TDB 8.3.7 spawns no Skyguard Ace and no script summons one; the dump's three are static and tied to no quest, pool, event or script.
 - **Changed** (`sql/fixes/world/2026_12_13_30_skettis_skyguard_aces.sql`): the three removed. Prints `aces_left 0`.
