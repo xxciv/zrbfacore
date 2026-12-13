@@ -5,6 +5,13 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-13 (Quests: Nagrand and Zangarmarsh quest passes)
 
+### Quests: Stopping the Spread gives one credit per corpse
+- **Found** (Four, 2026-12-13): burning one Sunspring Villager corpse gave 2 of 10 credits.
+- **Changed** (`sql/fixes/world/2026_12_13_76_stopping_the_spread_credit.sql`): Liquid Fire (32146) already has the C++ script `spell_q9874_liquid_fire` (credit, sets the corpse on fire for 60 seconds, skips corpses already burning). The dump added a second credit on the corpse itself (SmartAI spellhit). Removed it; the villager has no AI, as in TDB 8.3.7.
+- **Not changed:** 20 of the 35 corpses lie under Lake Sunspring; TDB 8.3.7 and TDB 12.1 have the same 35 sniffed spots. 15 are on land for a quest that needs 10. Burned corpses keep burning until they despawn after 60 seconds (respawn 10 minutes).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### Quests: Lump stands up for Not On My Watch!
 - **Found** (Four, 2026-12-13): Lump fought, gave up and talked while still lying in his sleeping pose.
 - **Changed** (`sql/fixes/world/2026_12_13_75_lump_wakes_up.sql`): removed the dump's addon row for Lump (18351), which forced a permanent sleep pose (stand state 3) and the aura Self Visual - Sleep Until Cancelled (16093). TDB 8.3.7 has none; his sleep now comes only from Sleeping Sleep (42648), which the fight breaks and his give-up script removes.
