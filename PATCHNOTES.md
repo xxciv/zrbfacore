@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-13 (Quests: Nagrand and Zangarmarsh quest passes)
 
+### Quests: Fhwoor Smash! needs Friendly with Sporeggar, not Honored
+- **Found** (Four, 2026-12-13): ATT shows Fhwoor Smash! (9729) at Friendly with Sporeggar; ours (and TDB 8.3.7) asked for Honored (RequiredMinRepValue 9000). The wiki agrees with Friendly ("only obtainable after reaching friendly with Sporeggar").
+- **Changed** (`sql/fixes/world/2026_12_13_72_fhwoor_smash_friendly.sql`): RequiredMinRepValue 9000 -> 3000 (Friendly).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### Quests: Zangarmarsh second pass with the zone checklist
 - **Asked** (Four, 2026-12-13): run the current zone checklist over Zangarmarsh again (first pass 2026-11-30 predates the 50% / 100% rule, the ItemDrop scan and the chain/giver checks).
 - **Checked** (against TDB 8.3.7): 94 live Zangarmarsh quests plus the breadcrumbs and dungeon quests Zangarmarsh NPCs hand out: drop rates, prerequisites, exclusive groups, quest givers, credit scripts (SmartAI, event scripts, C++), gossip, quest mob flags. Scripts, exclusive groups and gossip needed nothing.
