@@ -17,7 +17,7 @@ to do to pick it up (rebuild, restart, run SQL).
   - Every day at midnight (server time) Halaa goes back to neutral (Four, 2026-12-13): the town, guards and roosts go, the graveyard is unlinked, Strength of the Halaani is removed and the banner returns to the middle, so it can be taken again.
   - The SQL prints `52 52 140 46 268 0`.
 - **Not changed:** Halaa's guards, vendors and roosts are the script's own (as before); a server start still begins neutral.
-- **Status:** untested. Compiled `OutdoorPvPNA.cpp`, `OutdoorPvPZM.cpp` and `OutdoorPvPHP.cpp` with the patch.
+- **Status:** CONFIRMED by Four 2026-12-13: capture with waves, the whole town (5 NPCs, 15/15 guards). The midnight reset is untested.
 - **Pick up:** apply the patch (after `quest-reward-scaling.patch`), rebuild, run the SQL, restart `worldserver`, delete the client Cache folder.
 
 ### World: Nagrand spawns, paths, poses and stray scripts set to TDB
@@ -74,7 +74,7 @@ to do to pick it up (rebuild, restart, run SQL).
 
   TDB 8.3.7 has none of them. The server's Halaa script (OutdoorPvPNA) spawns the controlling side's town and objects when a side takes the center.
 - **Changed** (`sql/fixes/world/2026_12_13_35_halaa_outdoor_pvp.sql`): the 39 static NPCs and 25 static objects are removed. Halaa starts empty and neutral. Take the center with `/pvp` on and your side's town (vendors, Oshu'gun Crystal Powder researchers, guards, roosts) appears. Also removed: two static burning Fire Bombs (182167, guids 49057/49058) in the town, which never went out (TDB has none; a bombing run's fire bomb leaves one for a moment). Prints `halaa_statics 0` and `halaa_fire_bombs 0`.
-- **Status:** untested. Four chose "capture it"; the soldiers while you capture are in the Halaa capture skirmish entry above.
+- **Status:** CONFIRMED by Four 2026-12-13 (Halaa captured, town complete). Four chose "capture it"; the soldiers while you capture are in the Halaa capture skirmish entry above.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Nagrand mining spots show one node at a time
