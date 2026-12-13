@@ -3,6 +3,27 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-13 (Quests: Nagrand quest pass)
+
+### Quests: Nagrand drop rates, chains, starters and broken scripts
+- **Asked** (Four, 2026-12-13): tee up Nagrand with the zone quest checklist.
+- **Checked** (against TDB 8.3.7): all 141 live Nagrand quests plus the quests Nagrand NPCs hand out (Altruis's Aldor/Scryer trio, Ogri'la breadcrumbs): drop rates, prerequisites and exclusive groups, quest givers, credit scripts, gossip conditions, quest mob flags.
+- **Changed** (`sql/fixes/world/2026_12_13_70_nagrand_quest_pass.sql`):
+  - Drops raised to 50% (only where lower): Muck-Ridden Core 37%, Warmaul Skull 1-7%, Murkblood Idol 8-28%, Boulderfist Plans 26%, Boulderfist Key 1.5% (HELP!), Northwind Cleft Key 0.7%, Warmaul Prison Key 4.5%, Air Elemental Gas 7-25%, the three Vision of the Dead parts (45%, 15%, 8%), Freshly Drawn Blood 48%.
+  - Drops raised to 100% (single named source): Cho'war's Key 35%, both Fel Cannon Activators (Demos 80%, Xirkos 89%).
+  - Murkblood Leaders... (9867, Horde): Head of Ortor of Murkblood had no loot row, so the quest could never be finished. Added on Ortor at 100% (TDB).
+  - A Head Full of Ivory (9914/9915): Pair of Ivory Tusks only had 0.01% stray rows. Added on Wild Elekk at 50% (TDB 100%, Four's 50% rule), drops without the quest because 9915 is a turn-in repeatable.
+  - Blessing of Incineratus (9805): the Hut 03 credit bunny had a windroc's combat script instead of its Living Fire trigger, so the fourth hut never burned or gave credit. TDB script restored. Hut fires now last 20 seconds instead of 20000, and the Windyreed Scavengers inside the huts die again (the script pointed at guids that do not exist here; re-pointed to our scavengers on TDB's spots).
+  - Shattering the Veil (9849): a Shattered Rumbler hit by Gordawg's Boulder only split into Minions of Gurok while out of combat; the boulder puts it in combat. Now runs in combat too (TDB).
+  - Not On My Watch! (9918): Lump's surrender at 30% health called an action list that does not exist. TDB script: he turns friendly, says "OK, OK! Lump give up!", stops fighting and wakes up so you can talk to him.
+  - Altruis trio: Against the Illidari (10668) and Against All Odds (10669) opened right after Forge Camp: Annihilated, and Illidan's Pupil (10646) needed only Against the Legion. Now 10668/10669 need Altruis (Aldor 10640 OR Scryers 10689) and Illidan's Pupil needs all three. TDB splits 10668 to the Scryer Altruis and 10669 to the Aldor one, which would lock everyone out of Illidan's Pupil, so either Altruis counts (conditions).
+  - Exclusive groups as TDB: He Called Himself Altruis... 9982/9983 (same breadcrumb from two NPCs), Off To Area 52 10183 / A Strange Vision 11037 / A Mystifying Vision 11042 (breadcrumbs to You're Hired!).
+  - Quest givers removed where the dump put the quest on its own ender (TDB has only the real giver): Garrosh (Message to Garadar), Greatmother Geyah (A Visit With the Greatmother), the second Corki (HELP!), A'dal (A Secret Revealed), Sal'salabim (Patience and Understanding), Rocket-Chief Fuselage (Off To Area 52, A Mystifying Vision), Wing Commander Nuainn (Visions of Destruction).
+  - Gossip conditions from TDB: Altruis's Illidan's Pupil option and Greatmother Geyah's There Is No Hope option only show while that quest is taken.
+- **Not changed:** Membership Benefits (Consortium monthly gems): TDB chains each rep tier to the one before, but each tier is capped at the next rank, so a player who ranks up without taking that month's quest would be locked out for good. Left open; asked Four. Ruthless Cunning / Armaments for Deception: TDB ties each to one faction's Diplomatic Measures, which would hide one of them from each faction; ours works for both. Obsidian Warbeads (rep token, 43-48%) and Oshu'gun Crystal Powder (Halaa token) rates left alone like the Aldor/Scryer tokens. Halaa researchers giving both factions' crystal powder quests (Wayfarer's Halaa spawns). Combat scripts of normal mobs.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-13 (World fixes: Skettis Skyguard Aces)
 
 ### World: Blackwind Warp Chasers back for Hungry Nether Rays
