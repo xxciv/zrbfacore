@@ -11,5 +11,10 @@ DELETE FROM `creature_addon` WHERE `guid` IN (127002,317225,317226,317227,317228
 -- 2. static roosts, bomb wagons, destroyed roosts and the extra capture point: 25
 DELETE FROM `gameobject` WHERE `guid` IN (66781,66862,66863,66864,66865,44026,44027,44029,44030,44031,49061,49062,49063,49064,49068,49069,103092,103094,103096,103101,103131,7321,7322,7323,7325);
 DELETE FROM `gameobject_addon` WHERE `guid` IN (66781,66862,66863,66864,66865,44026,44027,44029,44030,44031,49061,49062,49063,49064,49068,49069,103092,103094,103096,103101,103131,7321,7322,7323,7325);
+-- 3. two burning Fire Bombs (182167) frozen in the town since the sniff (Four, 2026-12-13: the fire stayed after the
+--    capture). They are the traps a bombing run's Fire Bomb leaves for a moment; TDB has no static ones.
+DELETE FROM `gameobject` WHERE `guid` IN (49057,49058) AND `id`=182167;
+DELETE FROM `gameobject_addon` WHERE `guid` IN (49057,49058);
 -- check
+SELECT COUNT(*) AS `halaa_fire_bombs` FROM `gameobject` WHERE `id`=182167;
 SELECT COUNT(*) AS `halaa_statics` FROM `creature` WHERE `map`=530 AND `id` IN (16744,18192,18256,18816,18817,18821,18822,21474,21483,21484,21485,21487,21488);

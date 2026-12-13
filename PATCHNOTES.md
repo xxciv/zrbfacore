@@ -72,7 +72,7 @@ to do to pick it up (rebuild, restart, run SQL).
   - A second Halaa capture point.
 
   TDB 8.3.7 has none of them. The server's Halaa script (OutdoorPvPNA) spawns the controlling side's town and objects when a side takes the center.
-- **Changed** (`sql/fixes/world/2026_12_13_35_halaa_outdoor_pvp.sql`): the 39 static NPCs and 25 static objects are removed. Halaa starts empty and neutral. Take the center with `/pvp` on and your side's town (vendors, Oshu'gun Crystal Powder researchers, guards, roosts) appears. Prints `halaa_statics 0`.
+- **Changed** (`sql/fixes/world/2026_12_13_35_halaa_outdoor_pvp.sql`): the 39 static NPCs and 25 static objects are removed. Halaa starts empty and neutral. Take the center with `/pvp` on and your side's town (vendors, Oshu'gun Crystal Powder researchers, guards, roosts) appears. Also removed: two static burning Fire Bombs (182167, guids 49057/49058) in the town, which never went out (TDB has none; a bombing run's fire bomb leaves one for a moment). Prints `halaa_statics 0` and `halaa_fire_bombs 0`.
 - **Status:** untested. Four chose "capture it"; the soldiers while you capture are in the Halaa capture skirmish entry above.
 - **Pick up:** run the SQL, restart `worldserver`.
 
