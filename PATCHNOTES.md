@@ -5,6 +5,19 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-13 (World fixes: Nagrand zone review)
 
+### World: Halaa capture skirmish (soldiers attack while you claim it)
+- **Found:** Halaa's banner had no neutral zone (gameobject data 0), so the first step off the middle took the town at once: stand there for a second and Halaa was yours, with nobody to fight.
+- **Changed** (`tools/bfa/halaa-skirmish.patch`, after `quest-reward-scaling.patch`; `sql/fixes/world/2026_12_13_38_halaa_skirmishers.sql`): Halaa works like the Zangarmarsh beacons.
+  - The banner gets a neutral zone of 80% (as the Zangarmarsh and Terokkar banners), set in the core. From neutral that is 480 points; a lone faction moves it twice as fast, about 4 minutes.
+  - While players of only one faction stand at the banner (with `/pvp` on), waves of the other faction's soldiers attack them. Waves 1-4 bring one soldier, 5-7 one or two, wave 8 an elite. The bar holds just short of capture until the elite is dead, then the town is yours. Leave for 60 seconds and the soldiers go and the waves start over.
+  - Soldiers: Garadar (Horde, 9100261-9100286) attack Alliance players, Telaar (Alliance, 9100287-9100312) attack Horde players. Copies of the Zangarmarsh soldiers (13 classes, hunters and warlocks bring a pet); the warriors wear the Halaani Guard looks and weapons. Levels scale 64-83 like Nagrand's mobs, elites one above.
+  - Each soldier gives honor and an honorable kill, a Halaa Battle Token, and the enemy-kill credit for In Defense of Halaa (11502) / Enemies, Old and New (11503).
+  - Taking Halaa back from the other side still needs its 15 guards dead first; the waves come then too. No waves while the guards stand.
+  - The SQL prints `52 52 140 46 268 0`.
+- **Not changed:** Halaa stays yours until a restart (it starts neutral at every start, as before); no timed reset like Zangarmarsh, so the town's vendors and quests stay up.
+- **Status:** untested. Compiled `OutdoorPvPNA.cpp`, `OutdoorPvPZM.cpp` and `OutdoorPvPHP.cpp` with the patch.
+- **Pick up:** apply the patch (after `quest-reward-scaling.patch`), rebuild, run the SQL, restart `worldserver`, delete the client Cache folder.
+
 ### World: Nagrand spawns, paths, poses and stray scripts set to TDB
 - **Asked** (Four, 2026-12-13): Nagrand is the next zone ("fire at will").
 - **Found** (against TDB 8.3.7, every Nagrand spawn matched within 40 yards):
@@ -59,7 +72,7 @@ to do to pick it up (rebuild, restart, run SQL).
 
   TDB 8.3.7 has none of them. The server's Halaa script (OutdoorPvPNA) spawns the controlling side's town and objects when a side takes the center.
 - **Changed** (`sql/fixes/world/2026_12_13_35_halaa_outdoor_pvp.sql`): the 39 static NPCs and 25 static objects are removed. Halaa starts empty and neutral. Take the center with `/pvp` on and your side's town (vendors, Oshu'gun Crystal Powder researchers, guards, roosts) appears. Prints `halaa_statics 0`.
-- **Status:** untested. Your choice on the decision card: capture it, a permanent Horde town, or leave as is.
+- **Status:** untested. Four chose "capture it"; the soldiers while you capture are in the Halaa capture skirmish entry above.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Nagrand mining spots show one node at a time

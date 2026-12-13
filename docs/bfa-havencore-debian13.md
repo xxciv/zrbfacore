@@ -184,6 +184,7 @@ git apply ../tools-repo/tools/bfa/old-hillsbrad-event.patch
 git apply ../tools-repo/tools/bfa/fumping-summons.patch
 git apply ../tools-repo/tools/bfa/big-bone-worm-fumping.patch
 git apply ../tools-repo/tools/bfa/quest-reward-scaling.patch
+git apply ../tools-repo/tools/bfa/halaa-skirmish.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -809,6 +810,14 @@ corpse vanishes. Only `spell_quest.cpp`; needs `sql/fixes/world/2026_12_12_70_bi
 base item (no level scaling), weaker than the preview. Only `Player.cpp` (`RewardQuest`, `RewardQuestPackage`).
 No SQL.
 
+`halaa-skirmish.patch` (after `quest-reward-scaling.patch`) turns Halaa into a skirmish like the Zangarmarsh
+beacons: while players of one faction stand at the Halaa banner with no enemy players there, waves of the other
+faction's soldiers attack (1-4 one soldier, 5-7 one or two, 8 an elite) and the bar holds just short of capture
+until the elite is dead. The banner gets an 80% neutral zone in the core (its data has 0, which took the town in a
+second) and a lone faction captures twice as fast. Soldier kills give a Halaa Battle Token and the enemy-kill quest
+credit. `OutdoorPvPNA.cpp/.h` and a `StopSkirmish()` helper in `OutdoorPvPSkirmish.h`; needs
+`sql/fixes/world/2026_12_13_38_halaa_skirmishers.sql`.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1394,6 +1403,7 @@ git apply ../tools-repo/tools/bfa/old-hillsbrad-event.patch
 git apply ../tools-repo/tools/bfa/fumping-summons.patch
 git apply ../tools-repo/tools/bfa/big-bone-worm-fumping.patch
 git apply ../tools-repo/tools/bfa/quest-reward-scaling.patch
+git apply ../tools-repo/tools/bfa/halaa-skirmish.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
@@ -1707,6 +1717,7 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_13_35_halaa_outdoor_pvp.sql` | Halaa: both towns' static NPCs, roosts, wagons and the extra capture point removed; the outdoor PvP script spawns the controlling side's town |
 | `2026_12_13_36_nagrand_mining_spots.sql` | Nagrand: 192 mining spots with 2-3 stacked ores pooled to one node each (Khorium 5-8%) |
 | `2026_12_13_37_nagrand_templates.sql` | Nagrand NPC templates as TDB: friendly NPCs immune to players, Ravenous Windroc flag, unselectable triggers, Wilda Bearmane stable master, vendor menus, idle poses |
+| `2026_12_13_38_halaa_skirmishers.sql` | Halaa: the wave soldiers for `halaa-skirmish.patch` (Garadar / Telaar copies of the Zangarmarsh pool, 9100261-9100312, level-scaled 64-83, warriors as Halaani Guards) |
 | `2026_11_26_32_tower_skirmish_all_classes.sql` | Tower skirmishes: every class for `tower-skirmish-all-classes.patch` (Crusader, Confessor, Runeblade, Windwalker, Grovewarden, Felblade and an elite of every class for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100137-9100208); bigger kits for the first seven classes |
 | `2026_11_26_31_tower_skirmish_class_pool.sql` | Tower skirmishes: the class pool for `tower-skirmish-class-pool.patch` (Pyromancer, Tracker + pet, Earthcaller, Shadowcaller + imp, Cutthroat for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100113-9100136) |
 | `2026_11_26_30_terokkar_tower_skirmishers.sql` | Terokkar Spirit Towers: the six wave soldiers for `terokkar-tower-skirmish.patch` (Stonebreaker / Allerian Skirmisher, Battlemage and elite Warbringer / Vanguard, level-scaled 62-83, honor kill, no XP); removes five dead duplicate capture banners |
