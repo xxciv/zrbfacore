@@ -1,0 +1,46 @@
+diff --git a/src/server/scripts/Spells/spell_quest.cpp b/src/server/scripts/Spells/spell_quest.cpp
+index ca49ab7..d6d4382 100644
+--- a/src/server/scripts/Spells/spell_quest.cpp
++++ b/src/server/scripts/Spells/spell_quest.cpp
+@@ -2398,7 +2398,10 @@ class spell_q14100_q14111_make_player_destroy_totems : public SpellScriptLoader
+ enum Fumping
+ {
+     SPELL_SUMMON_SAND_GNOME  = 39240,
+-    SPELL_SUMMON_BONE_SLICER = 39241
++    SPELL_SUMMON_BONE_SLICER = 39241,
++    // zrbfacore: 39240/39241 are not in the 8.3.7 client, so summon the creatures directly
++    NPC_SAND_GNOME           = 22483,
++    NPC_MATURE_BONE_SIFTER   = 22482
+ };
+ 
+ // 39238 - Fumping
+@@ -2411,18 +2414,22 @@ class spell_q10929_fumping : SpellScriptLoader
+         {
+             PrepareAuraScript(spell_q10929_fumpingAuraScript);
+ 
+-            bool Validate(SpellInfo const* /*spell*/) override
+-            {
+-                return ValidateSpellInfo({ SPELL_SUMMON_SAND_GNOME, SPELL_SUMMON_BONE_SLICER });
+-            }
+-
+             void HandleEffectRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+             {
+                 if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE)
+                     return;
+ 
+-                if (Unit* caster = GetCaster())
+-                    caster->CastSpell(caster, urand(SPELL_SUMMON_SAND_GNOME, SPELL_SUMMON_BONE_SLICER), true);
++                Unit* caster = GetCaster();
++                if (!caster)
++                    return;
++
++                // zrbfacore: the summon spells are missing from the client; spawn a Sand Gnome or a
++                // Mature Bone Sifter next to the player (50/50, as the two spells did) and let it attack.
++                uint32 entry = roll_chance_i(50) ? NPC_SAND_GNOME : NPC_MATURE_BONE_SIFTER;
++                Position pos = caster->GetNearPosition(3.0f, frand(0.0f, 2.0f * float(M_PI)));
++                if (Creature* summon = caster->SummonCreature(entry, pos, TEMPSUMMON_TIMED_DESPAWN_OUT_OF_COMBAT, 60000))
++                    if (summon->IsAIEnabled)
++                        summon->AI()->AttackStart(caster);
+             }
+ 
+         void Register() override
