@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-13 (World fixes: Skettis Skyguard Aces)
 
+### World: Blackwind Warp Chasers back for Hungry Nether Rays
+- **Found** (Four, 2026-12-12): only 2 Blackwind Warp Chasers (23219) near the caged ray for Hungry Nether Rays (11093, feed it 10), among dozens of Sabercats. The Terokkar review (`2026_12_08_32`) had cut our 34 Warp Chasers to TDB 8.3.7's 11. Sabercats match TDB (69).
+- **Changed** (`sql/fixes/world/2026_12_13_33_skettis_warp_chasers.sql`): the 23 come back at their dump spots, wandering 5 yards with a 3-minute respawn like TDB's own (own tuning, quest first). `2026_12_08_32` no longer removes them (its delete list drops from 188 to 165). Prints `warp_chasers 34`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### World: Outland mobs with a fixed level now scale like their neighbours
 - **Asked** (Four, 2026-12-12, decision "Scale them"): a level 72 Skettis Time-Shifter next to arakkoa at the player's level.
 - **Found:** most Outland mobs have a creature_template_scaling row and show the player's level within the zone's range. 162 hostile templates (1,103 spawns) have none, in TDB 8.3.7 too (missing sniff data), so they keep a fixed 70-72 (Skettis Time-Shifters, Sentinels, Eviscerators, Blackwind Sabercats, Razorthorn Ravagers, Gan'arg Peons, ...).
@@ -362,7 +368,7 @@ Merged to main (PR #147, 2026-12-09).
 - **Asked** (Four, 2026-12-08): Terokkar Forest next; Herald takes the quests, Wayfarer the spawns.
 - **Found:** zone 3519 had 3,039 creatures. Some entries were sniffed many times over (Bonechewer Messenger 21, TDB 1; Blackwind Warp Chaser 34, TDB 11), others thin (Blackwind Sabercat 13, TDB 70; Warp Hunter 23, TDB 66; Timber Worg Alpha 47, TDB 80; Time-Lost Skettis Reaver 8, TDB 33). Doomsayer Jurim (rare) had 4 unpooled spawn points, so up to 4 could be up at once.
 - **Changed** (`sql/fixes/world/2026_12_08_32_terokkar_forest_review.sql`, same rules as the Hellfire review):
-  - 188 extra creatures removed: Blackwind Warp Chaser 23, Bonechewer Messenger 20, Bonechewer Devastator 15, Skithian Dreadhawk 13, Bonechewer Marauder 10, Shadowy Hunter 10, Slain Auchenai Warrior 9, Auchenai Doomsayer 8, Ironspine Petrifier 7, Vicious Teromoth 7, Broken Skeleton 7, Slain Sha'tar Vindicator 6, and 2-5 each of 15 more (full list in the file). Each TDB spawn keeps its nearest match.
+  - 165 extra creatures removed (Blackwind Warp Chasers kept since 2026-12-13, see 2026_12_13_33): Bonechewer Messenger 20, Bonechewer Devastator 15, Skithian Dreadhawk 13, Bonechewer Marauder 10, Shadowy Hunter 10, Slain Auchenai Warrior 9, Auchenai Doomsayer 8, Ironspine Petrifier 7, Vicious Teromoth 7, Broken Skeleton 7, Slain Sha'tar Vindicator 6, and 2-5 each of 15 more (full list in the file). Each TDB spawn keeps its nearest match.
   - 363 missing TDB spawns added (guids 735402168-735402530) where none of ours stand nearby: Blackwind Sabercat 56, Warp Hunter 43, Timber Worg Alpha 33, Time-Lost Skettis Reaver 25, Time-Lost Skettis High Priest 24, Dreadfang Widow 24, Royal Teromoth 19, Timber Worg 16, and 1-12 each of 17 more.
   - Doomsayer Jurim 18686: his 4 spawn points pooled (pool 5100656), one up at a time.
   - wander set to TDB's on 549 spawns (mostly Skettis arakkoa, Razorthorn Ravagers, Shadowy Summoners).
