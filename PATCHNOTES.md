@@ -20,7 +20,7 @@ to do to pick it up (rebuild, restart, run SQL).
   - A Job Undone (9899, Horde) now needs Nothin' Says Lovin' Like a Big Stinger (9898) as in TDB, instead of No More Mushrooms!.
   - 12 quest givers removed where the dump put a quest on its own ender or on an NPC for an item-started quest: Amythiel (Warning the Cenarion Circle), Watcher Leesa'oh (Watcher Leesa'oh, The Count of the Marshes), Ysiel Windsinger (Drain Schematics, Return to the Marsh, The Cenarion Expedition), Warden Hamoot (Warden Hamoot), Ikuti (The Orebor Harborage), Kialon Nightblade (No Time for Curiosity), Andarl (The Fate of Tuurem), Earthbinder Tavgren (What's Wrong at Cenarion Thicket?), Watcher Jhang (Storming the Steamvault).
 - **Not changed:** Unidentified Plant Parts (Cenarion Expedition turn-in, 25-42% from almost every mob) left like the other rep tokens. Leader of the Darkcrest / Leader of the Bloodscale keep Warden Hamoot as giver (TDB has none, which would make them unobtainable). Our extra prerequisites on There's No Explanation for Fashion and Unfinished Business (stricter than TDB, nothing out of order).
-- **Status:** untested.
+- **Status:** Zangarmarsh quests signed off by Four 2026-12-13 (75 of 78 in ATT; left: Strange Engine Part fishing, No Time for Curiosity breadcrumb out of the zone, Storming the Steamvault dungeon).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### Quests: Nagrand drop rates, chains, starters and broken scripts
