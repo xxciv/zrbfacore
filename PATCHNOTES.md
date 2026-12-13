@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-13 (Quests: Nagrand and Zangarmarsh quest passes)
 
+### Quests: Altruis's "Ready to survey the land." and Illidan's Pupil conversation
+- **Found** (Four, 2026-12-13): taking Survey the Land (9991) and clicking "Ready to survey the land." did nothing. The flight and credit only ran at the end of Altruis's old conversation ("I see twisted steel and smell sundered earth." -> Legion? -> And now? -> How do you see them now? -> Forge camps?); the newer shortcut option had no script. While checking, Illidan's Pupil (10646) turned out to be impossible: its conversation starts from "Tell me about the demon hunter training grounds at the Ruins of Karabor.", which was flagged as a trainer option, and Altruis is no trainer, so it never showed (TDB 8.3.7 the same).
+- **Changed** (`sql/fixes/world/2026_12_13_73_altruis_gossip.sql`): "Ready to survey the land." gives the Survey the Land credit and starts the flight (taxi path 532), shown only while the quest is in the log (own addition; TDB hides this option). The demon hunter option is a plain gossip option again; with `2026_12_13_70` it shows only while Illidan's Pupil is taken.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### Quests: Fhwoor Smash! needs Friendly with Sporeggar, not Honored
 - **Found** (Four, 2026-12-13): ATT shows Fhwoor Smash! (9729) at Friendly with Sporeggar; ours (and TDB 8.3.7) asked for Honored (RequiredMinRepValue 9000). The wiki agrees with Friendly ("only obtainable after reaching friendly with Sporeggar").
 - **Changed** (`sql/fixes/world/2026_12_13_72_fhwoor_smash_friendly.sql`): RequiredMinRepValue 9000 -> 3000 (Friendly).
