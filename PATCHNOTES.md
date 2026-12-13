@@ -5,7 +5,7 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-13 (World: Strange Engine Part from Steam Pump Flotsam)
 
-PR #152.
+PR #152, merged.
 
 ### DB: Strange Engine Part could not be fished
 - **Found** (Four, 2026-12-13): Strange Engine Part (34469, starts quest 11531, turned in to K. Lee Smallfry in
