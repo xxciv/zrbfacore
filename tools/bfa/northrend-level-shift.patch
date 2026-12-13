@@ -1,0 +1,36 @@
+diff --git a/src/server/game/DungeonFinding/LFGMgr.cpp b/src/server/game/DungeonFinding/LFGMgr.cpp
+index 08da795..6c98f07 100644
+--- a/src/server/game/DungeonFinding/LFGMgr.cpp
++++ b/src/server/game/DungeonFinding/LFGMgr.cpp
+@@ -56,6 +56,10 @@ minlevel(uint8(dbc->MinLevel)), maxlevel(uint8(dbc->MaxLevel)), difficulty(Diffi
+ seasonal((dbc->Flags[0] & LFG_FLAG_SEASONAL) != 0), x(0.0f), y(0.0f), z(0.0f), o(0.0f),
+ requiredItemLevel(0)
+ {
++    // zrbfacore: Northrend dungeons start later, like Northrend's zones (58-63 becomes 68-73); 0 = blizzlike 8.3
++    static uint32 const northrendShift = sConfigMgr->GetIntDefault("DungeonFinder.NorthrendLevelShift", 10);
++    if (northrendShift && expansion == EXPANSION_WRATH_OF_THE_LICH_KING && minlevel < 68)
++        minlevel = uint8(std::min<uint32>(minlevel + northrendShift, maxlevel));
+ }
+ 
+ LFGMgr::LFGMgr() : m_QueueTimer(0), m_lfgProposalId(1),
+diff --git a/src/server/worldserver/worldserver.conf.dist b/src/server/worldserver/worldserver.conf.dist
+index 6f5beff..e8bdf40 100644
+--- a/src/server/worldserver/worldserver.conf.dist
++++ b/src/server/worldserver/worldserver.conf.dist
+@@ -1266,6 +1266,16 @@ DungeonFinder.OptionsMask = 1
+ 
+ DungeonFinder.OutleveledNormalDungeons = 1
+ 
++#
++#     DungeonFinder.NorthrendLevelShift
++#        Description: Raise the minimum level of Northrend (Wrath) dungeons in the dungeon finder by this
++#                     many levels (only those below 68: Utgarde Keep 58 becomes 68, Violet Hold 63 becomes 73), to
++#                     match Northrend's zones and quests starting at 68.
++#        Default:     10
++#                     0 - (Disabled, blizzlike 8.3: from 58)
++
++DungeonFinder.NorthrendLevelShift = 10
++
+ #
+ #   DBC.EnforceItemAttributes
+ #        Description: Disallow overriding item attributes stored in DBC files with values from the

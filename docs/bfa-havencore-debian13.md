@@ -184,6 +184,7 @@ git apply ../tools-repo/tools/bfa/old-hillsbrad-event.patch
 git apply ../tools-repo/tools/bfa/fumping-summons.patch
 git apply ../tools-repo/tools/bfa/big-bone-worm-fumping.patch
 git apply ../tools-repo/tools/bfa/quest-reward-scaling.patch
+git apply ../tools-repo/tools/bfa/northrend-level-shift.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -809,6 +810,13 @@ corpse vanishes. Only `spell_quest.cpp`; needs `sql/fixes/world/2026_12_12_70_bi
 base item (no level scaling), weaker than the preview. Only `Player.cpp` (`RewardQuest`, `RewardQuestPackage`).
 No SQL.
 
+`northrend-level-shift.patch` (after `quest-reward-scaling.patch`) moves Northrend's dungeons in the dungeon
+finder 10 levels up, with Northrend's zones: Utgarde Keep from 68 instead of 58, Violet Hold from 73 instead
+of 63 (only Wrath dungeons that start below 68; heroics are unchanged). `DungeonFinder.NorthrendLevelShift`
+(default 10, 0 = blizzlike). Only `LFGMgr.cpp`. The zones and quests move with
+`sql/fixes/world/2026_12_13_90_northrend_level_window.sql`. Our own tuning: in 8.3 Northrend shares
+Outland's 58-80 window.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1394,6 +1402,7 @@ git apply ../tools-repo/tools/bfa/old-hillsbrad-event.patch
 git apply ../tools-repo/tools/bfa/fumping-summons.patch
 git apply ../tools-repo/tools/bfa/big-bone-worm-fumping.patch
 git apply ../tools-repo/tools/bfa/quest-reward-scaling.patch
+git apply ../tools-repo/tools/bfa/northrend-level-shift.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
@@ -1703,6 +1712,7 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_13_31_skettis_second_pass.sql` | Skettis second pass: 48 missing TDB 8.3.7 spawns added, Forest-Ragers on TDB's 3 spots, 4 static quest-summon copies removed |
 | `2026_12_13_32_outland_level_scaling.sql` | Outland: 162 hostile templates with a fixed level 70-72 get their zone's level scaling (own tuning; TDB 8.3.7 lacks these rows too) |
 | `2026_12_13_33_skettis_warp_chasers.sql` | Skettis: the 23 Blackwind Warp Chasers the Terokkar review removed come back (Hungry Nether Rays needs 10) |
+| `2026_12_13_90_northrend_level_window.sql` | Northrend starts at 68: quests' minimum level +10 (Borean Tundra and Howling Fjord 68 ... Icecrown 77), Northrend-only mobs scale from their zone's Wrath level instead of 58 (own tuning) |
 | `2026_11_26_32_tower_skirmish_all_classes.sql` | Tower skirmishes: every class for `tower-skirmish-all-classes.patch` (Crusader, Confessor, Runeblade, Windwalker, Grovewarden, Felblade and an elite of every class for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100137-9100208); bigger kits for the first seven classes |
 | `2026_11_26_31_tower_skirmish_class_pool.sql` | Tower skirmishes: the class pool for `tower-skirmish-class-pool.patch` (Pyromancer, Tracker + pet, Earthcaller, Shadowcaller + imp, Cutthroat for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100113-9100136) |
 | `2026_11_26_30_terokkar_tower_skirmishers.sql` | Terokkar Spirit Towers: the six wave soldiers for `terokkar-tower-skirmish.patch` (Stonebreaker / Allerian Skirmisher, Battlemage and elite Warbringer / Vanguard, level-scaled 62-83, honor kill, no XP); removes five dead duplicate capture banners |
