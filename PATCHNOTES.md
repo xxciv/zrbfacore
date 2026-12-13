@@ -8,6 +8,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### Quests: Stopping the Spread gives one credit per corpse
 - **Found** (Four, 2026-12-13): burning one Sunspring Villager corpse gave 2 of 10 credits.
 - **Changed** (`sql/fixes/world/2026_12_13_76_stopping_the_spread_credit.sql`): Liquid Fire (32146) already has the C++ script `spell_q9874_liquid_fire` (credit, sets the corpse on fire for 60 seconds, skips corpses already burning). The dump added a second credit on the corpse itself (SmartAI spellhit). Removed it; the villager has no AI, as in TDB 8.3.7.
+- **Also** (`sql/fixes/world/2026_12_13_77_sunspring_static_fires.sql`): some corpses were already burning before being torched (Four, guid 69811). The dump had 10 static Fire (Small) objects (182211, guids 183186-183195) on corpse spots, sniffed leftovers of players' fires; TDB has none. Removed.
 - **Not changed:** 20 of the 35 corpses lie under Lake Sunspring; TDB 8.3.7 and TDB 12.1 have the same 35 sniffed spots. 15 are on land for a quest that needs 10. Burned corpses keep burning until they despawn after 60 seconds (respawn 10 minutes).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
