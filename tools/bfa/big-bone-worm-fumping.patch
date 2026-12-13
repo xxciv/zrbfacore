@@ -1,0 +1,84 @@
+diff --git a/src/server/scripts/Spells/spell_quest.cpp b/src/server/scripts/Spells/spell_quest.cpp
+index d6d4382..618f24e 100644
+--- a/src/server/scripts/Spells/spell_quest.cpp
++++ b/src/server/scripts/Spells/spell_quest.cpp
+@@ -2444,6 +2444,71 @@ class spell_q10929_fumping : SpellScriptLoader
+     }
+ };
+ 
++// zrbfacore: The Big Bone Worm 10930. Fumper 31825 casts 39246 on a dead Decrepit Clefthoof
++// (effect 2, condition 13/4). The core had no script for it, and the Sand Gnome / Bone Slicer /
++// despawn spells it used (39247/39245/39250) are not in the 8.3.7 client. Same outcome as the
++// TrinityCore and ScriptDev2 scripts: 1 in 3 Hai'shulud, else two Sand Gnomes or two Mature Bone
++// Sifters, and the clefthoof corpse vanishes.
++enum BigBoneWormFumping
++{
++    NPC_HAI_SHULUD = 22038
++};
++
++// 39246 - Fumping
++class spell_q10930_big_bone_worm_fumping : public SpellScriptLoader
++{
++    public:
++        spell_q10930_big_bone_worm_fumping() : SpellScriptLoader("spell_q10930_big_bone_worm_fumping") { }
++
++        class spell_q10930_big_bone_worm_fumping_SpellScript : public SpellScript
++        {
++            PrepareSpellScript(spell_q10930_big_bone_worm_fumping_SpellScript);
++
++            void SummonAttacker(Unit* caster, Creature* corpse, uint32 entry)
++            {
++                Position pos = corpse->GetRandomNearPosition(2.0f);
++                if (Creature* summon = caster->SummonCreature(entry, pos, TEMPSUMMON_TIMED_DESPAWN_OUT_OF_COMBAT, 60000))
++                    if (summon->IsAIEnabled)
++                        summon->AI()->AttackStart(caster);
++            }
++
++            void HandleDummy(SpellEffIndex /*effIndex*/)
++            {
++                Unit* caster = GetCaster();
++                Creature* corpse = GetHitCreature();
++                if (!caster || !corpse || corpse->IsAlive())
++                    return;
++
++                switch (urand(0, 2))
++                {
++                    case 0:
++                        SummonAttacker(caster, corpse, NPC_HAI_SHULUD);
++                        break;
++                    case 1:
++                        SummonAttacker(caster, corpse, NPC_SAND_GNOME);
++                        SummonAttacker(caster, corpse, NPC_SAND_GNOME);
++                        break;
++                    default:
++                        SummonAttacker(caster, corpse, NPC_MATURE_BONE_SIFTER);
++                        SummonAttacker(caster, corpse, NPC_MATURE_BONE_SIFTER);
++                        break;
++                }
++
++                corpse->DespawnOrUnsummon();
++            }
++
++            void Register() override
++            {
++                OnEffectHitTarget += SpellEffectFn(spell_q10930_big_bone_worm_fumping_SpellScript::HandleDummy, EFFECT_2, SPELL_EFFECT_DUMMY);
++            }
++        };
++
++        SpellScript* GetSpellScript() const override
++        {
++            return new spell_q10930_big_bone_worm_fumping_SpellScript();
++        }
++};
++
+ enum FearNoEvil
+ {
+     SPELL_RENEWED_LIFE = 93097,
+@@ -2991,6 +3056,7 @@ void AddSC_quest_spell_scripts()
+     new spell_q13400_illidan_kill_master();
+     new spell_q14100_q14111_make_player_destroy_totems();
+     new spell_q10929_fumping();
++    new spell_q10930_big_bone_worm_fumping();
+     new spell_q28813_get_our_boys_back_dummy();
+     new spell_q28813_set_health_random();
+     new spell_q12414_hand_over_reins();

@@ -181,6 +181,9 @@ git apply ../tools-repo/tools/bfa/zangarmarsh-beacon-skirmish.patch
 git apply ../tools-repo/tools/bfa/fishing-tiers.patch
 git apply ../tools-repo/tools/bfa/broken-isles-level-message.patch
 git apply ../tools-repo/tools/bfa/old-hillsbrad-event.patch
+git apply ../tools-repo/tools/bfa/fumping-summons.patch
+git apply ../tools-repo/tools/bfa/big-bone-worm-fumping.patch
+git apply ../tools-repo/tools/bfa/quest-reward-scaling.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -789,6 +792,23 @@ instance saves. Thrall and Taretha walk their `script_waypoint` paths in straigh
 collision for the Tarren Mill inn; for the same reason the inn guards come out of the door instead of waiting
 upstairs. SQL `2026_12_10_00` (paths, lines, scripts) goes with it; `2026_12_08_04` stays.
 
+`fumping-summons.patch` (after `old-hillsbrad-event.patch`) makes the Fumper work for Fumping (10929). Its
+spell script (`spell_q10929_fumping`, 39238) cast Summon Sand Gnome 39240 or Summon Mature Bone Sifter 39241,
+but neither spell is in the 8.3.7 client, so the script failed validation and the Fumper did nothing. When the
+Fumping aura runs out it now spawns a Sand Gnome 22483 or a Mature Bone Sifter 22482 (50/50) next to the player,
+which attacks. Only `spell_quest.cpp`. No SQL.
+
+`big-bone-worm-fumping.patch` (after `fumping-summons.patch`) adds the missing script for the second Fumper
+(31825, spell 39246) used in The Big Bone Worm (10930) on a dead Decrepit Clefthoof. It summons Hai'shulud
+(1 in 3), two Sand Gnomes or two Mature Bone Sifters at the corpse, all attacking the player, and the
+corpse vanishes. Only `spell_quest.cpp`; needs `sql/fixes/world/2026_12_12_70_big_bone_worm_fumping.sql`
+(spell_script_names row).
+
+`quest-reward-scaling.patch` (after `big-bone-worm-fumping.patch`) gives quest reward items their default
+`Quest_Reward` bonus tree, as the client's reward preview does. Without it every reward came out as the bare
+base item (no level scaling), weaker than the preview. Only `Player.cpp` (`RewardQuest`, `RewardQuestPackage`).
+No SQL.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1371,6 +1391,9 @@ git apply ../tools-repo/tools/bfa/zangarmarsh-beacon-skirmish.patch
 git apply ../tools-repo/tools/bfa/fishing-tiers.patch
 git apply ../tools-repo/tools/bfa/broken-isles-level-message.patch
 git apply ../tools-repo/tools/bfa/old-hillsbrad-event.patch
+git apply ../tools-repo/tools/bfa/fumping-summons.patch
+git apply ../tools-repo/tools/bfa/big-bone-worm-fumping.patch
+git apply ../tools-repo/tools/bfa/quest-reward-scaling.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
