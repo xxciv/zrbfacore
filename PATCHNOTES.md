@@ -3,6 +3,21 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-13 (World: Strange Engine Part from Steam Pump Flotsam)
+
+Draft PR, not merged yet.
+
+### DB: Strange Engine Part could not be fished
+- **Found** (Four, 2026-12-13): Strange Engine Part (34469, starts quest 11531, turned in to K. Lee Smallfry in
+  Telredor) never came up while fishing in Zangarmarsh.
+- **Cause:** it was in no loot table (no TDB from 7.3.5 to 12.1 has it). On retail it comes from Steam Pump Flotsam
+  (182952), which upstream gives only the Heavy Supply Crate.
+- **Changed** (`sql/fixes/world/2026_12_13_50_strange_engine_part_flotsam.sql`): the flotsam also gives the Engine
+  Part, 5% per cast (our rate; Wowhead's 0.1% counts all Zangarmarsh catches). Alliance only and only while
+  quest 11531 is not taken or done (conditions, need loot-conditions.patch). Ran twice in a test database.
+- **Status:** untested in game.
+- **Pick up:** run the SQL file, restart worldserver.
+
 ## 2026-12-13 (World fixes: Skettis Skyguard Aces)
 
 ### World: Blackwind Warp Chasers back for Hungry Nether Rays
