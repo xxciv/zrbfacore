@@ -3,6 +3,14 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-13 (World fixes: Skettis Skyguard Aces)
+
+### World: three Skyguard Aces stuck on a mountainside above Skettis
+- **Found** (Four, 2026-12-12): three Skyguard Aces (23377, guids 308413-308415) stand on the slopes above Skettis, two with a nether ray mount display but not moving. TDB 8.3.7 spawns no Skyguard Ace and no script summons one; the dump's three are static and tied to no quest, pool, event or script.
+- **Changed** (`sql/fixes/world/2026_12_13_30_skettis_skyguard_aces.sql`): the three removed. Prints `aces_left 0`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-12 (World fixes: Dread Relic chest)
 
 ### World: working Windchargers swing tools, not weapons
