@@ -5,6 +5,14 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-13 (World fixes: Skettis Skyguard Aces)
 
+### World: Outland mobs with a fixed level now scale like their neighbours
+- **Asked** (Four, 2026-12-12, decision "Scale them"): a level 72 Skettis Time-Shifter next to arakkoa at the player's level.
+- **Found:** most Outland mobs have a creature_template_scaling row and show the player's level within the zone's range. 162 hostile templates (1,103 spawns) have none, in TDB 8.3.7 too (missing sniff data), so they keep a fixed 70-72 (Skettis Time-Shifters, Sentinels, Eviscerators, Blackwind Sabercats, Razorthorn Ravagers, Gan'arg Peons, ...).
+- **Changed** (`sql/fixes/world/2026_12_13_32_outland_level_scaling.sql`): each gets the scaling row most mobs of its zone use (Hellfire 58-83, Zangarmarsh 60-83, Terokkar 62-83, Nagrand 64-83, Blade's Edge 65-83, Netherstorm and Shadowmoon 67-83). Only Outland-only, level 58+, hostile/neutral templates with no npcflag; no bosses, critters or helpers; elites stay elite. INSERT IGNORE keeps existing rows. Prints `scaled 162`.
+- **Not changed:** friendly and faction-guard NPCs (125), vendors/quest givers, bosses, dungeon mobs.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client `Cache` folder.
+
 ### World: Skettis second spawn pass
 - **Asked** (Four, 2026-12-12): Skettis looks like a mish-mash of strays and missing mobs.
 - **Found** (against TDB 8.3.7): 48 TDB spawns missing (Wing Guards 12, Surgers 9, Windwalkers 6, Skettis Kaliri 4, Eviscerators 3, Time-Shifters, Soulcallers and Sentinels 2 each, a Worshipper and one set of the arakkoa ritual helpers); our 4 Talonsworn Forest-Ragers wandered at spots TDB doesn't use (TDB: 3 standing); static copies of quest-fight summons TDB never spawns (Karrog Shardlings 307690-307692, Skettis Assassin 307687).
