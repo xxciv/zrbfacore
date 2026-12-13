@@ -5,7 +5,7 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-13 (World: Strange Engine Part from Steam Pump Flotsam)
 
-Draft PR, not merged yet.
+PR #152.
 
 ### DB: Strange Engine Part could not be fished
 - **Found** (Four, 2026-12-13): Strange Engine Part (34469, starts quest 11531, turned in to K. Lee Smallfry in
@@ -15,7 +15,7 @@ Draft PR, not merged yet.
 - **Changed** (`sql/fixes/world/2026_12_13_50_strange_engine_part_flotsam.sql`): the flotsam also gives the Engine
   Part, 5% per cast (our rate; Wowhead's 0.1% counts all Zangarmarsh catches). Alliance only and only while
   quest 11531 is not taken or done (conditions, need loot-conditions.patch). Ran twice in a test database.
-- **Status:** untested in game.
+- **Status:** confirmed in game by Four, 2026-12-13 (fished from the flotsam, quest turned in).
 - **Pick up:** run the SQL file, restart worldserver.
 
 ## 2026-12-13 (World fixes: Skettis Skyguard Aces)
