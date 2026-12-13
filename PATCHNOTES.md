@@ -3,7 +3,19 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
-## 2026-12-13 (Quests: Nagrand quest pass)
+## 2026-12-13 (Quests: Nagrand and Zangarmarsh quest passes)
+
+### Quests: Zangarmarsh second pass with the zone checklist
+- **Asked** (Four, 2026-12-13): run the current zone checklist over Zangarmarsh again (first pass 2026-11-30 predates the 50% / 100% rule, the ItemDrop scan and the chain/giver checks).
+- **Checked** (against TDB 8.3.7): 94 live Zangarmarsh quests plus the breadcrumbs and dungeon quests Zangarmarsh NPCs hand out: drop rates, prerequisites, exclusive groups, quest givers, credit scripts (SmartAI, event scripts, C++), gossip, quest mob flags. Scripts, exclusive groups and gossip needed nothing.
+- **Changed** (`sql/fixes/world/2026_12_13_71_zangarmarsh_quest_directive.sql`):
+  - Drops raised to 50% (only where lower): Mushroom Sample, Box of Mushrooms, Naga Claws (Bloodscale 7-10%), Bog Lord Tendril, Diaphanous Wing (3-37%), Scout Jyoba's Report (3%), Eel Filet, Thick Hydra Scale (11-41%), Fertile Spores, Marshlight Bleeder Venom, Fenclaw Hide, Marshfang Slicer Blade, Feralfen Protection Totem, and the Drain Schematics item that starts its quest (11%).
+  - "Count" Ungula's Mandible (starts The Count of the Marshes) 88% -> 100%.
+  - A Job Undone (9899, Horde) now needs Nothin' Says Lovin' Like a Big Stinger (9898) as in TDB, instead of No More Mushrooms!.
+  - 12 quest givers removed where the dump put a quest on its own ender or on an NPC for an item-started quest: Amythiel (Warning the Cenarion Circle), Watcher Leesa'oh (Watcher Leesa'oh, The Count of the Marshes), Ysiel Windsinger (Drain Schematics, Return to the Marsh, The Cenarion Expedition), Warden Hamoot (Warden Hamoot), Ikuti (The Orebor Harborage), Kialon Nightblade (No Time for Curiosity), Andarl (The Fate of Tuurem), Earthbinder Tavgren (What's Wrong at Cenarion Thicket?), Watcher Jhang (Storming the Steamvault).
+- **Not changed:** Unidentified Plant Parts (Cenarion Expedition turn-in, 25-42% from almost every mob) left like the other rep tokens. Leader of the Darkcrest / Leader of the Bloodscale keep Warden Hamoot as giver (TDB has none, which would make them unobtainable). Our extra prerequisites on There's No Explanation for Fashion and Unfinished Business (stricter than TDB, nothing out of order).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
 
 ### Quests: Nagrand drop rates, chains, starters and broken scripts
 - **Asked** (Four, 2026-12-13): tee up Nagrand with the zone quest checklist.
