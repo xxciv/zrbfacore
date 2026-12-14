@@ -3,6 +3,20 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-14 (Quests: group quests soloable)
+
+### Core: group-quest bosses scale to your party (Ring of Blood, Terokk, ...)
+- **Asked** (Four, 2026-12-14): The Ring of Blood: Brokentoe summons a boss made for a group; Terokk in Skettis will be the same. Party quests should be soloable, tough but not total obliteration; scale the NPC to the party size?
+- **Changed** (`tools/bfa/group-quest-scale.patch`, after `quest-reward-scaling.patch`; only `src/server/scripts/Custom/solocraft.cpp` and `worldserver.conf.dist`): new GroupQuestScale next to DungeonScale, for the open world only (instances stay DungeonScale's).
+  - **Which creatures:** read from the world database at startup: kill objectives of quests with `SuggestedGroupNum` 2-5 (not retired), creatures whose `KillCredit1/2` points at one, and creatures whose death gives a group quest's event credit (SmartAI death -> action 15/26: all six Ring of Blood fights 18398/18399/18400/18401/18402/18069, Crucible of Carnage, Champion of Anguish). Only elite and rare ranks; normal mobs stay as they are. Adds those bosses summon are scaled with them. About 180 creatures (Terokk 21838, the Skettis Talonpriest bosses, Zuluhed, Dimensius, Socrethar, Cyrukh, ...).
+  - **How much:** solo 40% health and 35% damage, and no single hit over 35% of your max health. Each extra party member within 100 yards moves the boss along a straight line to the stock fight: for a 5-player quest 2 players = 55% health / 51% damage, 3 = 70% / 68%, 4 = 85% / 84%, 5 = stock (no cap). 3-player quests: 2 players = 70% / 68%.
+  - **When:** counted when the boss spawns (nearest player's party, so the health bar is right before the pull) and again at the first hit of the fight. During a fight the count only goes up (someone joins), never down. A pause of 15 seconds without damage starts a new count.
+  - NPC heals on a scaled boss are scaled the same, so it cannot out-heal the scaling. Loot and quest credit need half of the scaled health, not the unscaled one.
+  - **Settings** (all optional, missing keys use these defaults): `GroupQuestScale.Enable = 1`, `.AutoDetect = 1`, `.Health = 0.40`, `.Damage = 0.35`, `.HitCap.Pct = 35`, `.Range = 100`, `.MaxGroupSize = 5`, `.Entries = ""` (extra `entry:size`), `.IgnoreEntries = ""`.
+  - **Check in game:** `.dungeonscale quest` with the boss selected shows its group size, the players it is scaled for, and its health and damage multipliers.
+- **Status:** compiles (GCC, `solocraft.cpp`); untested in game.
+- **Pick up:** apply the patch, rebuild, restart `worldserver`. No SQL.
+
 ## 2026-12-13 (Quests: Nagrand and Zangarmarsh quest passes)
 
 ### Quests: Stopping the Spread gives one credit per corpse
