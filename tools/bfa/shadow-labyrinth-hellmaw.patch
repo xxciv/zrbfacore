@@ -1,0 +1,197 @@
+diff --git a/src/server/scripts/Outland/Auchindoun/ShadowLabyrinth/boss_ambassador_hellmaw.cpp b/src/server/scripts/Outland/Auchindoun/ShadowLabyrinth/boss_ambassador_hellmaw.cpp
+index 86c84d7..a93a1b2 100644
+--- a/src/server/scripts/Outland/Auchindoun/ShadowLabyrinth/boss_ambassador_hellmaw.cpp
++++ b/src/server/scripts/Outland/Auchindoun/ShadowLabyrinth/boss_ambassador_hellmaw.cpp
+@@ -26,6 +26,7 @@ EndScriptData */
+ #include "InstanceScript.h"
+ #include "ScriptedEscortAI.h"
+ #include "shadow_labyrinth.h"
++#include <limits>
+ 
+ enum Yells
+ {
+@@ -62,6 +63,8 @@ class boss_ambassador_hellmaw : public CreatureScript
+             {
+                 _instance = creature->GetInstanceScript();
+                 _intro = false;
++                _banished = false;
++                _banishVisualTimer = 0;
+             }
+ 
+             void Reset() override
+@@ -82,7 +85,7 @@ class boss_ambassador_hellmaw : public CreatureScript
+ 
+             void MoveInLineOfSight(Unit* who) override
+             {
+-                if (me->HasAura(SPELL_BANISH))
++                if (_banished)
+                     return;
+ 
+                 npc_escortAI::MoveInLineOfSight(who);
+@@ -98,20 +101,42 @@ class boss_ambassador_hellmaw : public CreatureScript
+                     DoIntro();
+                 else if (actionId == ACTION_AMBASSADOR_HELLMAW_BANISH)
+                 {
+-                    if (_instance->GetData(DATA_FEL_OVERSEER) && me->HasAura(SPELL_BANISH))
+-                        DoCast(me, SPELL_BANISH, true); // this will not work, because he is immune to banish
++                    // Held banished while any Cabal Ritualist lives; untouchable until then.
++                    if (_intro || !me->IsAlive() || !_instance->GetData(DATA_CABAL_RITUALISTS))
++                        return;
++
++                    _banished = true;
++                    me->SetImmuneToAll(true);
++                    // The visual is cast a moment later: this also runs from Reset() while he is being created.
++                    if (!me->HasAura(SPELL_BANISH))
++                        _banishVisualTimer = 500;
+                 }
+             }
+ 
++            void CastBanishVisual()
++            {
++                if (!_banished || me->HasAura(SPELL_BANISH))
++                    return;
++
++                // His template immunities include banish; lift that one for his own banish aura.
++                uint32 const templateImmunity = std::numeric_limits<uint32>::max();
++                me->ApplySpellImmune(templateImmunity, IMMUNITY_MECHANIC, MECHANIC_BANISH, false);
++                DoCast(me, SPELL_BANISH, true);
++                me->ApplySpellImmune(templateImmunity, IMMUNITY_MECHANIC, MECHANIC_BANISH, true);
++            }
++
+             void DoIntro()
+             {
+-                if (_intro)
++                if (_intro || !me->IsAlive())
+                     return;
+ 
+                 _intro = true;
++                _banished = false;
++                _banishVisualTimer = 0;
+ 
+                 if (me->HasAura(SPELL_BANISH))
+                     me->RemoveAurasDueToSpell(SPELL_BANISH);
++                me->SetImmuneToAll(false);
+ 
+                 Talk(SAY_INTRO);
+                 Start(true, false, ObjectGuid::Empty, nullptr, false, true);
+@@ -137,10 +162,21 @@ class boss_ambassador_hellmaw : public CreatureScript
+ 
+             void UpdateEscortAI(uint32 diff) override
+             {
++                if (_banishVisualTimer)
++                {
++                    if (_banishVisualTimer <= diff)
++                    {
++                        _banishVisualTimer = 0;
++                        CastBanishVisual();
++                    }
++                    else
++                        _banishVisualTimer -= diff;
++                }
++
+                 if (!UpdateVictim())
+                     return;
+ 
+-                if (me->HasAura(SPELL_BANISH))
++                if (_banished)
+                 {
+                     EnterEvadeMode(EVADE_REASON_OTHER);
+                     return;
+@@ -178,6 +214,8 @@ class boss_ambassador_hellmaw : public CreatureScript
+             InstanceScript* _instance;
+             EventMap _events;
+             bool _intro;
++            bool _banished;
++            uint32 _banishVisualTimer;
+         };
+ 
+         CreatureAI* GetAI(Creature* creature) const override
+diff --git a/src/server/scripts/Outland/Auchindoun/ShadowLabyrinth/instance_shadow_labyrinth.cpp b/src/server/scripts/Outland/Auchindoun/ShadowLabyrinth/instance_shadow_labyrinth.cpp
+index bca3dd4..7226f9e 100644
+--- a/src/server/scripts/Outland/Auchindoun/ShadowLabyrinth/instance_shadow_labyrinth.cpp
++++ b/src/server/scripts/Outland/Auchindoun/ShadowLabyrinth/instance_shadow_labyrinth.cpp
+@@ -43,7 +43,7 @@ class instance_shadow_labyrinth : public InstanceMapScript
+                 SetBossNumber(EncounterCount);
+                 LoadDoorData(doorData);
+ 
+-                FelOverseerCount      = 0;
++                CabalRitualistCount   = 0;
+             }
+ 
+             void OnCreatureCreate(Creature* creature) override
+@@ -56,12 +56,13 @@ class instance_shadow_labyrinth : public InstanceMapScript
+                     case NPC_GRANDMASTER_VORPIL:
+                         GrandmasterVorpilGUID = creature->GetGUID();
+                         break;
+-                    case NPC_FEL_OVERSEER:
++                    case NPC_CABAL_RITUALIST:
+                         if (creature->IsAlive())
+                         {
+-                            ++FelOverseerCount;
+-                            if (Creature* hellmaw = instance->GetCreature(AmbassadorHellmawGUID))
+-                                hellmaw->AI()->DoAction(ACTION_AMBASSADOR_HELLMAW_BANISH);
++                            ++CabalRitualistCount;
++                            if (GetBossState(DATA_AMBASSADOR_HELLMAW) != DONE)
++                                if (Creature* hellmaw = instance->GetCreature(AmbassadorHellmawGUID))
++                                    hellmaw->AI()->DoAction(ACTION_AMBASSADOR_HELLMAW_BANISH);
+                         }
+                         break;
+                     default:
+@@ -101,12 +102,12 @@ class instance_shadow_labyrinth : public InstanceMapScript
+                 if (!creature)
+                     return;
+ 
+-                if (creature->GetEntry() == NPC_FEL_OVERSEER)
++                if (creature->GetEntry() == NPC_CABAL_RITUALIST)
+                 {
+-                    if (FelOverseerCount)
+-                        --FelOverseerCount;
++                    if (CabalRitualistCount)
++                        --CabalRitualistCount;
+ 
+-                    if (!FelOverseerCount)
++                    if (!CabalRitualistCount)
+                         if (Creature* hellmaw = instance->GetCreature(AmbassadorHellmawGUID))
+                             hellmaw->AI()->DoAction(ACTION_AMBASSADOR_HELLMAW_INTRO);
+                 }
+@@ -116,8 +117,8 @@ class instance_shadow_labyrinth : public InstanceMapScript
+             {
+                 switch (type)
+                 {
+-                    case DATA_FEL_OVERSEER:
+-                        return !FelOverseerCount ? 1 : 0;
++                    case DATA_CABAL_RITUALISTS:
++                        return CabalRitualistCount;
+                     default:
+                         break;
+                 }
+@@ -139,7 +140,7 @@ class instance_shadow_labyrinth : public InstanceMapScript
+         protected:
+             ObjectGuid AmbassadorHellmawGUID;
+             ObjectGuid GrandmasterVorpilGUID;
+-            uint32 FelOverseerCount;
++            uint32 CabalRitualistCount;
+         };
+ 
+         InstanceScript* GetInstanceScript(InstanceMap* map) const override
+diff --git a/src/server/scripts/Outland/Auchindoun/ShadowLabyrinth/shadow_labyrinth.h b/src/server/scripts/Outland/Auchindoun/ShadowLabyrinth/shadow_labyrinth.h
+index 5b2b6bf..b4b94c6 100644
+--- a/src/server/scripts/Outland/Auchindoun/ShadowLabyrinth/shadow_labyrinth.h
++++ b/src/server/scripts/Outland/Auchindoun/ShadowLabyrinth/shadow_labyrinth.h
+@@ -34,14 +34,14 @@ enum SLDataTypes
+     DATA_MURMUR                         = 3,
+ 
+     // Additional Data
+-    DATA_FEL_OVERSEER                   = 4
++    DATA_CABAL_RITUALISTS               = 4  // Cabal Ritualists still alive (they hold Hellmaw banished)
+ };
+ 
+ enum SLCreatureIds
+ {
+     NPC_AMBASSADOR_HELLMAW              = 18731,
+     NPC_GRANDMASTER_VORPIL              = 18732,
+-    NPC_FEL_OVERSEER                    = 18796
++    NPC_CABAL_RITUALIST                 = 18794
+ };
+ 
+ enum SLGameObjectIds

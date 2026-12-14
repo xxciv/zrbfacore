@@ -184,6 +184,10 @@ git apply ../tools-repo/tools/bfa/old-hillsbrad-event.patch
 git apply ../tools-repo/tools/bfa/fumping-summons.patch
 git apply ../tools-repo/tools/bfa/big-bone-worm-fumping.patch
 git apply ../tools-repo/tools/bfa/quest-reward-scaling.patch
+git apply ../tools-repo/tools/bfa/shadow-labyrinth-hellmaw.patch
+git apply ../tools-repo/tools/bfa/dungeon-scale-heroic.patch
+git apply ../tools-repo/tools/bfa/shadow-labyrinth-solo.patch
+git apply ../tools-repo/tools/bfa/shadow-labyrinth-scenario.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -809,6 +813,25 @@ corpse vanishes. Only `spell_quest.cpp`; needs `sql/fixes/world/2026_12_12_70_bi
 base item (no level scaling), weaker than the preview. Only `Player.cpp` (`RewardQuest`, `RewardQuestPackage`).
 No SQL.
 
+`shadow-labyrinth-hellmaw.patch` (after `quest-reward-scaling.patch`) keeps Ambassador Hellmaw banished
+(immune, passive, banish aura) until every Cabal Ritualist in Shadow Labyrinth is dead, then starts his
+patrol. The stock script counted Fel Overseers and its banish never fired. No SQL of its own.
+
+`dungeon-scale-heroic.patch` (after `shadow-labyrinth-hellmaw.patch`) gives heroic (and mythic) 5-man dungeons
+their own DungeonScale multipliers, `DungeonScale.Heroic.<Health|Damage>.<Rank>`, and a
+`DungeonScale.Heroic.Enable` switch that follows `DungeonScale.Dungeon.Enable` when unset. A missing Heroic key
+uses the Dungeon value x 1.075. `.dungeonscale info` names the settings in use. Only `solocraft.cpp` and
+`worldserver.conf.dist`.
+
+`shadow-labyrinth-solo.patch` (after `dungeon-scale-heroic.patch`) stops two Shadow Labyrinth bosses from
+resetting on a solo player: Blackheart the Inciter skips Incite Chaos unless 2+ players are in the fight (and
+with a party no longer evades on the threat wipe), and Murmur only drops threat on an out-of-melee target when
+someone else is on his threat list. Only `boss_blackheart_the_inciter.cpp` and `boss_murmur.cpp`.
+
+`shadow-labyrinth-scenario.patch` (after `shadow-labyrinth-solo.patch`) sends the scenario events Shadow
+Labyrinth's scenario (606 normal, 609 heroic) waits for when Ambassador Hellmaw (13820) and Grandmaster Vorpil
+(12591) die; nothing sent them, so the dungeon could not complete. Only `instance_shadow_labyrinth.cpp`.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1394,6 +1417,10 @@ git apply ../tools-repo/tools/bfa/old-hillsbrad-event.patch
 git apply ../tools-repo/tools/bfa/fumping-summons.patch
 git apply ../tools-repo/tools/bfa/big-bone-worm-fumping.patch
 git apply ../tools-repo/tools/bfa/quest-reward-scaling.patch
+git apply ../tools-repo/tools/bfa/shadow-labyrinth-hellmaw.patch
+git apply ../tools-repo/tools/bfa/dungeon-scale-heroic.patch
+git apply ../tools-repo/tools/bfa/shadow-labyrinth-solo.patch
+git apply ../tools-repo/tools/bfa/shadow-labyrinth-scenario.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
@@ -1683,6 +1710,7 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_10_01_old_hillsbrad_armorer.sql` | Escape from Durnholde: the Durnholde Armorer moved to AzerothCore's spot next to where Thrall knocks him out |
 | `2026_12_10_02_old_hillsbrad_no_skinning.sql` | Escape from Durnholde: Tarren Mill Guardsman, Protector and Lookout no longer skinnable (Four's call; TDB and AzerothCore have no skinning on them) |
 | `2026_12_10_03_sethekk_halls_fixes.sql` | Sethekk Halls first pass: Avian Ripper flocks thinned to five, static Brood of Anzu parked, Ikiss's shortcut gate added, Pandaria trash scripts, mining pools, Eyes of Desire item quest-only, Lakka's gossip needs her quest |
+| `2026_12_14_00_shadow_labyrinth_fixes.sql` | Shadow Labyrinth first pass: static Blackheart images and Vorpil's portals/travelers parked, familiar pile trimmed, TDB trash scripts, mining pool (and Mana-Tombs' missing pool templates), extra quest givers removed |
 | `2026_12_04_30_zangarmarsh_beacon_skirmishers.sql` | Zangarmarsh beacons: the wave soldiers for `zangarmarsh-beacon-skirmish.patch` (Zabra'jin / Telredor copies of the Terokkar pool, 9100209-9100260, level-scaled 60-83); removes static duplicate capture banners and Field Scouts; the battle standard option works for both factions |
 | `2026_12_04_31_spawning_glen_stalemate.sql` | Spawning Glen: sporelings vs starving giants and bog lords made a stalemate (flags_extra 0x400) so the Natural Enemies mobs live; dump-only aura 35360 removed; respawn times as TDB |
 | `2026_12_08_30_wrekt_slave_selectable.sql` | Zangarmarsh: Wrekt Slaves can be targeted and attacked again (dump's unselectable unit_flags and unit_flags3 back to TDB 8.3.7); their idle mining emote as TDB |

@@ -1,0 +1,150 @@
+diff --git a/src/server/scripts/Custom/solocraft.cpp b/src/server/scripts/Custom/solocraft.cpp
+index 2f79726..c691ed3 100644
+--- a/src/server/scripts/Custom/solocraft.cpp
++++ b/src/server/scripts/Custom/solocraft.cpp
+@@ -255,8 +255,9 @@ namespace DungeonScale
+         Dungeon  = 0,
+         Raid     = 1,
+         Scenario = 2,
++        Heroic   = 3,       // 5-man dungeons on a heroic (or mythic) difficulty
+     };
+-    constexpr std::size_t CONTENT_COUNT = 3;
++    constexpr std::size_t CONTENT_COUNT = 4;
+ 
+     enum class Stat : uint8
+     {
+@@ -277,7 +278,7 @@ namespace DungeonScale
+     struct ScaleConfig
+     {
+         bool enable = false;
+-        std::array<bool, CONTENT_COUNT> contentEnabled = { { true, false, false } };
++        std::array<bool, CONTENT_COUNT> contentEnabled = { { true, false, false, true } };
+         bool challengeModeEnabled = false;
+         uint32 minPlayers = 1;
+         bool summonsInheritBossScaling = true;
+@@ -336,7 +337,10 @@ namespace DungeonScale
+         std::string const MAP_PREFIX = "DungeonScale.Map.";
+ 
+         char const* const RANK_NAMES[RANK_COUNT] = { "Normal", "Elite", "MiniBoss", "EndBoss" };
+-        char const* const CONTENT_NAMES[CONTENT_COUNT] = { "Dungeon", "Raid", "Scenario" };
++        char const* const CONTENT_NAMES[CONTENT_COUNT] = { "Dungeon", "Raid", "Scenario", "Heroic" };
++
++        // A missing DungeonScale.Heroic.<Stat>.<Rank> key uses the Dungeon value times this.
++        float const HEROIC_DEFAULT_FACTOR = 1.075f;
+         char const* const STAT_NAMES[STAT_COUNT] = { "Health", "Damage" };
+ 
+         // Defaults for DungeonScale.<Content>.<Stat>.<Rank>, used when a key is missing from worldserver.conf.
+@@ -349,6 +353,8 @@ namespace DungeonScale
+               { 0.15f, 0.15f, 0.15f, 0.15f } },     // Raid     Damage
+             { { 0.45f, 0.45f, 0.50f, 0.50f },       // Scenario Health
+               { 0.50f, 0.50f, 0.50f, 0.50f } },     // Scenario Damage
++            { { 0.32f, 0.32f, 0.38f, 0.43f },       // Heroic   Health (missing keys follow the Dungeon value instead)
++              { 0.32f, 0.32f, 0.38f, 0.38f } },     // Heroic   Damage
+         };
+ 
+         // How often each player's update re-checks its instance for joins, leaves and creatures leaving combat.
+@@ -425,11 +431,14 @@ namespace DungeonScale
+                 return Content::Raid;
+             if (map->IsScenario())
+                 return Content::Scenario;
++            if (map->IsHeroic())
++                return Content::Heroic;
+             return Content::Dungeon;
+         }
+     }
+ 
+     char const* RankName(Rank rank) { return RANK_NAMES[uint8(rank)]; }
++    char const* ContentName(Map const* map) { return CONTENT_NAMES[uint8(GetContent(map))]; }
+ 
+     class Manager
+     {
+@@ -450,7 +459,9 @@ namespace DungeonScale
+             for (uint8 c = 0; c < CONTENT_COUNT; ++c)
+             {
+                 std::string const key = std::string("DungeonScale.") + CONTENT_NAMES[c] + ".Enable";
+-                cfg->contentEnabled[c] = sConfigMgr->GetBoolDefault(key, Content(c) == Content::Dungeon);
++                // Heroic follows DungeonScale.Dungeon.Enable unless set on its own.
++                bool const defaultEnabled = Content(c) == Content::Heroic ? cfg->contentEnabled[uint8(Content::Dungeon)] : Content(c) == Content::Dungeon;
++                cfg->contentEnabled[c] = sConfigMgr->GetBoolDefault(key, defaultEnabled);
+             }
+             cfg->challengeModeEnabled = sConfigMgr->GetBoolDefault("DungeonScale.ChallengeMode.Enable", false);
+             cfg->minPlayers = uint32(std::max(1, sConfigMgr->GetIntDefault("DungeonScale.MinPlayers", 1)));
+@@ -468,12 +479,16 @@ namespace DungeonScale
+                     for (uint8 r = 0; r < RANK_COUNT; ++r)
+                     {
+                         std::string const key = std::string("DungeonScale.") + CONTENT_NAMES[c] + "." + STAT_NAMES[s] + "." + RANK_NAMES[r];
+-                        float value = DEFAULT_SOLO[c][s][r];
++                        // Dungeon is loaded before Heroic, so a missing Heroic key can follow the Dungeon value.
++                        float const defaultValue = Content(c) == Content::Heroic
++                            ? std::min(10.0f, cfg->soloValue[uint8(Content::Dungeon)][s][r] * HEROIC_DEFAULT_FACTOR)
++                            : DEFAULT_SOLO[c][s][r];
++                        float value = defaultValue;
+                         std::string const text = Trim(sConfigMgr->GetStringDefault(key, ""));
+                         if (!text.empty() && !ParseMultiplier(text, value))
+                         {
+-                            TC_LOG_ERROR("scripts", "[DungeonScale] %s = '%s' is not a multiplier in (0, 10]; using %.2f.", key.c_str(), text.c_str(), DEFAULT_SOLO[c][s][r]);
+-                            value = DEFAULT_SOLO[c][s][r];
++                            TC_LOG_ERROR("scripts", "[DungeonScale] %s = '%s' is not a multiplier in (0, 10]; using %.2f.", key.c_str(), text.c_str(), defaultValue);
++                            value = defaultValue;
+                         }
+                         cfg->soloValue[c][s][r] = value;
+                     }
+@@ -1122,7 +1137,7 @@ public:
+         sDungeonScale->RefreshInstance(map);
+ 
+         handler->PSendSysMessage("[DungeonScale] Module: %s | Hit cap: %.0f%% of max health", cfg.enable ? "ENABLED" : "disabled", cfg.hitCapPct);
+-        handler->PSendSysMessage("Map %u (%s), difficulty %u, instance %u", map->GetId(), map->GetMapName(), uint32(map->GetDifficultyID()), map->GetInstanceId());
++        handler->PSendSysMessage("Map %u (%s), difficulty %u (%s settings), instance %u", map->GetId(), map->GetMapName(), uint32(map->GetDifficultyID()), DungeonScale::ContentName(map), map->GetInstanceId());
+ 
+         if (!sDungeonScale->IsScaledMap(map))
+         {
+diff --git a/src/server/worldserver/worldserver.conf.dist b/src/server/worldserver/worldserver.conf.dist
+index 6f5beff..9a2fd64 100644
+--- a/src/server/worldserver/worldserver.conf.dist
++++ b/src/server/worldserver/worldserver.conf.dist
+@@ -4592,14 +4592,17 @@ Solocraft.Raid40 = 40
+ 
+ DungeonScale.Enable = 1
+ 
+-#    DungeonScale.Dungeon.Enable / DungeonScale.Raid.Enable / DungeonScale.Scenario.Enable
+-#        Description: Which kinds of instances are scaled.
++#    DungeonScale.Dungeon.Enable / DungeonScale.Heroic.Enable / DungeonScale.Raid.Enable / DungeonScale.Scenario.Enable
++#        Description: Which kinds of instances are scaled. Heroic = 5-man dungeons on heroic (or mythic)
++#                     difficulty; they use the DungeonScale.Heroic.* multipliers below.
+ #                     A per-map DungeonScale.Map.<id>.Enable setting always wins.
+ #        Default:     1 - Dungeons (5-man)
++#                     same as DungeonScale.Dungeon.Enable - Heroic dungeons
+ #                     0 - Raids
+ #                     0 - Scenarios
+ 
+ DungeonScale.Dungeon.Enable = 1
++DungeonScale.Heroic.Enable = 1
+ DungeonScale.Raid.Enable = 0
+ DungeonScale.Scenario.Enable = 0
+ 
+@@ -4630,7 +4633,7 @@ DungeonScale.Summons.InheritBossScaling = 1
+ 
+ DungeonScale.IgnoreEntries = ""
+ 
+-#    DungeonScale.<Dungeon|Raid|Scenario>.<Health|Damage>.<Normal|Elite|MiniBoss|EndBoss>
++#    DungeonScale.<Dungeon|Heroic|Raid|Scenario>.<Health|Damage>.<Normal|Elite|MiniBoss|EndBoss>
+ #        Description: Multiplier with ONE player inside. Valid range 0.01 - 10.0
+ #                     (above 1.0 makes small groups face HARDER mobs).
+ 
+@@ -4644,6 +4647,16 @@ DungeonScale.Dungeon.Damage.Elite    = 0.30
+ DungeonScale.Dungeon.Damage.MiniBoss = 0.35
+ DungeonScale.Dungeon.Damage.EndBoss  = 0.35
+ 
++# Heroic dungeons (about 7.5% above the Dungeon values; a missing key uses Dungeon x 1.075)
++DungeonScale.Heroic.Health.Normal    = 0.32
++DungeonScale.Heroic.Health.Elite     = 0.32
++DungeonScale.Heroic.Health.MiniBoss  = 0.38
++DungeonScale.Heroic.Health.EndBoss   = 0.43
++DungeonScale.Heroic.Damage.Normal    = 0.32
++DungeonScale.Heroic.Damage.Elite     = 0.32
++DungeonScale.Heroic.Damage.MiniBoss  = 0.38
++DungeonScale.Heroic.Damage.EndBoss   = 0.38
++
+ # Raids (only used when DungeonScale.Raid.Enable = 1; the curve runs to the raid size)
+ DungeonScale.Raid.Health.Normal      = 0.08
+ DungeonScale.Raid.Health.Elite       = 0.08

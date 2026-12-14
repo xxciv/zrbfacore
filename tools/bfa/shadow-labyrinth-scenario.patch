@@ -1,0 +1,65 @@
+diff --git a/src/server/scripts/Outland/Auchindoun/ShadowLabyrinth/instance_shadow_labyrinth.cpp b/src/server/scripts/Outland/Auchindoun/ShadowLabyrinth/instance_shadow_labyrinth.cpp
+index 7226f9e..82f2b36 100644
+--- a/src/server/scripts/Outland/Auchindoun/ShadowLabyrinth/instance_shadow_labyrinth.cpp
++++ b/src/server/scripts/Outland/Auchindoun/ShadowLabyrinth/instance_shadow_labyrinth.cpp
+@@ -19,8 +19,10 @@
+ #include "Creature.h"
+ #include "CreatureAI.h"
+ #include "GameObject.h"
++#include "InstanceScenario.h"
+ #include "InstanceScript.h"
+ #include "Map.h"
++#include "Player.h"
+ #include "shadow_labyrinth.h"
+ 
+ DoorData const doorData[] =
+@@ -30,6 +32,12 @@ DoorData const doorData[] =
+     { 0,                        0,                              DOOR_TYPE_ROOM , BOUNDARY_NONE } // END
+ };
+ 
++enum SLScenarioEvents
++{
++    SCENARIO_EVENT_HELLMAW_DEFEATED = 13820,    // scenario 606/609 criteria 24863
++    SCENARIO_EVENT_VORPIL_DEFEATED  = 12591     // scenario 606/609 criteria 24866
++};
++
+ class instance_shadow_labyrinth : public InstanceMapScript
+ {
+     public:
+@@ -96,12 +104,36 @@ class instance_shadow_labyrinth : public InstanceMapScript
+                 }
+             }
+ 
++            // Scenario 606/609 counts Hellmaw and Vorpil by scenario events (Blackheart and Murmur by kills),
++            // which nothing sent.
++            void SendScenarioEvent(uint32 eventId)
++            {
++                InstanceMap* map = instance->ToInstanceMap();
++                InstanceScenario* scenario = map ? map->GetInstanceScenario() : nullptr;
++                if (!scenario)
++                    return;
++
++                // once: the scenario's progress is shared by the whole group
++                Map::PlayerList const& players = instance->GetPlayers();
++                for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
++                    if (Player* player = itr->GetSource())
++                    {
++                        scenario->SendScenarioEvent(player, eventId);
++                        return;
++                    }
++            }
++
+             void OnUnitDeath(Unit* unit) override
+             {
+                 Creature* creature = unit->ToCreature();
+                 if (!creature)
+                     return;
+ 
++                if (creature->GetEntry() == NPC_AMBASSADOR_HELLMAW)
++                    SendScenarioEvent(SCENARIO_EVENT_HELLMAW_DEFEATED);
++                else if (creature->GetEntry() == NPC_GRANDMASTER_VORPIL)
++                    SendScenarioEvent(SCENARIO_EVENT_VORPIL_DEFEATED);
++
+                 if (creature->GetEntry() == NPC_CABAL_RITUALIST)
+                 {
+                     if (CabalRitualistCount)
