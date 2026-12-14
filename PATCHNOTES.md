@@ -37,7 +37,8 @@ to do to pick it up (rebuild, restart, run SQL).
 ### Quests: Altruis's "Ready to survey the land." and Illidan's Pupil conversation
 - **Found** (Four, 2026-12-13): taking Survey the Land (9991) and clicking "Ready to survey the land." did nothing. The flight and credit only ran at the end of Altruis's old conversation ("I see twisted steel and smell sundered earth." -> Legion? -> And now? -> How do you see them now? -> Forge camps?); the newer shortcut option had no script. While checking, Illidan's Pupil (10646) turned out to be impossible: its conversation starts from "Tell me about the demon hunter training grounds at the Ruins of Karabor.", which was flagged as a trainer option, and Altruis is no trainer, so it never showed (TDB 8.3.7 the same).
 - **Changed** (`sql/fixes/world/2026_12_13_73_altruis_gossip.sql`): "Ready to survey the land." gives the Survey the Land credit and starts the flight (taxi path 532), shown only while the quest is in the log (own addition; TDB hides this option). The demon hunter option is a plain gossip option again; with `2026_12_13_70` it shows only while Illidan's Pupil is taken.
-- **Status:** untested.
+- **Revised** (`sql/fixes/world/2026_12_14_73_altruis_one_route.sql`, Four 2026-12-14): the short "Ready to survey the land." option was redundant next to the "I see twisted steel..." conversation, which already ends with the flight and credit. It is hidden again (as TDB); only the lore conversation remains. Also restored Altruis's TDB quest-reward lines (rewards of 10640/10689/10649), missing from the dump.
+- **Status:** conversation route (flight + credit) and grey marker CONFIRMED by Four 2026-12-14; `_14_73` untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### Quests: Fhwoor Smash! needs Friendly with Sporeggar, not Honored
