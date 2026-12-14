@@ -20,7 +20,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### Core: DungeonScale settings for heroic dungeons
 - **Asked** (Four, 2026-12-14): heroic dungeons should get their own DungeonScale percentages, like raids, starting 5-10% harder than normal.
 - **Changed:** `tools/bfa/dungeon-scale-heroic.patch` (after `shadow-labyrinth-hellmaw.patch`; `solocraft.cpp`, `worldserver.conf.dist`). New content type Heroic: 5-man dungeons whose difficulty has the heroic flag (`Map::IsHeroic`, so heroic and mythic) use `DungeonScale.Heroic.<Health|Damage>.<Normal|Elite|MiniBoss|EndBoss>`; normal dungeons keep `DungeonScale.Dungeon.*`. A missing Heroic key falls back to the Dungeon value x 1.075. `DungeonScale.Heroic.Enable` follows `DungeonScale.Dungeon.Enable` unless set. Per-map `DungeonScale.Map.<id>.*` overrides still win over both. `.dungeonscale info` now prints which settings the map uses (`difficulty 2 (Heroic settings)`).
-- **Status:** syntax-only compile passes on the full patch chain; applies before or after `group-quest-scale.patch` (PR #150); untested in game.
+- **Status:** CONFIRMED by Four 2026-12-14: clean heroic Sethekk Halls run on the Heroic settings. Applies before or after `group-quest-scale.patch` (PR #150).
 - **Pick up:** apply the patch, rebuild, add the `DungeonScale.Heroic.*` lines to `worldserver.conf`, restart `worldserver`.
 
 ### Core: Ambassador Hellmaw held by the Cabal Ritualists
