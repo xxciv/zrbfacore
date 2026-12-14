@@ -14,7 +14,7 @@ to do to pick it up (rebuild, restart, run SQL).
   - NPC heals on a scaled boss are scaled the same, so it cannot out-heal the scaling. Loot and quest credit need half of the scaled health, not the unscaled one.
   - **Settings** (all optional, missing keys use these defaults): `GroupQuestScale.Enable = 1`, `.AutoDetect = 1`, `.Health = 0.40`, `.Damage = 0.35`, `.HitCap.Pct = 35`, `.Range = 100`, `.MaxGroupSize = 5`, `.Entries = ""` (extra `entry:size`), `.IgnoreEntries = ""`.
   - **Check in game:** `.dungeonscale quest` with the boss selected shows its group size, the players it is scaled for, and its health and damage multipliers.
-- **Status:** compiles (GCC, `solocraft.cpp`); untested in game.
+- **Status:** CONFIRMED by Four 2026-12-14: all Ring of Blood fights done solo "with a challenge". Terokk and the other bosses untested.
 - **Pick up:** apply the patch, rebuild, restart `worldserver`. No SQL.
 
 ## 2026-12-13 (Quests: Nagrand and Zangarmarsh quest passes)
