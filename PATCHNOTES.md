@@ -17,7 +17,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-12-13): Lump fought, gave up and talked while still lying in his sleeping pose.
 - **Changed** (`sql/fixes/world/2026_12_13_75_lump_wakes_up.sql`): removed the dump's addon row for Lump (18351), which forced a permanent sleep pose (stand state 3) and the aura Self Visual - Sleep Until Cancelled (16093). TDB 8.3.7 has none; his sleep now comes only from Sleeping Sleep (42648), which the fight breaks and his give-up script removes.
 - **Follow-up** (`sql/fixes/world/2026_12_14_72_lump_stays_awake.sql`, Four 2026-12-14: he lay straight back down after giving up): his give-up script ended with Evade, and reaching home re-cast Sleeping Sleep. Now he stops combat where he stands and stays awake; 3 minutes later he returns to his own faction and goes home to sleep for the next player.
-- **Status:** standing and fighting CONFIRMED by Four 2026-12-14; staying awake untested.
+- **Status:** CONFIRMED by Four 2026-12-14 (stands, fights, stays awake after giving up).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### Quests: gossip reachability pass (Lantresor, Lump, Private Weeks, Empoor)
@@ -31,7 +31,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Follow-up** (`sql/fixes/world/2026_12_14_70_empoor_turn_in_after_fight.sql`, Four 2026-12-14: could still turn in without fighting): By Any Means Necessary is now an event quest (SpecialFlags 2), completed when Empoor gives up (credit to players within 30 yards). Marker stays on, so Wind Trader Lathrai is offered normally after.
 - **Follow-up** (`sql/fixes/world/2026_12_14_71_empoor_no_refight.sql`, Four 2026-12-14: "or else!" stayed after the fight; a second fight left Empoor stuck at 1 HP in combat): option only while the quest is incomplete; give-up trigger can fire again (2 s cooldown); 3 seconds after giving up he resets (heals, walks home).
 - **Not changed:** Isfar's "Where can I find the relics of Terokk?" and Sar'this's envoy option have no page or script in TDB either (lore, no quest). Not quest-related, left for a separate look: stable masters show Spanish pet-heal/vendor options, and several Shattrath battlemasters and envoys show a "join the battle" option with no action.
-- **Status:** Empoor CONFIRMED by Four 2026-12-14 (`_74`, `_78`, `2026_12_14_70`, `_71`: grey marker until the fight, both turn friendly, credit + turn-in). Private Weeks CONFIRMED by Four 2026-12-14. Lantresor and Lump text untested.
+- **Status:** Empoor CONFIRMED by Four 2026-12-14 (`_74`, `_78`, `2026_12_14_70`, `_71`: grey marker until the fight, both turn friendly, credit + turn-in). Private Weeks CONFIRMED by Four 2026-12-14. Lump text CONFIRMED with the Lump test 2026-12-14; Lantresor untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### Quests: Altruis's "Ready to survey the land." and Illidan's Pupil conversation
