@@ -1,0 +1,138 @@
+diff --git a/src/server/scripts/Outland/Auchindoun/ShadowLabyrinth/boss_blackheart_the_inciter.cpp b/src/server/scripts/Outland/Auchindoun/ShadowLabyrinth/boss_blackheart_the_inciter.cpp
+index 697968d..38da4f2 100644
+--- a/src/server/scripts/Outland/Auchindoun/ShadowLabyrinth/boss_blackheart_the_inciter.cpp
++++ b/src/server/scripts/Outland/Auchindoun/ShadowLabyrinth/boss_blackheart_the_inciter.cpp
+@@ -24,6 +24,8 @@ Category: Auchindoun, Shadow Labyrinth
+ 
+ #include "ScriptMgr.h"
+ #include "ObjectAccessor.h"
++#include "Map.h"
++#include "Player.h"
+ #include "ScriptedCreature.h"
+ #include "shadow_labyrinth.h"
+ 
+@@ -52,7 +54,8 @@ enum Events
+ {
+     EVENT_INCITE_CHAOS          = 1,
+     EVENT_CHARGE_ATTACK         = 2,
+-    EVENT_WAR_STOMP             = 3
++    EVENT_WAR_STOMP             = 3,
++    EVENT_INCITE_CHAOS_END      = 4
+ };
+ 
+ class boss_blackheart_the_inciter : public CreatureScript
+@@ -62,11 +65,30 @@ class boss_blackheart_the_inciter : public CreatureScript
+ 
+         struct boss_blackheart_the_inciterAI : public BossAI
+         {
+-            boss_blackheart_the_inciterAI(Creature* creature) : BossAI(creature, DATA_BLACKHEART_THE_INCITER) { }
++            boss_blackheart_the_inciterAI(Creature* creature) : BossAI(creature, DATA_BLACKHEART_THE_INCITER), _inciteChaos(false) { }
+ 
+             void Reset() override
+             {
+                 _Reset();
++                _inciteChaos = false;
++            }
++
++            // Incite Chaos wipes his threat while the party fights itself; don't let that empty list reset him.
++            void EnterEvadeMode(EvadeReason why) override
++            {
++                if (_inciteChaos && HasPlayerNearby())
++                    return;
++
++                BossAI::EnterEvadeMode(why);
++            }
++
++            bool HasPlayerNearby() const
++            {
++                for (MapReference const& ref : me->GetMap()->GetPlayers())
++                    if (Player* player = ref.GetSource())
++                        if (player->IsAlive() && !player->IsGameMaster() && player->IsWithinDistInMap(me, 100.0f))
++                            return true;
++                return false;
+             }
+ 
+             void JustEngagedWith(Unit* /*who*/) override
+@@ -93,7 +115,7 @@ class boss_blackheart_the_inciter : public CreatureScript
+ 
+             void UpdateAI(uint32 diff) override
+             {
+-                if (!UpdateVictim())
++                if (!UpdateVictim() && !_inciteChaos)
+                     return;
+ 
+                 events.Update(diff);
+@@ -107,6 +129,19 @@ class boss_blackheart_the_inciter : public CreatureScript
+                     {
+                         case EVENT_INCITE_CHAOS:
+                         {
++                            // Incite Chaos turns a party on itself. Alone, it only charms the one player and wipes
++                            // his threat list, which ended the fight and reset him; skip it unless 2+ players fight.
++                            uint32 players = 0;
++                            for (ThreatReference const* ref : me->GetThreatManager().GetUnsortedThreatList())
++                                if (ref->GetVictim()->GetTypeId() == TYPEID_PLAYER)
++                                    ++players;
++
++                            if (players < 2)
++                            {
++                                events.ScheduleEvent(EVENT_INCITE_CHAOS, 40000);
++                                break;
++                            }
++
+                             DoCast(me, SPELL_INCITE_CHAOS);
+ 
+                             for (ThreatReference const* ref : me->GetThreatManager().GetUnsortedThreatList())
+@@ -114,13 +149,23 @@ class boss_blackheart_the_inciter : public CreatureScript
+                                     me->CastSpell(ref->GetVictim(), SPELL_INCITE_CHAOS_B, true);
+ 
+                             ResetThreatList();
++                            _inciteChaos = true;
++                            events.ScheduleEvent(EVENT_INCITE_CHAOS_END, 15000);
+                             events.ScheduleEvent(EVENT_INCITE_CHAOS, 40000);
+                             break;
+                         }
++                        case EVENT_INCITE_CHAOS_END:
++                            _inciteChaos = false;
++                            // The charm is over: pick the party back up instead of resetting on an empty threat list.
++                            for (MapReference const& ref : me->GetMap()->GetPlayers())
++                                if (Player* player = ref.GetSource())
++                                    if (player->IsAlive() && !player->IsGameMaster() && player->IsWithinDistInMap(me, 100.0f))
++                                        me->GetThreatManager().AddThreat(player, 1.0f);
++                            break;
+                         case EVENT_CHARGE_ATTACK:
+                             if (Unit* target = SelectTarget(SELECT_TARGET_RANDOM, 0))
+                                 DoCast(target, SPELL_CHARGE);
+-                            events.ScheduleEvent(EVENT_CHARGE, urand(15000, 25000));
++                            events.ScheduleEvent(EVENT_CHARGE_ATTACK, urand(15000, 25000));
+                             break;
+                         case EVENT_WAR_STOMP:
+                             DoCast(me, SPELL_WAR_STOMP);
+@@ -132,8 +177,14 @@ class boss_blackheart_the_inciter : public CreatureScript
+                         return;
+                 }
+ 
++                if (_inciteChaos || !me->GetVictim())
++                    return;
++
+                 DoMeleeAttackIfReady();
+             }
++
++        private:
++            bool _inciteChaos;
+         };
+ 
+         CreatureAI* GetAI(Creature* creature) const override
+diff --git a/src/server/scripts/Outland/Auchindoun/ShadowLabyrinth/boss_murmur.cpp b/src/server/scripts/Outland/Auchindoun/ShadowLabyrinth/boss_murmur.cpp
+index 2a09122..afef8a5 100644
+--- a/src/server/scripts/Outland/Auchindoun/ShadowLabyrinth/boss_murmur.cpp
++++ b/src/server/scripts/Outland/Auchindoun/ShadowLabyrinth/boss_murmur.cpp
+@@ -154,7 +154,8 @@ class boss_murmur : public CreatureScript
+                 if (!me->isAttackReady())
+                     return;
+ 
+-                if (!me->IsWithinMeleeRange(me->GetVictim()))
++                // Alone, this wiped the only threat entry (after a knockback or Magnetic Pull miss) and reset him.
++                if (!me->IsWithinMeleeRange(me->GetVictim()) && me->GetThreatManager().GetThreatListSize() > 1)
+                     me->GetThreatManager().ResetThreat(me->GetVictim());
+ 
+                 DoMeleeAttackIfReady();
