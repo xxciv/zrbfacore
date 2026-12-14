@@ -443,6 +443,35 @@ def blte_encode_like(orig_blte, data):
     return blte
 
 
+def blte_encode_keep(orig_blte, old_data, data):
+    """Encode data with the frame layout of orig_blte, copying every frame whose content did not
+    change byte for byte. old_data is orig_blte decoded with blte_decode_lenient, so encrypted
+    ('E') frames, which cannot be decoded here, are kept as they are; changing one is refused."""
+    hsize, frames = blte_parse(orig_blte)
+    sizes = [c for _, c in frames]
+    if hsize == 0 or sum(sizes) != len(data) or len(data) != len(old_data):
+        if any(f[0:1] == b"E" for f, _ in frames):
+            raise Fail("file has encrypted parts and its size changed; cannot rebuild it")
+        return blte_encode_like(orig_blte, data)
+    out, pos = [], 0
+    for f, c in frames:
+        new, old = data[pos:pos + c], old_data[pos:pos + c]
+        if new == old:
+            out.append(f)
+        elif f[0:1] == b"E":
+            raise Fail("edit touches an encrypted part of the file (bytes %d-%d)" % (pos, pos + c))
+        else:
+            out.append((b"N" + new) if f[0:1] == b"N" else (b"Z" + zlib.compress(new, 6)))
+        pos += c
+    head = [b"BLTE" + struct.pack(">I", 12 + 24 * len(out)) + b"\x0f" + len(out).to_bytes(3, "big")]
+    for f, c in zip(out, sizes):
+        head.append(struct.pack(">II", len(f), c) + md5(f))
+    blte = b"".join(head) + b"".join(out)
+    if blte_decode_lenient(blte)[0] != data:
+        raise Fail("BLTE self-check failed")
+    return blte
+
+
 # --------------------------------------------------------------------------- ENCODING
 
 class Encoding:
@@ -702,6 +731,40 @@ def file_entry(st, b, fdid):
     return ck, eks[0], blte, data
 
 
+def file_entry_any(st, b, fdid):
+    """Like file_entry, for a file that ROOT lists once per locale (UiMap.db2 has 11 copies): the
+    enUS copy (or the first one stored) is the base, and every copy's content key is returned so
+    all of them can be pointed at the replacement. Returns (ck, ek, blte, data, all cks)."""
+    cks = []
+    for _, ids, ck_at, lflags in root_blocks(b["root"], with_locale=True):
+        for i, f in enumerate(ids):
+            if f == fdid:
+                ck = b["root"][ck_at + 16 * i:ck_at + 16 * i + 16]
+                cks.append((0 if lflags & 0x2 else 1, ck))
+    if not cks:
+        raise Fail("file %d is not in ROOT" % fdid)
+    every = sorted({ck for _, ck in cks})
+    err = None
+    for _, ck in sorted(cks):
+        eks = b["enc"].ekeys_for(ck)
+        if not eks:
+            err = "content key %s is not in ENCODING" % ck.hex()
+            continue
+        try:
+            _, blte = st.read(eks[0])
+            data, n_enc = blte_decode_lenient(blte)
+        except Fail as e:
+            err = str(e)
+            continue
+        if n_enc:
+            print("file %d: %d encrypted part(s), kept unchanged" % (fdid, n_enc))
+        elif md5(data) != ck:
+            err = "does not match its key"
+            continue
+        return ck, eks[0], blte, data, every
+    raise Fail("file %d: %s" % (fdid, err))
+
+
 def liquid_edit(g, mode):
     """Edit the MLIQ chunk of a WMO group file in place (same size)."""
     d = bytearray(g)
@@ -889,18 +952,26 @@ def cmd_inject(client, variant, extra=()):
         raise Fail("ENCODING rebuild self-test failed on this client; nothing written")
     enc = b["enc"]
     files = []      # (fdid, old ck, new data, new ck, new ek, new blte, old ek)
+    olds = {}       # fdid -> every content key ROOT has for it (one per locale for some files)
     for fdid, orig_ck, fn in variant_edits(variant, extra):
-        ck, ek, blte, data = file_entry(st, b, fdid)
+        if variant == "file":
+            ck, ek, blte, data, olds[fdid] = file_entry_any(st, b, fdid)
+            if len(olds[fdid]) > 1:
+                print("file %d has %d locale copies; all of them get the new content" % (fdid, len(olds[fdid])))
+        else:
+            ck, ek, blte, data = file_entry(st, b, fdid)
+            olds[fdid] = [ck]
         if orig_ck is not None and ck != orig_ck:
             raise Fail("base build's file %d is not the original (%s)" % (fdid, ck.hex()))
         nd = fn(data)
-        nb = blte_encode_like(blte, nd)
+        nb = blte_encode_keep(blte, data, nd) if variant == "file" else blte_encode_like(blte, nd)
         files.append((fdid, ck, nd, md5(nd), blte_ekey(nb), nb, ek))
 
     print("building new ROOT ...", flush=True)
     new_root = b["root"]
     for fdid, ck, nd, n_ck, n_ek, nb, ek in files:
-        new_root = root_replace(new_root, fdid, ck, n_ck)
+        for old_ck in olds[fdid]:
+            new_root = root_replace(new_root, fdid, old_ck, n_ck)
     r_blte = blte_encode_like(b["root_blte"], new_root)
     r_ck, r_ek = md5(new_root), blte_ekey(r_blte)
 
@@ -1000,7 +1071,13 @@ def cmd_inject(client, variant, extra=()):
     b2 = load_build(st2, client, info_build_key(info))
     print("new build config %s (data.%03d, %d new files)" % (new_key, arc, len(blobs)))
     for fdid, ck, nd, n_ck, n_ek, nb, ek in files:
-        got = file_entry(st2, b2, fdid)[3]
+        if variant == "file":
+            e = file_entry_any(st2, b2, fdid)
+            if e[4] != [n_ck]:
+                raise Fail("file %d: ROOT still lists %d content keys" % (fdid, len(e[4])))
+            got = e[3]
+        else:
+            got = file_entry(st2, b2, fdid)[3]
         if got != nd:
             raise Fail("read-back mismatch for file %d" % fdid)
         print("file %d now reads back as: %s" % (fdid, state_of(got) if fdid == WMO_FDID and variant != "file"

@@ -107,3 +107,18 @@ two `ServerAlertTemplate` frames left over from Firestorm: `ServerAlertFrame` ("
 ```
 python3 zr_casc_inject.py "<client>" inject file 804870=login-news/AccountLogin_804870.lua
 ```
+
+## World map zone level ranges (Outland 58-70, Northrend 68-80)
+
+The world map label ("Borean Tundra (58-80)") comes from UiMap.db2 (file ID 1957206),
+fields LevelRangeMin/LevelRangeMax. `map-levels/uimap_levels.py` sets Outland's zones to end at 70
+and moves Northrend's zone minimums up 10, matching
+`sql/fixes/world/2026_12_13_90_northrend_level_window.sql`:
+
+```
+python3 zr_casc_inject.py "<client>" extract ~/Downloads/zr_uimap 1957206
+python3 map-levels/uimap_levels.py ~/Downloads/zr_uimap/1957206.bin ~/Downloads/UiMap_1957206.db2
+python3 zr_casc_inject.py "<client>" inject file 804870=login-news/AccountLogin_804870.lua 1957206=$HOME/Downloads/UiMap_1957206.db2
+```
+
+Every `inject` starts from the original build, so list every replaced file in the one command.
