@@ -1,0 +1,103 @@
+diff --git a/src/server/scripts/Outland/HellfireCitadel/ShatteredHalls/instance_shattered_halls.cpp b/src/server/scripts/Outland/HellfireCitadel/ShatteredHalls/instance_shattered_halls.cpp
+index 962c79a..b4a4320 100644
+--- a/src/server/scripts/Outland/HellfireCitadel/ShatteredHalls/instance_shattered_halls.cpp
++++ b/src/server/scripts/Outland/HellfireCitadel/ShatteredHalls/instance_shattered_halls.cpp
+@@ -69,6 +69,8 @@ class instance_shattered_halls : public InstanceMapScript
+                 if (!_team)
+                     _team = player->GetTeam();
+ 
++                HideOtherFactionCamp();
++
+                 player->CastSpell(player, SPELL_REMOVE_KARGATH_EXECUTIONER, true);
+ 
+                 if (!executionTimer || executionerGUID.IsEmpty())
+@@ -93,6 +95,26 @@ class instance_shattered_halls : public InstanceMapScript
+                     ex->SetDuration(executionTimer);
+             }
+ 
++            // The other team's quest camp leaves for the rest of the instance (a week is longer than any run).
++            void HideCampCreature(Creature* creature)
++            {
++                creature->DespawnOrUnsummon(0, Seconds(WEEK));
++            }
++
++            void HideOtherFactionCamp()
++            {
++                if (!_team)
++                    return;
++
++                GuidVector& other = _team == ALLIANCE ? hordeCampGUIDs : allianceCampGUIDs;
++                for (ObjectGuid const& guid : other)
++                    if (Creature* creature = instance->GetCreature(guid))
++                        HideCampCreature(creature);
++
++                allianceCampGUIDs.clear();
++                hordeCampGUIDs.clear();
++            }
++
+             void OnGameObjectCreate(GameObject* go) override
+             {
+                 switch (go->GetEntry())
+@@ -135,6 +157,26 @@ class instance_shattered_halls : public InstanceMapScript
+                     case NPC_KARGATH_BLADEFIST:
+                         kargathGUID = creature->GetGUID();
+                         break;
++                    case NPC_HONOR_HOLD_RECON:
++                    case NPC_HONOR_HOLD_ARCHER:
++                    case NPC_ADVANCE_SCOUT_CHADWICK:
++                    case NPC_GUNNY:
++                    case NPC_ADVANCE_SCOUT_CHADWICK_END:
++                        if (_team == HORDE)
++                            HideCampCreature(creature);
++                        else if (!_team)
++                            allianceCampGUIDs.push_back(creature->GetGUID());
++                        break;
++                    case NPC_THRALLMAR_INVADER:
++                    case NPC_THRALLMAR_SCRYER:
++                    case NPC_STONE_GUARD_STOKTON:
++                    case NPC_CAZAREZ:
++                    case NPC_STONE_GUARD_STOKTON_END:
++                        if (_team == ALLIANCE)
++                            HideCampCreature(creature);
++                        else if (!_team)
++                            hordeCampGUIDs.push_back(creature->GetGUID());
++                        break;
+                     case NPC_RANDY_WHIZZLESPROCKET:
+                         if (_team == HORDE)
+                             creature->UpdateEntry(NPC_DRISELLA);
+@@ -297,6 +339,8 @@ class instance_shattered_halls : public InstanceMapScript
+             ObjectGuid kargathGUID;
+             ObjectGuid executionerGUID;
+             ObjectGuid victimsGUID[3];
++            GuidVector allianceCampGUIDs;
++            GuidVector hordeCampGUIDs;
+ 
+             uint8 executed;
+             uint32 executionTimer;
+diff --git a/src/server/scripts/Outland/HellfireCitadel/ShatteredHalls/shattered_halls.h b/src/server/scripts/Outland/HellfireCitadel/ShatteredHalls/shattered_halls.h
+index 7fbe0d4..7bf4fe4 100644
+--- a/src/server/scripts/Outland/HellfireCitadel/ShatteredHalls/shattered_halls.h
++++ b/src/server/scripts/Outland/HellfireCitadel/ShatteredHalls/shattered_halls.h
+@@ -62,7 +62,21 @@ enum SHCreatureIds
+ 
+     NPC_CAPTAIN_BONESHATTER          = 17296,
+     NPC_HORDE_VICTIM_1               = 17295,
+-    NPC_HORDE_VICTIM_2               = 17297
++    NPC_HORDE_VICTIM_2               = 17297,
++
++    // Quest camps at the entrance and by Kargath's portal. Both factions' camps are spawned on the
++    // same spots; the instance keeps the one of its own team.
++    NPC_HONOR_HOLD_RECON             = 57907,
++    NPC_HONOR_HOLD_ARCHER            = 54935,
++    NPC_ADVANCE_SCOUT_CHADWICK       = 54933,
++    NPC_GUNNY                        = 54934,
++    NPC_ADVANCE_SCOUT_CHADWICK_END   = 55138,
++
++    NPC_THRALLMAR_INVADER            = 57909,
++    NPC_THRALLMAR_SCRYER             = 57908,
++    NPC_STONE_GUARD_STOKTON          = 54931,
++    NPC_CAZAREZ                      = 54932,
++    NPC_STONE_GUARD_STOKTON_END      = 55136
+ };
+ 
+ enum SHGameobjectIds

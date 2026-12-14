@@ -13,6 +13,27 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Not changed:** the world map's zone label still says 58-80 (client data). Outland is unchanged. The expansion XP gate at 70 still opens with the first Northrend quest.
 - **Status:** dungeon finder confirmed by Four (2026-12-13: at 67 the Northrend dungeons are no longer listed). Northrend mobs confirmed by Four (2026-12-14: the first Crypt Crawlers at Borean Tundra are level 69, no longer 58+). Our own tuning.
 - **Pick up:** apply the patch, build (`LFGMgr.cpp` rebuilds), run the SQL, restart `worldserver`.
+## 2026-12-14 (Shattered Halls: first pass)
+
+### Core: one quest camp per instance
+- **Found** (survey against Pandaria 5.4.8, AzerothCore and TDB 8.3.7): the dump spawns both quest camps at the entrance, on the same spots: Honor Hold (Advance Scout Chadwick 54933, Gunny 54934, 5 Honor Hold Recons 57907, 3 Archers 54935) and Thrallmar (Stone Guard Stok'ton 54931, Caza'rez 54932, 5 Thrallmar Invaders 57909, 3 Scryers 57908), each soldier 0.01-0.3 yd from one of the other side. They are hostile to each other and to the other faction. By Kargath's portal only the Horde quest ender stood (Stone Guard Stok'ton 55136).
+- **Changed:** `tools/bfa/shattered-halls-faction-camps.patch` (after `northrend-level-shift.patch`; `shattered_halls.h`, `instance_shattered_halls.cpp`). The instance takes its team from the first player (as it already did for Randy Whizzlesprocket / Drisella) and sends the other team's camp away for the rest of the instance, the portal scouts included.
+- **Status:** compiles here (syntax check); untested in game.
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
+### DB: Executioner, Porung, trash scripts, quests
+- **Found:**
+  - The Shattered Hand Executioner (17301) stood as a static spawn in normal and heroic. The instance script starts the 55-minute execution timer (the "Kargath's Executioner" aura) whenever an Executioner appears, so normal runs got heroic's timer with no prisoners, and in heroic the static one stopped the script from bringing its own Executioner and the three prisoners when you leave Nethekurse's room. TDB and Pandaria have no static Executioner.
+  - A Reaver Guard (17623, one of Kargath's summoned adds) stood on Warchief's Portal.
+  - Blood Guard Porung (20923) spawned in normal; he is heroic only (Pandaria, TDB, and the normal scenario 607 has no Porung step).
+  - Trash ran the dump's older script set, where the normal spell has no difficulty flag, so heroic cast both versions (two Charges, two Mind Blasts, two Sunder Armors and so on). Normal was fine.
+  - O'mrogg's Warcloth (72597, A Very Special Cloth 29655 / O'mrogg's Warcloth 29656) only dropped from a heroic loot table nothing uses. Same for the heroic quest items Bladefist's Seal (33815, WANTED: Bladefist's Seal 11363) and Tome of Dusk (25462, Kalynna's Request 9637).
+  - Alliance players could not turn in Turning the Tide (29654) or O'mrogg's Warcloth (29656): their only ender was an Advance Scout Chadwick by the portal (55138) who was never spawned. The portal scouts also offered the quests again, and Chadwick offered Advancing the Campaign (29689) at the entrance.
+  - Checked and fine: the scenario only counts kills (Nethekurse, O'mrogg, Kargath; Porung on heroic), Nethekurse's converts and the Fel Ember braziers are wired, and no boss or trash ability ends combat on a lone player (O'mrogg's threat swap zeroes threat but keeps you on his list).
+- **Changed** (`sql/fixes/world/2026_12_14_01_shattered_halls_fixes.sql`): the static Executioner and Reaver Guard parked (`zr_parked_sh_creatures`); Porung heroic only; TDB 8.3.7's scripts for 21 trash entries (backup `zr_backup_sh_smart_scripts`; Legionnaire, Fel Orc Convert, Creeping Oozeling keep theirs); the three quest items 100% from their boss while on the quest; Advance Scout Chadwick added by the portal on Stok'ton's spot; quest givers and enders as TDB (the entrance pair and the portal pair both take every quest back); both portal scouts immune to players and NPCs so Kargath's adds leave them alone. Prints a check line; safe to run twice.
+- **Status:** untested in game.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-14 (Shadow Labyrinth: first pass)
 
 ### Core: Hellmaw and Vorpil count for the scenario

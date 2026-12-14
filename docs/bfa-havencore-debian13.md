@@ -189,6 +189,7 @@ git apply ../tools-repo/tools/bfa/dungeon-scale-heroic.patch
 git apply ../tools-repo/tools/bfa/shadow-labyrinth-solo.patch
 git apply ../tools-repo/tools/bfa/shadow-labyrinth-scenario.patch
 git apply ../tools-repo/tools/bfa/northrend-level-shift.patch
+git apply ../tools-repo/tools/bfa/shattered-halls-faction-camps.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -839,6 +840,12 @@ of 63 (only Wrath dungeons that start below 68; heroics are unchanged). `Dungeon
 `sql/fixes/world/2026_12_13_90_northrend_level_window.sql`. Our own tuning: in 8.3 Northrend shares
 Outland's 58-80 window.
 
+`shattered-halls-faction-camps.patch` (after `northrend-level-shift.patch`) keeps one quest camp in the
+Shattered Halls. The dump spawns the Honor Hold camp (Advance Scout Chadwick, Gunny, recons and archers) and the
+Thrallmar camp (Stone Guard Stok'ton, Caza'rez, invaders and scryers) on the same spots at the entrance and by
+Kargath's portal; the instance now sends the other team's camp away when the first player enters. Only
+`instance_shattered_halls.cpp` and `shattered_halls.h`.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1429,6 +1436,7 @@ git apply ../tools-repo/tools/bfa/dungeon-scale-heroic.patch
 git apply ../tools-repo/tools/bfa/shadow-labyrinth-solo.patch
 git apply ../tools-repo/tools/bfa/shadow-labyrinth-scenario.patch
 git apply ../tools-repo/tools/bfa/northrend-level-shift.patch
+git apply ../tools-repo/tools/bfa/shattered-halls-faction-camps.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
@@ -1719,6 +1727,7 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_10_02_old_hillsbrad_no_skinning.sql` | Escape from Durnholde: Tarren Mill Guardsman, Protector and Lookout no longer skinnable (Four's call; TDB and AzerothCore have no skinning on them) |
 | `2026_12_10_03_sethekk_halls_fixes.sql` | Sethekk Halls first pass: Avian Ripper flocks thinned to five, static Brood of Anzu parked, Ikiss's shortcut gate added, Pandaria trash scripts, mining pools, Eyes of Desire item quest-only, Lakka's gossip needs her quest |
 | `2026_12_14_00_shadow_labyrinth_fixes.sql` | Shadow Labyrinth first pass: static Blackheart images and Vorpil's portals/travelers parked, familiar pile trimmed, TDB trash scripts, mining pool (and Mana-Tombs' missing pool templates), extra quest givers removed |
+| `2026_12_14_01_shattered_halls_fixes.sql` | Shattered Halls first pass: static Executioner and Reaver Guard parked, Porung heroic only, TDB trash scripts, O'mrogg's Warcloth and heroic quest drops, Alliance portal scout added, quest givers as TDB |
 | `2026_12_04_30_zangarmarsh_beacon_skirmishers.sql` | Zangarmarsh beacons: the wave soldiers for `zangarmarsh-beacon-skirmish.patch` (Zabra'jin / Telredor copies of the Terokkar pool, 9100209-9100260, level-scaled 60-83); removes static duplicate capture banners and Field Scouts; the battle standard option works for both factions |
 | `2026_12_04_31_spawning_glen_stalemate.sql` | Spawning Glen: sporelings vs starving giants and bog lords made a stalemate (flags_extra 0x400) so the Natural Enemies mobs live; dump-only aura 35360 removed; respawn times as TDB |
 | `2026_12_08_30_wrekt_slave_selectable.sql` | Zangarmarsh: Wrekt Slaves can be targeted and attacked again (dump's unselectable unit_flags and unit_flags3 back to TDB 8.3.7); their idle mining emote as TDB |
