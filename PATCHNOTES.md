@@ -3,6 +3,21 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-14 (Shadow Labyrinth: first pass)
+
+### Core: Ambassador Hellmaw held by the Cabal Ritualists
+- **Found:** Hellmaw is meant to stay banished until every Cabal Ritualist in his hall is dead (his quest, Ambassador Hellmaw 29645, asks for 12 Ritualists and him; AzerothCore gates him on the Ritualists too). Our script counted Fel Overseers instead, and its banish only fired when he already had the banish aura, so it never fired: he stood unbanished and could be pulled with the first pack. His template's mechanic immunities also include banish, so the aura could not land anyway.
+- **Changed:** `tools/bfa/shadow-labyrinth-hellmaw.patch` (after `quest-reward-scaling.patch`; `shadow_labyrinth.h`, `instance_shadow_labyrinth.cpp`, `boss_ambassador_hellmaw.cpp`). The instance counts living Cabal Ritualists (18794); while any lives, Hellmaw is immune to everything, ignores players and wears the banish aura (cast half a second after he spawns, with his banish immunity lifted for that one cast). When the last Ritualist dies he yells, drops the banish and starts his patrol around the hall (the existing 9-point path).
+- **Status:** both changed files pass a syntax-only compile against upstream HEAD; untested in game.
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
+### DB: static fight summons, trash scripts, mining, quest givers
+- **Found** (survey against Pandaria 5.4.8, AzerothCore and TDB 8.3.7): spawns are Pandaria's plus critters. 15 selectable "Blackheart the Inciter" images (19300-19304, Incite Chaos dummies), 5 Void Portals, 3 Void Travelers and a Voidwalker Summoner were spawned statically around Blackheart and Grandmaster Vorpil (AzerothCore and TDB: none; Vorpil opens his own portals). Seven Cabal Familiars wandered around one Warlock near the entrance (TDB: five). Trash ran an older script set (heroic cast both spells, duplicate row ids, Ritualists ran two sets). The mining spot in Blackheart's room held three nodes stacked with no pool. Spy Grik'tha also offered The Soul Devices (29641) and Field Commander Mahfuun also offered Into the Heart of the Labyrinth (29644); TDB has neither.
+- **Found** too: Mana-Tombs' mining pools 2319/2320 (`2026_12_06_00`) have members but no `pool_template` rows, so the server skipped them (`pool_gameobject pool id is not in pool_template`) and those spots stayed stacked.
+- **Changed** (`sql/fixes/world/2026_12_14_00_shadow_labyrinth_fixes.sql`): 24 summon copies and 2 familiars parked (`zr_parked_sl_creatures`) with the portals' stray guid scripts; TDB 8.3.7's scripts for 11 trash entries (backup `zr_backup_sl_smart_scripts`); pool 2321 for the Blackheart node (80% Adamantite, 10% Khorium, 10% Rich Adamantite); `pool_template` rows 2319/2320 added for Mana-Tombs; the two extra quest givers removed.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-13 (World: Strange Engine Part from Steam Pump Flotsam)
 
 PR #152, merged.
