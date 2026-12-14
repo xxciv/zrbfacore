@@ -17,15 +17,7 @@ diff --git a/src/server/game/Globals/ObjectMgr.cpp b/src/server/game/Globals/Obj
 diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPNA.cpp b/src/server/scripts/OutdoorPvP/OutdoorPvPNA.cpp
 --- a/src/server/scripts/OutdoorPvP/OutdoorPvPNA.cpp
 +++ b/src/server/scripts/OutdoorPvP/OutdoorPvPNA.cpp
-@@ -17,6 +17,7 @@
- 
- #include "ScriptMgr.h"
- #include "Creature.h"
-+#include "GameTime.h"
- #include "GameObject.h"
- #include "MapManager.h"
- #include "ObjectMgr.h"
-@@ -24,14 +25,57 @@
+@@ -24,6 +24,24 @@
  #include "Player.h"
  #include "WorldStatePackets.h"
  
@@ -47,25 +39,10 @@ diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPNA.cpp b/src/server/scripts
 +static OPvPSkirmishSoldiers const NAHordeSoldiers = MakeSkirmishSoldiers(NAHordeFirst, NPC_NA_HORDE_WARBRINGER,
 +    NPC_NA_HORDE_POOL, NPC_SKIRMISH_HORDE_WORG, NPC_SKIRMISH_HORDE_IMP);
 +
-+// the next midnight after now, server time
-+static time_t GetNextHalaaReset(time_t now)
-+{
-+    tm local;
-+    localtime_r(&now, &local);
-+    local.tm_hour = 0;
-+    local.tm_min = 0;
-+    local.tm_sec = 0;
-+    local.tm_mday += 1;
-+    local.tm_isdst = -1;
-+    return mktime(&local);
-+}
-+
  OutdoorPvPNA::OutdoorPvPNA()
  {
      m_TypeId = OUTDOOR_PVP_NA;
-     m_obj = nullptr;
-+    m_nextReset = 0;
- }
+@@ -32,6 +50,17 @@ OutdoorPvPNA::OutdoorPvPNA()
  
  void OutdoorPvPNA::HandleKillImpl(Player* player, Unit* killed)
  {
@@ -83,14 +60,23 @@ diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPNA.cpp b/src/server/scripts
      if (killed->GetTypeId() == TYPEID_PLAYER && player->GetTeam() != killed->ToPlayer()->GetTeam())
      {
          player->KilledMonsterCredit(NA_CREDIT_MARKER); // 0 guid, btw it isn't even used in killedmonster function :S
-@@ -180,11 +224,68 @@ void OPvPCapturePointNA::FactionTakeOver(uint32 team)
+@@ -148,6 +177,7 @@ void OPvPCapturePointNA::FactionTakeOver(uint32 team)
+     SpawnNPCsForTeam(team);
+     m_GuardsAlive = NA_GUARDS_MAX;
+     m_capturable = false;
++    m_HoldTimer = 0;
+     this->UpdateHalaaWorldState();
+     if (team == ALLIANCE)
+     {
+@@ -180,11 +210,82 @@ void OPvPCapturePointNA::FactionTakeOver(uint32 team)
  }
  
  OPvPCapturePointNA::OPvPCapturePointNA(OutdoorPvP* pvp) :
 -OPvPCapturePoint(pvp), m_capturable(true), m_GuardsAlive(0), m_ControllingFaction(0),
 +OPvPSkirmishCapturePoint(pvp, NAAllianceSoldiers, NAHordeSoldiers, NA_SKIRMISH_FINAL_WAVE), m_capturable(true), m_GuardsAlive(0), m_ControllingFaction(0),
  m_WyvernStateNorth(0), m_WyvernStateSouth(0), m_WyvernStateEast(0), m_WyvernStateWest(0),
- m_HalaaState(HALAA_N), m_RespawnTimer(NA_RESPAWN_TIME), m_GuardCheckTimer(NA_GUARD_CHECK_TIME)
+-m_HalaaState(HALAA_N), m_RespawnTimer(NA_RESPAWN_TIME), m_GuardCheckTimer(NA_GUARD_CHECK_TIME)
++m_HalaaState(HALAA_N), m_RespawnTimer(NA_RESPAWN_TIME), m_GuardCheckTimer(NA_GUARD_CHECK_TIME), m_HoldTimer(0)
  {
      SetCapturePointData(182210, 530, -1572.57f, 7945.3f, -22.475f, 2.05949f, 0.0f, 0.0f, 0.857167f, 0.515038f);
 +
@@ -99,12 +85,26 @@ diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPNA.cpp b/src/server/scripts
 +    m_minValue = CalculatePct(m_maxValue, m_neutralValuePct);
 +}
 +
++bool OPvPCapturePointNA::UpdateHoldTimer(uint32 diff)
++{
++    // neutral, or challenged (its guards all down, the bar moving): the clock starts over
++    if (!m_ControllingFaction || m_capturable)
++    {
++        m_HoldTimer = 0;
++        return false;
++    }
++
++    m_HoldTimer += diff;
++    return m_HoldTimer >= NA_HOLD_RESET_TIME;
++}
++
 +void OPvPCapturePointNA::ResetHalaa()
 +{
 +    if (m_ControllingFaction)
 +        sObjectMgr->RemoveGraveYardLink(NA_HALAA_GRAVEYARD, NA_HALAA_GRAVEYARD_ZONE, m_ControllingFaction, false);
 +
 +    m_ControllingFaction = 0;
++    m_HoldTimer = 0;
 +    DeSpawnGOs();
 +    DeSpawnNPCs();
 +    m_GuardsAlive = 0;
@@ -153,23 +153,13 @@ diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPNA.cpp b/src/server/scripts
  }
  
  bool OutdoorPvPNA::SetupOutdoorPvP()
-@@ -198,6 +299,7 @@ bool OutdoorPvPNA::SetupOutdoorPvP()
-     m_obj = new OPvPCapturePointNA(this);
- 
-     AddCapturePoint(m_obj);
-+    m_nextReset = GetNextHalaaReset(GameTime::GetGameTime());
-     return true;
- }
- 
-@@ -300,6 +402,16 @@ void OutdoorPvPNA::SendRemoveWorldStates(Player* player)
+@@ -300,6 +401,14 @@ void OutdoorPvPNA::SendRemoveWorldStates(Player* player)
  
  bool OutdoorPvPNA::Update(uint32 diff)
  {
-+    // midnight: Halaa back to neutral, the strength of the halaani gone
-+    time_t const now = GameTime::GetGameTime();
-+    if (now >= m_nextReset)
++    // held 4 hours with nobody challenging it: Halaa back to neutral, the strength of the halaani gone
++    if (m_obj->UpdateHoldTimer(diff))
 +    {
-+        m_nextReset = GetNextHalaaReset(now);
 +        m_obj->ResetHalaa();
 +        TeamCastSpell(TEAM_ALLIANCE, -int32(NA_CAPTURE_BUFF));
 +        TeamCastSpell(TEAM_HORDE, -int32(NA_CAPTURE_BUFF));
@@ -178,6 +168,16 @@ diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPNA.cpp b/src/server/scripts
      return m_obj->Update(diff);
  }
  
+@@ -515,6 +624,9 @@ bool OPvPCapturePointNA::Update(uint32 diff)
+         uint32 cnt = GetAliveGuardsCount();
+         if (cnt != m_GuardsAlive)
+         {
++            // a guard killed counts as a challenge: the 4 hours start over
++            if (cnt < m_GuardsAlive)
++                m_HoldTimer = 0;
+             m_GuardsAlive = cnt;
+             if (m_GuardsAlive == 0)
+                 m_capturable = true;
 @@ -534,8 +646,12 @@ bool OPvPCapturePointNA::Update(uint32 diff)
              m_RespawnTimer = NA_RESPAWN_TIME;
          } else m_RespawnTimer -= diff;
@@ -203,7 +203,7 @@ diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPNA.h b/src/server/scripts/O
  
  enum DefenseMessages
  {
-@@ -54,6 +55,28 @@ const uint32 NA_RESPAWN_TIME = 3600000; // one hour to capture after defeating a
+@@ -54,6 +55,30 @@ const uint32 NA_RESPAWN_TIME = 3600000; // one hour to capture after defeating a
  
  const uint32 NA_GUARD_CHECK_TIME = 500; // every half second
  
@@ -227,12 +227,14 @@ diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPNA.h b/src/server/scripts/O
 +// town at once). 80 as the Zangarmarsh and Terokkar banners: 480 of 600 points from neutral to capture
 +const uint32 NA_SKIRMISH_NEUTRAL_PCT = 80;
 +
-+// Four, 2026-12-13: Halaa goes back to neutral every day at midnight (server time), so it can be taken again
++// Four, 2026-12-14: Halaa goes back to neutral after 4 hours held with nobody challenging it (no guard killed, guards
++// not all down), so it can be taken again. Counted while the server runs; a restart starts Halaa neutral anyway
++const uint32 NA_HOLD_RESET_TIME = 4 * HOUR * IN_MILLISECONDS;
 +
  enum OutdoorPvPNAWorldStates
  {
      NA_UI_HORDE_GUARDS_SHOW = 2503,
-@@ -256,7 +279,8 @@ class Unit;
+@@ -256,7 +281,8 @@ class Unit;
  class Creature;
  class OutdoorPvPNA;
  
@@ -242,14 +244,17 @@ diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPNA.h b/src/server/scripts/O
  {
      public:
          OPvPCapturePointNA(OutdoorPvP* pvp);
-@@ -274,7 +298,15 @@ class OPvPCapturePointNA : public OPvPCapturePoint
+@@ -274,7 +300,18 @@ class OPvPCapturePointNA : public OPvPCapturePoint
          uint32 GetAliveGuardsCount();
          uint32 GetControllingFaction() const;
  
 +        // a lone faction captures twice as fast, as at the Zangarmarsh beacons
 +        float GetSimulatedPresence() const override;
 +
-+        // the daily reset: town, guards and roosts gone, graveyard unlinked, banner back to neutral
++        // true once Halaa has been held NA_HOLD_RESET_TIME with nobody challenging it
++        bool UpdateHoldTimer(uint32 diff);
++
++        // the reset: town, guards and roosts gone, graveyard unlinked, banner back to neutral
 +        void ResetHalaa();
 +
      protected:
@@ -258,15 +263,15 @@ diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPNA.h b/src/server/scripts/O
          // called when a faction takes control
          void FactionTakeOver(uint32 team);
  
-@@ -326,6 +358,8 @@ class OutdoorPvPNA : public OutdoorPvP
+@@ -304,6 +341,8 @@ class OPvPCapturePointNA : public OPvPCapturePoint
+         uint32 m_RespawnTimer;
  
-     private:
-         OPvPCapturePointNA * m_obj;
+         uint32 m_GuardCheckTimer;
 +
-+        time_t m_nextReset; // next midnight, server time
++        uint32 m_HoldTimer; // held and unchallenged this long
  };
  
- #endif
+ class OutdoorPvPNA : public OutdoorPvP
 diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPSkirmish.h b/src/server/scripts/OutdoorPvP/OutdoorPvPSkirmish.h
 --- a/src/server/scripts/OutdoorPvP/OutdoorPvPSkirmish.h
 +++ b/src/server/scripts/OutdoorPvP/OutdoorPvPSkirmish.h

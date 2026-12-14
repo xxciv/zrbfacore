@@ -14,10 +14,10 @@ to do to pick it up (rebuild, restart, run SQL).
   - Each soldier gives honor and an honorable kill, a Halaa Battle Token, and the enemy-kill credit for In Defense of Halaa (11502) / Enemies, Old and New (11503).
   - Taking Halaa back from the other side still needs its 15 guards dead first; the waves come then too. No waves while the guards stand.
   - Half the town never appeared (Four, 2026-12-13: Alliance guards 12/15, no Kartos or Davian). The core only spawned a script's creature at once if its map grid was active; a grid you only see from the next one stays marked for removal, so everything north of the line at y 8000 (both Halaa researchers/quartermasters on the Alliance side, 3 Alliance or 2 Horde guards) waited for that grid to unload and load again. `ObjectMgr::AddCreatureData` now spawns whenever the grid is loaded, as `AddGameObjectData` already did. The same goes for every other script-spawned creature, such as the Zangarmarsh field scouts. Skirmish soldiers are summons and were never affected.
-  - Every day at midnight (server time) Halaa goes back to neutral (Four, 2026-12-13): the town, guards and roosts go, the graveyard is unlinked, Strength of the Halaani is removed and the banner returns to the middle, so it can be taken again.
+  - After 4 hours held with nobody challenging it, Halaa goes back to neutral (Four, 2026-12-14; first version reset at midnight, confirmed working): the town, guards and roosts go, the graveyard is unlinked, Strength of the Halaani is removed and the banner returns to the middle, so it can be taken again. The 4 hours start at the capture and start over whenever a guard is killed or all guards are down. They count while the server runs (a restart starts Halaa neutral anyway).
   - The SQL prints `52 52 140 46 268 0`.
 - **Not changed:** Halaa's guards, vendors and roosts are the script's own (as before); a server start still begins neutral.
-- **Status:** CONFIRMED by Four 2026-12-13: capture with waves, the whole town (5 NPCs, 15/15 guards). The midnight reset is untested.
+- **Status:** CONFIRMED by Four 2026-12-13: capture with waves, the whole town (5 NPCs, 15/15 guards). The midnight reset worked (Four, 2026-12-14); its 4-hour replacement is untested.
 - **Pick up:** apply the patch (after `quest-reward-scaling.patch`), rebuild, run the SQL, restart `worldserver`, delete the client Cache folder.
 
 ### World: Nagrand spawns, paths, poses and stray scripts set to TDB
