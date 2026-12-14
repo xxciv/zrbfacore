@@ -185,6 +185,7 @@ git apply ../tools-repo/tools/bfa/fumping-summons.patch
 git apply ../tools-repo/tools/bfa/big-bone-worm-fumping.patch
 git apply ../tools-repo/tools/bfa/quest-reward-scaling.patch
 git apply ../tools-repo/tools/bfa/shadow-labyrinth-hellmaw.patch
+git apply ../tools-repo/tools/bfa/dungeon-scale-heroic.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -814,6 +815,12 @@ No SQL.
 (immune, passive, banish aura) until every Cabal Ritualist in Shadow Labyrinth is dead, then starts his
 patrol. The stock script counted Fel Overseers and its banish never fired. No SQL of its own.
 
+`dungeon-scale-heroic.patch` (after `shadow-labyrinth-hellmaw.patch`) gives heroic (and mythic) 5-man dungeons
+their own DungeonScale multipliers, `DungeonScale.Heroic.<Health|Damage>.<Rank>`, and a
+`DungeonScale.Heroic.Enable` switch that follows `DungeonScale.Dungeon.Enable` when unset. A missing Heroic key
+uses the Dungeon value x 1.075. `.dungeonscale info` names the settings in use. Only `solocraft.cpp` and
+`worldserver.conf.dist`.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1400,6 +1407,7 @@ git apply ../tools-repo/tools/bfa/fumping-summons.patch
 git apply ../tools-repo/tools/bfa/big-bone-worm-fumping.patch
 git apply ../tools-repo/tools/bfa/quest-reward-scaling.patch
 git apply ../tools-repo/tools/bfa/shadow-labyrinth-hellmaw.patch
+git apply ../tools-repo/tools/bfa/dungeon-scale-heroic.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 

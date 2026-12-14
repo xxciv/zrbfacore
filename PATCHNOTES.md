@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-14 (Shadow Labyrinth: first pass)
 
+### Core: DungeonScale settings for heroic dungeons
+- **Asked** (Four, 2026-12-14): heroic dungeons should get their own DungeonScale percentages, like raids, starting 5-10% harder than normal.
+- **Changed:** `tools/bfa/dungeon-scale-heroic.patch` (after `shadow-labyrinth-hellmaw.patch`; `solocraft.cpp`, `worldserver.conf.dist`). New content type Heroic: 5-man dungeons whose difficulty has the heroic flag (`Map::IsHeroic`, so heroic and mythic) use `DungeonScale.Heroic.<Health|Damage>.<Normal|Elite|MiniBoss|EndBoss>`; normal dungeons keep `DungeonScale.Dungeon.*`. A missing Heroic key falls back to the Dungeon value x 1.075. `DungeonScale.Heroic.Enable` follows `DungeonScale.Dungeon.Enable` unless set. Per-map `DungeonScale.Map.<id>.*` overrides still win over both. `.dungeonscale info` now prints which settings the map uses (`difficulty 2 (Heroic settings)`).
+- **Status:** syntax-only compile passes on the full patch chain; applies before or after `group-quest-scale.patch` (PR #150); untested in game.
+- **Pick up:** apply the patch, rebuild, add the `DungeonScale.Heroic.*` lines to `worldserver.conf`, restart `worldserver`.
+
 ### Core: Ambassador Hellmaw held by the Cabal Ritualists
 - **Found:** Hellmaw is meant to stay banished until every Cabal Ritualist in his hall is dead (his quest, Ambassador Hellmaw 29645, asks for 12 Ritualists and him; AzerothCore gates him on the Ritualists too). Our script counted Fel Overseers instead, and its banish only fired when he already had the banish aura, so it never fired: he stood unbanished and could be pulled with the first pack. His template's mechanic immunities also include banish, so the aura could not land anyway.
 - **Changed:** `tools/bfa/shadow-labyrinth-hellmaw.patch` (after `quest-reward-scaling.patch`; `shadow_labyrinth.h`, `instance_shadow_labyrinth.cpp`, `boss_ambassador_hellmaw.cpp`). The instance counts living Cabal Ritualists (18794); while any lives, Hellmaw is immune to everything, ignores players and wears the banish aura (cast half a second after he spawns, with his banish immunity lifted for that one cast). When the last Ritualist dies he yells, drops the banish and starts his patrol around the hall (the existing 9-point path).
