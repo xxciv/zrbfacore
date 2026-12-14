@@ -3,6 +3,14 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-14 (World fixes: Nagrand)
+
+### World: Mogor is friendly until the Ring of Blood finale
+- **Found:** Mogor, Hero of the Warmaul (18069) attacked on sight (Four). The dump gave his template faction 1693 (hostile); TDB 8.3.7 has 35 (friendly).
+- **Changed** (`sql/fixes/world/2026_12_14_30_mogor_friendly.sql`): faction 35, as TDB. His own script still turns him hostile (faction 14) when The Ring of Blood: The Final Challenge (9977) starts, and friendly again when he returns home. His dump gossip menu (one untranslated French option, never shown) set to 0, as TDB. Prints `35 0`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client Cache folder.
+
 ## 2026-12-13 (World fixes: Nagrand zone review)
 
 ### World: Halaa capture skirmish (soldiers attack while you claim it)
