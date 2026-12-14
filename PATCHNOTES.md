@@ -17,7 +17,7 @@ to do to pick it up (rebuild, restart, run SQL).
   - After 4 hours held with nobody challenging it, Halaa goes back to neutral (Four, 2026-12-14; first version reset at midnight, confirmed working): the town, guards and roosts go, the graveyard is unlinked, Strength of the Halaani is removed and the banner returns to the middle, so it can be taken again. The 4 hours start at the capture and start over whenever a guard is killed or all guards are down. They count while the server runs (a restart starts Halaa neutral anyway).
   - The SQL prints `52 52 140 46 268 0`.
 - **Not changed:** Halaa's guards, vendors and roosts are the script's own (as before); a server start still begins neutral.
-- **Status:** CONFIRMED by Four 2026-12-13: capture with waves, the whole town (5 NPCs, 15/15 guards). The midnight reset worked (Four, 2026-12-14); its 4-hour replacement is untested.
+- **Status:** CONFIRMED by Four 2026-12-13: capture with waves, the whole town (5 NPCs, 15/15 guards). The midnight reset worked, and so does its 4-hour replacement (Four, 2026-12-14).
 - **Pick up:** apply the patch (after `quest-reward-scaling.patch`), rebuild, run the SQL, restart `worldserver`, delete the client Cache folder.
 
 ### World: Nagrand spawns, paths, poses and stray scripts set to TDB
