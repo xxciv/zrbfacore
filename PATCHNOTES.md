@@ -3,6 +3,16 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-13 (Core + world: Northrend starts at 68)
+
+### Northrend moves from 58-80 to 68-80
+- **Asked** (Four, 2026-12-13): Northrend shows as available from 58, the same as Outland. Push it closer to the original 70-80 window.
+- **Found:** in 8.3 Northrend shares Outland's window. Its quests scale to the player (`QuestLevel` -1) with `MinLevel` 58 (Borean Tundra, Howling Fjord), 61 (Dragonblight), 63 (Grizzly Hills), 64 (Zul'Drak), 66 (Sholazar Basin) and 67 (Storm Peaks, Icecrown and the rest). 2,836 Northrend mob templates scale from 58 to 100 (`creature_template_scaling`). The Wrath dungeons start at 58-63 in `LFGDungeons.db2`.
+- **Changed** (`sql/fixes/world/2026_12_13_90_northrend_level_window.sql`): every Northrend zone quest that scales gets `MinLevel` +10, which lands each zone on its Wrath starting level: Borean Tundra and Howling Fjord 68, Dragonblight 71, Grizzly Hills 73, Zul'Drak 74, Sholazar Basin 76, Storm Peaks, Icecrown, Crystalsong, Wintergrasp and Hrothgar's Landing 77 (1,509 quests in our dump). Mobs spawned only in Northrend that scaled from 58-67 now start at their zone's level from that list (lowest zone they are spawned in; Dalaran 68), still up to their old max (2,809 templates in our dump). A level 63 player sees level 68+ mobs there. Mobs shared with other continents are untouched. Prints both counts; running it twice changes nothing.
+- **Changed** (`tools/bfa/northrend-level-shift.patch`, after `shadow-labyrinth-scenario.patch`; only `LFGMgr.cpp`, `worldserver.conf.dist`): Wrath dungeons that start below 68 start 10 levels later in the dungeon finder (Utgarde Keep 68, The Nexus 69, Azjol-Nerub 70, Ahn'kahet 71, Drak'Tharon Keep 72, Violet Hold 73, likewise the others and the random Wrath dungeon). `DungeonFinder.NorthrendLevelShift` (default 10, 0 = blizzlike). You can still walk in earlier.
+- **Not changed:** the world map's zone label still says 58-80 (client data). Outland is unchanged. The expansion XP gate at 70 still opens with the first Northrend quest.
+- **Status:** dungeon finder confirmed by Four (2026-12-13: at 67 the Northrend dungeons are no longer listed). Northrend mobs confirmed by Four (2026-12-14: the first Crypt Crawlers at Borean Tundra are level 69, no longer 58+). Our own tuning.
+- **Pick up:** apply the patch, build (`LFGMgr.cpp` rebuilds), run the SQL, restart `worldserver`.
 ## 2026-12-14 (Shadow Labyrinth: first pass)
 
 ### Core: Hellmaw and Vorpil count for the scenario
