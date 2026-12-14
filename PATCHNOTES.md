@@ -16,7 +16,8 @@ to do to pick it up (rebuild, restart, run SQL).
 ### Quests: Lump stands up for Not On My Watch!
 - **Found** (Four, 2026-12-13): Lump fought, gave up and talked while still lying in his sleeping pose.
 - **Changed** (`sql/fixes/world/2026_12_13_75_lump_wakes_up.sql`): removed the dump's addon row for Lump (18351), which forced a permanent sleep pose (stand state 3) and the aura Self Visual - Sleep Until Cancelled (16093). TDB 8.3.7 has none; his sleep now comes only from Sleeping Sleep (42648), which the fight breaks and his give-up script removes.
-- **Status:** untested.
+- **Follow-up** (`sql/fixes/world/2026_12_14_72_lump_stays_awake.sql`, Four 2026-12-14: he lay straight back down after giving up): his give-up script ended with Evade, and reaching home re-cast Sleeping Sleep. Now he stops combat where he stands and stays awake; 3 minutes later he returns to his own faction and goes home to sleep for the next player.
+- **Status:** standing and fighting CONFIRMED by Four 2026-12-14; staying awake untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### Quests: gossip reachability pass (Lantresor, Lump, Private Weeks, Empoor)
