@@ -702,6 +702,38 @@ def file_entry(st, b, fdid):
     return ck, eks[0], blte, data
 
 
+def file_entry_any(st, b, fdid):
+    """Like file_entry, for a file that ROOT lists once per locale (UiMap.db2 has 11 copies): the
+    enUS copy (or the first one stored) is the base, and every copy's content key is returned so
+    all of them can be pointed at the replacement. Returns (ck, ek, blte, data, all cks)."""
+    cks = []
+    for _, ids, ck_at, lflags in root_blocks(b["root"], with_locale=True):
+        for i, f in enumerate(ids):
+            if f == fdid:
+                ck = b["root"][ck_at + 16 * i:ck_at + 16 * i + 16]
+                cks.append((0 if lflags & 0x2 else 1, ck))
+    if not cks:
+        raise Fail("file %d is not in ROOT" % fdid)
+    every = sorted({ck for _, ck in cks})
+    err = None
+    for _, ck in sorted(cks):
+        eks = b["enc"].ekeys_for(ck)
+        if not eks:
+            err = "content key %s is not in ENCODING" % ck.hex()
+            continue
+        try:
+            _, blte = st.read(eks[0])
+            data = blte_decode(blte)
+        except Fail as e:
+            err = str(e)
+            continue
+        if md5(data) != ck:
+            err = "does not match its key"
+            continue
+        return ck, eks[0], blte, data, every
+    raise Fail("file %d: %s" % (fdid, err))
+
+
 def liquid_edit(g, mode):
     """Edit the MLIQ chunk of a WMO group file in place (same size)."""
     d = bytearray(g)
@@ -889,8 +921,15 @@ def cmd_inject(client, variant, extra=()):
         raise Fail("ENCODING rebuild self-test failed on this client; nothing written")
     enc = b["enc"]
     files = []      # (fdid, old ck, new data, new ck, new ek, new blte, old ek)
+    olds = {}       # fdid -> every content key ROOT has for it (one per locale for some files)
     for fdid, orig_ck, fn in variant_edits(variant, extra):
-        ck, ek, blte, data = file_entry(st, b, fdid)
+        if variant == "file":
+            ck, ek, blte, data, olds[fdid] = file_entry_any(st, b, fdid)
+            if len(olds[fdid]) > 1:
+                print("file %d has %d locale copies; all of them get the new content" % (fdid, len(olds[fdid])))
+        else:
+            ck, ek, blte, data = file_entry(st, b, fdid)
+            olds[fdid] = [ck]
         if orig_ck is not None and ck != orig_ck:
             raise Fail("base build's file %d is not the original (%s)" % (fdid, ck.hex()))
         nd = fn(data)
@@ -900,7 +939,8 @@ def cmd_inject(client, variant, extra=()):
     print("building new ROOT ...", flush=True)
     new_root = b["root"]
     for fdid, ck, nd, n_ck, n_ek, nb, ek in files:
-        new_root = root_replace(new_root, fdid, ck, n_ck)
+        for old_ck in olds[fdid]:
+            new_root = root_replace(new_root, fdid, old_ck, n_ck)
     r_blte = blte_encode_like(b["root_blte"], new_root)
     r_ck, r_ek = md5(new_root), blte_ekey(r_blte)
 
