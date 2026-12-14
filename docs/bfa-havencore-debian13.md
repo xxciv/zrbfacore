@@ -186,6 +186,7 @@ git apply ../tools-repo/tools/bfa/big-bone-worm-fumping.patch
 git apply ../tools-repo/tools/bfa/quest-reward-scaling.patch
 git apply ../tools-repo/tools/bfa/shadow-labyrinth-hellmaw.patch
 git apply ../tools-repo/tools/bfa/dungeon-scale-heroic.patch
+git apply ../tools-repo/tools/bfa/shadow-labyrinth-solo.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -821,6 +822,11 @@ their own DungeonScale multipliers, `DungeonScale.Heroic.<Health|Damage>.<Rank>`
 uses the Dungeon value x 1.075. `.dungeonscale info` names the settings in use. Only `solocraft.cpp` and
 `worldserver.conf.dist`.
 
+`shadow-labyrinth-solo.patch` (after `dungeon-scale-heroic.patch`) stops two Shadow Labyrinth bosses from
+resetting on a solo player: Blackheart the Inciter skips Incite Chaos unless 2+ players are in the fight (and
+with a party no longer evades on the threat wipe), and Murmur only drops threat on an out-of-melee target when
+someone else is on his threat list. Only `boss_blackheart_the_inciter.cpp` and `boss_murmur.cpp`.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1408,6 +1414,7 @@ git apply ../tools-repo/tools/bfa/big-bone-worm-fumping.patch
 git apply ../tools-repo/tools/bfa/quest-reward-scaling.patch
 git apply ../tools-repo/tools/bfa/shadow-labyrinth-hellmaw.patch
 git apply ../tools-repo/tools/bfa/dungeon-scale-heroic.patch
+git apply ../tools-repo/tools/bfa/shadow-labyrinth-solo.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 

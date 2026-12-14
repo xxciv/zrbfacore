@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-14 (Shadow Labyrinth: first pass)
 
+### Core: Blackheart and Murmur no longer reset on a solo player
+- **Found** (Four, 2026-12-14): Blackheart the Inciter's Incite Chaos reset the fight. The script charms every player on his threat list (33684) and then wipes the list; alone, nobody is left on it, so he evades and resets. Same family: Murmur drops all threat on his victim whenever it is out of melee range (`ResetThreat`), which with one player empties the list too. His spawned charge event also rescheduled the wrong id (`EVENT_CHARGE` 1003 instead of `EVENT_CHARGE_ATTACK`), so he charged once per fight.
+- **Changed:** `tools/bfa/shadow-labyrinth-solo.patch` (after `dungeon-scale-heroic.patch`). Blackheart: Incite Chaos only with 2+ players on the threat list (otherwise retried in 40 s); in a party, a 15 s chaos window blocks evade while a live player is within 100 yd, then every such player is put back on his threat list; no melee during the window; charge repeats every 15-25 s. Murmur: the out-of-melee threat drop needs a second entry on his threat list.
+- **Status:** syntax-only compile passes on the full chain; untested in game.
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
 ### Core: DungeonScale settings for heroic dungeons
 - **Asked** (Four, 2026-12-14): heroic dungeons should get their own DungeonScale percentages, like raids, starting 5-10% harder than normal.
 - **Changed:** `tools/bfa/dungeon-scale-heroic.patch` (after `shadow-labyrinth-hellmaw.patch`; `solocraft.cpp`, `worldserver.conf.dist`). New content type Heroic: 5-man dungeons whose difficulty has the heroic flag (`Map::IsHeroic`, so heroic and mythic) use `DungeonScale.Heroic.<Health|Damage>.<Normal|Elite|MiniBoss|EndBoss>`; normal dungeons keep `DungeonScale.Dungeon.*`. A missing Heroic key falls back to the Dungeon value x 1.075. `DungeonScale.Heroic.Enable` follows `DungeonScale.Dungeon.Enable` unless set. Per-map `DungeonScale.Map.<id>.*` overrides still win over both. `.dungeonscale info` now prints which settings the map uses (`difficulty 2 (Heroic settings)`).
