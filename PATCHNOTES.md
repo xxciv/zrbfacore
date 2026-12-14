@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-14 (Shadow Labyrinth: first pass)
 
+### Core: Hellmaw and Vorpil count for the scenario
+- **Found** (Four's `.debug scenario`, 2026-12-14): scenario 606 step 1110 needs "Ambassador Hellmaw defeated" (criteria 24863, SEND_EVENT_SCENARIO 13820) and "Grandmaster Vorpil defeated" (24866, event 12591); Blackheart (24868) and Murmur (34420) are plain kills. Nothing sent the two events, so both stayed at 0 after the kills and the dungeon could never complete. Heroic scenario 609 (step 1113) uses the same four criteria.
+- **Changed:** `tools/bfa/shadow-labyrinth-scenario.patch` (after `shadow-labyrinth-solo.patch`; `instance_shadow_labyrinth.cpp`): `OnUnitDeath` sends 13820 for Hellmaw 18731 and 12591 for Vorpil 18732 through the instance scenario (once per kill, as in `zulfarrak.patch`).
+- **Status:** syntax-only compile passes; untested in game. Kills made before the patch don't count: a fresh instance is needed.
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
 ### Core: Blackheart and Murmur no longer reset on a solo player
 - **Found** (Four, 2026-12-14): Blackheart the Inciter's Incite Chaos reset the fight. The script charms every player on his threat list (33684) and then wipes the list; alone, nobody is left on it, so he evades and resets. Same family: Murmur drops all threat on his victim whenever it is out of melee range (`ResetThreat`), which with one player empties the list too. His spawned charge event also rescheduled the wrong id (`EVENT_CHARGE` 1003 instead of `EVENT_CHARGE_ATTACK`), so he charged once per fight.
 - **Changed:** `tools/bfa/shadow-labyrinth-solo.patch` (after `dungeon-scale-heroic.patch`). Blackheart: Incite Chaos only with 2+ players on the threat list (otherwise retried in 40 s); in a party, a 15 s chaos window blocks evade while a live player is within 100 yd, then every such player is put back on his threat list; no melee during the window; charge repeats every 15-25 s. Murmur: the out-of-melee threat drop needs a second entry on his threat list.

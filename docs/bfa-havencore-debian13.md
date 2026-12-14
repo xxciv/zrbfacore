@@ -187,6 +187,7 @@ git apply ../tools-repo/tools/bfa/quest-reward-scaling.patch
 git apply ../tools-repo/tools/bfa/shadow-labyrinth-hellmaw.patch
 git apply ../tools-repo/tools/bfa/dungeon-scale-heroic.patch
 git apply ../tools-repo/tools/bfa/shadow-labyrinth-solo.patch
+git apply ../tools-repo/tools/bfa/shadow-labyrinth-scenario.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -827,6 +828,10 @@ resetting on a solo player: Blackheart the Inciter skips Incite Chaos unless 2+ 
 with a party no longer evades on the threat wipe), and Murmur only drops threat on an out-of-melee target when
 someone else is on his threat list. Only `boss_blackheart_the_inciter.cpp` and `boss_murmur.cpp`.
 
+`shadow-labyrinth-scenario.patch` (after `shadow-labyrinth-solo.patch`) sends the scenario events Shadow
+Labyrinth's scenario (606 normal, 609 heroic) waits for when Ambassador Hellmaw (13820) and Grandmaster Vorpil
+(12591) die; nothing sent them, so the dungeon could not complete. Only `instance_shadow_labyrinth.cpp`.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1415,6 +1420,7 @@ git apply ../tools-repo/tools/bfa/quest-reward-scaling.patch
 git apply ../tools-repo/tools/bfa/shadow-labyrinth-hellmaw.patch
 git apply ../tools-repo/tools/bfa/dungeon-scale-heroic.patch
 git apply ../tools-repo/tools/bfa/shadow-labyrinth-solo.patch
+git apply ../tools-repo/tools/bfa/shadow-labyrinth-scenario.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
