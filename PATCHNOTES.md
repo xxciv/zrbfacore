@@ -12,6 +12,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+### Core: Winter Veil achievements never counted
+- **Found:** most Winter Veil achievement criteria carry an extra condition "Feast of Winter Veil is on": world state 841 must be 1 (WorldStateExpression 1368, criteria modifier type 67). The core only sets a world state per game event id (2 for Winter Veil), never 841, so these criteria always failed: 'Tis the Season, The Winter Veil Gourmet, Holiday Bromance, A-Caroling We Will Go, Fa-la-la-la-Ogri'la, Let It Snow, A Frosty Shake, With a Little Helper from My Friends, Crashin' & Thrashin'. Love is in the Air (world state 4488) and Children's Week (1472) achievements have the same condition. Not affected: Scrooge (scripted), BB King, Simply Abominable, On Metzen!, He Knows If You've Been Naughty.
+- **Changed** (`tools/bfa/holiday-worldstates.patch`, after `shattered-halls-nethekurse-aggro.patch`; needs `holiday-schedule.patch`; only `GameEventMgr.cpp`): while holiday 141 / 423 / 201's game event runs, world state 841 / 4488 / 1472 is 1, otherwise 0. Checked on every game event update, so a restart or a GM `.event start` keeps it right.
+- **Status:** compiles (GCC, `GameEventMgr.cpp`); untested.
+- **Pick up:** apply the patch, rebuild (one file), restart `worldserver`. No SQL.
+
 ### Winter Veil and the Dec 25 presents ended in 2020
 - **Found:** `game_event` 2 (Winter Veil) and 52 (Winter Veil: Gifts) end on 2020-12-31 in the dump, so neither starts by itself any more.
 - **Changed** (`sql/fixes/world/2026_12_15_21_winter_veil_schedule.sql`): event 2 follows holiday 141 in `Holidays.db2` (`occurence` 1 from `holiday-schedule.patch`): every year Dec 16 10:00 for 404 hours, to Jan 2 06:00, the same dates as the calendar. `start_time` 2026-12-15 00:00 keeps this year's festival up through a restart. Event 52 (presents under the trees, He Knows If You've Been Naughty): Dec 25 06:00 to Jan 2 06:00, 365-day period (opens a day early from 2028, leap year). Both end at the end of 2037.

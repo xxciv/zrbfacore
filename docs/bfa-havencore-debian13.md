@@ -192,6 +192,7 @@ git apply ../tools-repo/tools/bfa/northrend-level-shift.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-faction-camps.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse-aggro.patch
+git apply ../tools-repo/tools/bfa/holiday-worldstates.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -857,6 +858,12 @@ his intro line (a player within 30 yd he can see), so Converts killed first left
 after the fight has opened: it set him back into the intro state, where he ignores attackers, until the
 90-second fallback. Only `boss_nethekurse.cpp`.
 
+`holiday-worldstates.patch` (after `shattered-halls-nethekurse-aggro.patch`; needs `holiday-schedule.patch`)
+sets the "holiday is on" world states that holiday achievements check (criteria modifier 67, a
+WorldStateExpression): 841 Feast of Winter Veil, 4488 Love is in the Air, 1472 Children's Week. Nothing set
+them, so those criteria always failed ('Tis the Season, The Winter Veil Gourmet, Holiday Bromance, ...).
+They follow the holiday's game event. Only `GameEventMgr.cpp`.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1450,6 +1457,7 @@ git apply ../tools-repo/tools/bfa/northrend-level-shift.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-faction-camps.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse-aggro.patch
+git apply ../tools-repo/tools/bfa/holiday-worldstates.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
