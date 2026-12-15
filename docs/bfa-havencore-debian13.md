@@ -191,6 +191,7 @@ git apply ../tools-repo/tools/bfa/shadow-labyrinth-scenario.patch
 git apply ../tools-repo/tools/bfa/northrend-level-shift.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-faction-camps.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse.patch
+git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse-aggro.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -852,6 +853,10 @@ fight as soon as no Fel Orc Convert is left alive within 45 yd of him. He only c
 his intro line (a player within 30 yd he can see), so Converts killed first left him unattackable until his
 90-second fallback. Only `boss_nethekurse.cpp`.
 
+`shattered-halls-nethekurse-aggro.patch` (after `shattered-halls-nethekurse.patch`) stops his intro from firing
+after the fight has opened: it set him back into the intro state, where he ignores attackers, until the
+90-second fallback. Only `boss_nethekurse.cpp`.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1444,6 +1449,7 @@ git apply ../tools-repo/tools/bfa/shadow-labyrinth-scenario.patch
 git apply ../tools-repo/tools/bfa/northrend-level-shift.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-faction-camps.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse.patch
+git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse-aggro.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 

@@ -1,0 +1,21 @@
+diff --git a/src/server/scripts/Outland/HellfireCitadel/ShatteredHalls/boss_nethekurse.cpp b/src/server/scripts/Outland/HellfireCitadel/ShatteredHalls/boss_nethekurse.cpp
+index b437b58..af96705 100644
+--- a/src/server/scripts/Outland/HellfireCitadel/ShatteredHalls/boss_nethekurse.cpp
++++ b/src/server/scripts/Outland/HellfireCitadel/ShatteredHalls/boss_nethekurse.cpp
+@@ -166,6 +166,7 @@ class boss_grand_warlock_nethekurse : public CreatureScript
+ 
+             void StartMainEvent()
+             {
++                IntroOnce = true;       // a later intro would set IsIntroEvent again and block AttackStart
+                 IsIntroEvent = false;
+                 PeonEngagedCount = 4;
+                 PeonKilledCount = 4;
+@@ -189,7 +190,7 @@ class boss_grand_warlock_nethekurse : public CreatureScript
+ 
+             void MoveInLineOfSight(Unit* who) override
+             {
+-                if (!IntroOnce && me->IsWithinDistInMap(who, 30.0f))
++                if (!IntroOnce && !IsMainEvent && me->IsWithinDistInMap(who, 30.0f))
+                 {
+                     if (who->GetTypeId() != TYPEID_PLAYER)
+                         return;

@@ -27,6 +27,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** compiles here (syntax check); untested in game.
 - **Pick up:** apply the patch, rebuild, restart `worldserver`.
 
+### Core: Nethekurse fights back when the fight opens early
+- **Found** (Four, 2026-12-14, with `shattered-halls-nethekurse.patch`): with the Converts killed first, Nethekurse became attackable but did not fight back. Walking up to him afterwards still played his intro, which put him back into the intro state, where he ignores attackers, until the 90-second fallback.
+- **Changed:** `tools/bfa/shattered-halls-nethekurse-aggro.patch` (after `shattered-halls-nethekurse.patch`; `boss_nethekurse.cpp`): once the fight has opened, the intro no longer plays.
+- **Status:** compiles here (syntax check); untested in game.
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
 ### DB: corpses that could be targeted
 - **Found** (Four, 2026-12-14): a "dead" Shattered Hand Zealot (guid 91950) by the fire in Porung's hall showed as a hostile, targetable mob. Five spawns are dressed as corpses by their own guid scripts (Feign Death 228659 on spawn): Zealots 91950 and 91953, Gladiators 91959 and 91960, Rabid Warhound 91977.
 - **Changed** (`sql/fixes/world/2026_12_14_02_shattered_halls_corpses.sql`): the same spawn event also makes them not selectable and immune to players and NPCs, so they are scenery only. Prints a check line; safe to run twice.
