@@ -193,6 +193,7 @@ git apply ../tools-repo/tools/bfa/shattered-halls-faction-camps.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse-aggro.patch
 git apply ../tools-repo/tools/bfa/holiday-worldstates.patch
+git apply ../tools-repo/tools/bfa/winter-veil-solo.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -864,6 +865,14 @@ WorldStateExpression): 841 Feast of Winter Veil, 4488 Love is in the Air, 1472 C
 them, so those criteria always failed ('Tis the Season, The Winter Veil Gourmet, Holiday Bromance, ...).
 They follow the holiday's game event. Only `GameEventMgr.cpp`.
 
+`winter-veil-solo.patch` (after `holiday-worldstates.patch`) makes the Winter Veil achievements that need
+other players doable alone, with the spawns in `sql/fixes/world/2026_12_15_23_winter_veil_solo.sql`: the ten
+Snowflake Volunteers (9510001-9510010) count as a player of their race and class for "target must be a player
+/ race / class" criteria (Let It Snow); Practice Racers (9510012) and other players' racers in a Crashin'
+Thrashin' slam's path crash and count for the slamming player; kills of non-grey enemy-faction NPCs as a
+Little Helper count as honorable kills for With a Little Helper from My Friends. Also adds the missing PX-238
+Winter Wondervolt script (26275). Only `CriteriaHandler.cpp` and `winter_veil.cpp`.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1458,6 +1467,7 @@ git apply ../tools-repo/tools/bfa/shattered-halls-faction-camps.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse-aggro.patch
 git apply ../tools-repo/tools/bfa/holiday-worldstates.patch
+git apply ../tools-repo/tools/bfa/winter-veil-solo.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
@@ -1542,6 +1552,8 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_09_23_darkmoon_powermonger.sql` | Darkmoon races: Powermonger button scripts (Jump To Powerup, Battery, Overwrite, Summon Aggrobots) |
 | `2026_12_15_20_winter_veil_greench.sql` | Winter Veil: Stolen Treats drop 100% from the Abominable Greench (was 1%); Greench tuned for one player |
 | `2026_12_15_21_winter_veil_schedule.sql` | Winter Veil runs every year on the calendar dates (Dec 16 to Jan 2); Dec 25 presents every year (both ended in 2020) |
+| `2026_12_15_22_winter_veil_scripts.sql` | Winter Veil: Crashin' Thrashin' Racer no longer invisible, Wondervolt makes Little Helpers, Disguise Kit mailed a day after A Smokywood Pastures' Thank You! |
+| `2026_12_15_23_winter_veil_solo.sql` | Winter Veil solo achievements: Snowflake Volunteers and Practice Racers in Ironforge, Dancing Snowman in Dalaran (needs `winter-veil-solo.patch`) |
 | `2026_11_07_05_darkmoon_token_vendors_one_pair.sql` | Darkmoon Faire: token vendors sell only the 60s pouch and the 1g 92s sack (after `_04`) |
 | `2026_11_07_06_darkmoon_carousel_empty.sql` | Darkmoon Faire: carousel rides removed, the platform spins empty |
 | `2026_11_07_30_darkmoon_island_rares.sql` | Darkmoon Island rares: Darkmoon Rabbit spawned (its pet always drops, no solo-lethal bite), Moonfang gets her fight and always drops one of her items, Death Metal Knight spawned in the Cauldron of Rock with his sword; all three are elites that scale with your level (verified in game 2026-11-07) |

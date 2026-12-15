@@ -12,6 +12,25 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+### Winter Veil achievements that need other players, made for one player
+- **Asked** (Four, 2026-12-15, decision card): "Solo versions (custom)" for Let It Snow, A Frosty Shake, With a Little Helper from My Friends and Crashin' & Thrashin' (they also block the Merrymaker title).
+- **Found on the way:**
+  - The Crashin' Thrashin' Racer toy's racer (27664) carried the slam bunny script, which makes its creature invisible: the racer vanished as soon as it was summoned, and the real slam bunny (27674) had no script. The slam also put the crash counter on the racer, not the player, so no crash ever counted.
+  - The PX-238 Winter Wondervolt trap spell (26275) had no script: nobody turned into a Little Helper.
+  - The Winter Veil Disguise Kit (17712), needed for A Frosty Shake, had no source. Retail mails it a day after A Smokywood Pastures' Thank You!; its mail templates (108, 117) existed but no quest sent them.
+- **Changed** (`tools/bfa/winter-veil-solo.patch`, after `holiday-worldstates.patch`; only `CriteriaHandler.cpp`, `winter_veil.cpp`):
+  - Criteria conditions "target must be a player", "target race", "target class" accept the Snowflake Volunteers (9510001-9510010) as a player of the race and class in their subname.
+  - Crashin' Thrashin' slam: racers in the slam's path or within 3 yards of where it lands crash: other players' racers as before, plus Practice Racers (9510012), which come back 15 seconds later. Each crash counts for the slamming player (Racer Kill Counter 49444).
+  - As a Little Helper during Winter Veil, killing an NPC of the other faction's side that is not grey to you counts as an honorable kill for With a Little Helper from My Friends (50).
+  - New `spell_winter_veil_px_238_winter_wondervolt` (as TrinityCore): one of the four Little Helper forms, unless you already have one.
+- **Changed** (`sql/fixes/world/2026_12_15_22_winter_veil_scripts.sql`): slam script moved from 27664 to 27674; script name for 26275; 7045 mails template 117 and 6984 mails 108, 24 hours after turn-in.
+- **Changed** (`sql/fixes/world/2026_12_15_23_winter_veil_solo.sql`, Winter Veil only, guids 975100001-975100015):
+  - Let It Snow: ten Snowflake Volunteers in a row in the Ironforge Commons, north of Greatfather Winter (Orc Death Knight, Human Warrior, Tauren Shaman, Night Elf Druid, Undead Rogue, Troll Hunter, Gnome Mage, Dwarf Paladin, Blood Elf Warlock, Draenei Priest), each with that race's look. Throw a Handful of Snowflakes at each.
+  - A Frosty Shake: a Dancing Snowman (Snowman aura 21848) next to the Wondervolt in Dalaran (Northrend). Use the Disguise Kit there, target the snowman, `/dance`.
+  - Crashin' & Thrashin': four Practice Racers wander the Commons.
+- **Status:** patch compiles (GCC); SQL runs twice cleanly on MariaDB 10.11; untested in game. Spawn spots are picked from nearby NPCs' positions; if one stands in a wall, `.npc move` it and tell me the guid.
+- **Pick up:** apply the patch, rebuild, run both SQL files, restart `worldserver`, clear the client Cache folder (new creatures).
+
 ### Core: Winter Veil achievements never counted
 - **Found:** most Winter Veil achievement criteria carry an extra condition "Feast of Winter Veil is on": world state 841 must be 1 (WorldStateExpression 1368, criteria modifier type 67). The core only sets a world state per game event id (2 for Winter Veil), never 841, so these criteria always failed: 'Tis the Season, The Winter Veil Gourmet, Holiday Bromance, A-Caroling We Will Go, Fa-la-la-la-Ogri'la, Let It Snow, A Frosty Shake, With a Little Helper from My Friends, Crashin' & Thrashin'. Love is in the Air (world state 4488) and Children's Week (1472) achievements have the same condition. Not affected: Scrooge (scripted), BB King, Simply Abominable, On Metzen!, He Knows If You've Been Naughty.
 - **Changed** (`tools/bfa/holiday-worldstates.patch`, after `shattered-halls-nethekurse-aggro.patch`; needs `holiday-schedule.patch`; only `GameEventMgr.cpp`): while holiday 141 / 423 / 201's game event runs, world state 841 / 4488 / 1472 is 1, otherwise 0. Checked on every game event update, so a restart or a GM `.event start` keeps it right.

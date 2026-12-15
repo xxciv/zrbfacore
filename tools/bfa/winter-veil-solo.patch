@@ -1,0 +1,283 @@
+diff --git a/src/server/game/Achievements/CriteriaHandler.cpp b/src/server/game/Achievements/CriteriaHandler.cpp
+index 16bceac..4fbd82d 100644
+--- a/src/server/game/Achievements/CriteriaHandler.cpp
++++ b/src/server/game/Achievements/CriteriaHandler.cpp
+@@ -1771,6 +1771,42 @@ bool CriteriaHandler::ModifierTreeSatisfied(ModifierTreeNode const* tree, uint64
+     return false;
+ }
+ 
++// zrbfacore: solo stand-ins. Holiday criteria such as Let It Snow ask for a player target of a given race and
++// class (snowflakes on an Orc Death Knight, ...). On a solo server there is nobody to throw at, so these
++// Winter Veil volunteers (sql/fixes/world/2026_12_15_23_winter_veil_solo.sql) count as a player of that race
++// and class for the "target must be a player", "target race" and "target class" conditions.
++namespace
++{
++    struct SoloStandIn
++    {
++        uint8 Race;
++        uint8 Class;
++    };
++
++    SoloStandIn const* GetSoloStandIn(Unit const* unit)
++    {
++        static std::unordered_map<uint32, SoloStandIn> const standIns =
++        {
++            { 9510001, { RACE_ORC,       CLASS_DEATH_KNIGHT } },
++            { 9510002, { RACE_HUMAN,     CLASS_WARRIOR } },
++            { 9510003, { RACE_TAUREN,    CLASS_SHAMAN } },
++            { 9510004, { RACE_NIGHTELF,  CLASS_DRUID } },
++            { 9510005, { RACE_UNDEAD_PLAYER, CLASS_ROGUE } },
++            { 9510006, { RACE_TROLL,     CLASS_HUNTER } },
++            { 9510007, { RACE_GNOME,     CLASS_MAGE } },
++            { 9510008, { RACE_DWARF,     CLASS_PALADIN } },
++            { 9510009, { RACE_BLOODELF,  CLASS_WARLOCK } },
++            { 9510010, { RACE_DRAENEI,   CLASS_PRIEST } },
++        };
++
++        if (!unit || unit->GetTypeId() != TYPEID_UNIT)
++            return nullptr;
++
++        auto itr = standIns.find(unit->GetEntry());
++        return itr != standIns.end() ? &itr->second : nullptr;
++    }
++}
++
+ bool CriteriaHandler::ModifierSatisfied(ModifierTreeEntry const* modifier, uint64 miscValue1, uint64 miscValue2, Unit const* unit, Player* referencePlayer) const
+ {
+     uint32 reqValue = modifier->Asset;
+@@ -1805,7 +1841,7 @@ bool CriteriaHandler::ModifierSatisfied(ModifierTreeEntry const* modifier, uint6
+                 return false;
+             break;
+         case CRITERIA_ADDITIONAL_CONDITION_TARGET_MUST_BE_PLAYER: // 5
+-            if (!unit || unit->GetTypeId() != TYPEID_PLAYER)
++            if (!unit || (unit->GetTypeId() != TYPEID_PLAYER && !GetSoloStandIn(unit)))
+                 return false;
+             break;
+         case CRITERIA_ADDITIONAL_CONDITION_TARGET_MUST_BE_DEAD: // 6
+@@ -1909,10 +1945,22 @@ bool CriteriaHandler::ModifierSatisfied(ModifierTreeEntry const* modifier, uint6
+                 return false;
+             break;
+         case CRITERIA_ADDITIONAL_CONDITION_TARGET_RACE: // 27
++            if (SoloStandIn const* standIn = GetSoloStandIn(unit))
++            {
++                if (standIn->Race != reqValue)
++                    return false;
++                break;
++            }
+             if (!unit || unit->GetTypeId() != TYPEID_PLAYER || unit->getRace() != reqValue)
+                 return false;
+             break;
+         case CRITERIA_ADDITIONAL_CONDITION_TARGET_CLASS: // 28
++            if (SoloStandIn const* standIn = GetSoloStandIn(unit))
++            {
++                if (standIn->Class != reqValue)
++                    return false;
++                break;
++            }
+             if (!unit || unit->GetTypeId() != TYPEID_PLAYER || unit->getClass() != reqValue)
+                 return false;
+             break;
+diff --git a/src/server/scripts/Events/winter_veil.cpp b/src/server/scripts/Events/winter_veil.cpp
+index 239d81e..4299e2d 100644
+--- a/src/server/scripts/Events/winter_veil.cpp
++++ b/src/server/scripts/Events/winter_veil.cpp
+@@ -18,6 +18,7 @@
+ #include "AchievementMgr.h"
+ #include "ScriptMgr.h"
+ #include "ScriptedEscortAI.h"
++#include "Formulas.h"
+ #include "GameObject.h"
+ #include "GameEventMgr.h"
+ #include "ObjectMgr.h"
+@@ -29,6 +30,7 @@
+ 
+ #define RACER_ENTRY         27664
+ #define RACER_BLUE_ENTRY    40281
++#define RACER_PRACTICE_ENTRY 9510012 // zrbfacore: Winter Veil practice racer (sql/fixes/world/2026_12_15_23)
+ #define SPELL_HF            49444
+ #define SPELL_EXPLOSION     40162
+ 
+@@ -59,44 +61,46 @@ class npc_racer_slam_bunny : public CreatureScript
+                 float y = me->GetPositionY();
+                 float z = me->GetPositionZ();
+ 
+-                std::list<Player*> OtherRacers;
+-
+-                summoner->GetPlayerListInGrid(OtherRacers, 250.0f);
+-
+-                if (!OtherRacers.empty())
++                // zrbfacore: racers in the slam's path crash. Other players' racers as before, plus the
++                // Winter Veil practice racers (spawned racers nobody controls), so the achievement
++                // Crashin' & Thrashin' can be done alone. Each crash counts for the slamming player
++                // (Racer Kill Counter 49444, "be spell target"); before, the aura went on the racer.
++                if (sGameEventMgr->IsActiveEvent(EVENT_WINTER_VEIL))
+                 {
+-                    if (sGameEventMgr->IsActiveEvent(EVENT_WINTER_VEIL))
++                    std::list<Creature*> racers;
++                    me->GetCreatureListWithEntryInGrid(racers, RACER_ENTRY, 250.0f);
++                    me->GetCreatureListWithEntryInGridAppend(racers, RACER_BLUE_ENTRY, 250.0f);
++                    me->GetCreatureListWithEntryInGridAppend(racers, RACER_PRACTICE_ENTRY, 250.0f);
++
++                    for (Creature* racer : racers)
+                     {
+-                        for (std::list<Player*>::iterator Itr = OtherRacers.begin(); Itr != OtherRacers.end(); ++Itr)
++                        if (racer == summoner || !racer->IsAlive() || !racer->IsVisible())
++                            continue;
++
++                        bool inPath = racer->IsInBetween(me, summoner, 2.0f) || racer->GetExactDist2d(me) <= 3.0f;
++                        if (!inPath)
++                            continue;
++
++                        Player* victimPlayer = racer->GetCharmer() ? racer->GetCharmer()->ToPlayer() : nullptr;
++                        if (racer->GetCharmer() && !victimPlayer)
++                            continue;
++
++                        if (Creature* trigger = me->SummonCreature(13876, racer->GetPositionX(), racer->GetPositionY(), racer->GetPositionZ(), 0.0f, TEMPSUMMON_TIMED_DESPAWN, 2000))
++                            trigger->CastSpell(trigger, SPELL_EXPLOSION, true);
++
++                        if (victimPlayer)
+                         {
+-                            Player * EnnemyPlayer = (*Itr);
+-                            if (EnnemyPlayer != SummonerPlayer)
+-                            {
+-                                if (Unit * pUnit = EnnemyPlayer->GetCharm())
+-                                {
+-                                    if (pUnit->GetEntry() == RACER_ENTRY || pUnit->GetEntry() == RACER_BLUE_ENTRY)
+-                                    {
+-                                        if (pUnit->IsInBetween(me, summoner))
+-                                        {
+-                                            Creature * Trigger = me->SummonCreature(13876, pUnit->GetPositionX(), pUnit->GetPositionY(), pUnit->GetPositionZ(), 0.0f, TEMPSUMMON_TIMED_DESPAWN, 2000);
+-
+-                                            Trigger->CastSpell(Trigger, SPELL_EXPLOSION);
+-
+-                                            EnnemyPlayer->StopCastingCharm();
+-                                            EnnemyPlayer->CastStop();
+-
+-                                            summoner->AddAura(SPELL_HF, summoner);
+-
+-                                            //SummonerPlayer->GetAchievementMgr()->UpdateCriteria(CRITERIA_TYPE_BE_SPELL_TARGET, SPELL_HF);
+-                                        }
+-                                    }
+-                                }
+-                            }
++                            victimPlayer->StopCastingCharm();
++                            victimPlayer->CastStop();
+                         }
++                        else
++                            racer->DespawnOrUnsummon(0, Seconds(15));
++
++                        summoner->AddAura(SPELL_HF, summoner);
++                        SummonerPlayer->UpdateCriteria(CRITERIA_TYPE_BE_SPELL_TARGET, SPELL_HF, 0, 0, SummonerPlayer);
+                     }
+                 }
+ 
+-
+                 summoner->GetMotionMaster()->MoveCharge(x, y, z);
+ 
+                 me->DisappearAndDie();
+@@ -603,6 +607,97 @@ public:
+     }
+ };
+ 
++// zrbfacore: PX-238 Winter Wondervolt trap (26275) is a script effect with no script, so the machine never
++// turned anyone into a Little Helper. As TrinityCore: one of the four Little Helper transforms, unless the
++// target already has one.
++enum WinterWondervolt
++{
++    SPELL_PX_238_WINTER_WONDERVOLT_TRANSFORM_1 = 26157,
++    SPELL_PX_238_WINTER_WONDERVOLT_TRANSFORM_2 = 26272,
++    SPELL_PX_238_WINTER_WONDERVOLT_TRANSFORM_3 = 26273,
++    SPELL_PX_238_WINTER_WONDERVOLT_TRANSFORM_4 = 26274
++};
++
++uint32 const WinterWondervoltTransforms[4] =
++{
++    SPELL_PX_238_WINTER_WONDERVOLT_TRANSFORM_1,
++    SPELL_PX_238_WINTER_WONDERVOLT_TRANSFORM_2,
++    SPELL_PX_238_WINTER_WONDERVOLT_TRANSFORM_3,
++    SPELL_PX_238_WINTER_WONDERVOLT_TRANSFORM_4
++};
++
++class spell_winter_veil_px_238_winter_wondervolt : public SpellScriptLoader
++{
++public:
++    spell_winter_veil_px_238_winter_wondervolt() : SpellScriptLoader("spell_winter_veil_px_238_winter_wondervolt") { }
++
++    class spell_winter_veil_px_238_winter_wondervolt_SpellScript : public SpellScript
++    {
++        PrepareSpellScript(spell_winter_veil_px_238_winter_wondervolt_SpellScript);
++
++        void HandleScript(SpellEffIndex effIndex)
++        {
++            PreventHitDefaultEffect(effIndex);
++
++            Unit* target = GetHitUnit();
++            if (!target)
++                return;
++
++            for (uint32 spellId : WinterWondervoltTransforms)
++                if (target->HasAura(spellId))
++                    return;
++
++            target->CastSpell(target, WinterWondervoltTransforms[urand(0, 3)], true);
++        }
++
++        void Register() override
++        {
++            OnEffectHitTarget += SpellEffectFn(spell_winter_veil_px_238_winter_wondervolt_SpellScript::HandleScript, EFFECT_0, SPELL_EFFECT_SCRIPT_EFFECT);
++        }
++    };
++
++    SpellScript* GetSpellScript() const override
++    {
++        return new spell_winter_veil_px_238_winter_wondervolt_SpellScript();
++    }
++};
++
++// zrbfacore: With a Little Helper from My Friends asks for 50 honorable kills as a Little Helper. With no
++// other players around, killing an enemy-faction NPC (a creature of the other faction's side that would
++// give experience) as a Little Helper counts as one such kill. The criteria still need Winter Veil and the
++// Little Helper form; only the kill source is new.
++class playerScript_winter_veil_little_helper : public PlayerScript
++{
++public:
++    playerScript_winter_veil_little_helper() : PlayerScript("playerScript_winter_veil_little_helper") { }
++
++    void OnCreatureKill(Player* killer, Creature* killed) override
++    {
++        if (!killer || !killed || !sGameEventMgr->IsActiveEvent(EVENT_WINTER_VEIL))
++            return;
++
++        bool helper = false;
++        for (uint32 spellId : WinterWondervoltTransforms)
++            if (killer->HasAura(spellId))
++                helper = true;
++        if (!helper)
++            return;
++
++        FactionTemplateEntry const* faction = killed->GetFactionTemplateEntry();
++        if (!faction)
++            return;
++
++        uint8 enemyMask = killer->GetTeam() == ALLIANCE ? FACTION_MASK_HORDE : FACTION_MASK_ALLIANCE;
++        if (!(faction->FactionGroup & enemyMask))
++            return;
++
++        if (killed->getLevel() <= Trinity::XP::GetGrayLevel(killer->getLevel()))
++            return;
++
++        killer->UpdateCriteria(CRITERIA_TYPE_SPECIAL_PVP_KILL, 1, 0, 0, killed);
++    }
++};
++
+ void AddSC_event_winter_veil()
+ {
+     new npc_racer_slam_bunny();
+@@ -615,5 +710,7 @@ void AddSC_event_winter_veil()
+     new spell_winter_veil_snowball();
+ 
+     new playerScript_winter_veil_quest_reward();
++    new spell_winter_veil_px_238_winter_wondervolt();
++    new playerScript_winter_veil_little_helper();
+ }
+ 
