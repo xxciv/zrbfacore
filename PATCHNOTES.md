@@ -43,7 +43,7 @@ to do to pick it up (rebuild, restart, run SQL).
   - Alliance players could not turn in Turning the Tide (29654) or O'mrogg's Warcloth (29656): their only ender was an Advance Scout Chadwick by the portal (55138) who was never spawned. The portal scouts also offered the quests again, and Chadwick offered Advancing the Campaign (29689) at the entrance.
   - Checked and fine: the scenario only counts kills (Nethekurse, O'mrogg, Kargath; Porung on heroic), Nethekurse's converts and the Fel Ember braziers are wired, and no boss or trash ability ends combat on a lone player (O'mrogg's threat swap zeroes threat but keeps you on his list).
 - **Changed** (`sql/fixes/world/2026_12_14_01_shattered_halls_fixes.sql`): the static Executioner and Reaver Guard parked (`zr_parked_sh_creatures`); Porung heroic only; TDB 8.3.7's scripts for 21 trash entries (backup `zr_backup_sh_smart_scripts`; Legionnaire, Fel Orc Convert, Creeping Oozeling keep theirs); the three quest items 100% from their boss while on the quest; Advance Scout Chadwick added by the portal on Stok'ton's spot; quest givers and enders as TDB (the entrance pair and the portal pair both take every quest back); both portal scouts immune to players and NPCs so Kargath's adds leave them alone. Prints a check line; safe to run twice.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-14: clean run apart from Nethekurse's wait and the targetable corpse (both fixed above, retest pending).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ## 2026-12-14 (Shadow Labyrinth: first pass)
