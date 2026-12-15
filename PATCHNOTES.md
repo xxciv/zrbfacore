@@ -3,6 +3,54 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-15 (World fixes: Shadowmoon Valley zone review)
+
+### World: Shadowmoon Valley spawns, paths and poses set to TDB
+- **Asked** (Four, 2026-12-15): continue the zone directive with Shadowmoon Valley, one PR per zone.
+- **Found** (against TDB 8.3.7, every Shadowmoon Valley spawn matched within 40 yards; ours 4583, TDB 3430):
+  - Netherwing Mines and Ledge nearly empty: Murkblood Miners 2 (TDB 109), Dragonmaw Peons 74 (TDB 185), Disobedient Peons, Nethermine Flayers and Ravagers, Black Blood of Draenor.
+  - The Wildhammer Stronghold / Shadowmoon Village front lines thin: Wildhammer Defenders 40 (TDB 126), Shadowmoon Scouts 22 (TDB 129), Shadowmoon Slayers 22 (TDB 84), Shadowmoon Harbingers; Eclipse Point short of Eclipsion Soldiers, Spellbinders, Cavaliers and Dragonhawks. 1004 TDB spawns missing in all, plus the Air Force bots and guard posts of Wildhammer Stronghold and Shadowmoon Village.
+  - 480 extras: Greater Felfire Diemetradon 113 (TDB 44), Felboar 118 (TDB 41), Dark Conclave Ravenguards 36 (TDB 2), Talonites, Ashtongue Workers, Mutant Horrors, Coilskar naga, Illidari Agonizers, Kraator 5 (TDB 1) and others.
+  - Static copies of script summons TDB never spawns: the Illidari army and Torloth the Magnificent from Lord Illidan's Battle of the Crimson Watch, Veneratus the Many, 6 Blood Lord Zaraths.
+  - 109 patrols (Shadow Council Zealots, Mature Netherwing Drakes, Shadowmoon Chosen, Deathforge Summoners and more) stood still: their TDB paths were in waypoint_data, but nothing pointed to them.
+  - 111 spawns floated or sat sunk on the TDB spot; 252 missed TDB's poses (the battle lines standing ready, workers working).
+  - Coilskar Defenders lay dead and couldn't be targeted; Coilskar Cobras lay dead too.
+  - Ambassador Jerrikar had all 5 spawn points up at once.
+  - 8 formation followers had "leaders" that are creatures elsewhere.
+  - Mining: 93 spots had Adamantite, Rich Adamantite and a Khorium Vein stacked, unpooled (93 Khorium Veins; TDB 3).
+- **Changed** (`sql/fixes/world/2026_12_15_40_shadowmoon_valley_zone_review.sql`):
+  - The 480 extras and 24 statics are removed.
+  - The missing spawns are added (guids 735405000-735406003, with TDB's creature_addon). 11 Shadowmoon Zealots TDB puts inside Shadowmoon Village next to the Kor'kron and vendors are left out (ours are neutral and would stand in the town).
+  - The 109 patrols are linked to their paths and start at the TDB spot.
+  - Wander is set to TDB on 674 spawns, height on 111, stand state/emote/mount on 252.
+  - Ambassador Jerrikar is pooled (5101600), one spot up at a time.
+  - The broken formations are re-linked or dropped.
+  - Wildhammer Scouts and small triggers get TDB's per-spawn scripts (10 spawns).
+  - Prints `zone_creatures 5083`.
+- **Quest rule:** quest mobs only lose spawns down to 3x their quest count or the TDB count, whichever is higher; every quest giver stays.
+- **Not changed:**
+  - Critters, wild pets, and Bloodknight Antari's battle pets.
+  - The 906 Dragonmaw race target bunnies on Netherwing Ledge (TDB has none; the Netherwing races may rely on them), Infernal Attackers and Shadowmoon Valley Wildlife (quest targets), Zuluhed, Cyrukh, Karsius and the Altar of Shadows chains, Teron Gorefiend, Lady Sinestra, the Black Temple courtyard Illidari, the Netherwing Ledge spirits.
+  - Template factions that differ from TDB (Teron Gorefiend, Karsius, the Remnants, Dragonmaw Orcs, Shadowmoon Zealots): event NPCs, left for a quest pass.
+  - Herbs.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Shadowmoon Valley mining spots show one node at a time
+- **Changed** (`sql/fixes/world/2026_12_15_41_shadowmoon_valley_mining_spots.sql`): the 93 stacked spots are pools showing one node (pools 5101610-5101702): Adamantite 70%, Rich Adamantite 25%, Khorium 5%. Nothing is deleted. Prints `mining_spots 93`, `pooled_nodes 279`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Shadowmoon Valley NPC templates set to TDB
+- **Changed** (`sql/fixes/world/2026_12_15_42_shadowmoon_valley_templates.sql`, template-wide):
+  - 12 friendly NPCs get IMMUNE_TO_PC as in TDB: Xi'ri, Ar'tor, Kagrosh, Flanis Swiftwing, the Earthmenders, Marcus Auralion, the flame keepers, the Altar of Shadows chains and blade targets.
+  - 8 triggers and Air Force bots become unselectable.
+  - Coilskar Defenders and Cobras stand up; Defenders can be targeted (TDB).
+  - Idle work, ready and talk emotes from TDB on 10 templates (peons, Ashtongue Workers, Dragonmaw Wranglers, the Wildhammer / Shadowmoon battle lines, Wrathwalkers, Gnomus, Gug).
+  - Prints `attackable_friendlies 0`, `selectable_bunnies 0`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client `Cache` folder.
+
 ## 2026-12-13 (Core + world: Northrend starts at 68)
 
 ### Northrend moves from 58-80 to 68-80
