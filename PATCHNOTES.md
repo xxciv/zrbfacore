@@ -3,6 +3,54 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-15 (World fixes: Blade's Edge Mountains zone review)
+
+### World: Blade's Edge spawns, paths, poses and stray scripts set to TDB
+- **Asked** (Four, 2026-12-15): continue the zone directive with Blade's Edge Mountains, one PR per zone.
+- **Found** (against TDB 8.3.7, every Blade's Edge spawn matched within 40 yards; ours 3000, TDB 2589):
+  - 11 spawns carried per-spawn scripts from unrelated creatures that once used the same guid: Cave Bats and Cavern Crawlers shooting guns and throwing hammers, Daggermaw Lashtails following a Deathguard or playing a drowning emote, a Bladespire Ravager lying in feign death, a bombing-run bunny emoting.
+  - 220 extras: Cave Bat 55 (TDB 12), Dire Raven 36 (TDB 14), Bladespire Enforcer 53 (TDB 33), Ridgespine Horror 24 (TDB 3), Raven's Wood Leafbeard 28 (TDB 15) and others.
+  - Static copies TDB never spawns: Rivendark (2), Furywing, Insidion and Obsidia stood up permanently, although players summon them at their perches with Apexis shards; a Summoned Wrath Hound; a Blasted Lands Ashmane Boar.
+  - 372 TDB spawns missing: the Toshley's Station / Sylvanaar / Thunderlord Air Force alarm bots, trip wires and guard posts, Cavern Crawlers 27, Aether Rays 26, Gan'arg Analyzers 15, Silkwing Larvae, Bladewing Bloodletters, Vekh'nir Keeneyes, Bloodmaul Skirmishers, Evergrove Druids, Lashh'an Kaliri, the arena vendors Meminnie and Frixee Brasstumbler, and many event bunnies and orb flights.
+  - 42 patrols stood still or wandered: their TDB paths were in waypoint_data, but nothing pointed to them.
+  - 171 spawns floated or sat sunk on the TDB spot.
+  - Poses: Lashh'an Wing Guards, Station Technicians, Dullgrom Dredgers, Wyrmcult Hewers and others missed TDB's work, ready or kneel poses.
+  - Morcrush (3 spots), Hemathion (2) and Speaker Mar'grom (5) had every spawn point up at once.
+  - 3 Ruuan'ok Matriarchs followed formation "leaders" that are creatures elsewhere.
+  - Mining: 109 spots had Adamantite, Rich Adamantite and a Khorium Vein stacked, unpooled (109 Khorium Veins; TDB 4).
+- **Changed** (`sql/fixes/world/2026_12_15_30_blades_edge_zone_review.sql`):
+  - The stray scripts are removed.
+  - The 220 extras and the 7 statics are removed.
+  - The 372 missing spawns are added (guids 735403000-735403371, with TDB's creature_addon, the Midsummer event link and formations).
+  - The 42 patrols are linked to their paths and start at the TDB spot.
+  - Wander is set to TDB on 687 spawns, height on 171, stand state/emote/mount on 53.
+  - The 3 rares are pooled (5101000-5101002), one spot up at a time.
+  - The broken Matriarch formations are dropped.
+  - Two Expedition Wardens get TDB's talk emote script.
+  - Prints `zone_creatures 3145` and `stray_scripts 0`.
+- **Quest rule:** quest mobs only lose spawns down to 3x their quest count or the TDB count, whichever is higher; every quest giver stays.
+- **Not changed:**
+  - Critters and wild pets.
+  - Event pieces TDB doesn't spawn but we have as statics: the Bash'ir Landing crew and wyrms, Shartuul's Transporter demons, the Ogri'la Simon game, Forge Camp commanders, the evil-spirit and Encased Electromental quest targets, Doomcryer, the Midsummer scorchlings. They carry quests or events; left for their own passes.
+  - Galvanoth, the Soulgrinder ritual bunny and Vim'gol's summon bunny (summon-only; not added), and 3 Nether Drake Egg bunnies tied to an arena-season event.
+  - Herbs.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Blade's Edge mining spots show one node at a time
+- **Changed** (`sql/fixes/world/2026_12_15_31_blades_edge_mining_spots.sql`): the 109 stacked spots are pools showing one node (pools 5101010-5101118): Adamantite 70%, Rich Adamantite 25%, Khorium 5%. Nothing is deleted. Prints `mining_spots 109`, `pooled_nodes 327`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Blade's Edge NPC templates set to TDB
+- **Changed** (`sql/fixes/world/2026_12_15_32_blades_edge_templates.sql`, template-wide):
+  - 17 friendly NPCs get IMMUNE_TO_PC as in TDB (players could attack them): Toshley's Station, Sylvanaar and Evergrove NPCs, the Thunderlord sub-chief, Garm Wolfbrother and Lobo, Skyguard officers, the ogre agents, the flame keepers.
+  - 34 invisible triggers, event bunnies and quest-credit markers become unselectable.
+  - Idle work/talk emotes from TDB: Lashh'an Wing Guards, Deathforge Over-Smith, the three Spiritcallers, Station Technicians, Dullgrom Dredgers, Rally Zapnabber, Zakk, Kronk.
+  - Prints `attackable_friendlies 0`, `selectable_bunnies 0`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client `Cache` folder.
+
 ## 2026-12-13 (Core + world: Northrend starts at 68)
 
 ### Northrend moves from 58-80 to 68-80
