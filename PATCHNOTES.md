@@ -3,6 +3,22 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-15 (Quests: Blade's Edge Mountains pass)
+
+### Blade's Edge Mountains quest pass
+- **Asked** (Four, 2026-12-15): run the zone quest directive on Blade's Edge Mountains, own PR.
+- **Checked:** every Blade's Edge quest (QuestSortID 3522) plus the quests started by Blade's Edge NPCs (158), against TDB 8.3.7: drop rates, quest chains, starters, scripts, gossip, summoned bosses and sniff leftovers.
+- **Changed** (`sql/fixes/world/2026_12_15_70_blades_edge_quest_pass.sql`):
+  - Drops: 22 collect items from common mobs to 50% (Fey Drake dust, Draenethyst crystal 12%, Vekh'nir crystals 2-33%, drake essences, Daggermaw tooth, Fel Cannonball 15-28%, Grisly Totem 5% on the Chieftain, prisoner marks and others). Named single sources to 100% (Stronglimb's trunk, Vuuleen's blade and shield, The Thunderspike, Dragon Teeth on Insidion/Rivendark/Furywing). Orb of the Grishna (starts The Truth Unorbed) to TDB's 15%. Apexis Shards unchanged.
+  - Chains (TDB): Ruuan Weald test flight after Razaan's Landing; 10784 after 10749, 10786 after 10785; Grulloc, Maggoc and Slaag all needed for Grim(oire) Business; Speak with Mog'dorg no longer shares an exclusive group with Mog'dorg the Wizened; Ogre Heaven after Speak with Mog'dorg; Ogri'la prerequisites (11059, 11062, 11078, 11010/11102, 11040); Smuggled Mana Cells after their breadcrumbs.
+  - Starters: removed dump copies (Netherstorm's Image of Haramad on the Bash'ir quests, Tree Warden Chawn on The Truth Unorbed, and five NPCs offering their own follow-ups).
+  - Scripts from TDB: Banish the Demons credit, ravenspeech/Raven God prophecies, Light Orbs and the Orb Collecting Totem, Razaan's Landing (Razaan appears when his raiders die, drops Collection of Souls), wolf/Aether Ray/druid quests, Baelmon, Misha, Nekthar, Gor'drek, R-3D0, the Fel Crystal Prism demons. Grulloc, Maggoc, Slaag and Vim'gol now drop their quest chests on death. Vim'gol is summoned by standing in a circle (the summon bunny had no spawn or script). Mog'dorg calls his worshippers after Into the Soulgrinder; the Bladespire Supplicants offer Speak with Mog'dorg (they stay 60 seconds).
+  - Gossip: Rally Zapnabber shows each test flight only while its quest is taken (return trips once rewarded), one "old location" option; Irena's and Fizit's duplicate options hidden.
+  - Templates (TDB): Apexis Guardian attackable, Sai'kkal the Elder friendly faction, Cave Bat flags.
+  - Removed static copies of what the scripts now summon: Collection of Souls, Maggoc's chest, Slaag's Standard, Vim'gol's Grimoire, a Summoned Wrath Hound, 3 Wrangled Aether Rays.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-13 (Core + world: Northrend starts at 68)
 
 ### Northrend moves from 58-80 to 68-80
