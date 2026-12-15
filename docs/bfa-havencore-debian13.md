@@ -1532,6 +1532,8 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_09_21_darkmoon_wanderluster.sql` | Darkmoon races: Wanderluster button scripts (Jump To Hazard, Lasso Powerup, Danger Zone) |
 | `2026_12_09_22_darkmoon_race_rotating_powerups.sql` | Darkmoon races: rotating powerup pads cycle Blink/Rocket/Jump instead of showing empty |
 | `2026_12_09_23_darkmoon_powermonger.sql` | Darkmoon races: Powermonger button scripts (Jump To Powerup, Battery, Overwrite, Summon Aggrobots) |
+| `2026_12_15_20_winter_veil_greench.sql` | Winter Veil: Stolen Treats drop 100% from the Abominable Greench (was 1%); Greench tuned for one player |
+| `2026_12_15_21_winter_veil_schedule.sql` | Winter Veil runs every year on the calendar dates (Dec 16 to Jan 2); Dec 25 presents every year (both ended in 2020) |
 | `2026_11_07_05_darkmoon_token_vendors_one_pair.sql` | Darkmoon Faire: token vendors sell only the 60s pouch and the 1g 92s sack (after `_04`) |
 | `2026_11_07_06_darkmoon_carousel_empty.sql` | Darkmoon Faire: carousel rides removed, the platform spins empty |
 | `2026_11_07_30_darkmoon_island_rares.sql` | Darkmoon Island rares: Darkmoon Rabbit spawned (its pet always drops, no solo-lethal bite), Moonfang gets her fight and always drops one of her items, Death Metal Knight spawned in the Cauldron of Rock with his sword; all three are elites that scale with your level (verified in game 2026-11-07) |

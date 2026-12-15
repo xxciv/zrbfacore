@@ -3,6 +3,21 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-15 (Feast of Winter Veil)
+
+### You're a Mean One...: Stolen Treats never dropped, Greench tuned for one player
+- **Asked** (Four, 2026-12-15): Winter Veil is up; make sure every quest and achievement can be done, and temper the Abominable Greench like the Ring of Blood: harder than those, but beatable solo with every buff, potion and trick.
+- **Found:** Stolen Treats (17662) dropped from the Greench (54499) at 1% and without the quest flag. 8.3.7 moved the Greench from 13602 (now Racksum Greep) to 54499; the proper row (95%, quest only) stayed on 13602. The Greench had `HealthModifier` 40 and `DamageModifier` 1. The Ring of Blood bosses solo (group-quest scaling, 40% health / 35% damage) come out at 4.0-6.4 health and 2.6 damage.
+- **Changed** (`sql/fixes/world/2026_12_15_20_winter_veil_greench.sql`): Stolen Treats 100%, quest only. Greench `HealthModifier` 40 -> 10 (about 1.6x Warmaul Champion solo), `DamageModifier` 1 -> 3.25 (about 1.25x the Ring of Blood bosses solo). His fight: Cleave and Shrink Heart (a debuff that stacks 2% of your health every 2 sec while you stand still; moving clears it). Metzen's credit (gossip "You're free, Metzen...") was already wired.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Winter Veil and the Dec 25 presents ended in 2020
+- **Found:** `game_event` 2 (Winter Veil) and 52 (Winter Veil: Gifts) end on 2020-12-31 in the dump, so neither starts by itself any more.
+- **Changed** (`sql/fixes/world/2026_12_15_21_winter_veil_schedule.sql`): event 2 follows holiday 141 in `Holidays.db2` (`occurence` 1 from `holiday-schedule.patch`): every year Dec 16 10:00 for 404 hours, to Jan 2 06:00, the same dates as the calendar. `start_time` 2026-12-15 00:00 keeps this year's festival up through a restart. Event 52 (presents under the trees, He Knows If You've Been Naughty): Dec 25 06:00 to Jan 2 06:00, 365-day period (opens a day early from 2028, leap year). Both end at the end of 2037.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-13 (Core + world: Northrend starts at 68)
 
 ### Northrend moves from 58-80 to 68-80
