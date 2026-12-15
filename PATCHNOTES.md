@@ -3,6 +3,57 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-15 (World fixes: Netherstorm zone review)
+
+### World: Netherstorm spawns, paths, poses and scripts set to TDB
+- **Asked** (Four, 2026-12-15): continue the zone directive with Netherstorm, one PR per zone.
+- **Found** (against TDB 8.3.7, every Netherstorm spawn matched within 40 yards; ours 2743, TDB 2958). Unlike Blade's Edge, Netherstorm is mostly short of mobs:
+  - 672 TDB spawns missing: Warp Chasers (ours 28, TDB 67), Mana Snappers (7 / 33), Shaleskin Flayers (24 / 52), Craghide Basilisks (12 / 33), Phase Hunters (51 / 66), Cyber-Rage Forgelords and Gan'arg Mekgineers at Manaforge Ultris' forge camp, Terrorguard Protectors (2 / 18), Nether Technicians, Artifact Seekers, Farahlon Giants, Captain Tyralius, plus 125 world triggers, 80 ambient Nether Beasts and the kneel / repair / shoot targets the workers and soldiers aim their emotes at.
+  - 48 extras: Farahlon Lasher 10, Sunfury Arcanist 6, Nether Drake 6, Talbuk Doe 5, Unending Voidwraith 5, Mana Wraith 5, Nuramoc 2 and singles.
+  - 31 static copies of script summons TDB never spawns: 14 Zaxxis Ambushers (the Scrapped Fel Reaver calls them), the Ara technicians, engineer and Chief Engineer Gork'lonn (the Ara control console calls them), the Invasion Point: Destroyer portal demons, Apex Crumblers, a Parasitic Fleshbeast, a Nether-Stalker.
+  - 3 spawns carried per-spawn scripts from unrelated creatures (a Spellbinder Maryana summoning Firjus the Soul Crusher, a Felblade Doomguard summon list, a Void Waste set up by Tock).
+  - 29 Invisible Location Triggers lacked TDB's per-spawn scripts that cast the green and blue beams.
+  - 42 patrols (Hounds of Culuthas, Farahlon Breakers, Fleshfiends, Felblade Doomguards, Sunfury Flamekeepers and others) stood still: their TDB paths were in waypoint_data, but nothing pointed to them.
+  - 568 spawns floated or sat sunk on the TDB spot (Sunfury camps, Gan'arg Engineers, Zaxxis Raiders, Nether Drakes and more).
+  - Poses: Sunfury Geologists, Researchers and Gan'arg Mekgineers didn't work, archers and Wrathbringers didn't stand ready.
+  - Chief Engineer Lorthander (3 spots) and Ever-Core the Punisher had every spawn point up at once.
+  - 9 formation followers had "leaders" that are creatures elsewhere.
+  - Mining: 107 spots had Adamantite, Rich Adamantite and a Khorium Vein stacked, unpooled (107 Khorium Veins; TDB 4).
+- **Changed** (`sql/fixes/world/2026_12_15_35_netherstorm_zone_review.sql`):
+  - The stray scripts, 48 extras and 31 statics are removed.
+  - The 672 missing spawns are added (guids 735404000-735404671, with TDB's creature_addon).
+  - The beam triggers get TDB's scripts.
+  - The 42 patrols are linked to their paths and start at the TDB spot.
+  - Wander is set to TDB on 814 spawns, height on 568, stand state/emote/mount on 177.
+  - The 2 rares are pooled (5101300-5101301; Ever-Core's 4th TDB spot added).
+  - The broken formations are dropped.
+  - Prints `zone_creatures 3336` and `stray_scripts 0`.
+- **Quest rule:** quest mobs only lose spawns down to 3x their quest count or the TDB count, whichever is higher; every quest giver stays.
+- **Not changed:**
+  - Critters and wild pets.
+  - Static quest pieces TDB summons instead: the manaforge control consoles, Drained Phase Hunters, Void Waste and Seeping Sludge Globules, Mutated Farahlon Lashers, Image of Commander Ameer, Image of Wind Trader Marid, Image of Archmage Vargoth. They give quests or count for one.
+  - Mobs we have and TDB doesn't (Furious Nether-wraiths 32, Shaleskin Rippers 23, Mana Invaders 18, Ethereum Avengers 15) and the current Area 52 arena vendors. TDB's arena-season vendors (events 57-60) are not added.
+  - Irradiated Worker and Engineering Crewmember per-spawn scripts (they start TDB waypoint events not checked here).
+  - Herbs.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Netherstorm mining spots show one node at a time
+- **Changed** (`sql/fixes/world/2026_12_15_36_netherstorm_mining_spots.sql`): the 107 stacked spots are pools showing one node (pools 5101310-5101416): Adamantite 70%, Rich Adamantite 25%, Khorium 5%. Nothing is deleted. Prints `mining_spots 107`, `pooled_nodes 321`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Netherstorm NPC templates set to TDB
+- **Changed** (`sql/fixes/world/2026_12_15_37_netherstorm_templates.sql`, template-wide):
+  - 38 friendly NPCs get IMMUNE_TO_PC as in TDB: Area 52 goblins, the Wheelers and their bots, Stormspire and Ethereum Staging Grounds traders, the Protectorate, Kirin'Var and Cosmowrench NPCs, the flame keepers.
+  - 12 consoles, markers, energy cells and Air Force bots become unselectable.
+  - Idle work, ready and talk emotes from TDB on 17 templates (Gan'arg and Sunfury workers, Irradiated Workers, Engineering Crewmembers, Kirin'Var Apprentices, Sunfury archers, Wrathbringers, Wrath Lords).
+  - Nuramoc loses PLAYER_CONTROLLED (the server treated him like a player's pet in PvP checks).
+  - Kaylaan the Lost is friendly (35) as in TDB; he stood hostile with no script.
+  - Prints `attackable_friendlies 0`, `selectable_bunnies 0`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client `Cache` folder.
+
 ## 2026-12-13 (Core + world: Northrend starts at 68)
 
 ### Northrend moves from 58-80 to 68-80
