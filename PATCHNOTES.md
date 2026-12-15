@@ -21,6 +21,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** compiles here (syntax check); untested in game.
 - **Pick up:** apply the patch, rebuild, restart `worldserver`.
 
+### Core: Nethekurse opens up when his Converts are dead
+- **Found** (Four, 2026-12-14): all four Fel Orc Converts dead, Nethekurse still unattackable for about two minutes. His script only counts a Convert's death after his intro ("You wish to fight us all at once?"), which needs a player he can see within 30 yd. Four's log: the four Converts died 18:23:29-18:23:39, the intro came at 18:23:43, and he became attackable at 18:25:13, exactly his 90-second fallback.
+- **Changed:** `tools/bfa/shattered-halls-nethekurse.patch` (after `shattered-halls-faction-camps.patch`; `boss_nethekurse.cpp`): once a second, while he waits, he starts the fight if no living Fel Orc Convert is within 45 yd (the range his script already uses for them). The intro, the per-Convert lines and the 90-second fallback are unchanged.
+- **Status:** compiles here (syntax check); untested in game.
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
 ### DB: Executioner, Porung, trash scripts, quests
 - **Found:**
   - The Shattered Hand Executioner (17301) stood as a static spawn in normal and heroic. The instance script starts the 55-minute execution timer (the "Kargath's Executioner" aura) whenever an Executioner appears, so normal runs got heroic's timer with no prisoners, and in heroic the static one stopped the script from bringing its own Executioner and the three prisoners when you leave Nethekurse's room. TDB and Pandaria have no static Executioner.
