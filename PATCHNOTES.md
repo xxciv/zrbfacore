@@ -33,6 +33,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** compiles here (syntax check); untested in game.
 - **Pick up:** apply the patch, rebuild, restart `worldserver`.
 
+### DB: Shattered Hand Savage enrage spam
+- **Found** (Four, 2026-12-14, video): below 30% health a Shattered Hand Savage (16523) cast Enrage and yelled "becomes enraged!" nonstop, filling the chat. TDB 8.3.7's script, copied in `2026_12_14_01`, repeats that health event every 60 ms (a typo for 60 s). No other copied script has a timer like it.
+- **Changed** (`sql/fixes/world/2026_12_14_03_shattered_halls_savage_enrage.sql`): the Savage enrages once per fight, like the Reavers and Heathens. Prints a check line; safe to run twice.
+- **Status:** untested in game.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: corpses that could be targeted
 - **Found** (Four, 2026-12-14): a "dead" Shattered Hand Zealot (guid 91950) by the fire in Porung's hall showed as a hostile, targetable mob. Five spawns are dressed as corpses by their own guid scripts (Feign Death 228659 on spawn): Zealots 91950 and 91953, Gladiators 91959 and 91960, Rabid Warhound 91977.
 - **Changed** (`sql/fixes/world/2026_12_14_02_shattered_halls_corpses.sql`): the same spawn event also makes them not selectable and immune to players and NPCs, so they are scenery only. Prints a check line; safe to run twice.
