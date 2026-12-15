@@ -86,7 +86,7 @@ UPDATE `quest_template_addon` SET `PrevQuestID`=11534 WHERE `ID`=11514;
 -- 3) Starters. Dump copies where an NPC also offers its own follow-up or another NPC's quest
 --    (TDB: the real giver only; every real giver is spawned).
 -- ---------------------------------------------------------------------------------------------
--- Netherstorm's Image of Nexus-Prince Haramad 20482 also started and ended the Bash'ir quests (the real one is 22919).
+-- Netherstorm's copy of Image of Commander Ameer (20482) also started and ended the Bash'ir quests (the Blade's Edge one is 22919).
 DELETE FROM `creature_queststarter` WHERE `id`=20482 AND `quest` IN (10975,10981,10982);
 DELETE FROM `creature_questender` WHERE `id`=20482 AND `quest` IN (10975,10981,10982);
 -- 21158/21147 (10927/10928, real 22488/22489), 22103 (10798, real 22149), 22215 (10829, real 22007),
