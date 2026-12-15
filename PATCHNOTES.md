@@ -27,6 +27,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** compiles here (syntax check); untested in game.
 - **Pick up:** apply the patch, rebuild, restart `worldserver`.
 
+### DB: corpses that could be targeted
+- **Found** (Four, 2026-12-14): a "dead" Shattered Hand Zealot (guid 91950) by the fire in Porung's hall showed as a hostile, targetable mob. Five spawns are dressed as corpses by their own guid scripts (Feign Death 228659 on spawn): Zealots 91950 and 91953, Gladiators 91959 and 91960, Rabid Warhound 91977.
+- **Changed** (`sql/fixes/world/2026_12_14_02_shattered_halls_corpses.sql`): the same spawn event also makes them not selectable and immune to players and NPCs, so they are scenery only. Prints a check line; safe to run twice.
+- **Status:** untested in game.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: Executioner, Porung, trash scripts, quests
 - **Found:**
   - The Shattered Hand Executioner (17301) stood as a static spawn in normal and heroic. The instance script starts the 55-minute execution timer (the "Kargath's Executioner" aura) whenever an Executioner appears, so normal runs got heroic's timer with no prisoners, and in heroic the static one stopped the script from bringing its own Executioner and the three prisoners when you leave Nethekurse's room. TDB and Pandaria have no static Executioner.
