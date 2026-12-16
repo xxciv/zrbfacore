@@ -26,6 +26,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+### DB: Bloodwarder Protectors hostile
+- **Found** (Four, 2026-12-16): the Bloodwarder Protectors (17993) were neutral. The dump gives them faction 190 (as Pandaria); TDB 8.3.7 and AzerothCore use 16, like every other Bloodwarder. No other mob in the six dungeons of this batch differs from TDB this way.
+- **Changed** (`sql/fixes/world/2026_12_16_07_botanica_protector_faction.sql`): faction 16. Prints a check line; safe to run twice.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client's `Cache` folder.
+
 ## 2026-12-14 (Shattered Halls: first pass)
 
 ### Core: one quest camp per instance
