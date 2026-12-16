@@ -5,6 +5,16 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-15 (Feast of Winter Veil)
 
+### Let It Snow as a scavenger hunt, now in Orgrimmar too
+- **Asked** (Four, 2026-12-15): scatter the Snowflake Volunteers around the city like a scavenger game, and do the same for the Horde.
+- **Changed** (`sql/fixes/world/2026_12_15_25_winter_veil_snowflake_hunt.sql`, custom, Winter Veil only):
+  - Ironforge: the ten volunteers (guids 975100001-975100010) move from the row in the Commons to ten spots around the ring and the districts.
+  - Orgrimmar: a second set of ten (975100016-975100025) across the Valley of Strength, the Drag, the Cleft of Shadow, the Valley of Spirits, the Valley of Honor and the Valley of Wisdom.
+  - Orgrimmar also gets four Practice Racers (975100026-975100029) on the Valley of Strength floor below Greatfather Winter, for Crashin' & Thrashin'.
+  - Spots are the home points of the Cataclysm invasion elementals and critters (open ground). Let It Snow is one achievement for both factions, so either city's set completes it.
+- **Status:** SQL runs twice cleanly on MariaDB 10.11 (after `_23`); untested in game. If one stands in a wall, `.npc move` it and tell me the guid.
+- **Pick up:** run the SQL (after `_23`; rerunning `_23` puts the Ironforge row back, so run `_25` again after it), restart `worldserver`.
+
 ### The Abominable Greench can be crowd-controlled
 - **Asked** (Four, 2026-12-15): the Greench isn't beatable: Gouge and Blind do nothing, probably no CC lands at all, and he hits decently hard. Make him CC-able.
 - **Found:** his `mechanic_immune_mask` 617299839 made him immune to stun, incapacitate (Gouge), disorient (Blind), fear, sleep, horror, root, snare, silence, disarm, freeze, distract and daze, on top of the usual boss immunities. Cleave and melee hit a level 68 rogue for 500-650.
