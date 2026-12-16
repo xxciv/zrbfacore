@@ -13,6 +13,20 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Not changed:** the world map's zone label still says 58-80 (client data). Outland is unchanged. The expansion XP gate at 70 still opens with the first Northrend quest.
 - **Status:** dungeon finder confirmed by Four (2026-12-13: at 67 the Northrend dungeons are no longer listed). Northrend mobs confirmed by Four (2026-12-14: the first Crypt Crawlers at Borean Tundra are level 69, no longer 58+). Our own tuning.
 - **Pick up:** apply the patch, build (`LFGMgr.cpp` rebuilds), run the SQL, restart `worldserver`.
+## 2026-12-16 (The Steamvault: first pass)
+
+### DB: trash scripts, quest drop, breadcrumb
+- **Found:**
+  - Trash ran the dump's older script set (normal spell with no difficulty flag next to the heroic copy), so heroic cast both; the Sorceress and Siren scripts also had the normal and heroic Blizzard swapped.
+  - TDB 8.3.7's caster template returns a caster from its out-of-mana phase with a "Between 30-100% Mana - Decrement Phase" row that has no phase mask, so it runs in every phase: a moment after the pull it drops the caster out of its casting phase and it stands still, fighting only in melee.
+  - WANTED: The Warlord's Treatise (11370, heroic daily): the treatise (33827) only dropped from TDB's heroic Kalithresh template, which this core never uses.
+  - Storming the Steamvault (29616) is a breadcrumb from Ysiel Windsinger (Cenarion Refuge) to Watcher Jhang; Jhang offered it as well, an instant turn-in.
+  - Checked and fine: spawns are Pandaria's plus critters, no static boss summons; the scenario only counts boss kills (all wired); no boss or trash ability ends combat on a lone player. The Main Chambers Door to Kalithresh is missing (Pandaria too) and stays out: the instance only opens it when both access panels are used in one session, and a restart in between would lock Kalithresh away.
+- **Changed** (`sql/fixes/world/2026_12_16_02_steamvault_fixes.sql`): TDB 8.3.7's scripts for 11 trash entries (backup `zr_backup_sv_smart_scripts`), with the Sorceress and Siren mana return limited to the out-of-mana phase; the treatise 100% from Kalithresh while on the quest; only Ysiel offers the breadcrumb (as TDB). Prints a check line; safe to run twice.
+- **Changed** (`sql/fixes/world/2026_12_16_03_tbc_caster_mana_phase.sql`): the same caster fix for nine scripts earlier first passes copied from TDB: Shadowmoon Warlock (Blood Furnace), Infinite Defiler (Caverns of Time), Time-Lost Scryer and Cobalt Serpent (Sethekk Halls), Auchenai Soulpriest and Phasing Sorcerer (Auchenai Crypts), Cabal Summoner, Spellbinder and Warlock (Shadow Labyrinth). Melee players won't notice; ranged players get their bolts back. Prints a check line; safe to run twice.
+- **Status:** untested.
+- **Pick up:** run both SQL files, restart `worldserver`.
+
 ## 2026-12-14 (Shattered Halls: first pass)
 
 ### Core: one quest camp per instance
