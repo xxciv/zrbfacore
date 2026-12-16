@@ -5,6 +5,13 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-15 (Feast of Winter Veil)
 
+### The Abominable Greench can be crowd-controlled
+- **Asked** (Four, 2026-12-15): the Greench isn't beatable: Gouge and Blind do nothing, probably no CC lands at all, and he hits decently hard. Make him CC-able.
+- **Found:** his `mechanic_immune_mask` 617299839 made him immune to stun, incapacitate (Gouge), disorient (Blind), fear, sleep, horror, root, snare, silence, disarm, freeze, distract and daze, on top of the usual boss immunities. Cleave and melee hit a level 68 rogue for 500-650.
+- **Changed** (`sql/fixes/world/2026_12_15_24_winter_veil_greench_cc.sql`): mask 617299839 -> 541786145: he keeps only charm, grip, polymorph, banish, shackle, turn and sap immunity. Stuns diminish on him as on every NPC (Cheap Shot, Kidney Shot share returns); Gouge and Blind do not diminish on NPCs. `DamageModifier` 3.25 -> 2.75 (about 15% less). Health unchanged.
+- **Status:** SQL runs twice cleanly on MariaDB 10.11; untested in game.
+- **Pick up:** run the SQL, restart `worldserver` (or `.reload creature_template 54499` and respawn him).
+
 ### You're a Mean One...: Stolen Treats never dropped, Greench tuned for one player
 - **Asked** (Four, 2026-12-15): Winter Veil is up; make sure every quest and achievement can be done, and temper the Abominable Greench like the Ring of Blood: harder than those, but beatable solo with every buff, potion and trick.
 - **Found:** Stolen Treats (17662) dropped from the Greench (54499) at 1% and without the quest flag. 8.3.7 moved the Greench from 13602 (now Racksum Greep) to 54499; the proper row (95%, quest only) stayed on 13602. The Greench had `HealthModifier` 40 and `DamageModifier` 1. The Ring of Blood bosses solo (group-quest scaling, 40% health / 35% damage) come out at 4.0-6.4 health and 2.6 damage.
