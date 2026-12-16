@@ -13,6 +13,19 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Not changed:** the world map's zone label still says 58-80 (client data). Outland is unchanged. The expansion XP gate at 70 still opens with the first Northrend quest.
 - **Status:** dungeon finder confirmed by Four (2026-12-13: at 67 the Northrend dungeons are no longer listed). Northrend mobs confirmed by Four (2026-12-14: the first Crypt Crawlers at Borean Tundra are level 69, no longer 58+). Our own tuning.
 - **Pick up:** apply the patch, build (`LFGMgr.cpp` rebuilds), run the SQL, restart `worldserver`.
+## 2026-12-16 (The Botanica: first pass)
+
+### DB: static boss summons, borrowed scripts, trash scripts, quest drops
+- **Found:**
+  - Two Thorn Lasher + Thorn Flayer pairs (19919/19920) stood stacked on the same spots in Laj's room, and a Summoned Bloodwarder Reservist and Mender (20078/20083) stood near Commander Sarannis. Laj and Sarannis summon these themselves; Pandaria, AzerothCore and TDB have no static copies.
+  - Five spawns carried per-spawn scripts from another map's gnome rescue event (feign death, passive, force-mount onto a vehicle, two invisible/teleport action lists): one Frayer in the big Frayer patch lay feign-dead, two Nethervine Inciters and a Reaper stood passive.
+  - Trash ran the dump's older script set, where the normal spell has no difficulty flag next to the heroic copy, so heroic cast both. Normal was fine.
+  - Culling the Herd (29667): Laj's sample (72706) dropped 12.9% (100% only on a heroic loot table nothing uses). WANTED: A Warp Splinter Clipping (11384, heroic daily): the clipping (33859) only dropped from TDB's heroic Warp Splinter template, which this core never uses.
+  - Checked and fine: the scenario only counts boss kills (all five wired); no boss or trash ability ends combat on a lone player (Laj's teleport and Thorngrin's Sacrifice keep the fight going); spawn counts match Pandaria and TDB apart from the static summons (the 11 Sunseeker Herbalists and the 12 wandering Frayers are on TDB's and Pandaria's spots); no pools; herb nodes in place.
+- **Changed** (`sql/fixes/world/2026_12_16_00_botanica_fixes.sql`): the six static summons parked (`zr_parked_bot_creatures`); the five borrowed per-spawn scripts and their action lists removed; TDB 8.3.7's scripts for 21 trash entries (backup `zr_backup_bot_smart_scripts`; TDB's 10% Suicide on Bloodwarder Protector left out because it robbed the kill); Greater Frayer and Frayer Wildling keep the dump's Lash, now normal-only next to the heroic one; both quest items 100% from their boss while on the quest. Prints a check line; safe to run twice.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-14 (Shattered Halls: first pass)
 
 ### Core: one quest camp per instance
