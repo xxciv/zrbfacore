@@ -1556,6 +1556,7 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_15_23_winter_veil_solo.sql` | Winter Veil solo achievements: Snowflake Volunteers and Practice Racers in Ironforge, Dancing Snowman in Dalaran (needs `winter-veil-solo.patch`) |
 | `2026_12_15_24_winter_veil_greench_cc.sql` | Winter Veil: the Abominable Greench can be stunned, Gouged, Blinded, feared etc. (kept charm/grip/polymorph/banish/shackle/turn/sap immunity); damage 3.25 -> 2.75 |
 | `2026_12_15_25_winter_veil_snowflake_hunt.sql` | Winter Veil: Snowflake Volunteers scattered around Ironforge, a second set around Orgrimmar, plus Practice Racers in Orgrimmar (run after `_23`) |
+| `2026_12_15_26_winter_veil_smokywood_wagons.sql` | Winter Veil: Smokywood Pastures wagons in Stormwind, Ironforge and Orgrimmar back in Winter Veil (were on Brewfest) |
 | `2026_11_07_05_darkmoon_token_vendors_one_pair.sql` | Darkmoon Faire: token vendors sell only the 60s pouch and the 1g 92s sack (after `_04`) |
 | `2026_11_07_06_darkmoon_carousel_empty.sql` | Darkmoon Faire: carousel rides removed, the platform spins empty |
 | `2026_11_07_30_darkmoon_island_rares.sql` | Darkmoon Island rares: Darkmoon Rabbit spawned (its pet always drops, no solo-lethal bite), Moonfang gets her fight and always drops one of her items, Death Metal Knight spawned in the Cauldron of Rock with his sword; all three are elites that scale with your level (verified in game 2026-11-07) |

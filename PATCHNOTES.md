@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-15 (Feast of Winter Veil)
 
+### Smokywood Pastures wagons missing (presents floating in the air)
+- **Found** (Four, 2026-12-15, video): the Smokywood Pastures stand in Ironforge had no wagon; the presents and lights on its roof floated. The Gypsy Wagons (178666) at the Stormwind (200454), Ironforge (200763) and Orgrimmar (202533) stands were moved to Brewfest (24) by `2026_11_18_46` (8.3.7 has no wagons there to match).
+- **Changed** (`sql/fixes/world/2026_12_15_26_winter_veil_smokywood_wagons.sql`): the three wagons are on Winter Veil (2) only.
+- **Status:** SQL runs twice cleanly on MariaDB 10.11; untested in game.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### Let It Snow as a scavenger hunt, now in Orgrimmar too
 - **Asked** (Four, 2026-12-15): scatter the Snowflake Volunteers around the city like a scavenger game, and do the same for the Horde.
 - **Changed** (`sql/fixes/world/2026_12_15_25_winter_veil_snowflake_hunt.sql`, custom, Winter Veil only):
