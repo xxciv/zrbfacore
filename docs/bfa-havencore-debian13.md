@@ -192,6 +192,7 @@ git apply ../tools-repo/tools/bfa/northrend-level-shift.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-faction-camps.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse-aggro.patch
+git apply ../tools-repo/tools/bfa/mechanar-pathaleon.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -857,6 +858,11 @@ his intro line (a player within 30 yd he can see), so Converts killed first left
 after the fight has opened: it set him back into the intro state, where he ignores attackers, until the
 90-second fallback. Only `boss_nethekurse.cpp`.
 
+`mechanar-pathaleon.patch` (after `shattered-halls-nethekurse-aggro.patch`) stops Pathaleon the Calculator from
+casting Domination unless two or more players are fighting him. Domination charms his target; alone, that left
+him with no one to fight and he reset to full health. His Arcane Explosion is heroic-only, as its comment says.
+Only `boss_pathaleon_the_calculator.cpp`.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1450,6 +1456,7 @@ git apply ../tools-repo/tools/bfa/northrend-level-shift.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-faction-camps.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse-aggro.patch
+git apply ../tools-repo/tools/bfa/mechanar-pathaleon.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
@@ -1743,6 +1750,8 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_14_01_shattered_halls_fixes.sql` | Shattered Halls first pass: static Executioner and Reaver Guard parked, Porung heroic only, TDB trash scripts, O'mrogg's Warcloth and heroic quest drops, Alliance portal scout added, quest givers as TDB |
 | `2026_12_14_02_shattered_halls_corpses.sql` | Shattered Halls: the five feign-death set-dressing corpses (Zealots, Gladiators, a Warhound) not selectable and immune |
 | `2026_12_14_03_shattered_halls_savage_enrage.sql` | Shattered Halls: Shattered Hand Savage enrages once per fight (TDB's script repeated it every 60 ms) |
+| `2026_12_16_01_mechanar_fixes.sql` | The Mechanar first pass: static Raging Flames and Nether Wraiths parked, locked duplicate Cache of the Legion parked, TDB trash scripts, Lost Treasure and Pathaleon's Projector 100% while on the quest. Goes with `mechanar-pathaleon.patch` |
+| `2026_12_16_08_mechanar_align.sql` | The Mechanar: spawns aligned where TDB and AzerothCore agree (three extra Tinkerers parked, the two walkway packs before Sepethrea are Centurions and Astromages) |
 | `2026_12_16_00_botanica_fixes.sql` | The Botanica first pass: static Laj and Sarannis summons parked, borrowed feign-death/passive spawn scripts removed, TDB trash scripts, Laj's sample and Warp Splinter's clipping 100% while on the quest |
 | `2026_12_16_07_botanica_protector_faction.sql` | The Botanica: Bloodwarder Protectors hostile again (faction 16 as TDB, the dump had neutral 190) |
 | `2026_12_04_30_zangarmarsh_beacon_skirmishers.sql` | Zangarmarsh beacons: the wave soldiers for `zangarmarsh-beacon-skirmish.patch` (Zabra'jin / Telredor copies of the Terokkar pool, 9100209-9100260, level-scaled 60-83); removes static duplicate capture banners and Field Scouts; the battle standard option works for both factions |

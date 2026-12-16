@@ -13,6 +13,32 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Not changed:** the world map's zone label still says 58-80 (client data). Outland is unchanged. The expansion XP gate at 70 still opens with the first Northrend quest.
 - **Status:** dungeon finder confirmed by Four (2026-12-13: at 67 the Northrend dungeons are no longer listed). Northrend mobs confirmed by Four (2026-12-14: the first Crypt Crawlers at Borean Tundra are level 69, no longer 58+). Our own tuning.
 - **Pick up:** apply the patch, build (`LFGMgr.cpp` rebuilds), run the SQL, restart `worldserver`.
+## 2026-12-16 (The Mechanar: first pass)
+
+### Core: Pathaleon doesn't charm a lone player
+- **Found:** Pathaleon the Calculator casts Domination (35280, a charm) on his target every 25-40 s. Alone, that is the only player on his threat list: charmed, he has no one to fight, so he evades and resets to full health. His Arcane Explosion, marked heroic-only in the script, also ran in normal.
+- **Changed:** `tools/bfa/mechanar-pathaleon.patch` (after `shattered-halls-nethekurse-aggro.patch`; `boss_pathaleon_the_calculator.cpp`): Domination (and its yell) only when 2+ players are on his threat list; Arcane Explosion only in heroic.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
+### DB: static boss summons, duplicate cache, trash scripts, quest drops
+- **Found:**
+  - Four Raging Flames (20481) stood around Nethermancer Sepethrea and four Nether Wraiths (21062) around Pathaleon. Both summon these in the fight; AzerothCore and TDB have no static ones.
+  - Two Caches of the Legion stood on the same spot in both difficulties: the normal one (184465) and a heroic copy (184849) that is locked and that nothing unlocks.
+  - Trash ran the dump's older script set (normal spell with no difficulty flag next to the heroic copy), so heroic cast both.
+  - Lost Treasure (29659): the artifact (72663) in the Cache of the Legion dropped 23%. WANTED: Pathaleon's Projector (11386, heroic daily): the projector (33860) only dropped from TDB's heroic Pathaleon template, which this core never uses.
+  - Checked and fine: the scenario only counts boss kills (all five wired); the other bosses have nothing that ends combat on a lone player; trash counts are Pandaria's (the packs on the bridge to Pathaleon stand in for the old bridge waves, which this core doesn't script); the 14 Overcharged Manacells (Fresh from the Mechanar, 10665) are Pandaria's and stay.
+- **Changed** (`sql/fixes/world/2026_12_16_01_mechanar_fixes.sql`): the eight static summons parked (`zr_parked_mech_creatures`); the locked cache parked (`zr_parked_mech_gameobjects`), the open one serves both difficulties; TDB 8.3.7's scripts for 12 trash entries (backup `zr_backup_mech_smart_scripts`); both quest items 100% while on the quest. Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: spawns where TDB and AzerothCore agree
+- **Asked** (Four, 2026-12-16): Pandaria weighs less than TDB and AzerothCore; where those two agree, go with them.
+- **Changed** (`sql/fixes/world/2026_12_16_08_mechanar_align.sql`): three Mechanar Tinkerers clumped by the first gnome pack upstairs (neither reference has them) parked (`zr_parked_mech_align_creatures`); the two packs on the walkway before Nethermancer Sepethrea are two Bloodwarder Centurions and two Sunseeker Astromages each, as in both references (the dump had Slayers, a Physician and Netherbinders). Prints a check line; safe to run twice.
+- **Not changed:** the bridge packs before Pathaleon (both references fill that area with waves this core has no script for, and they disagree on what stands there); the gnome packs' Crusher/Driller/Wrecker mix (same spots, a different pick of the random entry).
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-16 (The Botanica: first pass)
 
 ### DB: static boss summons, borrowed scripts, trash scripts, quest drops
