@@ -8,6 +8,7 @@
 --   so Crashin' & Thrashin' works for the Horde too. Spots are the home points of the Cataclysm invasion
 --   elementals / critters (open ground). Winter Veil only (game_event 2). Let It Snow is one achievement
 --   for both factions, so either city's set completes it.
+-- 975100017 moved to the spot Four picked in game (the first one was under the Drag's floor).
 -- Safe to run twice.
 
 UPDATE `creature` SET `areaId`=5341, `position_x`=-4714.91, `position_y`=-1267.64, `position_z`=501.66, `orientation`=2.0 WHERE `guid`=975100001;
@@ -25,7 +26,7 @@ DELETE FROM `game_event_creature` WHERE `guid` BETWEEN 975100016 AND 975100029;
 DELETE FROM `creature` WHERE `guid` BETWEEN 975100016 AND 975100029;
 INSERT INTO `creature` (`guid`,`id`,`map`,`zoneId`,`areaId`,`spawnDifficulties`,`phaseUseFlags`,`PhaseId`,`PhaseGroup`,`terrainSwapMap`,`modelid`,`equipment_id`,`position_x`,`position_y`,`position_z`,`orientation`,`spawntimesecs`,`spawndist`,`currentwaypoint`,`curhealth`,`curmana`,`MovementType`,`npcflag`,`unit_flags`,`unit_flags2`,`unit_flags3`,`dynamicflags`,`ScriptName`,`VerifiedBuild`) VALUES
 (975100016,9510001,1,1637,5167,'0',0,0,0,-1,0,1,1771.56,-4535.84,25.15,1.2,60,0,0,0,0,0,0,0,0,0,0,'',0),
-(975100017,9510002,1,1637,5167,'0',0,0,0,-1,0,1,1896.41,-4539.04,28.29,2.8,60,0,0,0,0,0,0,0,0,0,0,'',0),
+(975100017,9510002,1,1637,5167,'0',0,0,0,-1,0,1,1905.70,-4513.14,27.51,2.5,60,0,0,0,0,0,0,0,0,0,0,'',0),
 (975100018,9510003,1,1637,5166,'0',0,0,0,-1,0,0,1840.76,-4402.41,4.22,4.0,60,0,0,0,0,0,0,0,0,0,0,'',0),
 (975100019,9510004,1,1637,5170,'0',0,0,0,-1,0,1,1558.00,-4440.27,8.36,0.9,60,0,0,0,0,0,0,0,0,0,0,'',0),
 (975100020,9510005,1,1637,5170,'0',0,0,0,-1,0,1,1680.44,-4276.40,32.19,3.3,60,0,0,0,0,0,0,0,0,0,0,'',0),
