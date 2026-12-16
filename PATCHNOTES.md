@@ -3,6 +3,81 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-15 (Feast of Winter Veil)
+
+### Winter Revelers could be attacked
+- **Found** (Four, 2026-12-15, screenshot): Winter Reveler (15760) in the inns had a yellow name and could be attacked. Our dump has faction 775; TDB 8.3.7 has 35 (friendly to everyone), like the other Winter Reveler entries.
+- **Changed** (`sql/fixes/world/2026_12_15_28_winter_reveler_faction.sql`): faction 775 -> 35.
+- **Status:** SQL runs twice cleanly; untested in game.
+- **Pick up:** run the SQL, restart `worldserver`, clear the client Cache folder.
+
+### Orgrimmar: floating Winter Veil lights by the Pandaren tent; volunteers and racers out of the floor
+- **Found** (Four, 2026-12-15): five Winter Veil Lights (178438) hung in the air around the Huojin tent in the Valley of Wisdom (7-8 yards above the ground, left from an older layout; 8.3.7 has nothing there). Three Orgrimmar Snowflake Volunteers and all four Practice Racers were spawned under the floor.
+- **Changed** (`sql/fixes/world/2026_12_15_27_winter_veil_orgrimmar_floating_lights.sql`): the five Lights spawns (202641, 202880, 202945, 203172, 203173) deleted; the presents under them stay. `2026_12_15_25` now uses Four's in-game spots for volunteers 975100017/019/021 and racers 975100026-029. Practice Racers (9510012) now use the Crashin' Thrashin' Roller car model (64945); the toy racer model (25332) never showed.
+- **Status:** SQL runs twice cleanly; untested in game.
+- **Pick up:** run `_25` again and `_27`, restart `worldserver`.
+
+### Smokywood Pastures wagons missing (presents floating in the air)
+- **Found** (Four, 2026-12-15, video): the Smokywood Pastures stand in Ironforge had no wagon; the presents and lights on its roof floated. The Gypsy Wagons (178666) at the Stormwind (200454), Ironforge (200763) and Orgrimmar (202533) stands were moved to Brewfest (24) by `2026_11_18_46` (8.3.7 has no wagons there to match).
+- **Changed** (`sql/fixes/world/2026_12_15_26_winter_veil_smokywood_wagons.sql`): the three wagons are on Winter Veil (2) only.
+- **Status:** SQL runs twice cleanly on MariaDB 10.11; untested in game.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Let It Snow as a scavenger hunt, now in Orgrimmar too
+- **Asked** (Four, 2026-12-15): scatter the Snowflake Volunteers around the city like a scavenger game, and do the same for the Horde.
+- **Changed** (`sql/fixes/world/2026_12_15_25_winter_veil_snowflake_hunt.sql`, custom, Winter Veil only):
+  - Ironforge: the ten volunteers (guids 975100001-975100010) move from the row in the Commons to ten spots around the ring and the districts.
+  - Orgrimmar: a second set of ten (975100016-975100025) across the Valley of Strength, the Drag, the Cleft of Shadow, the Valley of Spirits, the Valley of Honor and the Valley of Wisdom.
+  - Orgrimmar also gets four Practice Racers (975100026-975100029) on the Valley of Strength floor below Greatfather Winter, for Crashin' & Thrashin'.
+  - Spots are the home points of the Cataclysm invasion elementals and critters (open ground). Let It Snow is one achievement for both factions, so either city's set completes it.
+- **Status:** SQL runs twice cleanly on MariaDB 10.11 (after `_23`); untested in game. If one stands in a wall, `.npc move` it and tell me the guid.
+- **Pick up:** run the SQL (after `_23`; rerunning `_23` puts the Ironforge row back, so run `_25` again after it), restart `worldserver`.
+
+### The Abominable Greench can be crowd-controlled
+- **Asked** (Four, 2026-12-15): the Greench isn't beatable: Gouge and Blind do nothing, probably no CC lands at all, and he hits decently hard. Make him CC-able.
+- **Found:** his `mechanic_immune_mask` 617299839 made him immune to stun, incapacitate (Gouge), disorient (Blind), fear, sleep, horror, root, snare, silence, disarm, freeze, distract and daze, on top of the usual boss immunities. Cleave and melee hit a level 68 rogue for 500-650.
+- **Changed** (`sql/fixes/world/2026_12_15_24_winter_veil_greench_cc.sql`): mask 617299839 -> 541786145: he keeps only charm, grip, polymorph, banish, shackle, turn and sap immunity. Stuns diminish on him as on every NPC (Cheap Shot, Kidney Shot share returns); Gouge and Blind do not diminish on NPCs. `DamageModifier` 3.25 -> 2.75 (about 15% less). Health unchanged.
+- **Status:** SQL runs twice cleanly on MariaDB 10.11; untested in game.
+- **Pick up:** run the SQL, restart `worldserver` (or `.reload creature_template 54499` and respawn him).
+
+### You're a Mean One...: Stolen Treats never dropped, Greench tuned for one player
+- **Asked** (Four, 2026-12-15): Winter Veil is up; make sure every quest and achievement can be done, and temper the Abominable Greench like the Ring of Blood: harder than those, but beatable solo with every buff, potion and trick.
+- **Found:** Stolen Treats (17662) dropped from the Greench (54499) at 1% and without the quest flag. 8.3.7 moved the Greench from 13602 (now Racksum Greep) to 54499; the proper row (95%, quest only) stayed on 13602. The Greench had `HealthModifier` 40 and `DamageModifier` 1. The Ring of Blood bosses solo (group-quest scaling, 40% health / 35% damage) come out at 4.0-6.4 health and 2.6 damage.
+- **Changed** (`sql/fixes/world/2026_12_15_20_winter_veil_greench.sql`): Stolen Treats 100%, quest only. Greench `HealthModifier` 40 -> 10 (about 1.6x Warmaul Champion solo), `DamageModifier` 1 -> 3.25 (about 1.25x the Ring of Blood bosses solo). His fight: Cleave and Shrink Heart (a debuff that stacks 2% of your health every 2 sec while you stand still; moving clears it). Metzen's credit (gossip "You're free, Metzen...") was already wired.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Winter Veil achievements that need other players, made for one player
+- **Asked** (Four, 2026-12-15, decision card): "Solo versions (custom)" for Let It Snow, A Frosty Shake, With a Little Helper from My Friends and Crashin' & Thrashin' (they also block the Merrymaker title).
+- **Found on the way:**
+  - The Crashin' Thrashin' Racer toy's racer (27664) carried the slam bunny script, which makes its creature invisible: the racer vanished as soon as it was summoned, and the real slam bunny (27674) had no script. The slam also put the crash counter on the racer, not the player, so no crash ever counted.
+  - The PX-238 Winter Wondervolt trap spell (26275) had no script: nobody turned into a Little Helper.
+  - The Winter Veil Disguise Kit (17712), needed for A Frosty Shake, had no source. Retail mails it a day after A Smokywood Pastures' Thank You!; its mail templates (108, 117) existed but no quest sent them.
+- **Changed** (`tools/bfa/winter-veil-solo.patch`, after `holiday-worldstates.patch`; only `CriteriaHandler.cpp`, `winter_veil.cpp`):
+  - Criteria conditions "target must be a player", "target race", "target class" accept the Snowflake Volunteers (9510001-9510010) as a player of the race and class in their subname.
+  - Crashin' Thrashin' slam: racers in the slam's path or within 3 yards of where it lands crash: other players' racers as before, plus Practice Racers (9510012), which come back 15 seconds later. Each crash counts for the slamming player (Racer Kill Counter 49444).
+  - As a Little Helper during Winter Veil, killing an NPC of the other faction's side that is not grey to you counts as an honorable kill for With a Little Helper from My Friends (50).
+  - New `spell_winter_veil_px_238_winter_wondervolt` (as TrinityCore): one of the four Little Helper forms, unless you already have one.
+- **Changed** (`sql/fixes/world/2026_12_15_22_winter_veil_scripts.sql`): slam script moved from 27664 to 27674; script name for 26275; 7045 mails template 117 and 6984 mails 108, 24 hours after turn-in.
+- **Changed** (`sql/fixes/world/2026_12_15_23_winter_veil_solo.sql`, Winter Veil only, guids 975100001-975100015):
+  - Let It Snow: ten Snowflake Volunteers in a row in the Ironforge Commons, north of Greatfather Winter (Orc Death Knight, Human Warrior, Tauren Shaman, Night Elf Druid, Undead Rogue, Troll Hunter, Gnome Mage, Dwarf Paladin, Blood Elf Warlock, Draenei Priest), each with that race's look. Throw a Handful of Snowflakes at each.
+  - A Frosty Shake: a Dancing Snowman (Snowman aura 21848) next to the Wondervolt in Dalaran (Northrend). Use the Disguise Kit there, target the snowman, `/dance`.
+  - Crashin' & Thrashin': four Practice Racers wander the Commons.
+- **Status:** patch compiles (GCC); SQL runs twice cleanly on MariaDB 10.11; untested in game. Spawn spots are picked from nearby NPCs' positions; if one stands in a wall, `.npc move` it and tell me the guid.
+- **Pick up:** apply the patch, rebuild, run both SQL files, restart `worldserver`, clear the client Cache folder (new creatures).
+
+### Core: Winter Veil achievements never counted
+- **Found:** most Winter Veil achievement criteria carry an extra condition "Feast of Winter Veil is on": world state 841 must be 1 (WorldStateExpression 1368, criteria modifier type 67). The core only sets a world state per game event id (2 for Winter Veil), never 841, so these criteria always failed: 'Tis the Season, The Winter Veil Gourmet, Holiday Bromance, A-Caroling We Will Go, Fa-la-la-la-Ogri'la, Let It Snow, A Frosty Shake, With a Little Helper from My Friends, Crashin' & Thrashin'. Love is in the Air (world state 4488) and Children's Week (1472) achievements have the same condition. Not affected: Scrooge (scripted), BB King, Simply Abominable, On Metzen!, He Knows If You've Been Naughty.
+- **Changed** (`tools/bfa/holiday-worldstates.patch`, after `shattered-halls-nethekurse-aggro.patch`; needs `holiday-schedule.patch`; only `GameEventMgr.cpp`): while holiday 141 / 423 / 201's game event runs, world state 841 / 4488 / 1472 is 1, otherwise 0. Checked on every game event update, so a restart or a GM `.event start` keeps it right.
+- **Status:** compiles (GCC, `GameEventMgr.cpp`); untested.
+- **Pick up:** apply the patch, rebuild (one file), restart `worldserver`. No SQL.
+
+### Winter Veil and the Dec 25 presents ended in 2020
+- **Found:** `game_event` 2 (Winter Veil) and 52 (Winter Veil: Gifts) end on 2020-12-31 in the dump, so neither starts by itself any more.
+- **Changed** (`sql/fixes/world/2026_12_15_21_winter_veil_schedule.sql`): event 2 follows holiday 141 in `Holidays.db2` (`occurence` 1 from `holiday-schedule.patch`): every year Dec 16 10:00 for 404 hours, to Jan 2 06:00, the same dates as the calendar. `start_time` 2026-12-15 00:00 keeps this year's festival up through a restart. Event 52 (presents under the trees, He Knows If You've Been Naughty): Dec 25 06:00 to Jan 2 06:00, 365-day period (opens a day early from 2028, leap year). Both end at the end of 2037.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-13 (Core + world: Northrend starts at 68)
 
 ### Northrend moves from 58-80 to 68-80

@@ -1,0 +1,49 @@
+diff --git a/src/server/game/Events/GameEventMgr.cpp b/src/server/game/Events/GameEventMgr.cpp
+--- a/src/server/game/Events/GameEventMgr.cpp
++++ b/src/server/game/Events/GameEventMgr.cpp
+@@ -166,6 +166,29 @@
+     }
+ }
+ 
++// zrbfacore: holiday achievements (Winter Veil, Love is in the Air, Children's Week) check a "holiday is on"
++// world state through a WorldStateExpression (criteria modifier type 67). Nothing set those world states,
++// so every such criterion failed. They follow the holiday's game event now.
++namespace
++{
++    uint32 GetHolidayActiveWorldState(HolidayIds holidayId)
++    {
++        switch (uint32(holidayId))
++        {
++            case 141: return 841;   // Feast of Winter Veil
++            case 423: return 4488;  // Love is in the Air
++            case 201: return 1472;  // Children's Week
++            default:  return 0;
++        }
++    }
++
++    void SetHolidayActiveWorldState(HolidayIds holidayId, bool active)
++    {
++        if (uint32 worldState = GetHolidayActiveWorldState(holidayId))
++            sWorld->setWorldState(worldState, active ? 1 : 0);
++    }
++}
++
+ bool GameEventMgr::CheckOneGameEvent(uint16 entry) const
+ {
+     switch (mGameEvent[entry].state)
+@@ -1230,6 +1253,7 @@
+         //TC_LOG_ERROR("sql.sql", "Checking event %u", itr);
+         if (CheckOneGameEvent(itr))
+         {
++            SetHolidayActiveWorldState(mGameEvent[itr].holiday_id, true);
+             // if the world event is in NEXTPHASE state, and the time has passed to finish this event, then do so
+             if (mGameEvent[itr].state == GAMEEVENT_WORLD_NEXTPHASE && mGameEvent[itr].nextstart <= currenttime)
+             {
+@@ -1257,6 +1281,7 @@
+         {
+             // If event is inactive, periodically clean up its worldstate
+             sWorld->setWorldState(itr, 0);
++            SetHolidayActiveWorldState(mGameEvent[itr].holiday_id, false);
+             //TC_LOG_DEBUG("misc", "GameEvent %u is not active", itr->first);
+             if (IsActiveEvent(itr))
+                 deactivate.insert(itr);
