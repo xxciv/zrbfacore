@@ -28,6 +28,13 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+### DB: trash layout from TDB and AzerothCore
+- **Asked** (Four, 2026-12-16): Pandaria weighs less than TDB and AzerothCore; where those two agree, go with them.
+- **Found:** TDB and AzerothCore place the trash identically; the dump (as Pandaria) has another set: 44 Brightscale Wyrms (59), Sunblade Blood Knights 13 (10), Warlocks 12 (14), Coilskar Witches 5 (3), Wretched Bruisers 7 (5) and smaller differences in every Sunblade, Wretched and Sunwell vision entry. The dump's Sisters of Torment stood half a yard from TDB's Sunblade spots.
+- **Changed** (`sql/fixes/world/2026_12_16_10_magisters_terrace_align.sql`, after `2026_12_16_04`): all dump spawns of those 15 entries parked (`zr_parked_mgt_align_creatures`), TDB's 155 added (guids 376100-376254) with their addons, patrol paths and boss links. Bosses, Kalecgos, the Shattered Sun quest camp and the Sunblade Keeper are untouched. Prints a check line; safe to run twice.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-14 (Shattered Halls: first pass)
 
 ### Core: one quest camp per instance
