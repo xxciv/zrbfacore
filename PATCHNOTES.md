@@ -13,6 +13,21 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Not changed:** the world map's zone label still says 58-80 (client data). Outland is unchanged. The expansion XP gate at 70 still opens with the first Northrend quest.
 - **Status:** dungeon finder confirmed by Four (2026-12-13: at 67 the Northrend dungeons are no longer listed). Northrend mobs confirmed by Four (2026-12-14: the first Crypt Crawlers at Borean Tundra are level 69, no longer 58+). Our own tuning.
 - **Pick up:** apply the patch, build (`LFGMgr.cpp` rebuilds), run the SQL, restart `worldserver`.
+## 2026-12-16 (Magisters' Terrace: first pass)
+
+### DB: stacked Wretched, Kalecgos, Sisters of Torment, heroic double casts, quest drops
+- **Found:**
+  - In Selin's room four Wretched Husks (added by the dump) stood inside four Wretched Bruisers, 0.7-1 yd apart, making the two packs by the Fel Crystals 9 and 10 strong. TDB has the Husks on those spots and no Bruisers.
+  - The Scryer's Scryer (11490) could not be finished: a human Kalecgos (24848) stood by the Scrying Orb from the start. The orb only summons the dragon (who lands, gives the credit and turns human) when no Kalecgos is in the instance. He also offered the quest, which Tyrith gives.
+  - WANTED: Sisters of Torment (11500, heroic daily) needs 4 kills; only 3 Sisters stood (TDB 6). Two of TDB's Sister spots held Sunblade Physicians, one was empty.
+  - The Sunwell vision the Scrying Orb shows (an unreachable set under the dungeon) used the live Sunwell Volatile Felfire Fiend (25598) instead of the vision copy (25958).
+  - Trash scripts: in each normal/heroic spell pair the normal row had no difficulty flag, so heroic cast both. TDB's scripts have the same double casts on the Magister and Witch, so they are not copied.
+  - WANTED: The Signet Ring of Prince Kael'thas (11499, heroic daily) and A Radical Notion (29686, Vexallus's Volatile Essence 73084) only dropped from unused heroic loot tables or templates. Exarch Larethor offered the Magisters' Terrace breadcrumb (29682) he takes back.
+  - Checked and fine: the scenario only counts boss kills (all wired); no boss or trash ability ends combat on a lone player (Delrissa's rogue Vanish and Kael'thas's phase change zero threat but keep you on the list; Gravity Lapse moves you by spell, still in combat).
+- **Changed** (`sql/fixes/world/2026_12_16_04_magisters_terrace_fixes.sql`): the four Bruisers and the static Kalecgos parked (`zr_parked_mgt_creatures`); only Tyrith offers The Scryer's Scryer; the two Physicians on Sister spots are Sisters again and the empty spot gets one (6 in all); the vision fiends use the vision copy; the 13 normal rows of the spell pairs are normal-only (backup `zr_backup_mgt_smart_scripts`); ring and essence 100% from their boss while on the quest; only the breadcrumb giver offers Magisters' Terrace. Prints a check line; safe to run twice.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-14 (Shattered Halls: first pass)
 
 ### Core: one quest camp per instance
