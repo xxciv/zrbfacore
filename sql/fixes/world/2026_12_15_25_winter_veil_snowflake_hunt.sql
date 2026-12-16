@@ -47,3 +47,6 @@ INSERT INTO `game_event_creature` (`eventEntry`,`guid`) VALUES
 -- Practice Racers (9510012): the toy racer's model (display 25332, 0.2 scale) didn't show for Four in Orgrimmar
 -- although the racers were spawned and alive there. Use the Crashin' Thrashin' Roller car (64945) instead.
 UPDATE `creature_template_model` SET `CreatureDisplayID`=64945, `DisplayScale`=1 WHERE `CreatureID`=9510012 AND `Idx`=0;
+
+-- Ironforge Practice Racer 975100015 wandered indoors from its spot; moved to the open spot Four picked.
+UPDATE `creature` SET `position_x`=-4893.71, `position_y`=-947.04, `position_z`=501.47, `orientation`=1.19 WHERE `guid`=975100015;
