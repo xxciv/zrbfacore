@@ -7,7 +7,7 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ### Orgrimmar: floating Winter Veil lights by the Pandaren tent; volunteers and racers out of the floor
 - **Found** (Four, 2026-12-15): five Winter Veil Lights (178438) hung in the air around the Huojin tent in the Valley of Wisdom (7-8 yards above the ground, left from an older layout; 8.3.7 has nothing there). Three Orgrimmar Snowflake Volunteers and all four Practice Racers were spawned under the floor.
-- **Changed** (`sql/fixes/world/2026_12_15_27_winter_veil_orgrimmar_floating_lights.sql`): the five Lights spawns (202641, 202880, 202945, 203172, 203173) deleted; the presents under them stay. `2026_12_15_25` now uses Four's in-game spots for volunteers 975100017/019/021 and racers 975100026-029.
+- **Changed** (`sql/fixes/world/2026_12_15_27_winter_veil_orgrimmar_floating_lights.sql`): the five Lights spawns (202641, 202880, 202945, 203172, 203173) deleted; the presents under them stay. `2026_12_15_25` now uses Four's in-game spots for volunteers 975100017/019/021 and racers 975100026-029. Practice Racers (9510012) now use the Crashin' Thrashin' Roller car model (64945); the toy racer model (25332) never showed.
 - **Status:** SQL runs twice cleanly; untested in game.
 - **Pick up:** run `_25` again and `_27`, restart `worldserver`.
 

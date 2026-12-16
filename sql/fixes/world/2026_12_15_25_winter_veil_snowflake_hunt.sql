@@ -43,3 +43,7 @@ INSERT INTO `creature` (`guid`,`id`,`map`,`zoneId`,`areaId`,`spawnDifficulties`,
 INSERT INTO `game_event_creature` (`eventEntry`,`guid`) VALUES
 (2,975100016),(2,975100017),(2,975100018),(2,975100019),(2,975100020),(2,975100021),(2,975100022),
 (2,975100023),(2,975100024),(2,975100025),(2,975100026),(2,975100027),(2,975100028),(2,975100029);
+
+-- Practice Racers (9510012): the toy racer's model (display 25332, 0.2 scale) didn't show for Four in Orgrimmar
+-- although the racers were spawned and alive there. Use the Crashin' Thrashin' Roller car (64945) instead.
+UPDATE `creature_template_model` SET `CreatureDisplayID`=64945, `DisplayScale`=1 WHERE `CreatureID`=9510012 AND `Idx`=0;
