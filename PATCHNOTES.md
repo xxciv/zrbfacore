@@ -13,6 +13,26 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Not changed:** the world map's zone label still says 58-80 (client data). Outland is unchanged. The expansion XP gate at 70 still opens with the first Northrend quest.
 - **Status:** dungeon finder confirmed by Four (2026-12-13: at 67 the Northrend dungeons are no longer listed). Northrend mobs confirmed by Four (2026-12-14: the first Crypt Crawlers at Borean Tundra are level 69, no longer 58+). Our own tuning.
 - **Pick up:** apply the patch, build (`LFGMgr.cpp` rebuilds), run the SQL, restart `worldserver`.
+## 2026-12-16 (The Arcatraz: first pass)
+
+### Core: Harbinger Skyriss does not charm a lone player
+- **Found:** Skyriss casts Domination (37162, a charm) every 16-32 s on a random player other than his tank, and on his tank when nobody else is there. Charming the only player leaves him nobody to fight: he resets.
+- **Changed:** `tools/bfa/arcatraz-skyriss-domination.patch` (after `shattered-halls-nethekurse-aggro.patch`; `boss_harbinger_skyriss.cpp`): Domination (and its yell) only on a second player. Mind Rend, Fear, the images and heroic Mana Burn are unchanged.
+- **Status:** untested.
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
+### DB: prison event, corpses, Temptress charm, heroic double casts, quest
+- **Found:**
+  - Warden Mellichar opens the next stasis pod only when the last prisoner has died, and only the Phase-Hunter told the instance so (TDB has a death row on every prisoner). With the Blazing Trickster (half the runs), Akkiris Lightning-Waker, Sulfuron Magma-Thrower or either Drakonaar the event stopped, so Harbinger Skyriss never came out and the scenario could not finish.
+  - Spiteful Temptress (20883) cast Domination (36866, a charm) on the lowest-threat target, which is the lone player.
+  - 15 Protean Spawns (21395) stood on top of the Defender and Warder Corpses (none in Pandaria, AzerothCore or TDB). The corpses burst into Protean Spawns when a player comes close; in the dump only the Warder Corpses could (the Defender Corpses had a friendly faction), adding more on top. One Protean Horror stood 0.7 yd from another in the first feeding pack (not in TDB).
+  - 47 normal spell rows on the trash and the prisoners had no difficulty flag next to their heroic copy, so heroic cast both.
+  - WANTED: The Scroll of Skyriss (11388, heroic daily): the scroll (33861) only dropped from Skyriss's unused heroic templates.
+  - Checked and fine: the scenario (620 normal, 621 heroic) is four boss kills, no events; Zereketh, Dalliah and Soccothrates have nothing that ends combat on a lone player; the other quests (Seer Udalo, the boss quests, Arcatraz Sentinels) are fine.
+- **Changed** (`sql/fixes/world/2026_12_16_06_arcatraz_fixes.sql`): the five prisoners report their death to the instance (TDB's rows); the Temptress's Domination only on a second player; the corpses burst on approach (AzerothCore's script: Bloody Explosion, Corpse Burst, gone after 5 s) and the Defender Corpse gets the corpse faction all three references use; the 15 static Protean Spawns and the stacked Protean Horror parked (`zr_parked_arc_creatures`); the 47 normal rows normal-only (backup `zr_backup_arc_smart_scripts`); the scroll 100% from Harbinger Skyriss while on the quest. Prints a check line; safe to run twice.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-14 (Shattered Halls: first pass)
 
 ### Core: one quest camp per instance
