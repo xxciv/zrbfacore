@@ -23,13 +23,13 @@ to do to pick it up (rebuild, restart, run SQL).
   - Culling the Herd (29667): Laj's sample (72706) dropped 12.9% (100% only on a heroic loot table nothing uses). WANTED: A Warp Splinter Clipping (11384, heroic daily): the clipping (33859) only dropped from TDB's heroic Warp Splinter template, which this core never uses.
   - Checked and fine: the scenario only counts boss kills (all five wired); no boss or trash ability ends combat on a lone player (Laj's teleport and Thorngrin's Sacrifice keep the fight going); spawn counts match Pandaria and TDB apart from the static summons (the 11 Sunseeker Herbalists and the 12 wandering Frayers are on TDB's and Pandaria's spots); no pools; herb nodes in place.
 - **Changed** (`sql/fixes/world/2026_12_16_00_botanica_fixes.sql`): the six static summons parked (`zr_parked_bot_creatures`); the five borrowed per-spawn scripts and their action lists removed; TDB 8.3.7's scripts for 21 trash entries (backup `zr_backup_bot_smart_scripts`; TDB's 10% Suicide on Bloodwarder Protector left out because it robbed the kill); Greater Frayer and Frayer Wildling keep the dump's Lash, now normal-only next to the heroic one; both quest items 100% from their boss while on the quest. Prints a check line; safe to run twice.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Bloodwarder Protectors hostile
 - **Found** (Four, 2026-12-16): the Bloodwarder Protectors (17993) were neutral. The dump gives them faction 190 (as Pandaria); TDB 8.3.7 and AzerothCore use 16, like every other Bloodwarder. No other mob in the six dungeons of this batch differs from TDB this way.
 - **Changed** (`sql/fixes/world/2026_12_16_07_botanica_protector_faction.sql`): faction 16. Prints a check line; safe to run twice.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-16 (Botanica signed off).
 - **Pick up:** run the SQL, restart `worldserver`, delete the client's `Cache` folder.
 
 ## 2026-12-14 (Shattered Halls: first pass)
