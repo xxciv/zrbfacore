@@ -33,6 +33,13 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+### DB: spawns where TDB and AzerothCore agree
+- **Asked** (Four, 2026-12-16): Pandaria weighs less than TDB and AzerothCore; where those two agree, go with them.
+- **Found:** both have 3 Arcatraz Defenders (dump 2), 4 Arcatraz Warders (2), 3 Eredar Soul-Eaters (2), 2 Death Watchers (3), 2 Soul Devourers (3) and no Destroyed Sentinels (5, broken decor).
+- **Changed** (`sql/fixes/world/2026_12_16_11_arcatraz_align.sql`): the dump's spawns of those six entries parked (`zr_parked_arc_align_creatures`), TDB's 14 added (guids 376300-376313) with their addons, two patrol paths and boss links. Prints a check line; safe to run twice.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-14 (Shattered Halls: first pass)
 
 ### Core: one quest camp per instance
