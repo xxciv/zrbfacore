@@ -27,6 +27,13 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run both SQL files, restart `worldserver`.
 
+### DB: spawns where TDB and AzerothCore agree
+- **Asked** (Four, 2026-12-16): Pandaria weighs less than TDB and AzerothCore; where those two agree, go with them.
+- **Found:** TDB and AzerothCore agree spot for spot on 15 Dreghood Slaves (the dump had 6) and 12 Coilfang Engineers (7). Every other entry matches or the two references disagree.
+- **Changed** (`sql/fixes/world/2026_12_16_09_steamvault_align.sql`): the dump's slaves and engineers parked (`zr_parked_sv_align_creatures`), TDB's added (guids 376000-376026) with their boss links. Prints a check line; safe to run twice.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-14 (Shattered Halls: first pass)
 
 ### Core: one quest camp per instance
