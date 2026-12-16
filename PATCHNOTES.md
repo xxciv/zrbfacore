@@ -34,6 +34,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+### DB: floating crescents at the entrance
+- **Found** (Four, 2026-12-16, screenshots): purple-white crescents floating by the entrance quest givers. Seven Generic Bunnies (54638) stand there (TDB and AzerothCore have none); the entry is shared by 271 spawns on 14 maps and its script plays Legion/BFA scene visuals (Chain Beam, Fel Lava Pillar Cosmetic).
+- **Changed** (`sql/fixes/world/2026_12_16_12_steamvault_entrance_bunnies.sql`): the seven parked (`zr_parked_sv_bunnies`); the entry's script stays for its other maps. Prints a check line; safe to run twice.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-14 (Shattered Halls: first pass)
 
 ### Core: one quest camp per instance
