@@ -32,6 +32,13 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+### DB: spawns where TDB and AzerothCore agree
+- **Asked** (Four, 2026-12-16): Pandaria weighs less than TDB and AzerothCore; where those two agree, go with them.
+- **Changed** (`sql/fixes/world/2026_12_16_08_mechanar_align.sql`): three Mechanar Tinkerers clumped by the first gnome pack upstairs (neither reference has them) parked (`zr_parked_mech_align_creatures`); the two packs on the walkway before Nethermancer Sepethrea are two Bloodwarder Centurions and two Sunseeker Astromages each, as in both references (the dump had Slayers, a Physician and Netherbinders). Prints a check line; safe to run twice.
+- **Not changed:** the bridge packs before Pathaleon (both references fill that area with waves this core has no script for, and they disagree on what stands there); the gnome packs' Crusher/Driller/Wrecker mix (same spots, a different pick of the random entry).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-14 (Shattered Halls: first pass)
 
 ### Core: one quest camp per instance
