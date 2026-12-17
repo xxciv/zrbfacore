@@ -3,6 +3,22 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-15 (Quests: Shadowmoon Valley pass)
+
+### Shadowmoon Valley quest pass
+- **Asked** (Four, 2026-12-15): run the zone quest directive on Shadowmoon Valley, own PR.
+- **Checked:** every Shadowmoon Valley quest (QuestSortID 3520) plus the quests started by Shadowmoon Valley NPCs (217), against TDB 8.3.7: drop rates, quest chains, starters, scripts, gossip, summoned bosses and sniff leftovers.
+- **Changed** (`sql/fixes/world/2026_12_15_72_shadowmoon_valley_quest_pass.sql`):
+  - Drops: 21 collect items to 50% (Elemental Displacer 7-14%, Overdeveloped Felfire Gizzard 2%, Lianthe's Key 4-6%, Illidari Tabard, Sketh'lon journal pages, Lohn'goron bow, Netherwing Fel Glands and Crystals, Ata'mal Armaments and others). 7 named single sources to 100% (medallion fragments, Razuun's Orders, Asghar's totem, Illidan's Command, Zuluhed's Key). Marks of Sargeras and Sunfury Signets unchanged.
+  - Chains (TDB): Ashtongue Aldor/Scryer versions grouped, Flanis/Kagrosh and Gorefiend divination groups, Hermit Smith and Lexicon/Loam/Tear chain, Hand of Gul'dan and Sketh'lon versions, Netherwing prerequisites (11012, 11041, 11053, 11084, 11092, 11097), Besieged!.
+  - Starters: 8 dump copies removed where the ender also offered the quest (TDB givers are spawned).
+  - Scripts: The Fate of Flanis / The Fate of Kagrosh (searching the corpse did nothing), Borak's replacement bloodthistle and disguise, Hildagard's and Zorus's replacement Spectrecles, Oronok's story credit (Truth and History), Ruusk's credit (What Illidan Wants...), Azaloth's unbanish credit, Dragonmaw Subjugator credit, Booterang peon credit, Murkblood Overseer completion, Infernal Oversoul.
+  - Gossip: Spirit of Ar'tor and Oronok Torn-heart (Cyrukh fight) had no menu, so their options never showed; TDB conditions for Flanis, Kagrosh, Borak, Hildagard, Zorus, Oronok and Drake Dealer Hurlunk.
+  - Templates (TDB): Coilskar Defenders were unselectable.
+- **Not changed (flagged):** the six Dragonmaw Races (Netherwing) have no script here or in TDB. The Teron Gorefiend event keeps our script (TDB's uses spells the 8.3.7 client lacks).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-13 (Core + world: Northrend starts at 68)
 
 ### Northrend moves from 58-80 to 68-80
