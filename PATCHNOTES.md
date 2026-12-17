@@ -3,7 +3,7 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
-## 2026-12-17 (Quests: Lantresor's plan quests, Aged Clefthoof, show-as-dead sweep)
+## 2026-12-17 (Quests: Lantresor's plan quests, Ruthless Cunning banners, Aged Clefthoof, show-as-dead sweep)
 
 ### Quests: Ruthless Cunning and Armaments for Deception offered together
 - **Found** (Four, 2026-12-17, via Wayfarer): Lantresor of the Blade 18261 showed only his default gossip for an Alliance character; ATT lists Armaments for Deception, Ruthless Cunning, Returning the Favor, Body of Evidence (and the Message to Telaar path) as not done.
@@ -11,6 +11,13 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Changed** (`sql/fixes/world/2026_12_17_70_lantresor_plan_quests_parallel.sql`): 9927 and 9928 are both offered after either Diplomatic Measures, in a "do both" group; Returning the Favor 9931 and Body of Evidence 9932 open after both are turned in (TDB 8.3.7 split 9927 to Alliance and 9928 to Horde in that group, so nobody could finish it; not copied).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`. A quest you already hold keeps its old state; to retest the pair: `.quest remove 9928` (if taken) then talk to Lantresor.
+
+### Quests: Ruthless Cunning banners go into the Kil'sorrow bodies
+- **Found** (Four, 2026-12-17): the Warmaul Ogre Banner was planted at the player's feet (player stuck inside it), banners showed up on standing orcs, and 1 banner gave 2 credits.
+- **Checked:** the banner spell (32307) picks "a nearby creature" for both the banner and the script effect; that needs conditions to say which creature, and ours had none, so the banner fell back to the player's spot and could hit anything. Spell flags allow dead targets (Wowhead and client data). The dump also made Kil'sorrow Cultist/Deathsworn despawn at once when hit by the banner (TDB has none of that).
+- **Changed** (`sql/fixes/world/2026_12_17_74_ruthless_cunning_banner_targets.sql`): TDB 8.3.7 targets (Kil'sorrow Deathsworn, Ritualist, Cultist, Spellbinder, Giselda the Crone), each one only when dead; the despawn rows removed.
+- **Status:** untested. The double credit had no second credit source in the data (one kill-credit event per cast); recheck it with the targets fixed.
+- **Pick up:** run the SQL, restart `worldserver`.
 
 ### Quests: Aged Clefthoof alive again for Vision of the Dead
 - **Found** (Four, 2026-12-17): Vision of the Dead 10252 needs Aged Clefthoof Blubber, but every Aged Clefthoof (17133) lies dead.
