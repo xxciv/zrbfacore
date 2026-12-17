@@ -17,6 +17,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Checked:** the creature template carries a sniffed corpse state (stunned + feign death; TDB 8.3.7 the same), so all 19 spawns lie dead. Wowhead (TBC and retail): Aged Clefthoof are live mobs around Oshu'gun that share spawns with Living Cyclones and drop the blubber; only a few north of there, circled by Greater Windrocs, are corpses.
 - **Changed** (`sql/fixes/world/2026_12_17_71_aged_clefthoof_alive.sql`): template back to a live mob. The 9 northern spawns (the windroc spots) keep the corpse look per spawn and stay still; the 10 around Oshu'gun stand up and wander 5 yards as in TDB. Overrides Wayfarer's `2026_12_17_30` (all 19 still) for the Oshu'gun ones. Blubber stays 50%.
 - **Status:** untested.
+- **Follow-up** (`sql/fixes/world/2026_12_17_72_aged_clefthoof_not_fake_dead.sql`, Four 2026-12-17: the Oshu'gun ones walked but showed "Dead" at 0 health): the dump template also had unit_flags3 0x2000 FAKE_DEAD ("show as dead"; TDB 0). Off on the template, kept per spawn on the 9 northern corpses.
 - **Pick up:** run the SQL, restart `worldserver`. Delete the client's Cache folder if they still show lying down.
 
 ## 2026-12-14 (Quests: group quests soloable)
