@@ -16,6 +16,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-12-17): Living Fire said "You have no target" at every hut, from the quest tracker and from the bags.
 - **Checked:** the Living Fire spell (31927) has two parts: one on a nearby object and one on a nearby creature (the hut credit bunnies, whose script burns the hut and gives credit). Both parts were limited to creatures only (TDB 8.3.7 the same), so the object part never found anything and the whole cast failed.
 - **Changed** (`sql/fixes/world/2026_12_17_76_blessing_of_incineratus_living_fire.sql`): creature limits on the creature part only; the object part targets the hut marker object (300077) that stands on each bunny.
+- **Follow-up** (`sql/fixes/world/2026_12_17_77_blessing_of_incineratus_credit.sql`, Four 2026-12-17: huts burned, no credit): in TBC the quest counted the spell cast on each hut marker; BfA quests have no such objective and nothing gave the credit (TDB 8.3.7 the same). Each hut marker now credits the player whose Living Fire hit it. Setting the huts on fire CONFIRMED by Four 2026-12-17.
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
