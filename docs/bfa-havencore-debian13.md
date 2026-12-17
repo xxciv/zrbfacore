@@ -1758,10 +1758,6 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_14_01_shattered_halls_fixes.sql` | Shattered Halls first pass: static Executioner and Reaver Guard parked, Porung heroic only, TDB trash scripts, O'mrogg's Warcloth and heroic quest drops, Alliance portal scout added, quest givers as TDB |
 | `2026_12_14_02_shattered_halls_corpses.sql` | Shattered Halls: the five feign-death set-dressing corpses (Zealots, Gladiators, a Warhound) not selectable and immune |
 | `2026_12_14_03_shattered_halls_savage_enrage.sql` | Shattered Halls: Shattered Hand Savage enrages once per fight (TDB's script repeated it every 60 ms) |
-<<<<<<< HEAD
-| `2026_12_16_04_magisters_terrace_fixes.sql` | Magisters' Terrace first pass: Bruisers stacked in Husks parked, static Kalecgos parked (the Scrying Orb event works), Sisters of Torment back to 6, Sunwell vision fiends use the vision copy, heroic double casts, Kael'thas's signet and Vexallus's essence 100% while on the quest, Larethor's breadcrumb offer removed |
-| `2026_12_16_10_magisters_terrace_align.sql` | Magisters' Terrace: trash layout from TDB and AzerothCore (155 spawns of 15 entries), after `2026_12_16_04` |
-=======
 | `2026_12_16_01_mechanar_fixes.sql` | The Mechanar first pass: static Raging Flames and Nether Wraiths parked, locked duplicate Cache of the Legion parked, TDB trash scripts, Lost Treasure and Pathaleon's Projector 100% while on the quest. Goes with `mechanar-pathaleon.patch` |
 | `2026_12_16_08_mechanar_align.sql` | The Mechanar: spawns aligned where TDB and AzerothCore agree (three extra Tinkerers parked, the two walkway packs before Sepethrea are Centurions and Astromages) |
 | `2026_12_16_00_botanica_fixes.sql` | The Botanica first pass: static Laj and Sarannis summons parked, borrowed feign-death/passive spawn scripts removed, TDB trash scripts, Laj's sample and Warp Splinter's clipping 100% while on the quest |
@@ -1771,7 +1767,8 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_16_09_steamvault_align.sql` | The Steamvault: Dreghood Slaves and Coilfang Engineers as TDB and AzerothCore (15 and 12) |
 | `2026_12_16_12_steamvault_entrance_bunnies.sql` | The Steamvault: seven Generic Bunnies by the entrance quest givers parked (they played other maps' visuals: floating crescents) |
 | `2026_12_16_13_steamvault_main_chambers_door.sql` | The Steamvault: Main Chambers Door in front of Kalithresh, as TDB. Goes with `steamvault-main-chambers-door.patch` |
->>>>>>> origin/main
+| `2026_12_16_04_magisters_terrace_fixes.sql` | Magisters' Terrace first pass: Bruisers stacked in Husks parked, static Kalecgos parked (the Scrying Orb event works), Sisters of Torment back to 6, Sunwell vision fiends use the vision copy, heroic double casts, Kael'thas's signet and Vexallus's essence 100% while on the quest, Larethor's breadcrumb offer removed |
+| `2026_12_16_10_magisters_terrace_align.sql` | Magisters' Terrace: trash layout from TDB and AzerothCore (155 spawns of 15 entries), after `2026_12_16_04` |
 | `2026_12_04_30_zangarmarsh_beacon_skirmishers.sql` | Zangarmarsh beacons: the wave soldiers for `zangarmarsh-beacon-skirmish.patch` (Zabra'jin / Telredor copies of the Terokkar pool, 9100209-9100260, level-scaled 60-83); removes static duplicate capture banners and Field Scouts; the battle standard option works for both factions |
 | `2026_12_04_31_spawning_glen_stalemate.sql` | Spawning Glen: sporelings vs starving giants and bog lords made a stalemate (flags_extra 0x400) so the Natural Enemies mobs live; dump-only aura 35360 removed; respawn times as TDB |
 | `2026_12_08_30_wrekt_slave_selectable.sql` | Zangarmarsh: Wrekt Slaves can be targeted and attacked again (dump's unselectable unit_flags and unit_flags3 back to TDB 8.3.7); their idle mining emote as TDB |
