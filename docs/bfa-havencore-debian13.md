@@ -192,6 +192,7 @@ git apply ../tools-repo/tools/bfa/northrend-level-shift.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-faction-camps.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse-aggro.patch
+git apply ../tools-repo/tools/bfa/mechanar-pathaleon.patch
 git apply ../tools-repo/tools/bfa/steamvault-main-chambers-door.patch
 ```
 
@@ -858,6 +859,11 @@ his intro line (a player within 30 yd he can see), so Converts killed first left
 after the fight has opened: it set him back into the intro state, where he ignores attackers, until the
 90-second fallback. Only `boss_nethekurse.cpp`.
 
+`mechanar-pathaleon.patch` (after `shattered-halls-nethekurse-aggro.patch`) stops Pathaleon the Calculator from
+casting Domination unless two or more players are fighting him. Domination charms his target; alone, that left
+him with no one to fight and he reset to full health. His Arcane Explosion is heroic-only, as its comment says.
+Only `boss_pathaleon_the_calculator.cpp`.
+
 `steamvault-main-chambers-door.patch` (after `shattered-halls-nethekurse-aggro.patch`) makes The Steamvault's
 Main Chambers Door safe to spawn. Its two access panels kept their use as a SPECIAL boss state, which the core
 does not save, so a server restart mid run left the panels unusable and the door shut. The use is now instance
@@ -1457,6 +1463,7 @@ git apply ../tools-repo/tools/bfa/northrend-level-shift.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-faction-camps.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse-aggro.patch
+git apply ../tools-repo/tools/bfa/mechanar-pathaleon.patch
 git apply ../tools-repo/tools/bfa/steamvault-main-chambers-door.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
@@ -1751,6 +1758,10 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_14_01_shattered_halls_fixes.sql` | Shattered Halls first pass: static Executioner and Reaver Guard parked, Porung heroic only, TDB trash scripts, O'mrogg's Warcloth and heroic quest drops, Alliance portal scout added, quest givers as TDB |
 | `2026_12_14_02_shattered_halls_corpses.sql` | Shattered Halls: the five feign-death set-dressing corpses (Zealots, Gladiators, a Warhound) not selectable and immune |
 | `2026_12_14_03_shattered_halls_savage_enrage.sql` | Shattered Halls: Shattered Hand Savage enrages once per fight (TDB's script repeated it every 60 ms) |
+| `2026_12_16_01_mechanar_fixes.sql` | The Mechanar first pass: static Raging Flames and Nether Wraiths parked, locked duplicate Cache of the Legion parked, TDB trash scripts, Lost Treasure and Pathaleon's Projector 100% while on the quest. Goes with `mechanar-pathaleon.patch` |
+| `2026_12_16_08_mechanar_align.sql` | The Mechanar: spawns aligned where TDB and AzerothCore agree (three extra Tinkerers parked, the two walkway packs before Sepethrea are Centurions and Astromages) |
+| `2026_12_16_00_botanica_fixes.sql` | The Botanica first pass: static Laj and Sarannis summons parked, borrowed feign-death/passive spawn scripts removed, TDB trash scripts, Laj's sample and Warp Splinter's clipping 100% while on the quest |
+| `2026_12_16_07_botanica_protector_faction.sql` | The Botanica: Bloodwarder Protectors hostile again (faction 16 as TDB, the dump had neutral 190) |
 | `2026_12_16_02_steamvault_fixes.sql` | The Steamvault first pass: TDB trash scripts (casters keep casting after the pull), Warlord's Treatise 100% while on the quest, Watcher Jhang no longer offers the Storming the Steamvault breadcrumb |
 | `2026_12_16_03_tbc_caster_mana_phase.sql` | Blood Furnace, Sethekk Halls, Auchenai Crypts, Shadow Labyrinth, Caverns of Time: nine TDB caster scripts no longer drop out of their casting phase right after the pull |
 | `2026_12_16_09_steamvault_align.sql` | The Steamvault: Dreghood Slaves and Coilfang Engineers as TDB and AzerothCore (15 and 12) |

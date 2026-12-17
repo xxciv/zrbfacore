@@ -1,0 +1,40 @@
+diff --git a/src/server/scripts/Outland/TempestKeep/Mechanar/boss_pathaleon_the_calculator.cpp b/src/server/scripts/Outland/TempestKeep/Mechanar/boss_pathaleon_the_calculator.cpp
+index a62d0da..2f18232 100644
+--- a/src/server/scripts/Outland/TempestKeep/Mechanar/boss_pathaleon_the_calculator.cpp
++++ b/src/server/scripts/Outland/TempestKeep/Mechanar/boss_pathaleon_the_calculator.cpp
+@@ -26,6 +26,7 @@ EndScriptData */
+ #include "mechanar.h"
+ #include "ScriptedCreature.h"
+ #include "TemporarySummon.h"
++#include "ThreatManager.h"
+ 
+ enum Says
+ {
+@@ -141,11 +142,25 @@ class boss_pathaleon_the_calculator : public CreatureScript
+                             events.ScheduleEvent(EVENT_ARCANE_TORRENT, urand(12000, 18000));
+                             break;
+                         case EVENT_DOMINATION:
+-                            Talk(SAY_DOMINATION);
+-                            DoCastVictim(SPELL_DOMINATION, true);
++                        {
++                            // Domination charms his target. Alone, that is the only player on his threat list:
++                            // he has no one left to fight and resets. Only cast it when 2+ players fight him.
++                            uint32 players = 0;
++                            for (ThreatReference const* ref : me->GetThreatManager().GetUnsortedThreatList())
++                                if (ref->GetVictim()->GetTypeId() == TYPEID_PLAYER)
++                                    ++players;
++
++                            if (players >= 2)
++                            {
++                                Talk(SAY_DOMINATION);
++                                DoCastVictim(SPELL_DOMINATION, true);
++                            }
+                             events.ScheduleEvent(EVENT_DOMINATION, urand(25000, 30000));
+                             break;
++                        }
+                         case EVENT_ARCANE_EXPLOSION: // Heroic only
++                            if (!IsHeroic())
++                                break;
+                             DoCastVictim(H_SPELL_ARCANE_EXPLOSION, true);
+                             events.ScheduleEvent(EVENT_ARCANE_EXPLOSION, urand(10000, 14000));
+                             break;
