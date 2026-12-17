@@ -3,6 +3,16 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-17 (World fixes: Nagrand)
+
+### World: Aged Clefthoof near Oshu'gun lie still
+
+- **Found:** the Aged Clefthoof (17133) near Oshu'gun lie dead and slid around. The template is a dying clefthoof (feign death, stunned, not attackable; TDB 8.3.7 has the same). The Nagrand review copied TDB's random movement onto all 19 spawns, and a corpse with random movement slides across the ground. The raw dump had them standing still.
+- **Changed:** `sql/fixes/world/2026_12_17_30_nagrand_aged_clefthoof_still.sql` sets all 19 back to standing still. The zone review script now never gives random movement to dead-posed, feign-death or stunned templates. No other Outland zone pass gave a corpse random movement (checked Nagrand, Blade's Edge, Netherstorm and Shadowmoon Valley).
+- **Not changed:** the clefthoof stay dead-posed and not attackable, as in TDB.
+- **Status:** untested.
+- **Pick up:** run the SQL file and restart the worldserver.
+
 ## 2026-12-14 (World fixes: Nagrand)
 
 ### World: Mogor is friendly until the Ring of Blood finale
