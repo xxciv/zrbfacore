@@ -196,6 +196,8 @@ git apply ../tools-repo/tools/bfa/mechanar-pathaleon.patch
 git apply ../tools-repo/tools/bfa/steamvault-main-chambers-door.patch
 git apply ../tools-repo/tools/bfa/black-morass-scenario.patch
 git apply ../tools-repo/tools/bfa/black-morass-rift-pace.patch
+git apply ../tools-repo/tools/bfa/arcatraz-skyriss-domination.patch
+git apply ../tools-repo/tools/bfa/arcatraz-prison-wipe.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -882,6 +884,17 @@ a rift opened the next one 5 seconds later only for the first 7 of 18; after tha
 timer. Now the next rift opens 15 seconds after one is done whenever no other rift is open, up to Aeonus, as
 AzerothCore does (it waits 1 second; 15 is our solo tuning). Only `instance_the_black_morass.cpp`.
 
+`arcatraz-skyriss-domination.patch` (after `shattered-halls-nethekurse-aggro.patch`) keeps Harbinger Skyriss
+from charming a lone player. Domination (a charm) went to a random player other than his tank, or to his tank
+when nobody else was there, which left him nobody to fight and reset him; now it only goes to a second player.
+Only `boss_harbinger_skyriss.cpp`.
+
+`arcatraz-prison-wipe.patch` (after `arcatraz-skyriss-domination.patch`) ends The Arcatraz's prison event when
+everyone is dead. The Skyriss encounter runs from Warden Mellichar's start, and the client keeps Release Spirit
+off while an encounter runs; nothing ended it on a wipe. Now Mellichar (before Skyriss's intro) or Skyriss (after
+it) fails the encounter, despawns the event's creatures and brings Mellichar back so the event can be run again.
+Only `arcatraz.cpp` and `boss_harbinger_skyriss.cpp`.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1479,6 +1492,8 @@ git apply ../tools-repo/tools/bfa/mechanar-pathaleon.patch
 git apply ../tools-repo/tools/bfa/steamvault-main-chambers-door.patch
 git apply ../tools-repo/tools/bfa/black-morass-scenario.patch
 git apply ../tools-repo/tools/bfa/black-morass-rift-pace.patch
+git apply ../tools-repo/tools/bfa/arcatraz-skyriss-domination.patch
+git apply ../tools-repo/tools/bfa/arcatraz-prison-wipe.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
@@ -1784,6 +1799,9 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_16_04_magisters_terrace_fixes.sql` | Magisters' Terrace first pass: Bruisers stacked in Husks parked, static Kalecgos parked (the Scrying Orb event works), Sisters of Torment back to 6, Sunwell vision fiends use the vision copy, heroic double casts, Kael'thas's signet and Vexallus's essence 100% while on the quest, Larethor's breadcrumb offer removed |
 | `2026_12_16_10_magisters_terrace_align.sql` | Magisters' Terrace: trash layout from TDB and AzerothCore (155 spawns of 15 entries), after `2026_12_16_04` |
 | `2026_12_16_05_black_morass_fixes.sql` | The Black Morass first pass: second crocolisk set and static rift mobs parked, Infinite Chronomancer casts again, Infinite Vanquisher on TDB's script, heroic double casts, Aeonus's Hourglass 100% while on the quest, Sa'at's breadcrumb offer removed. Goes with `black-morass-scenario.patch` |
+| `2026_12_16_06_arcatraz_fixes.sql` | The Arcatraz first pass: Warden Mellichar's prison event no longer stalls (every prisoner reports its death), Spiteful Temptress charms only a second player, corpses burst into Protean Spawns again (static spawns on them parked), heroic double casts, The Scroll of Skyriss 100% while on the quest. Goes with `arcatraz-skyriss-domination.patch` |
+| `2026_12_16_11_arcatraz_align.sql` | The Arcatraz: Defenders, Warders, Soul-Eaters, Death Watchers, Soul Devourers as TDB and AzerothCore; Destroyed Sentinels parked |
+| `2026_12_16_14_arcatraz_corpses_unselectable.sql` | The Arcatraz: Defender and Warder Corpses not selectable and immune (they burst into a Protean Horror when a player comes within 8 yards) |
 | `2026_12_04_30_zangarmarsh_beacon_skirmishers.sql` | Zangarmarsh beacons: the wave soldiers for `zangarmarsh-beacon-skirmish.patch` (Zabra'jin / Telredor copies of the Terokkar pool, 9100209-9100260, level-scaled 60-83); removes static duplicate capture banners and Field Scouts; the battle standard option works for both factions |
 | `2026_12_04_31_spawning_glen_stalemate.sql` | Spawning Glen: sporelings vs starving giants and bog lords made a stalemate (flags_extra 0x400) so the Natural Enemies mobs live; dump-only aura 35360 removed; respawn times as TDB |
 | `2026_12_08_30_wrekt_slave_selectable.sql` | Zangarmarsh: Wrekt Slaves can be targeted and attacked again (dump's unselectable unit_flags and unit_flags3 back to TDB 8.3.7); their idle mining emote as TDB |
