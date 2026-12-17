@@ -9,7 +9,7 @@ to do to pick it up (rebuild, restart, run SQL).
 
 - **Found:** Gutripper (18257) landed hits several times a second (Four). The dump gives Gutripper, Greater Windroc (17129), Fen Strider (18134) and Marticar (18680) a permanent Thrash aura (3417: chance on hit to trigger 3391, two extra attacks). TDB 8.3.7 has no aura on any of them.
 - **Changed:** `sql/fixes/world/2026_12_17_31_outland_thrash_auras.sql` removes the aura from those four templates. Prints `thrash_left 0`.
-- **Not changed:** damage (4.6), health, attack speed (1.4 s) and Gut Rip match TDB and stay. Other mobs with Thrash in TDB keep it.
+- **Not changed:** damage (4.6), health and attack speed (1.4 s) match TDB and stay. Gutripper's Gut Rip (dump AI, TDB has no AI for him; a small stat debuff every 20-25 s) stays. Other mobs with Thrash in TDB keep it.
 - **Status:** untested.
 - **Pick up:** run the SQL file, restart the worldserver and delete the client Cache folder.
 
