@@ -3,7 +3,7 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
-## 2026-12-17 (Quests: Lantresor's plan quests, Aged Clefthoof)
+## 2026-12-17 (Quests: Lantresor's plan quests, Aged Clefthoof, show-as-dead sweep)
 
 ### Quests: Ruthless Cunning and Armaments for Deception offered together
 - **Found** (Four, 2026-12-17, via Wayfarer): Lantresor of the Blade 18261 showed only his default gossip for an Alliance character; ATT lists Armaments for Deception, Ruthless Cunning, Returning the Favor, Body of Evidence (and the Message to Telaar path) as not done.
@@ -16,9 +16,18 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-12-17): Vision of the Dead 10252 needs Aged Clefthoof Blubber, but every Aged Clefthoof (17133) lies dead.
 - **Checked:** the creature template carries a sniffed corpse state (stunned + feign death; TDB 8.3.7 the same), so all 19 spawns lie dead. Wowhead (TBC and retail): Aged Clefthoof are live mobs around Oshu'gun that share spawns with Living Cyclones and drop the blubber; only a few north of there, circled by Greater Windrocs, are corpses.
 - **Changed** (`sql/fixes/world/2026_12_17_71_aged_clefthoof_alive.sql`): template back to a live mob. The 9 northern spawns (the windroc spots) keep the corpse look per spawn and stay still; the 10 around Oshu'gun stand up and wander 5 yards as in TDB. Overrides Wayfarer's `2026_12_17_30` (all 19 still) for the Oshu'gun ones. Blubber stays 50%.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-17 (`_71` + `_72`): the Oshu'gun ones are alive, the northern ones stay dead.
 - **Follow-up** (`sql/fixes/world/2026_12_17_72_aged_clefthoof_not_fake_dead.sql`, Four 2026-12-17: the Oshu'gun ones walked but showed "Dead" at 0 health): the dump template also had unit_flags3 0x2000 FAKE_DEAD ("show as dead"; TDB 0). Off on the template, kept per spawn on the 9 northern corpses.
 - **Pick up:** run the SQL, restart `worldserver`. Delete the client's Cache folder if they still show lying down.
+
+### World: "show as dead" flag removed from 140 creature templates
+- **Asked** (Four, 2026-12-17): after Aged Clefthoof, check the other creatures with the same flag.
+- **Found:** the dump gives 140 more templates unit_flags3 0x2000 FAKE_DEAD (shows "Dead" with 0 health and can't be killed). Neither TDB 8.3.7 nor TDB 12.1 has it on any of them.
+- **Changed** (`sql/fixes/world/2026_12_17_73_show_as_dead_sweep.sql`):
+  - 48 templates that TDB 8.3.7 has as live mobs but the dump had as stunned, immune, lying corpses get TDB's three flag fields: the auctioneers Epitwee, Yarly, Cain and Rhyker, Sister Solena (Waycrest Manor boss), Bogstrok Razorclaw, Skyfire Marine, Highmountain Defender, Silvertail Mountain Goat, Midland Stag, Rivermarsh Snapjaw, Irontide Cutthroat and Pillager, Natha'vor Sacrifice, Briarback Tunneler, Stormsong Loyalist, Hexthralled Guardsman and more (about 1,000 spawns, mostly Legion and BfA zones). Spawns with their own flags keep them.
+  - 92 others (real corpses where TDB agrees, like Sedai's Corpse, Broken Corpse, Fallen Druid, Sunspring Villager, and Legion/BfA NPCs TDB has no data for): only the "show as dead" bit goes. Corpses still lie dead.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client's Cache folder.
 
 ## 2026-12-14 (Quests: group quests soloable)
 
