@@ -3,6 +3,15 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-17 (Quests: Lantresor's plan quests)
+
+### Quests: Ruthless Cunning and Armaments for Deception offered together
+- **Found** (Four, 2026-12-17, via Wayfarer): Lantresor of the Blade 18261 showed only his default gossip for an Alliance character; ATT lists Armaments for Deception, Ruthless Cunning, Returning the Favor, Body of Evidence (and the Message to Telaar path) as not done.
+- **Checked:** our chain was not Horde-only. Ruthless Cunning 9927 opens after either Diplomatic Measures (Alliance 10108 from Telaar after The Twin Clefts of Nagrand 9922, Horde 10107 from Garadar). Lantresor only shows his "I have killed many of your ogres" option while Diplomatic Measures is in your log; with nothing in the log and nothing turned in, he has just his greeting. Wrong part: Armaments for Deception 9928 waited for Ruthless Cunning to be turned in. Wowhead: Lantresor hands out both at once ("the other that this plan requires"), Side: Both.
+- **Changed** (`sql/fixes/world/2026_12_17_70_lantresor_plan_quests_parallel.sql`): 9927 and 9928 are both offered after either Diplomatic Measures, in a "do both" group; Returning the Favor 9931 and Body of Evidence 9932 open after both are turned in (TDB 8.3.7 split 9927 to Alliance and 9928 to Horde in that group, so nobody could finish it; not copied).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`. A quest you already hold keeps its old state; to retest the pair: `.quest remove 9928` (if taken) then talk to Lantresor.
+
 ## 2026-12-14 (Quests: group quests soloable)
 
 ### Core: group-quest bosses scale to your party (Ring of Blood, Terokk, ...)
