@@ -21,6 +21,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** apply the patch, rebuild, restart `worldserver`.
 
+### Core: rifts keep coming after the eighth
+- **Found:** Four saw the event slow right down from rift 8 of 18. Closing a rift opened the next one 5 seconds later only for the first 7; from rift 8 on every rift waited out the full timer (2 minutes, 140 seconds after Temporus), however fast it was closed. AzerothCore opens the next rift right after one closes, for all 18, and keeps the timer for a group that is slow.
+- **Changed:** `tools/bfa/black-morass-rift-pace.patch` (after `black-morass-scenario.patch`; `instance_the_black_morass.cpp`): when a rift or its boss is done and no other rift is open, the next rift opens 5 seconds later, up to rift 18 (Aeonus). The timers stay as they were for a rift left open.
+- **Status:** untested.
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
 ### DB: second crocolisk set, static rift mobs, wave scripts, quests
 - **Found:**
   - The dump added AzerothCore's 55 Darkwater Crocolisks (17952) to the swamp on top of Pandaria's and TDB's 56 (20075): twice the crocolisks.

@@ -193,6 +193,7 @@ git apply ../tools-repo/tools/bfa/shattered-halls-faction-camps.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse-aggro.patch
 git apply ../tools-repo/tools/bfa/black-morass-scenario.patch
+git apply ../tools-repo/tools/bfa/black-morass-rift-pace.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -863,6 +864,11 @@ scenario finish. It counts Chrono Lord Deja and Temporus by scenario events, "Ch
 and "Temporus defeated" (13968), which nothing sent; the instance now sends them when they die (Aeonus counts by
 his kill). Only `instance_the_black_morass.cpp`.
 
+`black-morass-rift-pace.patch` (after `black-morass-scenario.patch`) keeps The Black Morass's rifts coming. Closing
+a rift opened the next one 5 seconds later only for the first 7 of 18; after that each waited out its full 2 minute
+timer. Now the next rift opens 5 seconds after one is done whenever no other rift is open, up to Aeonus, as
+AzerothCore does. Only `instance_the_black_morass.cpp`.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1457,6 +1463,7 @@ git apply ../tools-repo/tools/bfa/shattered-halls-faction-camps.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse-aggro.patch
 git apply ../tools-repo/tools/bfa/black-morass-scenario.patch
+git apply ../tools-repo/tools/bfa/black-morass-rift-pace.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
