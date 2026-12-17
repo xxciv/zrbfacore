@@ -5,6 +5,14 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-17 (World fixes: Nagrand)
 
+### World: Gutripper and three other Outland beasts lose their Thrash aura
+
+- **Found:** Gutripper (18257) landed hits several times a second (Four). The dump gives Gutripper, Greater Windroc (17129), Fen Strider (18134) and Marticar (18680) a permanent Thrash aura (3417: chance on hit to trigger 3391, two extra attacks). TDB 8.3.7 has no aura on any of them.
+- **Changed:** `sql/fixes/world/2026_12_17_31_outland_thrash_auras.sql` removes the aura from those four templates. Prints `thrash_left 0`.
+- **Not changed:** damage (4.6), health, attack speed (1.4 s) and Gut Rip match TDB and stay. Other mobs with Thrash in TDB keep it.
+- **Status:** untested.
+- **Pick up:** run the SQL file, restart the worldserver and delete the client Cache folder.
+
 ### World: Aged Clefthoof near Oshu'gun lie still
 
 - **Found:** the Aged Clefthoof (17133) near Oshu'gun lie dead and slid around. The template is a dying clefthoof (feign death, stunned, not attackable; TDB 8.3.7 has the same). The Nagrand review copied TDB's random movement onto all 19 spawns, and a corpse with random movement slides across the ground. The raw dump had them standing still.
