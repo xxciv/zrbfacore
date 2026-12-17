@@ -3,7 +3,7 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
-## 2026-12-17 (Quests: Lantresor's plan quests, Ruthless Cunning banners, Aged Clefthoof, show-as-dead sweep)
+## 2026-12-17 (Quests: Lantresor's plan quests, Ruthless Cunning banners, Living Fire, Aged Clefthoof, show-as-dead sweep)
 
 ### Quests: Ruthless Cunning and Armaments for Deception offered together
 - **Found** (Four, 2026-12-17, via Wayfarer): Lantresor of the Blade 18261 showed only his default gossip for an Alliance character; ATT lists Armaments for Deception, Ruthless Cunning, Returning the Favor, Body of Evidence (and the Message to Telaar path) as not done.
@@ -11,6 +11,13 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Changed** (`sql/fixes/world/2026_12_17_70_lantresor_plan_quests_parallel.sql`): 9927 and 9928 are both offered after either Diplomatic Measures, in a "do both" group; Returning the Favor 9931 and Body of Evidence 9932 open after both are turned in (TDB 8.3.7 split 9927 to Alliance and 9928 to Horde in that group, so nobody could finish it; not copied).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`. A quest you already hold keeps its old state; to retest the pair: `.quest remove 9928` (if taken) then talk to Lantresor.
+
+### Quests: Living Fire works at the Windyreed huts (Blessing of Incineratus)
+- **Found** (Four, 2026-12-17): Living Fire said "You have no target" at every hut, from the quest tracker and from the bags.
+- **Checked:** the Living Fire spell (31927) has two parts: one on a nearby object and one on a nearby creature (the hut credit bunnies, whose script burns the hut and gives credit). Both parts were limited to creatures only (TDB 8.3.7 the same), so the object part never found anything and the whole cast failed.
+- **Changed** (`sql/fixes/world/2026_12_17_76_blessing_of_incineratus_living_fire.sql`): creature limits on the creature part only; the object part targets the hut marker object (300077) that stands on each bunny.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
 
 ### Quests: Ruthless Cunning banners go into the Kil'sorrow bodies
 - **Found** (Four, 2026-12-17): the Warmaul Ogre Banner was planted at the player's feet (player stuck inside it), banners showed up on standing orcs, and 1 banner gave 2 credits.
