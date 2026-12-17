@@ -1,8 +1,8 @@
 diff --git a/src/server/scripts/Outland/zone_nagrand.cpp b/src/server/scripts/Outland/zone_nagrand.cpp
-index 4b43b26..b366db0 100644
+index 4b43b26..7c86c5e 100644
 --- a/src/server/scripts/Outland/zone_nagrand.cpp
 +++ b/src/server/scripts/Outland/zone_nagrand.cpp
-@@ -295,10 +295,14 @@ public:
+@@ -295,12 +295,18 @@ public:
  
    bool OnGossipHello(Player* player, GameObject* go) override
    {
@@ -18,8 +18,21 @@ index 4b43b26..b366db0 100644
 +          if (Creature* corki = go->FindNearestCreature(NPC_CORKI_CREDIT_1, 25, true))
            {
                corki->GetMotionMaster()->MovePoint(1, go->GetPositionX()+5, go->GetPositionY(), go->GetPositionZ());
++              if (player)
++                  corki->AI()->SetGUID(player->GetGUID()); // zr: thank the rescuer by name/race
                if (player)
-@@ -318,7 +322,7 @@ public:
+                   player->KilledMonsterCredit(NPC_CORKI_CREDIT_1);
+           }
+@@ -311,6 +317,8 @@ public:
+           if (Creature* corki = go->FindNearestCreature(NPC_CORKI_2, 25, true))
+           {
+               corki->GetMotionMaster()->MovePoint(1, go->GetPositionX()-5, go->GetPositionY(), go->GetPositionZ());
++              if (player)
++                  corki->AI()->SetGUID(player->GetGUID()); // zr: thank the rescuer by name/race
+               if (player)
+                   player->KilledMonsterCredit(NPC_CORKI_2);
+           }
+@@ -318,9 +326,11 @@ public:
  
        if (go->GetEntry() == GO_CORKIS_PRISON_3)
        {
@@ -27,4 +40,38 @@ index 4b43b26..b366db0 100644
 +          if (Creature* corki = go->FindNearestCreature(NPC_CORKI, 25, true))
            {
                corki->GetMotionMaster()->MovePoint(1, go->GetPositionX()+4, go->GetPositionY(), go->GetPositionZ());
++              if (player)
++                  corki->AI()->SetGUID(player->GetGUID()); // zr: thank the rescuer by name/race
                if (player)
+                   player->KilledMonsterCredit(NPC_CORKI_CREDIT_3);
+           }
+@@ -354,6 +364,12 @@ public:
+ 
+       uint32 Say_Timer;
+       bool ReleasedFromCage;
++      ObjectGuid RescuerGUID; // zr: the player who opened the cage ($n / $r in his thanks)
++
++      void SetGUID(ObjectGuid guid, int32 /*id*/) override
++      {
++          RescuerGUID = guid;
++      }
+ 
+       void Reset() override
+       {
+@@ -380,12 +396,13 @@ public:
+           {
+               Say_Timer = 5000;
+               ReleasedFromCage = true;
++              Player* rescuer = ObjectAccessor::GetPlayer(*me, RescuerGUID);
+               if (me->GetEntry() == NPC_CORKI)
+-                  Talk(CORKI_SAY_THANKS);
++                  Talk(CORKI_SAY_THANKS, rescuer);
+               if (me->GetEntry() == NPC_CORKI_2)
+-                  Talk(CORKI_SAY_PROMISE);
++                  Talk(CORKI_SAY_PROMISE, rescuer);
+               if (me->GetEntry() == NPC_CORKI_3)
+-                  Talk(CORKI_SAY_LAST);
++                  Talk(CORKI_SAY_LAST, rescuer);
+           }
+       };
+   };

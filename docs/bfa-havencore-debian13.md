@@ -824,7 +824,8 @@ credit. After 4 hours held with no guard killed, Halaa goes back to neutral, tow
 `nagrand-corki-cages.patch` (after `halaa-skirmish.patch`) fixes `go_corkis_prison` in `zone_nagrand.cpp`: the
 first cage (HELP!) now looks for Corki 18369 and the third (Cho'war the Pillager) for Corki 18445, which is where
 the world data and their quests put them (TDB had those two spawns swapped, so the script never found Corki and gave
-no credit). The cage now opens when unlocked and closes again after 30 s, instead of being forced shut.
+no credit). The cage now opens when unlocked and closes again after 30 s, instead of being forced shut, and Corki
+thanks the player who opened it (his lines use `$r` / `$n`).
 Goes with `sql/fixes/world/2026_12_17_33_corki_first_cage.sql`.
 
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
