@@ -13,6 +13,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Not changed:** the world map's zone label still says 58-80 (client data). Outland is unchanged. The expansion XP gate at 70 still opens with the first Northrend quest.
 - **Status:** dungeon finder confirmed by Four (2026-12-13: at 67 the Northrend dungeons are no longer listed). Northrend mobs confirmed by Four (2026-12-14: the first Crypt Crawlers at Borean Tundra are level 69, no longer 58+). Our own tuning.
 - **Pick up:** apply the patch, build (`LFGMgr.cpp` rebuilds), run the SQL, restart `worldserver`.
+<<<<<<< HEAD
 ## 2026-12-16 (Magisters' Terrace: first pass)
 
 ### DB: stacked Wretched, Kalecgos, Sisters of Torment, heroic double casts, quest drops
@@ -35,6 +36,86 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+=======
+## 2026-12-16 (The Steamvault: first pass)
+
+### DB: trash scripts, quest drop, breadcrumb
+- **Found:**
+  - Trash ran the dump's older script set (normal spell with no difficulty flag next to the heroic copy), so heroic cast both; the Sorceress and Siren scripts also had the normal and heroic Blizzard swapped.
+  - TDB 8.3.7's caster template returns a caster from its out-of-mana phase with a "Between 30-100% Mana - Decrement Phase" row that has no phase mask, so it runs in every phase: a moment after the pull it drops the caster out of its casting phase and it stands still, fighting only in melee.
+  - WANTED: The Warlord's Treatise (11370, heroic daily): the treatise (33827) only dropped from TDB's heroic Kalithresh template, which this core never uses.
+  - Storming the Steamvault (29616) is a breadcrumb from Ysiel Windsinger (Cenarion Refuge) to Watcher Jhang; Jhang offered it as well, an instant turn-in.
+  - Checked and fine: spawns are Pandaria's plus critters, no static boss summons; the scenario only counts boss kills (all wired); no boss or trash ability ends combat on a lone player. The Main Chambers Door to Kalithresh is missing (Pandaria too) and stays out: the instance only opens it when both access panels are used in one session, and a restart in between would lock Kalithresh away.
+- **Changed** (`sql/fixes/world/2026_12_16_02_steamvault_fixes.sql`): TDB 8.3.7's scripts for 11 trash entries (backup `zr_backup_sv_smart_scripts`), with the Sorceress and Siren mana return limited to the out-of-mana phase; the treatise 100% from Kalithresh while on the quest; only Ysiel offers the breadcrumb (as TDB). Prints a check line; safe to run twice.
+- **Changed** (`sql/fixes/world/2026_12_16_03_tbc_caster_mana_phase.sql`): the same caster fix for nine scripts earlier first passes copied from TDB: Shadowmoon Warlock (Blood Furnace), Infinite Defiler (Caverns of Time), Time-Lost Scryer and Cobalt Serpent (Sethekk Halls), Auchenai Soulpriest and Phasing Sorcerer (Auchenai Crypts), Cabal Summoner, Spellbinder and Warlock (Shadow Labyrinth). Melee players won't notice; ranged players get their bolts back. Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** run both SQL files, restart `worldserver`.
+
+### DB: spawns where TDB and AzerothCore agree
+- **Asked** (Four, 2026-12-16): Pandaria weighs less than TDB and AzerothCore; where those two agree, go with them.
+- **Found:** TDB and AzerothCore agree spot for spot on 15 Dreghood Slaves (the dump had 6) and 12 Coilfang Engineers (7). Every other entry matches or the two references disagree.
+- **Changed** (`sql/fixes/world/2026_12_16_09_steamvault_align.sql`): the dump's slaves and engineers parked (`zr_parked_sv_align_creatures`), TDB's added (guids 376000-376026) with their boss links. Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: floating crescents at the entrance
+- **Found** (Four, 2026-12-16, screenshots): purple-white crescents floating by the entrance quest givers. Seven Generic Bunnies (54638) stand there (TDB and AzerothCore have none); the entry is shared by 271 spawns on 14 maps and its script plays Legion/BFA scene visuals (Chain Beam, Fel Lava Pillar Cosmetic).
+- **Changed** (`sql/fixes/world/2026_12_16_12_steamvault_entrance_bunnies.sql`): the seven parked (`zr_parked_sv_bunnies`); the entry's script stays for its other maps. Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Core + DB: Main Chambers Door
+- **Found** (Four, 2026-12-16): Warlord Kalithresh could be reached without the Main Chambers Access Panels the quest text asks for. The Main Chambers Door (183049) was missing (Pandaria too; TDB 8.3.7 has it). It was left out at first because a panel's use was kept as a SPECIAL boss state, which is not saved: after a server restart mid run the bosses came back as not started and their panels could never be used again, locking the door.
+- **Changed:** `tools/bfa/steamvault-main-chambers-door.patch` (after `shattered-halls-nethekurse-aggro.patch`; `steam_vault.h`, `instance_steam_vault.cpp`): a panel use is kept as instance data; the panels become usable once their boss is dead (also after a restart) and the door opens when both are used. `sql/fixes/world/2026_12_16_13_steamvault_main_chambers_door.sql` spawns the door where TDB has it (guid 376500). Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`.
+
+## 2026-12-16 (The Mechanar: first pass)
+
+### Core: Pathaleon doesn't charm a lone player
+- **Found:** Pathaleon the Calculator casts Domination (35280, a charm) on his target every 25-40 s. Alone, that is the only player on his threat list: charmed, he has no one to fight, so he evades and resets to full health. His Arcane Explosion, marked heroic-only in the script, also ran in normal.
+- **Changed:** `tools/bfa/mechanar-pathaleon.patch` (after `shattered-halls-nethekurse-aggro.patch`; `boss_pathaleon_the_calculator.cpp`): Domination (and its yell) only when 2+ players are on his threat list; Arcane Explosion only in heroic.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
+### DB: static boss summons, duplicate cache, trash scripts, quest drops
+- **Found:**
+  - Four Raging Flames (20481) stood around Nethermancer Sepethrea and four Nether Wraiths (21062) around Pathaleon. Both summon these in the fight; AzerothCore and TDB have no static ones.
+  - Two Caches of the Legion stood on the same spot in both difficulties: the normal one (184465) and a heroic copy (184849) that is locked and that nothing unlocks.
+  - Trash ran the dump's older script set (normal spell with no difficulty flag next to the heroic copy), so heroic cast both.
+  - Lost Treasure (29659): the artifact (72663) in the Cache of the Legion dropped 23%. WANTED: Pathaleon's Projector (11386, heroic daily): the projector (33860) only dropped from TDB's heroic Pathaleon template, which this core never uses.
+  - Checked and fine: the scenario only counts boss kills (all five wired); the other bosses have nothing that ends combat on a lone player; trash counts are Pandaria's (the packs on the bridge to Pathaleon stand in for the old bridge waves, which this core doesn't script); the 14 Overcharged Manacells (Fresh from the Mechanar, 10665) are Pandaria's and stay.
+- **Changed** (`sql/fixes/world/2026_12_16_01_mechanar_fixes.sql`): the eight static summons parked (`zr_parked_mech_creatures`); the locked cache parked (`zr_parked_mech_gameobjects`), the open one serves both difficulties; TDB 8.3.7's scripts for 12 trash entries (backup `zr_backup_mech_smart_scripts`); both quest items 100% while on the quest. Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: spawns where TDB and AzerothCore agree
+- **Asked** (Four, 2026-12-16): Pandaria weighs less than TDB and AzerothCore; where those two agree, go with them.
+- **Changed** (`sql/fixes/world/2026_12_16_08_mechanar_align.sql`): three Mechanar Tinkerers clumped by the first gnome pack upstairs (neither reference has them) parked (`zr_parked_mech_align_creatures`); the two packs on the walkway before Nethermancer Sepethrea are two Bloodwarder Centurions and two Sunseeker Astromages each, as in both references (the dump had Slayers, a Physician and Netherbinders). Prints a check line; safe to run twice.
+- **Not changed:** the bridge packs before Pathaleon (both references fill that area with waves this core has no script for, and they disagree on what stands there); the gnome packs' Crusher/Driller/Wrecker mix (same spots, a different pick of the random entry).
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-12-16 (The Botanica: first pass)
+
+### DB: static boss summons, borrowed scripts, trash scripts, quest drops
+- **Found:**
+  - Two Thorn Lasher + Thorn Flayer pairs (19919/19920) stood stacked on the same spots in Laj's room, and a Summoned Bloodwarder Reservist and Mender (20078/20083) stood near Commander Sarannis. Laj and Sarannis summon these themselves; Pandaria, AzerothCore and TDB have no static copies.
+  - Five spawns carried per-spawn scripts from another map's gnome rescue event (feign death, passive, force-mount onto a vehicle, two invisible/teleport action lists): one Frayer in the big Frayer patch lay feign-dead, two Nethervine Inciters and a Reaper stood passive.
+  - Trash ran the dump's older script set, where the normal spell has no difficulty flag next to the heroic copy, so heroic cast both. Normal was fine.
+  - Culling the Herd (29667): Laj's sample (72706) dropped 12.9% (100% only on a heroic loot table nothing uses). WANTED: A Warp Splinter Clipping (11384, heroic daily): the clipping (33859) only dropped from TDB's heroic Warp Splinter template, which this core never uses.
+  - Checked and fine: the scenario only counts boss kills (all five wired); no boss or trash ability ends combat on a lone player (Laj's teleport and Thorngrin's Sacrifice keep the fight going); spawn counts match Pandaria and TDB apart from the static summons (the 11 Sunseeker Herbalists and the 12 wandering Frayers are on TDB's and Pandaria's spots); no pools; herb nodes in place.
+- **Changed** (`sql/fixes/world/2026_12_16_00_botanica_fixes.sql`): the six static summons parked (`zr_parked_bot_creatures`); the five borrowed per-spawn scripts and their action lists removed; TDB 8.3.7's scripts for 21 trash entries (backup `zr_backup_bot_smart_scripts`; TDB's 10% Suicide on Bloodwarder Protector left out because it robbed the kill); Greater Frayer and Frayer Wildling keep the dump's Lash, now normal-only next to the heroic one; both quest items 100% from their boss while on the quest. Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Bloodwarder Protectors hostile
+- **Found** (Four, 2026-12-16): the Bloodwarder Protectors (17993) were neutral. The dump gives them faction 190 (as Pandaria); TDB 8.3.7 and AzerothCore use 16, like every other Bloodwarder. No other mob in the six dungeons of this batch differs from TDB this way.
+- **Changed** (`sql/fixes/world/2026_12_16_07_botanica_protector_faction.sql`): faction 16. Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (Botanica signed off).
+- **Pick up:** run the SQL, restart `worldserver`, delete the client's `Cache` folder.
+
+>>>>>>> origin/main
 ## 2026-12-14 (Shattered Halls: first pass)
 
 ### Core: one quest camp per instance
