@@ -40,6 +40,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+### DB: Defender and Warder Corpses can't be attacked
+- **Found** (Four, 2026-12-16): Warder Corpses (21304) and some Defender Corpses (21303) could be targeted and attacked. They are set dressing that bursts into a Protean Horror when a player walks within 8 yards; TDB has them feign-dead and civilian.
+- **Changed** (`sql/fixes/world/2026_12_16_14_arcatraz_corpses_unselectable.sql`): both templates not selectable and immune to players and NPCs, as the Shattered Halls corpses. The 8 yard burst still fires. Prints a check line; safe to run twice.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client's `Cache` folder.
+
 ## 2026-12-14 (Shattered Halls: first pass)
 
 ### Core: one quest camp per instance
