@@ -3,6 +3,22 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-15 (Quests: Netherstorm pass)
+
+### Netherstorm quest pass
+- **Asked** (Four, 2026-12-15): run the zone quest directive on Netherstorm, own PR.
+- **Checked:** every Netherstorm quest (QuestSortID 3523) plus the quests started by Netherstorm NPCs (164), against TDB 8.3.7: drop rates, quest chains, starters, scripts, gossip, summoned bosses and sniff leftovers.
+- **Changed** (`sql/fixes/world/2026_12_15_71_netherstorm_quest_pass.sql`):
+  - Drops: 15 collect items to 50% (Sunfury disguise pieces 4-7%, Ethereum Essence 2-11%, Sunfury Briefings, Prepared Ethereum Wrapping, Orders From Kael'thas, Fragment of Dimensius, Bloodgem Shard and others), two missing TDB sources added (Sunfury Arch Mage medallion, Salhadaar essence). 17 named single sources to 100% (the Manaforge access crystals, Socrethar's Stone halves, The Warden's Key, Vargoth's Staff and others).
+  - Chains (TDB): 10185, 10203, 10204, 10206, 10221, 10233, 10246, 10850, 10971 prerequisites; Assisting the Consortium versions exclusive; Parts for the Rocket-Chief group.
+  - Starters: 11 dump copies removed where a quest's ender also offered it (Rocket-Chief Fuselage, Mama Wheeler, Doctor Vomisa and others); the TDB givers (NPCs and the Area 52 wanted poster) are all spawned.
+  - Scripts from TDB: the four Manaforge control consoles (B'naar, Coruu, Duro, Ara) now run the emergency shutdown (before, the option did nothing); The Flesh Lies... gives credit for burning corpses; Escape from the Staging Grounds escort credit; Negatron credit (You, Robot); Ravandwyr replaces a lost Archmage Vargoth's Staff; Kirin'Var ghosts, Coppernickels, Wind Trader Marid, Salhadaar, Warp Chaser / Zeppit, Inactive Fel Reaver.
+  - Gossip: Wind Trader Marid's partner option and Professor Dabiri's option only while their quests are taken (TDB).
+  - Removed static copies of NPCs the scripts now summon: the four console NPCs, Manaforge Ara's technicians and Chief Engineer Gork'lonn, a Parasitic Fleshbeast, a Nether-Stalker.
+- **Not changed:** Image of Commander Ameer (Ethereum Transponder Zeta) and Image of Wind Trader Marid (Ethereal Teleport Pad) stay as static spawns; TDB summons them from the objects, but the static ones keep the quests safe.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-13 (Core + world: Northrend starts at 68)
 
 ### Northrend moves from 58-80 to 68-80
