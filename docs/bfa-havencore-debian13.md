@@ -1559,6 +1559,7 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_15_26_winter_veil_smokywood_wagons.sql` | Winter Veil: Smokywood Pastures wagons in Stormwind, Ironforge and Orgrimmar back in Winter Veil (were on Brewfest) |
 | `2026_12_15_27_winter_veil_orgrimmar_floating_lights.sql` | Winter Veil: five floating Lights by the Pandaren tent in Orgrimmar's Valley of Wisdom removed |
 | `2026_12_15_28_winter_reveler_faction.sql` | Winter Veil: Winter Revelers in the inns friendly again (could be attacked) |
+| `2026_12_17_20_smokywood_thank_you_daily_prereq.sql` | Winter Veil: A Smokywood Pastures' Thank You! offered after the daily You're a Mean One... (the daily never counted as its prerequisite) |
 | `2026_11_07_05_darkmoon_token_vendors_one_pair.sql` | Darkmoon Faire: token vendors sell only the 60s pouch and the 1g 92s sack (after `_04`) |
 | `2026_11_07_06_darkmoon_carousel_empty.sql` | Darkmoon Faire: carousel rides removed, the platform spins empty |
 | `2026_11_07_30_darkmoon_island_rares.sql` | Darkmoon Island rares: Darkmoon Rabbit spawned (its pet always drops, no solo-lethal bite), Moonfang gets her fight and always drops one of her items, Death Metal Knight spawned in the Cauldron of Rock with his sword; all three are elites that scale with your level (verified in game 2026-11-07) |
