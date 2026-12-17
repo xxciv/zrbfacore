@@ -7,7 +7,7 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ### A Smokywood Pastures' Thank You! never offered (no Disguise Kit mail)
 - **Found** (Four, 2026-12-17): after You're a Mean One... (7043) twice, Wulmort Jinglepocket only ever offered You're a Mean One... again. A Smokywood Pastures' Thank You! (7045; Horde 6984) needs it as its previous quest (as TDB 8.3.7), but it is a daily, and the core never records dailies as rewarded, so the requirement could never be met. No Thank You!, so no Winter Veil Disguise Kit mail for A Frosty Shake.
-- **Changed** (`sql/fixes/world/2026_12_17_20_smokywood_thank_you_daily_prereq.sql`): the prerequisite is now "You're a Mean One... turned in today" (condition 43 on quest availability) instead of `PrevQuestID`.
+- **Changed** (`sql/fixes/world/2026_12_17_20_smokywood_thank_you_daily_prereq.sql`): the prerequisite is now "You're a Mean One... turned in today" (condition 43 on quest availability) instead of `PrevQuestID`; `NextQuestID` 7045/6984 on 7043/6983 cleared too (TDB 0), since the core turns it into the same requirement.
 - **Status:** SQL runs twice cleanly on MariaDB 10.11; untested in game.
 - **Pick up:** run the SQL, restart `worldserver`, then do You're a Mean One... once more today; Wulmort offers the Thank You! right after.
 
