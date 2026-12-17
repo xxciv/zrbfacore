@@ -40,6 +40,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+### Core + DB: Main Chambers Door
+- **Found** (Four, 2026-12-16): Warlord Kalithresh could be reached without the Main Chambers Access Panels the quest text asks for. The Main Chambers Door (183049) was missing (Pandaria too; TDB 8.3.7 has it). It was left out at first because a panel's use was kept as a SPECIAL boss state, which is not saved: after a server restart mid run the bosses came back as not started and their panels could never be used again, locking the door.
+- **Changed:** `tools/bfa/steamvault-main-chambers-door.patch` (after `shattered-halls-nethekurse-aggro.patch`; `steam_vault.h`, `instance_steam_vault.cpp`): a panel use is kept as instance data; the panels become usable once their boss is dead (also after a restart) and the door opens when both are used. `sql/fixes/world/2026_12_16_13_steamvault_main_chambers_door.sql` spawns the door where TDB has it (guid 376500). Prints a check line; safe to run twice.
+- **Status:** untested.
+- **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`.
+
 ## 2026-12-14 (Shattered Halls: first pass)
 
 ### Core: one quest camp per instance
