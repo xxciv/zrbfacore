@@ -13,6 +13,32 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Not changed:** the world map's zone label still says 58-80 (client data). Outland is unchanged. The expansion XP gate at 70 still opens with the first Northrend quest.
 - **Status:** dungeon finder confirmed by Four (2026-12-13: at 67 the Northrend dungeons are no longer listed). Northrend mobs confirmed by Four (2026-12-14: the first Crypt Crawlers at Borean Tundra are level 69, no longer 58+). Our own tuning.
 - **Pick up:** apply the patch, build (`LFGMgr.cpp` rebuilds), run the SQL, restart `worldserver`.
+## 2026-12-16 (The Black Morass: first pass)
+
+### Core: Deja and Temporus count for the scenario
+- **Found:** scenario 610 (normal) / 611 (heroic) has one step: "Chrono Lord Deja defeated" (scenario event 13967), "Temporus defeated" (13968) and Aeonus's kill. Nothing sent the two events, so the dungeon could never finish.
+- **Changed:** `tools/bfa/black-morass-scenario.patch` (after `shattered-halls-nethekurse-aggro.patch`; `instance_the_black_morass.cpp`): the instance sends 13967 when Chrono Lord Deja dies and 13968 when Temporus dies.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
+### Core: rifts keep coming after the eighth
+- **Found:** Four saw the event slow right down from rift 8 of 18. Closing a rift opened the next one 5 seconds later only for the first 7; from rift 8 on every rift waited out the full timer (2 minutes, 140 seconds after Temporus), however fast it was closed. AzerothCore opens the next rift right after one closes, for all 18, and keeps the timer for a group that is slow.
+- **Changed:** `tools/bfa/black-morass-rift-pace.patch` (after `black-morass-scenario.patch`; `instance_the_black_morass.cpp`): when a rift or its boss is done and no other rift is open, the next rift opens 15 seconds later (own tuning for a solo player, Four 2026-12-16; AzerothCore uses 1 second), up to rift 18 (Aeonus). The timers stay as they were for a rift left open.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
+### DB: second crocolisk set, static rift mobs, wave scripts, quests
+- **Found:**
+  - The dump added AzerothCore's 55 Darkwater Crocolisks (17952) to the swamp on top of Pandaria's and TDB's 56 (20075): twice the crocolisks.
+  - Two Infinite Assassins (17835), a Rift Lord (21140) and a Rift Keeper (21148) stood as static spawns; the rifts summon these during the event.
+  - Infinite Chronomancer (17892) cast nothing: the dump kept only its Corrupt Medivh and phase rows, and TDB's script picks a random phase none of its spell rows use. Infinite Vanquisher (18995) ran two script sets at once (TDB 7.3.5 rows mixed with the dump's).
+  - Infinite Assassin Backstab, Infinite Executioner Strike and Overpower, Rift Keeper Shadow Bolt Volley: the normal spell had no difficulty flag next to the heroic copy, so heroic cast both.
+  - WANTED: Aeonus's Hourglass (11382, heroic daily): the hourglass (33858) only dropped from TDB's heroic Aeonus template and an unused heroic loot table. Sa'at offered The Black Morass (10296), the breadcrumb that ends at him.
+  - Checked and fine: no boss or wave ability ends combat on a lone player; the snakes, tarantulas and jaguars match TDB.
+- **Changed** (`sql/fixes/world/2026_12_16_05_black_morass_fixes.sql`): the second crocolisk set and the four static rift mobs parked (`zr_parked_bm_creatures`); the Chronomancer gets the Frostbolt caster script TDB gives the Vanquisher (TDB's Frostbolt and Frost Nova spells per difficulty); the Vanquisher gets TDB 8.3.7's script with the out-of-mana return limited to its phase; the four normal rows are normal-only (backup `zr_backup_bm_smart_scripts`); the hourglass 100% from Aeonus while on the quest; Sa'at no longer offers the breadcrumb (as TDB). Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-16 (Magisters' Terrace: first pass)
 
 ### DB: stacked Wretched, Kalecgos, Sisters of Torment, heroic double casts, quest drops
