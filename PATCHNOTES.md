@@ -13,6 +13,39 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Not changed:** the world map's zone label still says 58-80 (client data). Outland is unchanged. The expansion XP gate at 70 still opens with the first Northrend quest.
 - **Status:** dungeon finder confirmed by Four (2026-12-13: at 67 the Northrend dungeons are no longer listed). Northrend mobs confirmed by Four (2026-12-14: the first Crypt Crawlers at Borean Tundra are level 69, no longer 58+). Our own tuning.
 - **Pick up:** apply the patch, build (`LFGMgr.cpp` rebuilds), run the SQL, restart `worldserver`.
+## 2026-12-16 (The Steamvault: first pass)
+
+### DB: trash scripts, quest drop, breadcrumb
+- **Found:**
+  - Trash ran the dump's older script set (normal spell with no difficulty flag next to the heroic copy), so heroic cast both; the Sorceress and Siren scripts also had the normal and heroic Blizzard swapped.
+  - TDB 8.3.7's caster template returns a caster from its out-of-mana phase with a "Between 30-100% Mana - Decrement Phase" row that has no phase mask, so it runs in every phase: a moment after the pull it drops the caster out of its casting phase and it stands still, fighting only in melee.
+  - WANTED: The Warlord's Treatise (11370, heroic daily): the treatise (33827) only dropped from TDB's heroic Kalithresh template, which this core never uses.
+  - Storming the Steamvault (29616) is a breadcrumb from Ysiel Windsinger (Cenarion Refuge) to Watcher Jhang; Jhang offered it as well, an instant turn-in.
+  - Checked and fine: spawns are Pandaria's plus critters, no static boss summons; the scenario only counts boss kills (all wired); no boss or trash ability ends combat on a lone player. The Main Chambers Door to Kalithresh is missing (Pandaria too) and stays out: the instance only opens it when both access panels are used in one session, and a restart in between would lock Kalithresh away.
+- **Changed** (`sql/fixes/world/2026_12_16_02_steamvault_fixes.sql`): TDB 8.3.7's scripts for 11 trash entries (backup `zr_backup_sv_smart_scripts`), with the Sorceress and Siren mana return limited to the out-of-mana phase; the treatise 100% from Kalithresh while on the quest; only Ysiel offers the breadcrumb (as TDB). Prints a check line; safe to run twice.
+- **Changed** (`sql/fixes/world/2026_12_16_03_tbc_caster_mana_phase.sql`): the same caster fix for nine scripts earlier first passes copied from TDB: Shadowmoon Warlock (Blood Furnace), Infinite Defiler (Caverns of Time), Time-Lost Scryer and Cobalt Serpent (Sethekk Halls), Auchenai Soulpriest and Phasing Sorcerer (Auchenai Crypts), Cabal Summoner, Spellbinder and Warlock (Shadow Labyrinth). Melee players won't notice; ranged players get their bolts back. Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** run both SQL files, restart `worldserver`.
+
+### DB: spawns where TDB and AzerothCore agree
+- **Asked** (Four, 2026-12-16): Pandaria weighs less than TDB and AzerothCore; where those two agree, go with them.
+- **Found:** TDB and AzerothCore agree spot for spot on 15 Dreghood Slaves (the dump had 6) and 12 Coilfang Engineers (7). Every other entry matches or the two references disagree.
+- **Changed** (`sql/fixes/world/2026_12_16_09_steamvault_align.sql`): the dump's slaves and engineers parked (`zr_parked_sv_align_creatures`), TDB's added (guids 376000-376026) with their boss links. Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: floating crescents at the entrance
+- **Found** (Four, 2026-12-16, screenshots): purple-white crescents floating by the entrance quest givers. Seven Generic Bunnies (54638) stand there (TDB and AzerothCore have none); the entry is shared by 271 spawns on 14 maps and its script plays Legion/BFA scene visuals (Chain Beam, Fel Lava Pillar Cosmetic).
+- **Changed** (`sql/fixes/world/2026_12_16_12_steamvault_entrance_bunnies.sql`): the seven parked (`zr_parked_sv_bunnies`); the entry's script stays for its other maps. Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Core + DB: Main Chambers Door
+- **Found** (Four, 2026-12-16): Warlord Kalithresh could be reached without the Main Chambers Access Panels the quest text asks for. The Main Chambers Door (183049) was missing (Pandaria too; TDB 8.3.7 has it). It was left out at first because a panel's use was kept as a SPECIAL boss state, which is not saved: after a server restart mid run the bosses came back as not started and their panels could never be used again, locking the door.
+- **Changed:** `tools/bfa/steamvault-main-chambers-door.patch` (after `shattered-halls-nethekurse-aggro.patch`; `steam_vault.h`, `instance_steam_vault.cpp`): a panel use is kept as instance data; the panels become usable once their boss is dead (also after a restart) and the door opens when both are used. `sql/fixes/world/2026_12_16_13_steamvault_main_chambers_door.sql` spawns the door where TDB has it (guid 376500). Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`.
+
 ## 2026-12-16 (The Mechanar: first pass)
 
 ### Core: Pathaleon doesn't charm a lone player
