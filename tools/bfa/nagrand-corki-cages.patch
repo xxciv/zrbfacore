@@ -1,0 +1,30 @@
+diff --git a/src/server/scripts/Outland/zone_nagrand.cpp b/src/server/scripts/Outland/zone_nagrand.cpp
+index 4b43b26..b366db0 100644
+--- a/src/server/scripts/Outland/zone_nagrand.cpp
++++ b/src/server/scripts/Outland/zone_nagrand.cpp
+@@ -295,10 +295,14 @@ public:
+ 
+   bool OnGossipHello(Player* player, GameObject* go) override
+   {
+-      go->SetGoState(GO_STATE_READY);
++      // zr: open the cage (it used to be forced closed, so Corki walked through the bars) and close
++      // it again after 30 s. The world data has the first-rescue Corki (18369, quest HELP!) in the
++      // first cage and the third-rescue Corki (18445, Cho'war the Pillager) in the third, as their
++      // quests and texts say; look for those entries (TDB had the two spawns swapped).
++      go->UseDoorOrButton(30 * IN_MILLISECONDS, false, player);
+       if (go->GetEntry() == GO_CORKIS_PRISON)
+       {
+-          if (Creature* corki = go->FindNearestCreature(NPC_CORKI, 25, true))
++          if (Creature* corki = go->FindNearestCreature(NPC_CORKI_CREDIT_1, 25, true))
+           {
+               corki->GetMotionMaster()->MovePoint(1, go->GetPositionX()+5, go->GetPositionY(), go->GetPositionZ());
+               if (player)
+@@ -318,7 +322,7 @@ public:
+ 
+       if (go->GetEntry() == GO_CORKIS_PRISON_3)
+       {
+-          if (Creature* corki = go->FindNearestCreature(NPC_CORKI_3, 25, true))
++          if (Creature* corki = go->FindNearestCreature(NPC_CORKI, 25, true))
+           {
+               corki->GetMotionMaster()->MovePoint(1, go->GetPositionX()+4, go->GetPositionY(), go->GetPositionZ());
+               if (player)

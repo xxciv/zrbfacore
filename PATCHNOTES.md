@@ -5,6 +5,14 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-17 (World fixes: Nagrand)
 
+### Core + world: Corki's cages open and give credit (HELP!, Cho'war the Pillager)
+
+- **Found:** Corki's first cage (HELP!, 9923) stood open and could not be unlocked with the Boulderfist Key, and freeing Corki gave no credit (Four). The dump spawns the cage open (`state` 0) with no respawn time. The cage script (`go_corkis_prison`) looks for Corki 18445 at the first cage and 18369 at the third, which is TDB's layout; our world data has 18369 in the first cage and 18445 in the third. That fits their quests (18369 gives HELP!, 18445 gives Cho'war the Pillager) and their thank-you lines (first rescue, third rescue). So the script never found Corki and gave no credit. The script also forced the cage shut, so Corki walked out through the bars.
+- **Changed:** `tools/bfa/nagrand-corki-cages.patch` (after `halaa-skirmish.patch`) makes the first cage look for 18369 and the third for 18445. Credits are unchanged: 18369 for HELP!, 18444 for Cho'war. The cage opens when unlocked and closes after 30 s. `sql/fixes/world/2026_12_17_33_corki_first_cage.sql` spawns the first cage closed with the 300 s respawn of the other two cages, and prints `1 300`.
+- **Not changed:** the second cage (Corki's Gone Missing Again!) already worked. The spawns stay where the dump has them.
+- **Status:** syntax check passes; untested in game.
+- **Pick up:** run the SQL, apply the patch, rebuild, restart the worldserver.
+
 ### World: Gutripper and three other Outland beasts lose their Thrash aura
 
 - **Found:** Gutripper (18257) landed hits several times a second (Four). The dump gives Gutripper, Greater Windroc (17129), Fen Strider (18134) and Marticar (18680) a permanent Thrash aura (3417: chance on hit to trigger 3391, two extra attacks). TDB 8.3.7 has no aura on any of them.

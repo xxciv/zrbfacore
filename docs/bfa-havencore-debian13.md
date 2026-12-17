@@ -185,6 +185,7 @@ git apply ../tools-repo/tools/bfa/fumping-summons.patch
 git apply ../tools-repo/tools/bfa/big-bone-worm-fumping.patch
 git apply ../tools-repo/tools/bfa/quest-reward-scaling.patch
 git apply ../tools-repo/tools/bfa/halaa-skirmish.patch
+git apply ../tools-repo/tools/bfa/nagrand-corki-cages.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -820,6 +821,12 @@ credit. After 4 hours held with no guard killed, Halaa goes back to neutral, tow
 `OutdoorPvPNA.cpp/.h`, `ObjectMgr.cpp` and a `StopSkirmish()` helper in `OutdoorPvPSkirmish.h`; needs
 `sql/fixes/world/2026_12_13_38_halaa_skirmishers.sql`.
 
+`nagrand-corki-cages.patch` (after `halaa-skirmish.patch`) fixes `go_corkis_prison` in `zone_nagrand.cpp`: the
+first cage (HELP!) now looks for Corki 18369 and the third (Cho'war the Pillager) for Corki 18445, which is where
+the world data and their quests put them (TDB had those two spawns swapped, so the script never found Corki and gave
+no credit). The cage now opens when unlocked and closes again after 30 s, instead of being forced shut.
+Goes with `sql/fixes/world/2026_12_17_33_corki_first_cage.sql`.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1406,6 +1413,7 @@ git apply ../tools-repo/tools/bfa/fumping-summons.patch
 git apply ../tools-repo/tools/bfa/big-bone-worm-fumping.patch
 git apply ../tools-repo/tools/bfa/quest-reward-scaling.patch
 git apply ../tools-repo/tools/bfa/halaa-skirmish.patch
+git apply ../tools-repo/tools/bfa/nagrand-corki-cages.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
@@ -1723,6 +1731,7 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_14_30_mogor_friendly.sql` | Mogor (18069) friendly until his Ring of Blood fight (faction 35 as TDB; the dump had hostile 1693) |
 | `2026_12_17_30_nagrand_aged_clefthoof_still.sql` | Aged Clefthoof (17133) near Oshu'gun stand still (dead-posed corpses no longer slide; the review had given them TDB's random movement) |
 | `2026_12_17_31_outland_thrash_auras.sql` | Gutripper, Greater Windroc, Fen Strider, Marticar: dump Thrash aura 3417 (extra attacks) removed, as TDB |
+| `2026_12_17_33_corki_first_cage.sql` | Corki's first cage (HELP!) spawns closed with a 300 s respawn (dump had it open); goes with `nagrand-corki-cages.patch` |
 | `2026_11_26_32_tower_skirmish_all_classes.sql` | Tower skirmishes: every class for `tower-skirmish-all-classes.patch` (Crusader, Confessor, Runeblade, Windwalker, Grovewarden, Felblade and an elite of every class for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100137-9100208); bigger kits for the first seven classes |
 | `2026_11_26_31_tower_skirmish_class_pool.sql` | Tower skirmishes: the class pool for `tower-skirmish-class-pool.patch` (Pyromancer, Tracker + pet, Earthcaller, Shadowcaller + imp, Cutthroat for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100113-9100136) |
 | `2026_11_26_30_terokkar_tower_skirmishers.sql` | Terokkar Spirit Towers: the six wave soldiers for `terokkar-tower-skirmish.patch` (Stonebreaker / Allerian Skirmisher, Battlemage and elite Warbringer / Vanguard, level-scaled 62-83, honor kill, no XP); removes five dead duplicate capture banners |
