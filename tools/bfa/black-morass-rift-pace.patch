@@ -1,5 +1,5 @@
 diff --git a/src/server/scripts/Kalimdor/CavernsOfTime/TheBlackMorass/instance_the_black_morass.cpp b/src/server/scripts/Kalimdor/CavernsOfTime/TheBlackMorass/instance_the_black_morass.cpp
-index 6bd34a0..89c42c5 100644
+index 6bd34a0..19a9355 100644
 --- a/src/server/scripts/Kalimdor/CavernsOfTime/TheBlackMorass/instance_the_black_morass.cpp
 +++ b/src/server/scripts/Kalimdor/CavernsOfTime/TheBlackMorass/instance_the_black_morass.cpp
 @@ -114,6 +114,7 @@ public:
@@ -10,19 +10,22 @@ index 6bd34a0..89c42c5 100644
          }
  
          void InitWorldState(bool Enable = true)
-@@ -264,7 +265,10 @@ public:
+@@ -264,8 +265,12 @@ public:
              case TYPE_RIFT:
                  if (data == SPECIAL)
                  {
 -                    if (mRiftPortalCount < 7)
+-                        ScheduleEventNextPortal(5000);
 +                    // A rift or rift boss is done: open the next rift shortly when no other rift
 +                    // is still open, for all 18 rifts (as AzerothCore). Only the first 7 did this,
 +                    // so from rift 8 on every rift waited out the full 2 minute timer.
++                    // 15 seconds (own tuning for a solo player; AzerothCore uses 1 second).
 +                    if (mRiftPortalCount < 18 && !AnyRiftOpen())
-                         ScheduleEventNextPortal(5000);
++                        ScheduleEventNextPortal(15000);
                  }
                  else
-@@ -336,6 +340,7 @@ public:
+                     m_auiEncounter[1] = data;
+@@ -336,6 +341,7 @@ public:
                      TEMPSUMMON_CORPSE_DESPAWN, 0);
                  if (temp)
                  {
@@ -30,7 +33,7 @@ index 6bd34a0..89c42c5 100644
                      temp->AddUnitFlag(UNIT_FLAG_NON_ATTACKABLE);
                      temp->AddUnitFlag(UNIT_FLAG_NOT_SELECTABLE);
  
-@@ -376,6 +381,18 @@ public:
+@@ -376,6 +382,18 @@ public:
              }
          }
  
@@ -49,7 +52,7 @@ index 6bd34a0..89c42c5 100644
          void ScheduleEventNextPortal(uint32 nextPortalTime)
          {
              if (nextPortalTime > 0)
-@@ -384,6 +401,7 @@ public:
+@@ -384,6 +402,7 @@ public:
  
          protected:
              EventMap Events;

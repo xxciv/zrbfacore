@@ -23,7 +23,7 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ### Core: rifts keep coming after the eighth
 - **Found:** Four saw the event slow right down from rift 8 of 18. Closing a rift opened the next one 5 seconds later only for the first 7; from rift 8 on every rift waited out the full timer (2 minutes, 140 seconds after Temporus), however fast it was closed. AzerothCore opens the next rift right after one closes, for all 18, and keeps the timer for a group that is slow.
-- **Changed:** `tools/bfa/black-morass-rift-pace.patch` (after `black-morass-scenario.patch`; `instance_the_black_morass.cpp`): when a rift or its boss is done and no other rift is open, the next rift opens 5 seconds later, up to rift 18 (Aeonus). The timers stay as they were for a rift left open.
+- **Changed:** `tools/bfa/black-morass-rift-pace.patch` (after `black-morass-scenario.patch`; `instance_the_black_morass.cpp`): when a rift or its boss is done and no other rift is open, the next rift opens 15 seconds later (own tuning for a solo player, Four 2026-12-16; AzerothCore uses 1 second), up to rift 18 (Aeonus). The timers stay as they were for a rift left open.
 - **Status:** untested.
 - **Pick up:** apply the patch, rebuild, restart `worldserver`.
 

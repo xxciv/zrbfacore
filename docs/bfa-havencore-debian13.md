@@ -866,8 +866,8 @@ his kill). Only `instance_the_black_morass.cpp`.
 
 `black-morass-rift-pace.patch` (after `black-morass-scenario.patch`) keeps The Black Morass's rifts coming. Closing
 a rift opened the next one 5 seconds later only for the first 7 of 18; after that each waited out its full 2 minute
-timer. Now the next rift opens 5 seconds after one is done whenever no other rift is open, up to Aeonus, as
-AzerothCore does. Only `instance_the_black_morass.cpp`.
+timer. Now the next rift opens 15 seconds after one is done whenever no other rift is open, up to Aeonus, as
+AzerothCore does (it waits 1 second; 15 is our solo tuning). Only `instance_the_black_morass.cpp`.
 
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
