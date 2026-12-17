@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-17 (Feast of Winter Veil)
 
+### Copper Racers just sat there
+- **Found** (Four, 2026-12-17): the Trusty Copper Racer from the Stolen Present summoned a racer that never moved. The racers (32233 Trusty, 32247 Zippy, 32248 Heavy) are SmartAI with no script rows, here and in TDB 8.3.7. The item asks for "20 yards of smooth racing space" and roots you while it runs.
+- **Changed** (`sql/fixes/world/2026_12_17_21_copper_racers_race.sql`, own tuning, no sniff): on summon the racer gets Toy - Race Car Speed Aura (60225), races 20 yards straight ahead and vanishes 8 seconds later.
+- **Status:** SQL runs twice cleanly; untested in game.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### A Smokywood Pastures' Thank You! never offered (no Disguise Kit mail)
 - **Found** (Four, 2026-12-17): after You're a Mean One... (7043) twice, Wulmort Jinglepocket only ever offered You're a Mean One... again. A Smokywood Pastures' Thank You! (7045; Horde 6984) needs it as its previous quest (as TDB 8.3.7), but it is a daily, and the core never records dailies as rewarded, so the requirement could never be met. No Thank You!, so no Winter Veil Disguise Kit mail for A Frosty Shake.
 - **Changed** (`sql/fixes/world/2026_12_17_20_smokywood_thank_you_daily_prereq.sql`): the prerequisite is now "You're a Mean One... turned in today" (condition 43 on quest availability) instead of `PrevQuestID`; `NextQuestID` 7045/6984 on 7043/6983 cleared too (TDB 0), since the core turns it into the same requirement.
