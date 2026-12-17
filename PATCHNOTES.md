@@ -21,6 +21,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** apply the patch, rebuild, restart `worldserver`.
 
+### Core: dying during the prison event no longer locks Release Spirit
+- **Found** (Four, 2026-12-16): after dying to Skyriss, Release Spirit stayed greyed out ("A member of your group is in combat"), with no group, and chat was blocked. The Skyriss encounter is set in progress when Warden Mellichar starts the prison event, and nothing ended it on a wipe: Mellichar is dead by the time Skyriss fights, and Skyriss's reset never touched the encounter. The client keeps Release Spirit off while an encounter is running.
+- **Changed:** `tools/bfa/arcatraz-prison-wipe.patch` (after `arcatraz-skyriss-domination.patch`; `arcatraz.cpp`, `boss_harbinger_skyriss.cpp`): when no player in the instance is alive, the event fails. Before Skyriss's intro, Mellichar despawns his summons and resets. After it, Skyriss despawns his images and himself and brings Mellichar back. Either way the encounter ends (Release Spirit works) and the event can be started again, as a wipe did on retail.
+- **Status:** untested.
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
 ### DB: prison event, corpses, Temptress charm, heroic double casts, quest
 - **Found:**
   - Warden Mellichar opens the next stasis pod only when the last prisoner has died, and only the Phase-Hunter told the instance so (TDB has a death row on every prisoner). With the Blazing Trickster (half the runs), Akkiris Lightning-Waker, Sulfuron Magma-Thrower or either Drakonaar the event stopped, so Harbinger Skyriss never came out and the scenario could not finish.

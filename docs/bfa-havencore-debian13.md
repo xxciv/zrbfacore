@@ -193,6 +193,7 @@ git apply ../tools-repo/tools/bfa/shattered-halls-faction-camps.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse-aggro.patch
 git apply ../tools-repo/tools/bfa/arcatraz-skyriss-domination.patch
+git apply ../tools-repo/tools/bfa/arcatraz-prison-wipe.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -863,6 +864,12 @@ from charming a lone player. Domination (a charm) went to a random player other 
 when nobody else was there, which left him nobody to fight and reset him; now it only goes to a second player.
 Only `boss_harbinger_skyriss.cpp`.
 
+`arcatraz-prison-wipe.patch` (after `arcatraz-skyriss-domination.patch`) ends The Arcatraz's prison event when
+everyone is dead. The Skyriss encounter runs from Warden Mellichar's start, and the client keeps Release Spirit
+off while an encounter runs; nothing ended it on a wipe. Now Mellichar (before Skyriss's intro) or Skyriss (after
+it) fails the encounter, despawns the event's creatures and brings Mellichar back so the event can be run again.
+Only `arcatraz.cpp` and `boss_harbinger_skyriss.cpp`.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1457,6 +1464,7 @@ git apply ../tools-repo/tools/bfa/shattered-halls-faction-camps.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse-aggro.patch
 git apply ../tools-repo/tools/bfa/arcatraz-skyriss-domination.patch
+git apply ../tools-repo/tools/bfa/arcatraz-prison-wipe.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
