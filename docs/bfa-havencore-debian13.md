@@ -192,6 +192,8 @@ git apply ../tools-repo/tools/bfa/northrend-level-shift.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-faction-camps.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse-aggro.patch
+git apply ../tools-repo/tools/bfa/mechanar-pathaleon.patch
+git apply ../tools-repo/tools/bfa/steamvault-main-chambers-door.patch
 git apply ../tools-repo/tools/bfa/black-morass-scenario.patch
 git apply ../tools-repo/tools/bfa/black-morass-rift-pace.patch
 ```
@@ -859,6 +861,17 @@ his intro line (a player within 30 yd he can see), so Converts killed first left
 after the fight has opened: it set him back into the intro state, where he ignores attackers, until the
 90-second fallback. Only `boss_nethekurse.cpp`.
 
+`mechanar-pathaleon.patch` (after `shattered-halls-nethekurse-aggro.patch`) stops Pathaleon the Calculator from
+casting Domination unless two or more players are fighting him. Domination charms his target; alone, that left
+him with no one to fight and he reset to full health. His Arcane Explosion is heroic-only, as its comment says.
+Only `boss_pathaleon_the_calculator.cpp`.
+
+`steamvault-main-chambers-door.patch` (after `shattered-halls-nethekurse-aggro.patch`) makes The Steamvault's
+Main Chambers Door safe to spawn. Its two access panels kept their use as a SPECIAL boss state, which the core
+does not save, so a server restart mid run left the panels unusable and the door shut. The use is now instance
+data: the panels open up once their boss is dead (also after a restart) and the door opens when both are used.
+Only `steam_vault.h` and `instance_steam_vault.cpp`.
+
 `black-morass-scenario.patch` (after `shattered-halls-nethekurse-aggro.patch`) lets The Black Morass's dungeon
 scenario finish. It counts Chrono Lord Deja and Temporus by scenario events, "Chrono Lord Deja defeated" (13967)
 and "Temporus defeated" (13968), which nothing sent; the instance now sends them when they die (Aeonus counts by
@@ -1462,6 +1475,8 @@ git apply ../tools-repo/tools/bfa/northrend-level-shift.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-faction-camps.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse-aggro.patch
+git apply ../tools-repo/tools/bfa/mechanar-pathaleon.patch
+git apply ../tools-repo/tools/bfa/steamvault-main-chambers-door.patch
 git apply ../tools-repo/tools/bfa/black-morass-scenario.patch
 git apply ../tools-repo/tools/bfa/black-morass-rift-pace.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
@@ -1757,6 +1772,17 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_14_01_shattered_halls_fixes.sql` | Shattered Halls first pass: static Executioner and Reaver Guard parked, Porung heroic only, TDB trash scripts, O'mrogg's Warcloth and heroic quest drops, Alliance portal scout added, quest givers as TDB |
 | `2026_12_14_02_shattered_halls_corpses.sql` | Shattered Halls: the five feign-death set-dressing corpses (Zealots, Gladiators, a Warhound) not selectable and immune |
 | `2026_12_14_03_shattered_halls_savage_enrage.sql` | Shattered Halls: Shattered Hand Savage enrages once per fight (TDB's script repeated it every 60 ms) |
+| `2026_12_16_01_mechanar_fixes.sql` | The Mechanar first pass: static Raging Flames and Nether Wraiths parked, locked duplicate Cache of the Legion parked, TDB trash scripts, Lost Treasure and Pathaleon's Projector 100% while on the quest. Goes with `mechanar-pathaleon.patch` |
+| `2026_12_16_08_mechanar_align.sql` | The Mechanar: spawns aligned where TDB and AzerothCore agree (three extra Tinkerers parked, the two walkway packs before Sepethrea are Centurions and Astromages) |
+| `2026_12_16_00_botanica_fixes.sql` | The Botanica first pass: static Laj and Sarannis summons parked, borrowed feign-death/passive spawn scripts removed, TDB trash scripts, Laj's sample and Warp Splinter's clipping 100% while on the quest |
+| `2026_12_16_07_botanica_protector_faction.sql` | The Botanica: Bloodwarder Protectors hostile again (faction 16 as TDB, the dump had neutral 190) |
+| `2026_12_16_02_steamvault_fixes.sql` | The Steamvault first pass: TDB trash scripts (casters keep casting after the pull), Warlord's Treatise 100% while on the quest, Watcher Jhang no longer offers the Storming the Steamvault breadcrumb |
+| `2026_12_16_03_tbc_caster_mana_phase.sql` | Blood Furnace, Sethekk Halls, Auchenai Crypts, Shadow Labyrinth, Caverns of Time: nine TDB caster scripts no longer drop out of their casting phase right after the pull |
+| `2026_12_16_09_steamvault_align.sql` | The Steamvault: Dreghood Slaves and Coilfang Engineers as TDB and AzerothCore (15 and 12) |
+| `2026_12_16_12_steamvault_entrance_bunnies.sql` | The Steamvault: seven Generic Bunnies by the entrance quest givers parked (they played other maps' visuals: floating crescents) |
+| `2026_12_16_13_steamvault_main_chambers_door.sql` | The Steamvault: Main Chambers Door in front of Kalithresh, as TDB. Goes with `steamvault-main-chambers-door.patch` |
+| `2026_12_16_04_magisters_terrace_fixes.sql` | Magisters' Terrace first pass: Bruisers stacked in Husks parked, static Kalecgos parked (the Scrying Orb event works), Sisters of Torment back to 6, Sunwell vision fiends use the vision copy, heroic double casts, Kael'thas's signet and Vexallus's essence 100% while on the quest, Larethor's breadcrumb offer removed |
+| `2026_12_16_10_magisters_terrace_align.sql` | Magisters' Terrace: trash layout from TDB and AzerothCore (155 spawns of 15 entries), after `2026_12_16_04` |
 | `2026_12_16_05_black_morass_fixes.sql` | The Black Morass first pass: second crocolisk set and static rift mobs parked, Infinite Chronomancer casts again, Infinite Vanquisher on TDB's script, heroic double casts, Aeonus's Hourglass 100% while on the quest, Sa'at's breadcrumb offer removed. Goes with `black-morass-scenario.patch` |
 | `2026_12_04_30_zangarmarsh_beacon_skirmishers.sql` | Zangarmarsh beacons: the wave soldiers for `zangarmarsh-beacon-skirmish.patch` (Zabra'jin / Telredor copies of the Terokkar pool, 9100209-9100260, level-scaled 60-83); removes static duplicate capture banners and Field Scouts; the battle standard option works for both factions |
 | `2026_12_04_31_spawning_glen_stalemate.sql` | Spawning Glen: sporelings vs starving giants and bog lords made a stalemate (flags_extra 0x400) so the Natural Enemies mobs live; dump-only aura 35360 removed; respawn times as TDB |
