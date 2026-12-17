@@ -25,7 +25,7 @@ to do to pick it up (rebuild, restart, run SQL).
 
 - **Found:** the Aged Clefthoof (17133) near Oshu'gun lie dead and slid around. The template is a dying clefthoof (feign death, stunned, not attackable; TDB 8.3.7 has the same). The Nagrand review copied TDB's random movement onto all 19 spawns, and a corpse with random movement slides across the ground. The raw dump had them standing still.
 - **Changed:** `sql/fixes/world/2026_12_17_30_nagrand_aged_clefthoof_still.sql` sets all 19 back to standing still. The zone review script now never gives random movement to dead-posed, feign-death or stunned templates. No other Outland zone pass gave a corpse random movement (checked Nagrand, Blade's Edge, Netherstorm and Shadowmoon Valley).
-- **Not changed:** the clefthoof stay dead-posed and not attackable, as in TDB.
+- **Not changed:** the template stays as TDB here. **Superseded in part** by Herald's `2026_12_17_71` (PR #150): only the 9 northern clefthoof (x > -1300) are corpses and stay still; the 10 southern ones by Oshu'gun are live mobs for Vision of the Dead and wander 5 as TDB.
 - **Status:** untested.
 - **Pick up:** run the SQL file and restart the worldserver.
 
