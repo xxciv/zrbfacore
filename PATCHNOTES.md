@@ -3,7 +3,7 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
-## 2026-12-18 (Quests: Getting the Bladespire Tanked, Planting the Banner)
+## 2026-12-18 (Quests: Getting the Bladespire Tanked, Planting the Banner, Nether Drake Eggs)
 
 ### Quests: Bladespire Brutes go for the Brutebane keg
 - **Found** (Four, 2026-12-18): a planted Bloodmaul Brutebane Keg did nothing for Getting the Bladespire Tanked 10512; no ogre came to it.
@@ -19,6 +19,13 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Changed** (`sql/fixes/world/2026_12_18_75_event_script_go_guids.sql`): that step now points at our own banner on the tower (70179). A scan for the same mismatch found one more, Sword in the Back in Icecrown (event 21076 -> 16031). Shadowmoon's Illidari-Bane blade is fixed on its own PR. Stratholme chapel fires (event 11206) are cosmetic and left alone.
 - **Follow-up** (`sql/fixes/world/2026_12_18_77_planting_the_banner_waves_attack.sql`, Four 2026-12-18, screenshot: the waves and Gurn stood stuck at the foot of the tower): the waves are summoned at the tower's base (TDB the same), and nothing told them to go after anyone. Each wave creature and Gurn now attacks the player who planted the banner as soon as it appears. Only summoned copies do this; the normal Bloodmaul ogres are unchanged.
 - **Status:** CONFIRMED by Four 2026-12-18 (`_75` + `_77`: banner shows, waves and Gurn come, helm drops). Icecrown sword part untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: Nether Drake Eggs hatch whelps (What Came First, the Drake or the Egg?)
+- **Found** (Four, 2026-12-18): opening a Nether Drake Egg hatched nothing, and Nether Whelps already stood next to the eggs.
+- **Checked:** the egg's own hatch spell is missing from the 8.3.7 client, so it did nothing. TDB 8.3.7 has no standing whelps because they hatch from the eggs. Our 33 are sniffed leftovers.
+- **Changed** (`sql/fixes/world/2026_12_18_78_nether_drake_eggs_hatch.sql`): opening an egg (you still need the quest) hatches a Nether Whelp that goes for you. Use the Temporal Phase Modulator on it as before. A whelp stays 5 minutes, or until its corpse is gone. The 33 standing whelps are removed. Eggs come back after 3 minutes.
+- **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ## 2026-12-15 (Quests: Blade's Edge Mountains pass)
