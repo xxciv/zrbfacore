@@ -198,6 +198,7 @@ git apply ../tools-repo/tools/bfa/black-morass-scenario.patch
 git apply ../tools-repo/tools/bfa/black-morass-rift-pace.patch
 git apply ../tools-repo/tools/bfa/arcatraz-skyriss-domination.patch
 git apply ../tools-repo/tools/bfa/arcatraz-prison-wipe.patch
+git apply ../tools-repo/tools/bfa/group-quest-scale.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -895,6 +896,15 @@ off while an encounter runs; nothing ended it on a wipe. Now Mellichar (before S
 it) fails the encounter, despawns the event's creatures and brings Mellichar back so the event can be run again.
 Only `arcatraz.cpp` and `boss_harbinger_skyriss.cpp`.
 
+`group-quest-scale.patch` (last, after `arcatraz-prison-wipe.patch`) scales open-world bosses of group quests
+(suggested group 2-5: The Ring of Blood, Terokk's Downfall, ...) to the party fighting them, like DungeonScale
+does in instances: solo they keep 40% health and 35% damage and no hit takes more than 35% of your health; each
+extra party member within 100 yards moves them towards the stock fight, which a full suggested group gets. The
+creatures are read from the world database at startup (elite kill objectives of group quests, their KillCredit
+creatures, creatures whose death gives a group quest's event credit, and adds those summon). Only `solocraft.cpp`
+and the `GroupQuestScale.*` keys in `worldserver.conf.dist` (all optional; missing keys use the defaults).
+`.dungeonscale quest` with a creature selected shows how it is scaled. No SQL.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1494,6 +1504,7 @@ git apply ../tools-repo/tools/bfa/black-morass-scenario.patch
 git apply ../tools-repo/tools/bfa/black-morass-rift-pace.patch
 git apply ../tools-repo/tools/bfa/arcatraz-skyriss-domination.patch
 git apply ../tools-repo/tools/bfa/arcatraz-prison-wipe.patch
+git apply ../tools-repo/tools/bfa/group-quest-scale.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
