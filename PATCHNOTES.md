@@ -55,6 +55,32 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`, delete the client's Cache folder.
 
+## 2026-12-17 (World fixes: Nagrand)
+
+### Core + world: Corki's cages open and give credit (HELP!, Cho'war the Pillager)
+
+- **Found:** Corki's first cage (HELP!, 9923) stood open and could not be unlocked with the Boulderfist Key, and freeing Corki gave no credit (Four). The dump spawns the cage open (`state` 0) with no respawn time. The cage script (`go_corkis_prison`) looks for Corki 18445 at the first cage and 18369 at the third, which is TDB's layout; our world data has 18369 in the first cage and 18445 in the third. That fits their quests (18369 gives HELP!, 18445 gives Cho'war the Pillager) and their thank-you lines (first rescue, third rescue). So the script never found Corki and gave no credit. The script also forced the cage shut, so Corki walked out through the bars.
+- **Changed:** `tools/bfa/nagrand-corki-cages.patch` (after `halaa-skirmish.patch`) makes the first cage look for 18369 and the third for 18445. Credits are unchanged: 18369 for HELP!, 18444 for Cho'war. The cage opens when unlocked and closes after 30 s. Corki now thanks the player who freed him, so `$r` / `$n` in his line show your race or name (the script said it with no target, which printed `$r` as is). `sql/fixes/world/2026_12_17_33_corki_first_cage.sql` spawns the first cage closed with the 300 s respawn of the other two cages, and prints `1 300`.
+- **Not changed:** the second cage (Corki's Gone Missing Again!) already worked. The spawns stay where the dump has them.
+- **Status:** CONFIRMED by Four 2026-12-18 (Nagrand signed off).
+- **Pick up:** run the SQL, apply the patch, rebuild, restart the worldserver.
+
+### World: Gutripper and three other Outland beasts lose their Thrash aura
+
+- **Found:** Gutripper (18257) landed hits several times a second (Four). The dump gives Gutripper, Greater Windroc (17129), Fen Strider (18134) and Marticar (18680) a permanent Thrash aura (3417: chance on hit to trigger 3391, two extra attacks). TDB 8.3.7 has no aura on any of them.
+- **Changed:** `sql/fixes/world/2026_12_17_31_outland_thrash_auras.sql` removes the aura from those four templates. Prints `thrash_left 0`.
+- **Not changed:** damage (4.6), health and attack speed (1.4 s) match TDB and stay. Gutripper's Gut Rip (dump AI, TDB has no AI for him; a small stat debuff every 20-25 s) stays. Other mobs with Thrash in TDB keep it.
+- **Status:** CONFIRMED by Four 2026-12-18 (Nagrand signed off).
+- **Pick up:** run the SQL file, restart the worldserver and delete the client Cache folder.
+
+### World: Aged Clefthoof near Oshu'gun lie still
+
+- **Found:** the Aged Clefthoof (17133) near Oshu'gun lie dead and slid around. The template is a dying clefthoof (feign death, stunned, not attackable; TDB 8.3.7 has the same). The Nagrand review copied TDB's random movement onto all 19 spawns, and a corpse with random movement slides across the ground. The raw dump had them standing still.
+- **Changed:** `sql/fixes/world/2026_12_17_30_nagrand_aged_clefthoof_still.sql` sets all 19 back to standing still. The zone review script now never gives random movement to dead-posed, feign-death or stunned templates. No other Outland zone pass gave a corpse random movement (checked Nagrand, Blade's Edge, Netherstorm and Shadowmoon Valley).
+- **Not changed:** the template stays as TDB here. **Superseded in part** by Herald's `2026_12_17_71` (PR #150): only the 9 northern clefthoof (x > -1300) are corpses and stay still; the 10 southern ones by Oshu'gun are live mobs for Vision of the Dead and wander 5 as TDB.
+- **Status:** CONFIRMED by Four 2026-12-18 (Nagrand signed off).
+- **Pick up:** run the SQL file and restart the worldserver.
+
 ## 2026-12-16 (The Arcatraz: first pass)
 
 ### Core: Harbinger Skyriss does not charm a lone player
@@ -312,6 +338,14 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** CONFIRMED by Four 2026-12-14 (perfect run).
 - **Pick up:** run the SQL, restart `worldserver`.
 
+## 2026-12-14 (World fixes: Nagrand)
+
+### World: Mogor is friendly until the Ring of Blood finale
+- **Found:** Mogor, Hero of the Warmaul (18069) attacked on sight (Four). The dump gave his template faction 1693 (hostile); TDB 8.3.7 has 35 (friendly).
+- **Changed** (`sql/fixes/world/2026_12_14_30_mogor_friendly.sql`): faction 35, as TDB. His own script still turns him hostile (faction 14) when The Ring of Blood: The Final Challenge (9977) starts, and friendly again when he returns home. His dump gossip menu (one untranslated French option, never shown) set to 0, as TDB. Prints `35 0`.
+- **Status:** CONFIRMED by Four 2026-12-14.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client Cache folder.
+
 ## 2026-12-13 (Quests: Nagrand and Zangarmarsh quest passes)
 
 ### Quests: Stopping the Spread gives one credit per corpse
@@ -412,6 +446,110 @@ PR #152, merged.
   quest 11531 is not taken or done (conditions, need loot-conditions.patch). Ran twice in a test database.
 - **Status:** confirmed in game by Four, 2026-12-13 (fished from the flotsam, quest turned in).
 - **Pick up:** run the SQL file, restart worldserver.
+
+## 2026-12-13 (World fixes: Nagrand zone review)
+
+### World: Halaa capture skirmish (soldiers attack while you claim it)
+- **Found:** Halaa's banner had no neutral zone (gameobject data 0), so the first step off the middle took the town at once: stand there for a second and Halaa was yours, with nobody to fight.
+- **Changed** (`tools/bfa/halaa-skirmish.patch`, after `group-quest-scale.patch`; `sql/fixes/world/2026_12_13_38_halaa_skirmishers.sql`): Halaa works like the Zangarmarsh beacons.
+  - The banner gets a neutral zone of 80% (as the Zangarmarsh and Terokkar banners), set in the core. From neutral that is 480 points; a lone faction moves it twice as fast, about 4 minutes.
+  - While players of only one faction stand at the banner (with `/pvp` on), waves of the other faction's soldiers attack them. Waves 1-4 bring one soldier, 5-7 one or two, wave 8 an elite. The bar holds just short of capture until the elite is dead, then the town is yours. Leave for 60 seconds and the soldiers go and the waves start over.
+  - Soldiers: Garadar (Horde, 9100261-9100286) attack Alliance players, Telaar (Alliance, 9100287-9100312) attack Horde players. Copies of the Zangarmarsh soldiers (13 classes, hunters and warlocks bring a pet); the warriors wear the Halaani Guard looks and weapons. Levels scale 64-83 like Nagrand's mobs, elites one above.
+  - Each soldier gives honor and an honorable kill, a Halaa Battle Token, and the enemy-kill credit for In Defense of Halaa (11502) / Enemies, Old and New (11503).
+  - Taking Halaa back from the other side still needs its 15 guards dead first; the waves come then too. No waves while the guards stand.
+  - Half the town never appeared (Four, 2026-12-13: Alliance guards 12/15, no Kartos or Davian). The core only spawned a script's creature at once if its map grid was active; a grid you only see from the next one stays marked for removal, so everything north of the line at y 8000 (both Halaa researchers/quartermasters on the Alliance side, 3 Alliance or 2 Horde guards) waited for that grid to unload and load again. `ObjectMgr::AddCreatureData` now spawns whenever the grid is loaded, as `AddGameObjectData` already did. The same goes for every other script-spawned creature, such as the Zangarmarsh field scouts. Skirmish soldiers are summons and were never affected.
+  - After 4 hours held with nobody challenging it, Halaa goes back to neutral (Four, 2026-12-14; first version reset at midnight, confirmed working): the town, guards and roosts go, the graveyard is unlinked, Strength of the Halaani is removed and the banner returns to the middle, so it can be taken again. The 4 hours start at the capture and start over whenever a guard is killed or all guards are down. They count while the server runs (a restart starts Halaa neutral anyway).
+  - The SQL prints `52 52 140 46 268 0`.
+- **Not changed:** Halaa's guards, vendors and roosts are the script's own (as before); a server start still begins neutral.
+- **Status:** CONFIRMED by Four 2026-12-13: capture with waves, the whole town (5 NPCs, 15/15 guards). The midnight reset worked, and so does its 4-hour replacement (Four, 2026-12-14).
+- **Pick up:** apply the patch (after `quest-reward-scaling.patch`), rebuild, run the SQL, restart `worldserver`, delete the client Cache folder.
+
+### World: Nagrand spawns, paths, poses and stray scripts set to TDB
+- **Asked** (Four, 2026-12-13): Nagrand is the next zone ("fire at will").
+- **Found** (against TDB 8.3.7, every Nagrand spawn matched within 40 yards):
+  - 76 Nagrand spawns carried per-spawn scripts from unrelated creatures that once used the same guid ("Spawn Lumber Object", "Naxx Military Wing event", "Summon Initiate", "Emote attack").
+  - Warmaul Hill held 99 Warmaul Brutes (TDB 25), mostly standing in tight crowds.
+  - 74 static copies of NPCs TDB never spawns:
+    - Deathshadow Agents (the quest credit; every Deathshadow mob gives it).
+    - Darkened Spirits (Soul Mirror turns Ancient Orc Ancestors into them).
+    - Windroc Hunters/Huntresses.
+    - Kil'sorrow Invaders and Boulderfist Saboteurs standing in the Laughing Skull courtyard.
+    - Visions of the Forgotten.
+    - 5 level-1 Telaari Watchers.
+    - A lone Drek'Thar.
+  - 372 TDB spawns missing (Talbuk Thorngrazer 99, Tortured Earth Spirit 25, Windroc 24, Shattered Rumbler 21, Storm Rager 15, Bull Elekk 14, Warmaul Reaver 13, plus the Garadar/Telaar Air Force guard bots and Bat Rider Guards, Minions of Gurok, Avatar of Sathal).
+  - 35 patrols (Terrorguards, Deathshadow Hounds and Archons, Wild Elekks, Kil'sorrow Spellbinders) stood still: their TDB paths were already in waypoint_data, but nothing pointed to them.
+  - 103 spawns sat 1 yard in the air.
+  - Pose problems:
+    - Every Aged Clefthoof lay dead.
+    - Gan'arg Tinkerers and the Vir'aani renegades played a work animation with weapons in hand.
+    - Captives didn't kneel.
+    - Two Telaari Elekk Riders were on foot.
+  - Goretooth, Bro'Gaz the Clanless and Gankly Rottenfist had all their spawn points up at once.
+  - A Kil'sorrow Cultist and two Deathshadow Hounds followed "leaders" that are creatures in Western Plaguelands and in dungeons.
+- **Changed** (`sql/fixes/world/2026_12_13_34_nagrand_zone_review.sql`):
+  - The stray scripts are removed.
+  - 98 extras are removed: Warmaul Brute 69, Sunspring Post Orphan 9 (stacked copies), Agitated Orc Spirit 6, Gan'arg Tinkerer 5, and a few singles.
+  - The 74 statics are removed.
+  - The 372 missing spawns are added (guids 735402613-735402984, with TDB's creature_addon, the Midsummer bonfire event link and a Spellbinder formation).
+  - The 35 patrols are linked to their paths.
+  - Wander is set to TDB on 490 spawns, and height to TDB on 103.
+  - Stand state, emote and mount are set to TDB on 135 spawns.
+  - The 3 rares are pooled (5100657-5100659).
+  - The broken formations are re-linked to TDB's leaders.
+  - Prints `nagrand_creatures 3099` and `stray_scripts 0`.
+- **Quest rule:** quest mobs only lose spawns down to 3x their quest count or the TDB count, whichever is higher (Warp Chaser lesson), so Warmaul Brutes stop at 30 (War on the Warmaul needs 8). Every Nagrand quest giver stays.
+- **Not changed:**
+  - Critters and wild pets.
+  - Elemental Unrest (event 48) and Midsummer spawns.
+  - Ring of Blood fighters and Mogor.
+  - Seer Nakha and the arena vendor Grikkin Copperspring (TDB doesn't spawn them, but they carry a quest or a vendor list).
+  - Reth'hedron's invisible targets.
+  - Herbs.
+- **Status:** CONFIRMED by Four 2026-12-18 (Nagrand signed off).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Halaa runs on its PvP script
+- **Found:** our Halaa held both towns at once:
+  - Alliance and Horde quartermasters, researchers and merchants.
+  - 28 guards from both sides.
+  - Every wyvern roost, bomb wagon and destroyed roost stacked on the same four spots.
+  - A second Halaa capture point.
+
+  TDB 8.3.7 has none of them. The server's Halaa script (OutdoorPvPNA) spawns the controlling side's town and objects when a side takes the center.
+- **Changed** (`sql/fixes/world/2026_12_13_35_halaa_outdoor_pvp.sql`): the 39 static NPCs and 25 static objects are removed. Halaa starts empty and neutral. Take the center with `/pvp` on and your side's town (vendors, Oshu'gun Crystal Powder researchers, guards, roosts) appears. Also removed: two static burning Fire Bombs (182167, guids 49057/49058) in the town, which never went out (TDB has none; a bombing run's fire bomb leaves one for a moment). Prints `halaa_statics 0` and `halaa_fire_bombs 0`.
+- **Status:** CONFIRMED by Four 2026-12-13 (Halaa captured, town complete). Four chose "capture it"; the soldiers while you capture are in the Halaa capture skirmish entry above.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Nagrand mining spots show one node at a time
+- **Found:** the dump stacks every ore a spot can hold on one point, all unpooled, so they're all up at once:
+  - 131 spots have Adamantite, Rich Adamantite and a Khorium Vein together.
+  - 61 spots have Fel Iron and a Khorium Vein.
+
+  That's 192 Khorium Veins in the zone (TDB 7). Terokkar has the same pattern.
+- **Changed** (`sql/fixes/world/2026_12_13_36_nagrand_mining_spots.sql`): each spot is a pool showing one node (pools 5100660-5100851):
+  - Adamantite 70%, Rich Adamantite 25%, Khorium 5%.
+  - Fel Iron 92%, Khorium 8%.
+
+  Nothing is deleted. Same idea as the stacked fishing schools. Prints `mining_spots 192`, `pooled_nodes 515`.
+- **Status:** CONFIRMED by Four 2026-12-18 (Nagrand signed off).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Nagrand NPC templates set to TDB
+- **Changed** (`sql/fixes/world/2026_12_13_37_nagrand_templates.sql`, template-wide):
+  - 33 friendly quest givers, captives, orphans and holiday NPCs get IMMUNE_TO_PC as in TDB (players could attack them). Examples: Hemet Nesingwary, Kurenai/Mag'har Captives, Gurgthock, the Telaar and Garadar children, the Nagrand flame keepers.
+  - Ravenous Windroc loses PLAYER_CONTROLLED. The server treated it like a player's pet in PvP checks.
+  - 12 invisible triggers and quest-credit markers become unselectable.
+  - Wilda Bearmane (Telaar) is a stable master again. TDB flags and the default menu replace a menu whose stable option never showed (Spanish text, OptionNpcFlag 0).
+  - The trade-supply menu moves from Mathar G'ochar to Borto, and Corki gets his text (all as TDB).
+  - Aged Clefthoofs stand up.
+  - Kurenai Captives kneel.
+  - Mo'arg Engineers and Sparik work.
+  - Prints `attackable_friendlies 0`, `wilda_npcflag 4194433`.
+- **Not changed:** Fel Cannons and the Orc Ancestors. Quest spells target them, so they stay attackable.
+- **Status:** CONFIRMED by Four 2026-12-18 (Nagrand signed off).
+- **Pick up:** run the SQL, restart `worldserver`, delete the client `Cache` folder.
+
 
 ## 2026-12-13 (World fixes: Skettis Skyguard Aces)
 
