@@ -3,6 +3,17 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-18 (Quests: Netherstorm event-wiring check)
+
+### Quests: Energy Field Testing (Farahlon Lasher modulator)
+- **Asked** (Four, 2026-12-18): run the new event-wiring check on Netherstorm before Four gets there.
+- **Checked:** every quest item, quest object and summoned quest NPC in Netherstorm, link by link: spells missing from the 8.3.7 client, event-script and SmartAI summons with no script, TDB death/spell-hit/gossip/credit rows missing here, and statics that TDB creates. Only one quest was affected.
+- **Changed** (`sql/fixes/world/2026_12_18_82_farahlon_lasher_modulator.sql`): the Energy Field Modulator did nothing when used on a Farahlon Lasher. The quest only worked through 6 Mutated Farahlon Lashers that always stand in the field (TDB has none). Now the modulator turns the Lasher into a Mutated Farahlon Lasher, as in TDB.
+- **Step 2** (`sql/fixes/world/2026_12_18_83_mutated_lashers_static_removed.sql`, only after `_82` is confirmed): removes the 6 standing Mutated Lashers.
+- **Left alone:** Drijya's escort keeps its own working script. Ekkorash and the Image of Commander Sarannis stay as standing NPCs; TDB summons them, but no quest is affected. The Images of Ameer and Marid were already kept on purpose.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-15 (Quests: Netherstorm pass)
 
 ### Netherstorm quest pass
