@@ -21,17 +21,16 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** CONFIRMED by Four 2026-12-18 (`_75` + `_77`: banner shows, waves and Gurn come, helm drops). Icecrown sword part untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
-### Quests: Blade's Edge event-wiring check (Whispers of the Raven God, Showdown, Gorgrom, Soulgrinder, Thunderspike)
+### Quests: Blade's Edge event-wiring check (Showdown, Gorgrom, Soulgrinder, Thunderspike, Mechazod)
 - **Asked** (Four, 2026-12-18): add the event-wiring check to the zone directive and run it on the rest of Blade's Edge.
-- **Checked:** every quest item, quest object and summoned quest NPC in Blade's Edge, link by link: spells missing from the 8.3.7 client, event-script and SmartAI summons with no script, and statics that TDB summons.
+- **Checked:** every quest item, quest object and summoned quest NPC in Blade's Edge, link by link: spells missing from the 8.3.7 client, event-script and SmartAI summons with no script, and statics that TDB summons. Whispers of the Raven God, Goc and Gor Grimgut were already fixed by the 2026-12-15 pass.
 - **Changed** (`sql/fixes/world/2026_12_18_81_blades_edge_event_wiring.sql`, TDB 8.3.7 scripts):
-  - Whispers of the Raven God could not be finished. Grishna arakkoa never gave Understanding Ravenspeech when killed, and the four prophecy totems did nothing. Now Falconwings, Harbingers and Scorncrows give it on death (TDB 35%, set to 50% as a quest helper). Each totem, used while you have the aura, calls the Vision of the Raven God, which speaks its prophecy and gives the credit. The credit spells TDB uses are missing from the client, so they were replaced with direct credit.
-  - Showdown (Rexxar or Baron Sablemane against Goc): Rexxar and Sablemane stood still, and Goc ignored them. Now they talk, and Goc turns and fights you.
+  - Showdown (Rexxar or Baron Sablemane against Goc): Rexxar and Sablemane used scripts that didn't exist here, so they stood still and never woke Goc. Now they talk, and Goc turns and fights.
   - Gorgrom the Dragon-Eater stood forever after you set the trap. Now he walks to the bait, explodes and leaves the corpse for the Grisly Totem.
-  - Into the Soulgrinder: the ritual never started. Now the Sundered Spirits attack the Soulgrinder, and Skulloc Soulgrinder appears.
-  - The Thunderspike: the summoned Gor Grimgut now attacks you. The extra Gor Grimgut that always stood on the spike was removed (TDB has none; the summoned one keeps the quest role).
+  - Into the Soulgrinder: the ritual never started. Now Sundered Spirits attack the Soulgrinder, and Skulloc Soulgrinder appears.
+  - The Thunderspike: removed the extra Gor Grimgut that always stood on the spike. TDB has none, and the summoned one keeps the quest role.
   - Gearmaster Mechazod (The Gearmaster's Manual) now talks and fights.
-- **Left alone:** Grove Seedlings (Protecting Our Own) still give credit but summon no Living Grove Defender, since its spell is missing in TDB too. Also left: the Midsummer ribbon pole (its own script), Huffer and the Kaliri Totem (flavor only), and the dragons Furywing, Obsidia, Rivendark and Insidion (they spawn as static bosses here).
+- **Left alone:** Grove Seedlings (Protecting Our Own) still give credit but summon no Living Grove Defender, because its spell is missing in TDB too. Also left: the Midsummer ribbon pole (its own script), Huffer and the Kaliri Totem (flavor only), and the dragons Furywing, Obsidia, Rivendark and Insidion (they spawn as static bosses here).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
