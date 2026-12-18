@@ -16,6 +16,14 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+### Quests: Shadowmoon event-wiring check (Illidan's arrivals)
+- **Asked** (Four, 2026-12-18): run the new event-wiring check on Shadowmoon Valley before Four gets there.
+- **Checked:** every quest item, quest object and summoned quest NPC in Shadowmoon, link by link. No quest was blocked. Earlier fixes already covered Cyrukh, Ar'tor, the Illidari-Bane blade, Flanis and Kagrosh. The Teron Gorefiend event keeps its own script, as decided in the first pass.
+- **Changed** (`sql/fixes/world/2026_12_18_84_shadowmoon_illidan_arrivals.sql`): Illidan's two scripted appearances had no script of their own. Illidan at Overlord Mor'ghor's ceremony (Netherwing) now arrives with a bolt of red lightning. Illidan's Presence in Akama's scene now takes his shadowy form and reacts to Akama's lines. These are visual only. TDB's fel fire at Illidan's feet is left out so it can't linger.
+- **Left alone:** Crazed Colossi give credit even without the Illidari tabard (TDB requires the tabard). That is more lenient, but it works. The Dragonmaw Transporters stand as fixed spawns instead of flying in; they still drop their loot.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-15 (Quests: Shadowmoon Valley pass)
 
 ### Shadowmoon Valley quest pass
