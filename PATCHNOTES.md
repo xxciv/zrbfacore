@@ -3,6 +3,15 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-18 (World fixes: Blade's Edge Mountains)
+
+### World: invisible triggers no longer show as imps
+- **Found:** imps that couldn't be selected stood on the Grove Seedlings near Sylvanaar (Four). They are Living Grove Defender Triggers (21074), invisible helpers for Protecting Our Own. Their template has the invisible trigger model 11686 and an imp model 17035 that is never picked (probability 0), but the dump pins 18 of the 27 spawns to the imp. TDB spawns them with model 0, so the core picks the invisible one. A game-wide check found the same on 4 Ogre Building Bunny Summoners and 1 Death's Door Fel Cannon Target Bunny in Blade's Edge, plus 1 Feknut's Firecrackers Bunny in Arathi Highlands.
+- **Changed:** `sql/fixes/world/2026_12_18_30_visible_trigger_models.sql` sets those 24 trigger spawns to model 0, as in TDB. Their scripts and quest roles stay. Prints `visible_triggers 0`.
+- **Not changed:** the Grove Seedlings themselves are the quest objects and stay visible.
+- **Status:** untested.
+- **Pick up:** run the SQL and restart the worldserver.
+
 ## 2026-12-15 (World fixes: Blade's Edge Mountains zone review)
 
 ### World: Blade's Edge spawns, paths, poses and stray scripts set to TDB
