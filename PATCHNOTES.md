@@ -36,7 +36,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Checked:** the five Gnome Cannon Shooters (#0, #1, #Shattrath, #Singing Ridge, #Ruuan) are invisible aim markers for the cannon. Our copy had no trigger flag, so players got the marker's own model and could mouse over it. TDB 8.3.7 marks #1 as a trigger.
 - **Changed** (`sql/fixes/world/2026_12_18_92_gnome_cannon_shooters_hidden.sql`): all five are now triggers (and civilian, as TDB), so players see nothing there. GMs with `.gm on` still see them.
 - **Follow-up** (`sql/fixes/world/2026_12_18_93_gnome_cannon_shooters_no_root_visual.sql`, Four 2026-12-18): with GM off the name was gone, but a "dizzy" swirl still floated at #Ruuan. #Shattrath, #Singing Ridge and #Ruuan also cast a root spell with a visible effect when they spawn. All five are already rooted by a no-visual version of the same root, so that cast is removed.
-- **Status:** `_92` works (name and model hidden with GM off, Four 2026-12-18). `_93` untested.
+- **Status:** CONFIRMED by Four 2026-12-18 (`_92` + `_93`: markers and swirl hidden).
 - **Pick up:** run the SQL, restart `worldserver`, and delete the client's Cache folder if the old marker still shows.
 
 ### Quests: single-use quest objects check (Grove Seedlings)
