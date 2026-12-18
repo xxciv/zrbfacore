@@ -31,6 +31,14 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** `_86` teleport rejected by Four (geometry). `_87` CONFIRMED by Four 2026-12-18 for R-3D0, Singing Ridge and Razaan's Landing. `_88` hit a second spike. Ruuan Weald `_89` CONFIRMED by Four 2026-12-18. All four Test Flights land where they should.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+### Quests: Oscillating Frequency Scanners work (Gauging the Resonant Frequency)
+- **Found** (Four, 2026-12-18, screenshots): placing an Oscillating Frequency Scanner on the Singing Ridge put the player in combat with the scanner, and nothing else happened.
+- **Checked:** the scanner's hidden Master Bunny runs the core script that gives you the Oscillation Field every 3 seconds; five fields at once complete the quest. Our copy was hostile, so it attacked you. When combat ended it reset, found its own scanner top within 25 yards, and removed itself, so the field stopped. TDB 8.3.7 has it friendly and hidden. The scanner tops also had no script for the beam between scanners.
+- **Changed** (`sql/fixes/world/2026_12_18_94_resonant_frequency_scanners.sql`, TDB 8.3.7 values): the Master Bunny is friendly and hidden again. The scanner tops are hidden and cast the Top Bunny Beam at each other, as TDB.
+- **Note:** the core script keeps each scanner for 50 seconds, not the 3.5 minutes the item says. Left as is for now.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### Quests: Toshley's Station cannon markers hidden
 - **Found** (Four, 2026-12-18, screenshot): "Gnome Cannon Shooter #Ruuan" showed a name and tooltip at Toshley's Station.
 - **Checked:** the five Gnome Cannon Shooters (#0, #1, #Shattrath, #Singing Ridge, #Ruuan) are invisible aim markers for the cannon. Our copy had no trigger flag, so players got the marker's own model and could mouse over it. TDB 8.3.7 marks #1 as a trigger.
