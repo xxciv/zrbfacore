@@ -31,6 +31,13 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** `_86` teleport rejected by Four (geometry). `_87` CONFIRMED by Four 2026-12-18 for R-3D0, Singing Ridge and Razaan's Landing. `_88` hit a second spike. Ruuan Weald `_89` CONFIRMED by Four 2026-12-18. All four Test Flights land where they should.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+### Quests: Power Converters are single use (Picking Up Some Power Converters)
+- **Found** (Four, 2026-12-18, screenshot): the same Power Converter could be used over and over, and Encased Electromentals stood in a ring around Toshley's Station. The summoned Electromental, the Magneto Collector and the credit already worked.
+- **Checked:** the converter was not marked consumable, so it never went away after use (same as the Nether Drake Eggs). Encased Electromental 21731 is only the credit name. The Electromental you defeat gives it, and TDB 8.3.7 has no standing copies of it. Our 10 are sniffed leftovers.
+- **Changed** (`sql/fixes/world/2026_12_18_90_power_converters.sql`): a Power Converter now disappears once used and comes back after 3 minutes. Removed the 10 standing Encased Electromentals around Toshley's Station. The quest credit is unchanged.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### Quests: Blade's Edge event-wiring check (Showdown, Gorgrom, Soulgrinder, Thunderspike, Mechazod)
 - **Asked** (Four, 2026-12-18): add the event-wiring check to the zone directive and run it on the rest of Blade's Edge.
 - **Checked:** every quest item, quest object and summoned quest NPC in Blade's Edge, link by link: spells missing from the 8.3.7 client, event-script and SmartAI summons with no script, and statics that TDB summons. Whispers of the Raven God, Goc and Gor Grimgut were already fixed by the 2026-12-15 pass.
