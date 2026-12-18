@@ -3,6 +3,15 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-18 (Quests: Raliq the Drunk)
+
+### Quests: Raliq the Drunk can be talked to (Crackin' Some Skulls)
+- **Found** (Four, 2026-12-17): Raliq the Drunk 18585 in the World's End Tavern showed the attack cursor and right-click did nothing, so the first debt of Crackin' Some Skulls 10009 could not be collected.
+- **Checked:** his faction (35), gossip flag, menu 7729 with the "collect a debt" option, text 9440, loot and TBC script all match TDB 8.3.7. The only difference is the dump's sniffed dynamic flags 132 (TDB 0). Sal'salabim next to him has the same data with dynamic flags 0 and works, and no other gossip NPC in the old world or Outland has that 0x80 bit.
+- **Changed** (`sql/fixes/world/2026_12_18_70_raliq_the_drunk_dynamic_flags.sql`): Raliq's dynamic flags 132 -> 0 (TDB). Six Firelands-era quest NPCs (Zar'jira 38306, Nemesis 52383, Galenges 52399, Millagazor 52649, Pyrachnis 52749, Lylagar 52766) carry the same 132 where TDB has 0; left for after Raliq is confirmed.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-17 (Quests: Lantresor's plan quests, Ruthless Cunning banners, Living Fire, Aged Clefthoof, show-as-dead sweep)
 
 ### Quests: Ruthless Cunning and Armaments for Deception offered together
