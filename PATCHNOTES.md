@@ -36,7 +36,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Checked:** the scanner's hidden Master Bunny runs the core script that gives you the Oscillation Field every 3 seconds; five fields at once complete the quest. Our copy was hostile, so it attacked you. When combat ended it reset, found its own scanner top within 25 yards, and removed itself, so the field stopped. TDB 8.3.7 has it friendly and hidden. The scanner tops also had no script for the beam between scanners.
 - **Changed** (`sql/fixes/world/2026_12_18_94_resonant_frequency_scanners.sql`, TDB 8.3.7 values): the Master Bunny is friendly and hidden again. The scanner tops are hidden and cast the Top Bunny Beam at each other, as TDB.
 - **Note:** the core script keeps each scanner for 50 seconds, not the 3.5 minutes the item says. Left as is for now.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-18 (quest completed with the 50-second scanners).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### Quests: Toshley's Station cannon markers hidden
