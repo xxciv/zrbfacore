@@ -11,6 +11,11 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+### Quests: the Illidari-Bane blade shows after quenching
+- **Changed** (`sql/fixes/world/2026_12_18_76_illidari_bane_blade_event.sql`): quenching the Illidari-Bane Blade (event 14143) is meant to show the forged blade at the altar. That step pointed at TDB's object number, which in our data is a crate in Eversong Woods. It now points at our forged blade at the same spot (37364). Found by the same scan as Planting the Banner (Blade's Edge).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-15 (Quests: Shadowmoon Valley pass)
 
 ### Shadowmoon Valley quest pass
