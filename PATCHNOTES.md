@@ -31,6 +31,13 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** `_86` teleport rejected by Four (geometry). `_87` CONFIRMED by Four 2026-12-18 for R-3D0, Singing Ridge and Razaan's Landing. `_88` hit a second spike. Ruuan Weald `_89` CONFIRMED by Four 2026-12-18. All four Test Flights land where they should.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+### Quests: single-use quest objects check (Grove Seedlings)
+- **Asked** (Four, 2026-12-18): add the missing "consumable" setting to the zone quest checks.
+- **Checked:** every clickable quest object in Blade's Edge, Netherstorm and Shadowmoon Valley that is not marked consumable. Besides the eggs and converters, only the Grove Seedlings (Protecting Our Own) are spread around for players to use. Left reusable on purpose: one-of-a-kind consoles and control units (Arcano Control Units, Fel Reaver consoles), the Legion Obelisks, kegs, cages and books, and the Ogri'la Simon game pieces.
+- **Changed** (`sql/fixes/world/2026_12_18_91_grove_seedling_single_use.sql`): a Grove Seedling now goes away once used and comes back after 5 minutes. Before, one seedling clicked 5 times finished the quest.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### Quests: Power Converters are single use (Picking Up Some Power Converters)
 - **Found** (Four, 2026-12-18, screenshot): the same Power Converter could be used over and over, and Encased Electromentals stood in a ring around Toshley's Station. The summoned Electromental, the Magneto Collector and the credit already worked.
 - **Checked:** the converter was not marked consumable, so it never went away after use (same as the Nether Drake Eggs). Encased Electromental 21731 is only the credit name. The Electromental you defeat gives it, and TDB 8.3.7 has no standing copies of it. Our 10 are sniffed leftovers.
