@@ -195,3 +195,6 @@ UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry`=25834 AND `Scrip
 -- Static Gor Grimgut (TDB summons him from The Thunderspike).
 DELETE FROM `creature_addon` WHERE `guid`=373797;
 DELETE FROM `creature` WHERE `guid`=373797 AND `id`=21319;
+-- Cleanup: the first version of this file added a second, 50% Understanding Ravenspeech death cast to the Grishna
+-- arakkoa on top of _70's TDB rows (35%). Remove it if present (no-op otherwise).
+DELETE FROM `smart_scripts` WHERE `entryorguid` IN (19988,19989,19990) AND `source_type`=0 AND `event_type`=6 AND `action_type`=85 AND `action_param1`=37466 AND `event_chance`=50;
