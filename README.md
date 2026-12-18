@@ -210,6 +210,9 @@ Warcraft: Battle for Azeroth 8.3.7 (build 35662) server emulator, on Debian 13.
   Rivendare appear in order.
 - [`tools/bfa/dungeon-scale.patch`](tools/bfa/dungeon-scale.patch): scales 5-man dungeon mobs to the
   number of players inside, so one player can clear a dungeon (guide step 9, "Solo dungeons").
+- [`tools/bfa/northrend-level-shift.patch`](tools/bfa/northrend-level-shift.patch): Northrend
+  starts at 68: Wrath dungeons 10 levels later in the dungeon finder (`DungeonFinder.NorthrendLevelShift`).
+  Quests and mobs move with `sql/fixes/world/2026_12_13_90_northrend_level_window.sql`.
 - [`tools/bfa/build_extractors.sh`](tools/bfa/build_extractors.sh): builds just the extractors, portably.
 - [`tools/bfa/make_build_info.sh`](tools/bfa/make_build_info.sh): recreates a missing `.build.info` in
   a repacked 8.3.7 client so the extractors can open it.

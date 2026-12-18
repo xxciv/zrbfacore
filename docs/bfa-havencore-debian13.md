@@ -184,6 +184,21 @@ git apply ../tools-repo/tools/bfa/old-hillsbrad-event.patch
 git apply ../tools-repo/tools/bfa/fumping-summons.patch
 git apply ../tools-repo/tools/bfa/big-bone-worm-fumping.patch
 git apply ../tools-repo/tools/bfa/quest-reward-scaling.patch
+git apply ../tools-repo/tools/bfa/shadow-labyrinth-hellmaw.patch
+git apply ../tools-repo/tools/bfa/dungeon-scale-heroic.patch
+git apply ../tools-repo/tools/bfa/shadow-labyrinth-solo.patch
+git apply ../tools-repo/tools/bfa/shadow-labyrinth-scenario.patch
+git apply ../tools-repo/tools/bfa/northrend-level-shift.patch
+git apply ../tools-repo/tools/bfa/shattered-halls-faction-camps.patch
+git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse.patch
+git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse-aggro.patch
+git apply ../tools-repo/tools/bfa/mechanar-pathaleon.patch
+git apply ../tools-repo/tools/bfa/steamvault-main-chambers-door.patch
+git apply ../tools-repo/tools/bfa/black-morass-scenario.patch
+git apply ../tools-repo/tools/bfa/black-morass-rift-pace.patch
+git apply ../tools-repo/tools/bfa/arcatraz-skyriss-domination.patch
+git apply ../tools-repo/tools/bfa/arcatraz-prison-wipe.patch
+git apply ../tools-repo/tools/bfa/group-quest-scale.patch
 git apply ../tools-repo/tools/bfa/halaa-skirmish.patch
 git apply ../tools-repo/tools/bfa/nagrand-corki-cages.patch
 ```
@@ -811,7 +826,88 @@ corpse vanishes. Only `spell_quest.cpp`; needs `sql/fixes/world/2026_12_12_70_bi
 base item (no level scaling), weaker than the preview. Only `Player.cpp` (`RewardQuest`, `RewardQuestPackage`).
 No SQL.
 
-`halaa-skirmish.patch` (after `quest-reward-scaling.patch`) turns Halaa into a skirmish like the Zangarmarsh
+`shadow-labyrinth-hellmaw.patch` (after `quest-reward-scaling.patch`) keeps Ambassador Hellmaw banished
+(immune, passive, banish aura) until every Cabal Ritualist in Shadow Labyrinth is dead, then starts his
+patrol. The stock script counted Fel Overseers and its banish never fired. No SQL of its own.
+
+`dungeon-scale-heroic.patch` (after `shadow-labyrinth-hellmaw.patch`) gives heroic (and mythic) 5-man dungeons
+their own DungeonScale multipliers, `DungeonScale.Heroic.<Health|Damage>.<Rank>`, and a
+`DungeonScale.Heroic.Enable` switch that follows `DungeonScale.Dungeon.Enable` when unset. A missing Heroic key
+uses the Dungeon value x 1.075. `.dungeonscale info` names the settings in use. Only `solocraft.cpp` and
+`worldserver.conf.dist`.
+
+`shadow-labyrinth-solo.patch` (after `dungeon-scale-heroic.patch`) stops two Shadow Labyrinth bosses from
+resetting on a solo player: Blackheart the Inciter skips Incite Chaos unless 2+ players are in the fight (and
+with a party no longer evades on the threat wipe), and Murmur only drops threat on an out-of-melee target when
+someone else is on his threat list. Only `boss_blackheart_the_inciter.cpp` and `boss_murmur.cpp`.
+
+`shadow-labyrinth-scenario.patch` (after `shadow-labyrinth-solo.patch`) sends the scenario events Shadow
+Labyrinth's scenario (606 normal, 609 heroic) waits for when Ambassador Hellmaw (13820) and Grandmaster Vorpil
+(12591) die; nothing sent them, so the dungeon could not complete. Only `instance_shadow_labyrinth.cpp`.
+`northrend-level-shift.patch` (after `shadow-labyrinth-scenario.patch`) moves Northrend's dungeons in the dungeon
+finder 10 levels up, with Northrend's zones: Utgarde Keep from 68 instead of 58, Violet Hold from 73 instead
+of 63 (only Wrath dungeons that start below 68; heroics are unchanged). `DungeonFinder.NorthrendLevelShift`
+(default 10, 0 = blizzlike). Only `LFGMgr.cpp`. The zones and quests move with
+`sql/fixes/world/2026_12_13_90_northrend_level_window.sql`. Our own tuning: in 8.3 Northrend shares
+Outland's 58-80 window.
+
+`shattered-halls-faction-camps.patch` (after `northrend-level-shift.patch`) keeps one quest camp in the
+Shattered Halls. The dump spawns the Honor Hold camp (Advance Scout Chadwick, Gunny, recons and archers) and the
+Thrallmar camp (Stone Guard Stok'ton, Caza'rez, invaders and scryers) on the same spots at the entrance and by
+Kargath's portal; the instance now sends the other team's camp away when the first player enters. Only
+`instance_shattered_halls.cpp` and `shattered_halls.h`.
+
+`shattered-halls-nethekurse.patch` (after `shattered-halls-faction-camps.patch`) lets Grand Warlock Nethekurse
+fight as soon as no Fel Orc Convert is left alive within 45 yd of him. He only counted a Convert's death after
+his intro line (a player within 30 yd he can see), so Converts killed first left him unattackable until his
+90-second fallback. Only `boss_nethekurse.cpp`.
+
+`shattered-halls-nethekurse-aggro.patch` (after `shattered-halls-nethekurse.patch`) stops his intro from firing
+after the fight has opened: it set him back into the intro state, where he ignores attackers, until the
+90-second fallback. Only `boss_nethekurse.cpp`.
+
+`mechanar-pathaleon.patch` (after `shattered-halls-nethekurse-aggro.patch`) stops Pathaleon the Calculator from
+casting Domination unless two or more players are fighting him. Domination charms his target; alone, that left
+him with no one to fight and he reset to full health. His Arcane Explosion is heroic-only, as its comment says.
+Only `boss_pathaleon_the_calculator.cpp`.
+
+`steamvault-main-chambers-door.patch` (after `shattered-halls-nethekurse-aggro.patch`) makes The Steamvault's
+Main Chambers Door safe to spawn. Its two access panels kept their use as a SPECIAL boss state, which the core
+does not save, so a server restart mid run left the panels unusable and the door shut. The use is now instance
+data: the panels open up once their boss is dead (also after a restart) and the door opens when both are used.
+Only `steam_vault.h` and `instance_steam_vault.cpp`.
+
+`black-morass-scenario.patch` (after `shattered-halls-nethekurse-aggro.patch`) lets The Black Morass's dungeon
+scenario finish. It counts Chrono Lord Deja and Temporus by scenario events, "Chrono Lord Deja defeated" (13967)
+and "Temporus defeated" (13968), which nothing sent; the instance now sends them when they die (Aeonus counts by
+his kill). Only `instance_the_black_morass.cpp`.
+
+`black-morass-rift-pace.patch` (after `black-morass-scenario.patch`) keeps The Black Morass's rifts coming. Closing
+a rift opened the next one 5 seconds later only for the first 7 of 18; after that each waited out its full 2 minute
+timer. Now the next rift opens 15 seconds after one is done whenever no other rift is open, up to Aeonus, as
+AzerothCore does (it waits 1 second; 15 is our solo tuning). Only `instance_the_black_morass.cpp`.
+
+`arcatraz-skyriss-domination.patch` (after `shattered-halls-nethekurse-aggro.patch`) keeps Harbinger Skyriss
+from charming a lone player. Domination (a charm) went to a random player other than his tank, or to his tank
+when nobody else was there, which left him nobody to fight and reset him; now it only goes to a second player.
+Only `boss_harbinger_skyriss.cpp`.
+
+`arcatraz-prison-wipe.patch` (after `arcatraz-skyriss-domination.patch`) ends The Arcatraz's prison event when
+everyone is dead. The Skyriss encounter runs from Warden Mellichar's start, and the client keeps Release Spirit
+off while an encounter runs; nothing ended it on a wipe. Now Mellichar (before Skyriss's intro) or Skyriss (after
+it) fails the encounter, despawns the event's creatures and brings Mellichar back so the event can be run again.
+Only `arcatraz.cpp` and `boss_harbinger_skyriss.cpp`.
+
+`group-quest-scale.patch` (last, after `arcatraz-prison-wipe.patch`) scales open-world bosses of group quests
+(suggested group 2-5: The Ring of Blood, Terokk's Downfall, ...) to the party fighting them, like DungeonScale
+does in instances: solo they keep 40% health and 35% damage and no hit takes more than 35% of your health; each
+extra party member within 100 yards moves them towards the stock fight, which a full suggested group gets. The
+creatures are read from the world database at startup (elite kill objectives of group quests, their KillCredit
+creatures, creatures whose death gives a group quest's event credit, and adds those summon). Only `solocraft.cpp`
+and the `GroupQuestScale.*` keys in `worldserver.conf.dist` (all optional; missing keys use the defaults).
+`.dungeonscale quest` with a creature selected shows how it is scaled. No SQL.
+
+`halaa-skirmish.patch` (after `group-quest-scale.patch`) turns Halaa into a skirmish like the Zangarmarsh
 beacons: while players of one faction stand at the Halaa banner with no enemy players there, waves of the other
 faction's soldiers attack (1-4 one soldier, 5-7 one or two, 8 an elite) and the bar holds just short of capture
 until the elite is dead. The banner gets an 80% neutral zone in the core (its data has 0, which took the town in a
@@ -1413,6 +1509,21 @@ git apply ../tools-repo/tools/bfa/old-hillsbrad-event.patch
 git apply ../tools-repo/tools/bfa/fumping-summons.patch
 git apply ../tools-repo/tools/bfa/big-bone-worm-fumping.patch
 git apply ../tools-repo/tools/bfa/quest-reward-scaling.patch
+git apply ../tools-repo/tools/bfa/shadow-labyrinth-hellmaw.patch
+git apply ../tools-repo/tools/bfa/dungeon-scale-heroic.patch
+git apply ../tools-repo/tools/bfa/shadow-labyrinth-solo.patch
+git apply ../tools-repo/tools/bfa/shadow-labyrinth-scenario.patch
+git apply ../tools-repo/tools/bfa/northrend-level-shift.patch
+git apply ../tools-repo/tools/bfa/shattered-halls-faction-camps.patch
+git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse.patch
+git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse-aggro.patch
+git apply ../tools-repo/tools/bfa/mechanar-pathaleon.patch
+git apply ../tools-repo/tools/bfa/steamvault-main-chambers-door.patch
+git apply ../tools-repo/tools/bfa/black-morass-scenario.patch
+git apply ../tools-repo/tools/bfa/black-morass-rift-pace.patch
+git apply ../tools-repo/tools/bfa/arcatraz-skyriss-domination.patch
+git apply ../tools-repo/tools/bfa/arcatraz-prison-wipe.patch
+git apply ../tools-repo/tools/bfa/group-quest-scale.patch
 git apply ../tools-repo/tools/bfa/halaa-skirmish.patch
 git apply ../tools-repo/tools/bfa/nagrand-corki-cages.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
@@ -1704,6 +1815,25 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_10_01_old_hillsbrad_armorer.sql` | Escape from Durnholde: the Durnholde Armorer moved to AzerothCore's spot next to where Thrall knocks him out |
 | `2026_12_10_02_old_hillsbrad_no_skinning.sql` | Escape from Durnholde: Tarren Mill Guardsman, Protector and Lookout no longer skinnable (Four's call; TDB and AzerothCore have no skinning on them) |
 | `2026_12_10_03_sethekk_halls_fixes.sql` | Sethekk Halls first pass: Avian Ripper flocks thinned to five, static Brood of Anzu parked, Ikiss's shortcut gate added, Pandaria trash scripts, mining pools, Eyes of Desire item quest-only, Lakka's gossip needs her quest |
+| `2026_12_14_00_shadow_labyrinth_fixes.sql` | Shadow Labyrinth first pass: static Blackheart images and Vorpil's portals/travelers parked, familiar pile trimmed, TDB trash scripts, mining pool (and Mana-Tombs' missing pool templates), extra quest givers removed |
+| `2026_12_14_01_shattered_halls_fixes.sql` | Shattered Halls first pass: static Executioner and Reaver Guard parked, Porung heroic only, TDB trash scripts, O'mrogg's Warcloth and heroic quest drops, Alliance portal scout added, quest givers as TDB |
+| `2026_12_14_02_shattered_halls_corpses.sql` | Shattered Halls: the five feign-death set-dressing corpses (Zealots, Gladiators, a Warhound) not selectable and immune |
+| `2026_12_14_03_shattered_halls_savage_enrage.sql` | Shattered Halls: Shattered Hand Savage enrages once per fight (TDB's script repeated it every 60 ms) |
+| `2026_12_16_01_mechanar_fixes.sql` | The Mechanar first pass: static Raging Flames and Nether Wraiths parked, locked duplicate Cache of the Legion parked, TDB trash scripts, Lost Treasure and Pathaleon's Projector 100% while on the quest. Goes with `mechanar-pathaleon.patch` |
+| `2026_12_16_08_mechanar_align.sql` | The Mechanar: spawns aligned where TDB and AzerothCore agree (three extra Tinkerers parked, the two walkway packs before Sepethrea are Centurions and Astromages) |
+| `2026_12_16_00_botanica_fixes.sql` | The Botanica first pass: static Laj and Sarannis summons parked, borrowed feign-death/passive spawn scripts removed, TDB trash scripts, Laj's sample and Warp Splinter's clipping 100% while on the quest |
+| `2026_12_16_07_botanica_protector_faction.sql` | The Botanica: Bloodwarder Protectors hostile again (faction 16 as TDB, the dump had neutral 190) |
+| `2026_12_16_02_steamvault_fixes.sql` | The Steamvault first pass: TDB trash scripts (casters keep casting after the pull), Warlord's Treatise 100% while on the quest, Watcher Jhang no longer offers the Storming the Steamvault breadcrumb |
+| `2026_12_16_03_tbc_caster_mana_phase.sql` | Blood Furnace, Sethekk Halls, Auchenai Crypts, Shadow Labyrinth, Caverns of Time: nine TDB caster scripts no longer drop out of their casting phase right after the pull |
+| `2026_12_16_09_steamvault_align.sql` | The Steamvault: Dreghood Slaves and Coilfang Engineers as TDB and AzerothCore (15 and 12) |
+| `2026_12_16_12_steamvault_entrance_bunnies.sql` | The Steamvault: seven Generic Bunnies by the entrance quest givers parked (they played other maps' visuals: floating crescents) |
+| `2026_12_16_13_steamvault_main_chambers_door.sql` | The Steamvault: Main Chambers Door in front of Kalithresh, as TDB. Goes with `steamvault-main-chambers-door.patch` |
+| `2026_12_16_04_magisters_terrace_fixes.sql` | Magisters' Terrace first pass: Bruisers stacked in Husks parked, static Kalecgos parked (the Scrying Orb event works), Sisters of Torment back to 6, Sunwell vision fiends use the vision copy, heroic double casts, Kael'thas's signet and Vexallus's essence 100% while on the quest, Larethor's breadcrumb offer removed |
+| `2026_12_16_10_magisters_terrace_align.sql` | Magisters' Terrace: trash layout from TDB and AzerothCore (155 spawns of 15 entries), after `2026_12_16_04` |
+| `2026_12_16_05_black_morass_fixes.sql` | The Black Morass first pass: second crocolisk set and static rift mobs parked, Infinite Chronomancer casts again, Infinite Vanquisher on TDB's script, heroic double casts, Aeonus's Hourglass 100% while on the quest, Sa'at's breadcrumb offer removed. Goes with `black-morass-scenario.patch` |
+| `2026_12_16_06_arcatraz_fixes.sql` | The Arcatraz first pass: Warden Mellichar's prison event no longer stalls (every prisoner reports its death), Spiteful Temptress charms only a second player, corpses burst into Protean Spawns again (static spawns on them parked), heroic double casts, The Scroll of Skyriss 100% while on the quest. Goes with `arcatraz-skyriss-domination.patch` |
+| `2026_12_16_11_arcatraz_align.sql` | The Arcatraz: Defenders, Warders, Soul-Eaters, Death Watchers, Soul Devourers as TDB and AzerothCore; Destroyed Sentinels parked |
+| `2026_12_16_14_arcatraz_corpses_unselectable.sql` | The Arcatraz: Defender and Warder Corpses not selectable and immune (they burst into a Protean Horror when a player comes within 8 yards) |
 | `2026_12_04_30_zangarmarsh_beacon_skirmishers.sql` | Zangarmarsh beacons: the wave soldiers for `zangarmarsh-beacon-skirmish.patch` (Zabra'jin / Telredor copies of the Terokkar pool, 9100209-9100260, level-scaled 60-83); removes static duplicate capture banners and Field Scouts; the battle standard option works for both factions |
 | `2026_12_04_31_spawning_glen_stalemate.sql` | Spawning Glen: sporelings vs starving giants and bog lords made a stalemate (flags_extra 0x400) so the Natural Enemies mobs live; dump-only aura 35360 removed; respawn times as TDB |
 | `2026_12_08_30_wrekt_slave_selectable.sql` | Zangarmarsh: Wrekt Slaves can be targeted and attacked again (dump's unselectable unit_flags and unit_flags3 back to TDB 8.3.7); their idle mining emote as TDB |
@@ -1724,6 +1854,7 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_13_31_skettis_second_pass.sql` | Skettis second pass: 48 missing TDB 8.3.7 spawns added, Forest-Ragers on TDB's 3 spots, 4 static quest-summon copies removed |
 | `2026_12_13_32_outland_level_scaling.sql` | Outland: 162 hostile templates with a fixed level 70-72 get their zone's level scaling (own tuning; TDB 8.3.7 lacks these rows too) |
 | `2026_12_13_33_skettis_warp_chasers.sql` | Skettis: the 23 Blackwind Warp Chasers the Terokkar review removed come back (Hungry Nether Rays needs 10) |
+| `2026_12_13_90_northrend_level_window.sql` | Northrend starts at 68: quests' minimum level +10 (Borean Tundra and Howling Fjord 68 ... Icecrown 77), Northrend-only mobs scale from their zone's Wrath level instead of 58 (own tuning) |
 | `2026_12_13_34_nagrand_zone_review.sql` | Nagrand zone review against TDB 8.3.7: stray guid scripts, extras and summon statics removed, 372 missing spawns, 35 patrol links, wander, heights, poses, rare pools, broken formations |
 | `2026_12_13_35_halaa_outdoor_pvp.sql` | Halaa: both towns' static NPCs, roosts, wagons and the extra capture point removed; the outdoor PvP script spawns the controlling side's town |
 | `2026_12_13_36_nagrand_mining_spots.sql` | Nagrand: 192 mining spots with 2-3 stacked ores pooled to one node each (Khorium 5-8%) |

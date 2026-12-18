@@ -1,0 +1,23 @@
+diff --git a/src/server/scripts/Outland/TempestKeep/arcatraz/boss_harbinger_skyriss.cpp b/src/server/scripts/Outland/TempestKeep/arcatraz/boss_harbinger_skyriss.cpp
+index 0593ef9..6688236 100644
+--- a/src/server/scripts/Outland/TempestKeep/arcatraz/boss_harbinger_skyriss.cpp
++++ b/src/server/scripts/Outland/TempestKeep/arcatraz/boss_harbinger_skyriss.cpp
+@@ -238,12 +238,13 @@ class boss_harbinger_skyriss : public CreatureScript
+                     if (me->IsNonMeleeSpellCast(false))
+                         return;
+ 
+-                    Talk(SAY_MIND);
+-
+-                    if (Unit* target = SelectTarget(SELECT_TARGET_RANDOM, 1))
++                    // Domination is a charm: only on a second player, never on the one he is fighting
++                    // (a lone player charmed leaves him nobody to fight and he resets).
++                    if (Unit* target = SelectTarget(SELECT_TARGET_RANDOM, 1, 0.0f, true))
++                    {
++                        Talk(SAY_MIND);
+                         DoCast(target, SPELL_DOMINATION);
+-                    else
+-                        DoCastVictim(SPELL_DOMINATION);
++                    }
+ 
+                     Domination_Timer = 16000 + rand32() % 16000;
+                 }
