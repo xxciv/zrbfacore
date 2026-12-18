@@ -3,6 +3,15 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-18 (Quests: Getting the Bladespire Tanked)
+
+### Quests: Bladespire Brutes go for the Brutebane keg
+- **Found** (Four, 2026-12-18): a planted Bloodmaul Brutebane Keg did nothing for Getting the Bladespire Tanked 10512; no ogre came to it.
+- **Checked:** the keg spawns its trigger, and the trigger calls the closest Bladespire Brute 19995 (same as TDB 8.3.7). But the Brute's own script in our data only had combat spells. It had nothing to answer the call, walk to the keg or drink.
+- **Changed** (`sql/fixes/world/2026_12_18_72_bladespire_tanked_brutes.sql`): Bladespire Brute script copied from TDB 8.3.7. The closest Brute within 100 yards walks to the keg, says its brew line, drinks, gets drunk (Bloodmaul Intoxication), gives the keg's owner the credit, then goes back to normal. Only Bladespire Brutes drink it (TDB the same). Aggro and death lines as TDB.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-15 (Quests: Blade's Edge Mountains pass)
 
 ### Blade's Edge Mountains quest pass
