@@ -3,7 +3,7 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
-## 2026-12-18 (Quests: Getting the Bladespire Tanked)
+## 2026-12-18 (Quests: Getting the Bladespire Tanked, Planting the Banner)
 
 ### Quests: Bladespire Brutes go for the Brutebane keg
 - **Found** (Four, 2026-12-18): a planted Bloodmaul Brutebane Keg did nothing for Getting the Bladespire Tanked 10512; no ogre came to it.
@@ -11,6 +11,13 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Changed** (`sql/fixes/world/2026_12_18_72_bladespire_tanked_brutes.sql`): Bladespire Brute script copied from TDB 8.3.7. The closest Brute within 100 yards walks to the keg, says its brew line, drinks, gets drunk (Bloodmaul Intoxication), gives the keg's owner the credit, then goes back to normal. Only Bladespire Brutes drink it (TDB the same). Aggro and death lines as TDB.
 - **Follow-up** (`sql/fixes/world/2026_12_18_74_bladespire_tanked_arrival.sql`, Four 2026-12-18: the Brute walked to the keg, then wandered off with no drink and no credit): TDB starts the drink with a check that runs only every 5 seconds, and by then he had already wandered away again. Now reaching the keg starts the drink at once, and he stands still until he's done. The 5-second check stays as a fallback.
 - **Status:** CONFIRMED by Four 2026-12-18 (`_72` + `_74`: Brute drinks, credit given).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: the Bladespire banner shows on the Northmaul Tower (Planting the Banner)
+- **Found** (Four, 2026-12-18): using the Bladespire Clan Banner for Planting the Banner 10518 used up its charge, but no banner appeared and nothing seemed to happen.
+- **Checked:** the banner's event shows the banner object on the tower and sends Bloodmaul waves, then Gurn Grubnosh at about 3 minutes. The quest credit is his helm (100%) plus the used banner you keep. The "show banner" step pointed at TDB's object number, which in our data is a Northrend herb, so the banner never showed. The waves were not affected.
+- **Changed** (`sql/fixes/world/2026_12_18_75_event_script_go_guids.sql`): that step now points at our own banner on the tower (70179). A scan for the same mismatch found one more, Sword in the Back in Icecrown (event 21076 -> 16031). Shadowmoon's Illidari-Bane blade is fixed on its own PR. Stratholme chapel fires (event 11206) are cosmetic and left alone.
+- **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ## 2026-12-15 (Quests: Blade's Edge Mountains pass)
