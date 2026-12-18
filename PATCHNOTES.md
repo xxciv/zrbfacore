@@ -18,7 +18,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Checked:** the banner's event shows the banner object on the tower and sends Bloodmaul waves, then Gurn Grubnosh at about 3 minutes. The quest credit is his helm (100%) plus the used banner you keep. The "show banner" step pointed at TDB's object number, which in our data is a Northrend herb, so the banner never showed. The waves were not affected.
 - **Changed** (`sql/fixes/world/2026_12_18_75_event_script_go_guids.sql`): that step now points at our own banner on the tower (70179). A scan for the same mismatch found one more, Sword in the Back in Icecrown (event 21076 -> 16031). Shadowmoon's Illidari-Bane blade is fixed on its own PR. Stratholme chapel fires (event 11206) are cosmetic and left alone.
 - **Follow-up** (`sql/fixes/world/2026_12_18_77_planting_the_banner_waves_attack.sql`, Four 2026-12-18, screenshot: the waves and Gurn stood stuck at the foot of the tower): the waves are summoned at the tower's base (TDB the same), and nothing told them to go after anyone. Each wave creature and Gurn now attacks the player who planted the banner as soon as it appears. Only summoned copies do this; the normal Bloodmaul ogres are unchanged.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-18 (`_75` + `_77`: banner shows, waves and Gurn come, helm drops). Icecrown sword part untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ## 2026-12-15 (Quests: Blade's Edge Mountains pass)
