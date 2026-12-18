@@ -41,7 +41,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Follow-up** (`sql/fixes/world/2026_12_18_80_nether_drake_eggs_corpse_stays.sql`, Four 2026-12-18): the eggs hatched the whelp, but the drake it turned into vanished as soon as it died, with nothing to loot. `_78` used a summon type that removes the creature the moment it dies. It now uses one that keeps the corpse for 5 minutes. An unused whelp still goes away 5 minutes after it leaves combat.
 - **Follow-up 2** (`sql/fixes/world/2026_12_18_85_nether_drake_eggs_consumable.sql`, Four 2026-12-18): the same egg could be opened over and over. Now an egg disappears once opened and comes back after 3 minutes.
 - **Step 2** (`sql/fixes/world/2026_12_18_79_nether_whelps_static_removed.sql`, only after `_78` + `_80` are confirmed): removes the 33 standing whelps, as TDB has none.
-- **Status:** `_78` + `_80` CONFIRMED by Four 2026-12-18 (whelp hatches, drake corpse can be looted). `_85` untested.
+- **Status:** CONFIRMED by Four 2026-12-18 (`_78`, `_80`, `_85`, `_79`: eggs hatch once, drake corpse loots, standing whelps gone).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ## 2026-12-15 (Quests: Blade's Edge Mountains pass)
