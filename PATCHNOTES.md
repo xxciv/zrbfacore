@@ -21,6 +21,13 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** CONFIRMED by Four 2026-12-18 (`_75` + `_77`: banner shows, waves and Gurn come, helm drops). Icecrown sword part untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+### Quests: Test Flight chain lands where it should
+- **Found** (Four, 2026-12-18): every Test Flight from Toshley's Station landed somewhere wrong. The Singing Ridge flight ended on Scalewing Shelf, Razaan's Landing ended in a fatal fall at Mok'Nathal Village, and Ruuan Weald nearly went into the void.
+- **Checked:** each flight is a launch the player casts on themselves, so it flies in the direction the player is facing. The step that should put the player in the cannon facing the right way ("Cannon Port Accepted Loc 0") does nothing in the 8.3.7 client, and TDB has the same gap. The distances were already right: the Ruuan flight landed about as far away as Evergrove.
+- **Changed** (`sql/fixes/world/2026_12_18_86_test_flight_directions.sql`): 1.5 seconds before launch, each flight now places you on the Zephyrium Capacitorium, facing its landing area: R-3D0 on Jagged Ridge, the Singing Ridge, Razaan's Landing, or Evergrove. The cannon's beam effect now targets our Capacitorium bunny; it pointed at a Shadowmoon NPC before.
+- **Status:** untested. Please don't turn the camera with the right mouse button during that last 1.5 seconds.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### Quests: Blade's Edge event-wiring check (Showdown, Gorgrom, Soulgrinder, Thunderspike, Mechazod)
 - **Asked** (Four, 2026-12-18): add the event-wiring check to the zone directive and run it on the rest of Blade's Edge.
 - **Checked:** every quest item, quest object and summoned quest NPC in Blade's Edge, link by link: spells missing from the 8.3.7 client, event-script and SmartAI summons with no script, and statics that TDB summons. Whispers of the Raven God, Goc and Gor Grimgut were already fixed by the 2026-12-15 pass.
