@@ -1,0 +1,78 @@
+diff --git a/src/server/scripts/Outland/HellfireCitadel/ShatteredHalls/boss_nethekurse.cpp b/src/server/scripts/Outland/HellfireCitadel/ShatteredHalls/boss_nethekurse.cpp
+index 8c6469c..b437b58 100644
+--- a/src/server/scripts/Outland/HellfireCitadel/ShatteredHalls/boss_nethekurse.cpp
++++ b/src/server/scripts/Outland/HellfireCitadel/ShatteredHalls/boss_nethekurse.cpp
+@@ -67,6 +67,11 @@ enum SetData
+     SETDATA_PEON_DEATH         = 2
+ };
+ 
++enum NethekurseCreatures
++{
++    NPC_FEL_ORC_CONVERT        = 17083
++};
++
+ enum Events
+ {
+     // Fel Orc Convert
+@@ -102,6 +107,7 @@ class boss_grand_warlock_nethekurse : public CreatureScript
+                 PeonKilledCount = 0;
+ 
+                 IntroEvent_Timer = 90000;    // how long before getting bored and kills his minions?
++                ConvertCheck_Timer = 1000;
+                 DeathCoil_Timer = 20000;
+                 ShadowFissure_Timer = 8000;
+                 Cleave_Timer = 5000;
+@@ -143,11 +149,7 @@ class boss_grand_warlock_nethekurse : public CreatureScript
+                         ++PeonKilledCount;
+ 
+                         if (PeonKilledCount == 4)
+-                        {
+-                            IsIntroEvent = false;
+-                            IsMainEvent = true;
+-                            me->RemoveUnitFlag(UNIT_FLAG_NON_ATTACKABLE);
+-                        }
++                            StartMainEvent();
+                         break;
+                     default:
+                         break;
+@@ -159,6 +161,11 @@ class boss_grand_warlock_nethekurse : public CreatureScript
+                 Talk(SAY_TAUNT);
+ 
+                 /// @todo kill the peons first
++                StartMainEvent();
++            }
++
++            void StartMainEvent()
++            {
+                 IsIntroEvent = false;
+                 PeonEngagedCount = 4;
+                 PeonKilledCount = 4;
+@@ -223,6 +230,20 @@ class boss_grand_warlock_nethekurse : public CreatureScript
+ 
+             void UpdateAI(uint32 diff) override
+             {
++                // Converts killed before his intro (out of his 30 yd, or by a stealthed player) never reach
++                // SetData, so also open the fight once none of them is left alive near him.
++                if (!IsMainEvent)
++                {
++                    if (ConvertCheck_Timer <= diff)
++                    {
++                        ConvertCheck_Timer = 1000;
++                        if (!me->FindNearestCreature(NPC_FEL_ORC_CONVERT, 45.0f, true))
++                            StartMainEvent();
++                    }
++                    else
++                        ConvertCheck_Timer -= diff;
++                }
++
+                 if (IsIntroEvent)
+                 {
+                     if (instance->GetBossState(DATA_NETHEKURSE) == IN_PROGRESS)
+@@ -287,6 +308,7 @@ class boss_grand_warlock_nethekurse : public CreatureScript
+                 uint32 PeonEngagedCount;
+                 uint32 PeonKilledCount;
+                 uint32 IntroEvent_Timer;
++                uint32 ConvertCheck_Timer;
+                 uint32 DeathCoil_Timer;
+                 uint32 ShadowFissure_Timer;
+                 uint32 Cleave_Timer;
