@@ -7,7 +7,7 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ### Quests: Cyrukh waits for Oronok; Spirit of Ar'tor speaks
 - **Found** (Herald, 2026-12-18): a scan after the Bladespire Brute fix (Blade's Edge) for NPCs that another script calls but that have no handler for the call.
-- **Changed** (`sql/fixes/world/2026_12_18_73_shadowmoon_data_handlers.sql`): Cyrukh the Firelord 21181 (The Cipher of Damnation 10588) uses TDB 8.3.7's script. He is untouchable until Oronok's walk ends, then walks in, attacks and brings Oronok's sons into the fight. Before, he stood attackable on his own and ignored Oronok. Spirit of Ar'tor 21318 now says her line when Ar'tor's quest is turned in (TDB).
+- **Changed** (`sql/fixes/world/2026_12_18_73_shadowmoon_data_handlers.sql`): Cyrukh the Firelord 21181 (The Cipher of Damnation 10588) uses TDB 8.3.7's script. He is untouchable until Oronok's walk ends, then walks in, attacks and brings Oronok's sons into the fight. Before, he stood attackable on his own and ignored Oronok. Spirit of Ar'tor 21318 now says his line when Ar'tor's quest is turned in (TDB).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
