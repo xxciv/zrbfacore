@@ -5,6 +5,13 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-19 (Quests: Azuremyst Isle pass)
 
+### Quests: Frost Nova practice on the Ammen Vale Training Dummy
+- **Found** (Four, 2026-12-19): the Draenei mage quest Frost Nova 26968 stayed at 0/2. Neither the Ammen Vale Training Dummies nor mobs gave credit.
+- **Checked:** the objective is Spell Practice Credit 44175. The Ammen Vale dummy 44703 ran the generic `npc_training_dummy` script, which gives no credit (TDB 8.3.7 has the same gap). The Northshire dummy 44548 runs `npc_training_dummy_start_zones`, whose spell-hit handler gives 44175 for Frost Nova, Charge, Shadow Word: Pain, Eviscerate, Corruption and a few more.
+- **Changed** (`sql/fixes/world/2026_12_19_71_ammen_vale_training_dummy_credit.sql`): dummy 44703 uses `npc_training_dummy_start_zones`, and its immunity mask goes from the dump's 2145353727 to TDB's 32 so the root half of Frost Nova cannot make the whole spell count as immune. This also covers the Draenei warrior's Your First Lesson 26958 (Practice Charge), which uses the same dummy and credit.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### Azuremyst Isle and Ammen Vale quest pass
 - **Asked** (Four, 2026-12-19): run the zone quest directive on Azuremyst Isle, own PR.
 - **Checked:** the 47 Azuremyst Isle quests plus the 21 Ammen Vale quests (Ammen Vale is its own zone in this data), against TDB 8.3.7. The pass covered drop rates, quest chains and starters, quest NPC flags, gossip options, event wiring (missing spells, missing action lists, idle summons), single-use quest objects and sniff leftovers.
