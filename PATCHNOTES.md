@@ -3,6 +3,34 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-19 (World fixes: Azuremyst Isle zone review)
+
+### World: Azuremyst Isle spawns, paths and poses set to TDB
+- **Asked** (Four, 2026-12-19): run the zone directive on Azuremyst Isle, in its own PR.
+- **Found** (against TDB 8.3.7, every Azuremyst spawn matched within 40 yards; ours 1278, TDB 1689):
+  - The island was thin: TDB has two to five times our count of the common mobs. Moongraze Buck 33 (TDB 104), Ravager Specimen 30 (91), Infected Nightstalker Runt 39 (92), Wrathscale Naga 8 (41), Siltfin Murlocs and Oracles 26 (79), Wrathscale Sirens 12 (36), Timberstriders 8 (31), Skittering Crawlers, Root Trappers, Nightstalkers and others.
+  - 5 extras: 2 Barbed Crawlers, 2 stacked Pack Mules, an Alliance Axeman.
+  - Static copies TDB never spawns: Hauteur Reborn, whom Temper summons in Emberglade, and the Image of Technician Zhanaa, which Technician Dyvuun summons at Azure Watch.
+  - 9 patrols stood still or wandered (Bristlelimb Windcallers, Wrathscale Naga, Murgurgula, an Azuremyst Peacekeeper, Engineer "Spark" Overgrind and others): their TDB paths were in waypoint_data, but nothing pointed to them.
+  - 6 Timberstrider Fledglings and Root Threshers followed formation "leaders" that are creatures elsewhere.
+  - Templates: 21 friendly NPCs could be attacked, 2 bunnies could be clicked, and six hostile beasts (Ravager Specimen, Infected Nightstalker Runt, Nightstalker, Barbed Crawler, The Kurken, Death Ravager) carried the player-controlled flag, which TDB doesn't have.
+- **Changed** (`sql/fixes/world/2026_12_19_30_azuremyst_zone_review.sql`):
+  - The 5 extras and the 2 statics are removed.
+  - The 530 missing spawns are added (guids 735406100-735406629, with TDB's creature_addon, event links and formations).
+  - The 9 patrols are linked to their paths and start at the TDB spot.
+  - Wander is set to TDB on 330 spawns, and stand state, emote or mount on 5.
+  - The broken formations are re-linked to their TDB leaders or dropped.
+  - Prints `zone_creatures 1801`.
+- **Changed** (`sql/fixes/world/2026_12_19_32_azuremyst_templates.sql`): IMMUNE_TO_PC on the 21 friendly templates, NOT_SELECTABLE on the 2 bunnies, and the player-controlled flag cleared on the six beasts. Template-wide, so it covers every spawn of those NPCs. Prints `attackable_friendlies 0` and `selectable_bunnies 0`.
+- **Quest rule:** quest mobs only lose spawns down to 3x their quest count or the TDB count, whichever is higher; every quest giver stays.
+- **Not changed:**
+  - Critters and wild pets.
+  - The Arena Tournament realm NPCs and pedestals that TDB has at Azure Watch (trainers, Arena Battlemaster, Paymaster, Fight Promoter). They don't belong on a live realm.
+  - NPCs TDB doesn't spawn but that carry quests or events: the Stillpine Ancestors, the Visions of the Prophesied Hero and the Kurken, the Angry Murlocs, and the event NPCs (a Midsummer scorchling, the Wintergrasp-event elementals at Odesyus' Landing, the Night Elf Mohawk event pair).
+  - Mining: no stacked ore spots on the island (no `_31` file).
+- **Status:** untested.
+- **Pick up:** run both SQL files, restart `worldserver`, delete the client Cache folder.
+
 ## 2026-12-18 (Quests: Raliq the Drunk)
 
 ### Quests: Raliq the Drunk can be talked to (Crackin' Some Skulls)
