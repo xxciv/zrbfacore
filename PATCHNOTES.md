@@ -3,6 +3,24 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-19 (Quests: Azuremyst Isle pass)
+
+### Azuremyst Isle and Ammen Vale quest pass
+- **Asked** (Four, 2026-12-19): run the zone quest directive on Azuremyst Isle, own PR.
+- **Checked:** the 47 Azuremyst Isle quests plus the 21 Ammen Vale quests (Ammen Vale is its own zone in this data), against TDB 8.3.7. The pass covered drop rates, quest chains and starters, quest NPC flags, gossip options, event wiring (missing spells, missing action lists, idle summons), single-use quest objects and sniff leftovers.
+- **Changed** (`sql/fixes/world/2026_12_19_70_azuremyst_quest_pass.sql`):
+  - **Drops:** Faintly Glowing Crystal (Strange Findings) 20% -> 100% (TDB). Rune Covered Tablet from the Wrathscale naga 5% -> 50%. Remains of Cowlen's Family (All That Remains) 9% -> 50%, Aberrant Owlbeast 75% (TDB). Skittering Crawler Meat from Barbed Crawlers 33% -> 50%. Ravager Hide 44% -> 50%. Stillpine Grain now also drops from the Siltfin murlocs and Murgurgula (80%, TDB); before, only the 4 grain sacks gave it.
+  - **Chains:** What Must Be Done... required itself, so it was never offered; it now follows Volatile Mutations (TDB). The two Replenishing the Healing Crystals copies are one-or-the-other. Beasts of the Apocalypse! leads to Search Stillpine Hold, and Gurf's Dignity comes after Murlocs... Why Here? Why Now? (TDB).
+  - **Strength of One:** the Death Ravager could never be attacked, even after its cage opened. Fixed with TDB's flags. Stillpine Captives can no longer be attacked (TDB).
+  - **Gossip:** Admiral Odesyus's "I need another tree disguise kit" gave the wrong item, A Letter from the Admiral. It now gives a Tree Disguise Kit, and shows only while Tree's Company is in your log and you have no kit. Parkat Steelfur's shop option now opens the shop. Gurf, Moordo and Parkat's options show after The Prophecy of Akida, and Acteon's hunter and hunting-spot options follow TDB's conditions.
+  - **Stillpine totems** (Totem of Coo, Tikti, Yor, Vark, The Prophecy of Akida): each totem was meant to call its ancestor spirit with a spell that is missing from the 8.3.7 client. No spirit came, and one copy of each ancestor just stood near its totem. Now the totem summons its ancestor when you accept the quest. The ancestors run TDB's scripts (guide you, Ghost Walk, Embrace of the Serpent, Shadow of the Forest), aimed at the closest player. The 5 standing copies are removed.
+  - **The Emitter** (Ammen Vale): Technician Dyvuun's emitter scene called an action list that did not exist, so the Image of Technician Zhanaa never appeared, and a standing copy of her was left there instead. Added TDB's list and removed the standing copy.
+  - **Control** (mage): the Quel'dorei Magewraith was set to appear from Siltfin Murlocs and Murgurgula with no position, so it never appeared. Now it appears next to the killer and attacks, 30% of the time, also from Siltfin Oracles and Hunters (TDB). It only appears while Control is in your log.
+  - **Red Snapper - Very Tasty!:** removed 4 Angry Murlocs floating at the snapper schools (TDB has none). The net still gives a Red Snapper 2 times in 3. The third outcome, pulling up an Angry Murloc, uses a spell missing from the 8.3.7 client, so nothing happens then.
+- **Left alone:** quest-reward flavor scenes TDB has and we don't (Kyleen, Daedal, Cookie's walk, Botanist Taerix's cage, Temper's Call of Fire, which no longer exists here). Extra, harmless quest starters in our data. Class trainer option flags, which are game-wide.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-18 (Quests: Raliq the Drunk)
 
 ### Quests: Raliq the Drunk can be talked to (Crackin' Some Skulls)
