@@ -12,7 +12,7 @@ to do to pick it up (rebuild, restart, run SQL).
   - Guards are only counted while all four of the town's grids are loaded. Otherwise the last count stands.
   - The hold time is now `OutdoorPvP.Halaa.ResetMinutes` in `worldserver.conf`, read at startup. The default is 60 minutes (was a fixed 4 hours).
   - New GM command `.halaa`, which also works in the worldserver console. It shows who holds Halaa, guards alive, the capture bar, and how long until it goes neutral (or until the guards return while they are down).
-- **Status:** syntax-checked; untested in game.
+- **Status:** CONFIRMED by Four 2026-12-19 (Halaa flipped to neutral; `.halaa` works).
 - **Pick up:** apply the patch, rebuild, restart `worldserver`. Optionally add `OutdoorPvP.Halaa.ResetMinutes = 60` to `worldserver.conf`, with any number of minutes.
 
 ## 2026-12-18 (Quests: Raliq the Drunk)
