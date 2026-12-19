@@ -3,6 +3,14 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-19 (Feast of Winter Veil)
+
+### You're a Mean One... gone after the Thank You!
+- **Found** (Four, 2026-12-19): the daily You're a Mean One... was no longer offered. It names A Smokywood Pastures' Thank You! as its next quest in chain (`RewardNextQuest`, also in TDB 8.3.7), and the core hides a quest whose next chain quest is done, so the daily was locked out once the Thank You! was turned in.
+- **Changed** (`sql/fixes/world/2026_12_19_20_mean_one_daily_after_thank_you.sql`): `RewardNextQuest` 0 on 7043 and 6983. The Thank You! is still offered by Wulmort/the Horde vendor after a same-day turn-in.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-17 (Feast of Winter Veil)
 
 ### Copper Racers just sat there
