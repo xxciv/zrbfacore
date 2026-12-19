@@ -26,7 +26,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Not changed:**
   - Critters and wild pets.
   - The Arena Tournament realm NPCs and pedestals that TDB has at Azure Watch (trainers, Arena Battlemaster, Paymaster, Fight Promoter). They don't belong on a live realm.
-  - NPCs TDB doesn't spawn but that carry quests or events: the Stillpine Ancestors, the Visions of the Prophesied Hero and the Kurken, the Angry Murlocs, and the event NPCs (Midsummer scorchling, Elemental Invasion elementals, Children's Week).
+  - NPCs TDB doesn't spawn but that carry quests or events: the Stillpine Ancestors, the Visions of the Prophesied Hero and the Kurken, the Angry Murlocs, and the event NPCs (a Midsummer scorchling, the Wintergrasp-event elementals at Odesyus' Landing, the Night Elf Mohawk event pair).
   - Mining: no stacked ore spots on the island (no `_31` file).
 - **Status:** untested.
 - **Pick up:** run both SQL files, restart `worldserver`, delete the client Cache folder.
