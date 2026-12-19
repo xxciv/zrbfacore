@@ -3,6 +3,15 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-19 (Sethekk Halls heroic: Anzu's birds)
+
+### Core + DB: Anzu's Brood of Anzu wave reaches the fight
+- **Found** (Four, 2026-12-19): at 66% and 33% Anzu banishes himself (Banish Self, 45 s) and should call a wave of Brood of Anzu, but only one bird came and the rest of the banish was spent waiting. The script summoned seven birds at fixed spots 18-95 yards above the floor (a TODO for their flight path was never done), so only the lowest one reached the player. The birds also had no spells (SmartAI with no rows).
+- **Changed:** `tools/bfa/sethekk-anzu-brood.patch` (after `nagrand-corki-cages.patch`; `boss_anzu.cpp`): five birds in a ring 20 yards from Anzu and 25 up, sent into the fight; Anzu's banish ends as soon as the last bird of the wave dies, otherwise after its 45 s. As AzerothCore.
+- **Changed** (`sql/fixes/world/2026_12_19_00_sethekk_brood_of_anzu.sql`): Brood of Anzu casts Screech (31273) on its target every 10-15 s, AzerothCore's script. Prints a check line; safe to run twice.
+- **Status:** untested.
+- **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`.
+
 ## 2026-12-18 (Quests: Raliq the Drunk)
 
 ### Quests: Raliq the Drunk can be talked to (Crackin' Some Skulls)
