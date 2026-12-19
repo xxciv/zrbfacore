@@ -201,6 +201,7 @@ git apply ../tools-repo/tools/bfa/arcatraz-prison-wipe.patch
 git apply ../tools-repo/tools/bfa/group-quest-scale.patch
 git apply ../tools-repo/tools/bfa/halaa-skirmish.patch
 git apply ../tools-repo/tools/bfa/nagrand-corki-cages.patch
+git apply ../tools-repo/tools/bfa/halaa-reset-timer.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -924,6 +925,14 @@ no credit). The cage now opens when unlocked and closes again after 30 s, instea
 thanks the player who opened it (his lines use `$r` / `$n`).
 Goes with `sql/fixes/world/2026_12_17_33_corki_first_cage.sql`.
 
+`halaa-reset-timer.patch` (after `nagrand-corki-cages.patch`) makes Halaa's reset work when nobody is in the town.
+The guards were counted only from creatures in loaded grids, so once everyone left and the grids unloaded the count
+read 0 (all guards killed): Halaa turned capturable and its hold clock started over every hour, so it never went back
+to neutral. Guards are now counted only while all of the town's grids are loaded. The hold time is set in minutes with
+`OutdoorPvP.Halaa.ResetMinutes` in `worldserver.conf` (default 60, read at startup), and the GM command `.halaa`
+(also in the console) shows who holds Halaa, its guards, the capture bar and the time left before it goes neutral.
+`OutdoorPvPNA.cpp/.h` only.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1526,6 +1535,7 @@ git apply ../tools-repo/tools/bfa/arcatraz-prison-wipe.patch
 git apply ../tools-repo/tools/bfa/group-quest-scale.patch
 git apply ../tools-repo/tools/bfa/halaa-skirmish.patch
 git apply ../tools-repo/tools/bfa/nagrand-corki-cages.patch
+git apply ../tools-repo/tools/bfa/halaa-reset-timer.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
