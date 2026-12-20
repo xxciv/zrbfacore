@@ -12,7 +12,7 @@ to do to pick it up (rebuild, restart, run SQL).
   - **Shadowglen** dummy 44614 (Frost Nova 26940), **Camp Narache** dummy 44848 (The First Lesson 27020, Charge) and **New Tinkertown** dummy 44171 (The Power of a Warlock 26201, Corruption x5) now use `npc_training_dummy_start_zones`, like Ammen Vale, with TDB's immunity mask 32.
   - **Kezan** dummy 48304 (Charge 14013, Eviscerate 14010, Learning the Word 14009): the C++ dummy checks Eviscerate as spell 2098, which is Dispatch in 8.3.7. The rogue's Eviscerate is 196819. So this dummy uses TDB's Shadowglen SmartAI pattern instead (spell hit -> credit, respawn on death) with Charge 100, Eviscerate 196819, Shadow Word: Pain 589, Frost Nova 122 and Corruption 172.
   - **Gilneas** Bloodfang Worgen 35118 (Charge 14266, Frost Nova 14281, Eviscerate 14272, Corruption 14274) had no practice credit at all (TDB neither). Added spell-hit credit rows for those four spells.
-- **Status:** untested.
+- **Status:** confirmed in game by Four, 2026-12-19.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### Quests: Frost Nova practice on the Ammen Vale Training Dummy
