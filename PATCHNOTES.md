@@ -3,6 +3,41 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-19 (Quests: Azuremyst Isle pass)
+
+### Quests: class practice credit in the other starting zones
+- **Asked** (Four, 2026-12-19): after the Ammen Vale dummy fix, fix the other starting zones that look like they have the same problem.
+- **Checked:** every quest whose objective is Spell Practice Credit 44175, and the dummy or mob it is practiced on. Northshire (start-zone script) and the healing quests already work. Coldridge Valley, Deathknell, Sunstrider Isle and the Valley of Trials have no 44175 quests here, so their dummies are left alone.
+- **Changed** (`sql/fixes/world/2026_12_19_72_starter_zone_practice_credit.sql`):
+  - **Shadowglen** dummy 44614 (Frost Nova 26940), **Camp Narache** dummy 44848 (The First Lesson 27020, Charge) and **New Tinkertown** dummy 44171 (The Power of a Warlock 26201, Corruption x5) now use `npc_training_dummy_start_zones`, like Ammen Vale, with TDB's immunity mask 32.
+  - **Kezan** dummy 48304 (Charge 14013, Eviscerate 14010, Learning the Word 14009): the C++ dummy checks Eviscerate as spell 2098, which is Dispatch in 8.3.7. The rogue's Eviscerate is 196819. So this dummy uses TDB's Shadowglen SmartAI pattern instead (spell hit -> credit, respawn on death) with Charge 100, Eviscerate 196819, Shadow Word: Pain 589, Frost Nova 122 and Corruption 172.
+  - **Gilneas** Bloodfang Worgen 35118 (Charge 14266, Frost Nova 14281, Eviscerate 14272, Corruption 14274) had no practice credit at all (TDB neither). Added spell-hit credit rows for those four spells.
+- **Status:** confirmed in game by Four, 2026-12-19.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: Frost Nova practice on the Ammen Vale Training Dummy
+- **Found** (Four, 2026-12-19): the Draenei mage quest Frost Nova 26968 stayed at 0/2. Neither the Ammen Vale Training Dummies nor mobs gave credit.
+- **Checked:** the objective is Spell Practice Credit 44175. The Ammen Vale dummy 44703 ran the generic `npc_training_dummy` script, which gives no credit (TDB 8.3.7 has the same gap). The Northshire dummy 44548 runs `npc_training_dummy_start_zones`, whose spell-hit handler gives 44175 for Frost Nova, Charge, Shadow Word: Pain, Eviscerate, Corruption and a few more.
+- **Changed** (`sql/fixes/world/2026_12_19_71_ammen_vale_training_dummy_credit.sql`): dummy 44703 uses `npc_training_dummy_start_zones`, and its immunity mask goes from the dump's 2145353727 to TDB's 32 so the root half of Frost Nova cannot make the whole spell count as immune. This also covers the Draenei warrior's Your First Lesson 26958 (Practice Charge), which uses the same dummy and credit.
+- **Status:** confirmed in game by Four, 2026-12-19.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Azuremyst Isle and Ammen Vale quest pass
+- **Asked** (Four, 2026-12-19): run the zone quest directive on Azuremyst Isle, own PR.
+- **Checked:** the 47 Azuremyst Isle quests plus the 21 Ammen Vale quests (Ammen Vale is its own zone in this data), against TDB 8.3.7. The pass covered drop rates, quest chains and starters, quest NPC flags, gossip options, event wiring (missing spells, missing action lists, idle summons), single-use quest objects and sniff leftovers.
+- **Changed** (`sql/fixes/world/2026_12_19_70_azuremyst_quest_pass.sql`):
+  - **Drops:** Faintly Glowing Crystal (Strange Findings) 20% -> 100% (TDB). Rune Covered Tablet from the Wrathscale naga 5% -> 50%. Remains of Cowlen's Family (All That Remains) 9% -> 50%, Aberrant Owlbeast 75% (TDB). Skittering Crawler Meat from Barbed Crawlers 33% -> 50%. Ravager Hide 44% -> 50%. Stillpine Grain now also drops from the Siltfin murlocs and Murgurgula (80%, TDB); before, only the 4 grain sacks gave it.
+  - **Chains:** What Must Be Done... required itself, so it was never offered; it now follows Volatile Mutations (TDB). The two Replenishing the Healing Crystals copies are one-or-the-other. Beasts of the Apocalypse! leads to Search Stillpine Hold, and Gurf's Dignity comes after Murlocs... Why Here? Why Now? (TDB).
+  - **Strength of One:** the Death Ravager could never be attacked, even after its cage opened. Fixed with TDB's flags. Stillpine Captives can no longer be attacked (TDB).
+  - **Gossip:** Admiral Odesyus's "I need another tree disguise kit" gave the wrong item, A Letter from the Admiral. It now gives a Tree Disguise Kit, and shows only while Tree's Company is in your log and you have no kit. Parkat Steelfur's shop option now opens the shop. Gurf, Moordo and Parkat's options show after The Prophecy of Akida, and Acteon's hunter and hunting-spot options follow TDB's conditions.
+  - **Stillpine totems** (Totem of Coo, Tikti, Yor, Vark, The Prophecy of Akida): each totem was meant to call its ancestor spirit with a spell that is missing from the 8.3.7 client. No spirit came, and one copy of each ancestor just stood near its totem. Now the totem summons its ancestor when you accept the quest. The ancestors run TDB's scripts (guide you, Ghost Walk, Embrace of the Serpent, Shadow of the Forest), aimed at the closest player. The 5 standing copies are removed.
+  - **The Emitter** (Ammen Vale): Technician Dyvuun's emitter scene called an action list that did not exist, so the Image of Technician Zhanaa never appeared, and a standing copy of her was left there instead. Added TDB's list and removed the standing copy.
+  - **Control** (mage): the Quel'dorei Magewraith was set to appear from Siltfin Murlocs and Murgurgula with no position, so it never appeared. Now it appears next to the killer and attacks, 30% of the time, also from Siltfin Oracles and Hunters (TDB). It only appears while Control is in your log.
+  - **Red Snapper - Very Tasty!:** removed 4 Angry Murlocs floating at the snapper schools (TDB has none). The net still gives a Red Snapper 2 times in 3. The third outcome, pulling up an Angry Murloc, uses a spell missing from the 8.3.7 client, so nothing happens then.
+- **Left alone:** quest-reward flavor scenes TDB has and we don't (Kyleen, Daedal, Cookie's walk, Botanist Taerix's cage, Temper's Call of Fire, which no longer exists here). Extra, harmless quest starters in our data. Class trainer option flags, which are game-wide.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-18 (Quests: Raliq the Drunk)
 
 ### Quests: Raliq the Drunk can be talked to (Crackin' Some Skulls)
