@@ -20,17 +20,18 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Changed** (`sql/fixes/world/2026_12_21_30_shattrath_zone_review.sql`):
   - Raestan's stray script is removed and his height set to TDB.
   - The 70 stacked copies and the 4 statics are removed.
-  - The 182 missing spawns are added (guids 735406700-735406881, with TDB's creature_addon and event links; event ids checked against ours).
+  - 181 of the missing spawns are added (guids 735406700-735406881, with TDB's creature_addon and event links; event ids checked against ours).
   - 3 patrols linked to their TDB paths (2 Peacekeepers, Kevin Browning); wander as TDB on 21 spawns, height on 10, stand state, emote or mount on 14 (the Vagabonds stand up).
-  - Prints `zone_creatures 1048` and `stray_scripts 0`.
+  - Prints `zone_creatures 1047` and `stray_scripts 0`.
 - **Changed** (`sql/fixes/world/2026_12_21_32_shattrath_templates.sql`): IMMUNE_TO_PC on the 76 friendly templates; the auctioneer flag on Lyrsara and Braku (both pairs open the same neutral auction house, so either works for either faction); dynamic flags 0 on the eight NPCs; the five TDB gossip menus (each keeps its Train me / browse goods options). Prints `attackable_friendlies 0`.
 - **Not changed:**
   - Critters and wild pets; quest givers.
   - Stand states TDB would add as "dead" (some Injured, Mag'har and Orc Refugees): they keep lying or sitting as they do now.
   - npcflag extras the dump has beyond TDB (trainer/vendor flags from later patches), factions, and the gossip menus of Kradu Grimblade, Zula Slagfury and Nutral (TDB's menus would hide their trainer/flight options), plus the holiday Goblin Commoner/Midsummer Celebrant menus.
   - TDB-less NPCs with events or quests, and Grand Apothecary Putress, Bishop Lazaril, High Exarch Commodus and Harbinger Argomen (no script summons them; left standing).
+  - TDB's second Scryer Vault Guardian, in front of the Scryer auction house: left out on Four's call (2026-12-21; the Aldor side has none). The one at the bank stays.
   - Mining: no stacked ore spots (no `_31` file).
-- **Status:** untested.
+- **Status:** Raestan and the auctioneers CONFIRMED by Four 2026-12-21; the rest untested.
 - **Pick up:** run both SQL files, restart `worldserver`, delete the client Cache folder.
 
 ## 2026-12-19 (Sethekk Halls heroic: Anzu's birds)
