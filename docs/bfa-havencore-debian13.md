@@ -201,6 +201,7 @@ git apply ../tools-repo/tools/bfa/arcatraz-prison-wipe.patch
 git apply ../tools-repo/tools/bfa/group-quest-scale.patch
 git apply ../tools-repo/tools/bfa/halaa-skirmish.patch
 git apply ../tools-repo/tools/bfa/nagrand-corki-cages.patch
+git apply ../tools-repo/tools/bfa/sethekk-anzu-brood.patch
 git apply ../tools-repo/tools/bfa/halaa-reset-timer.patch
 ```
 
@@ -925,7 +926,13 @@ no credit). The cage now opens when unlocked and closes again after 30 s, instea
 thanks the player who opened it (his lines use `$r` / `$n`).
 Goes with `sql/fixes/world/2026_12_17_33_corki_first_cage.sql`.
 
-`halaa-reset-timer.patch` (after `nagrand-corki-cages.patch`) makes Halaa's reset work when nobody is in the town.
+`sethekk-anzu-brood.patch` (after `nagrand-corki-cages.patch`) fixes Anzu's bird waves in heroic Sethekk Halls.
+At 66% and 33% he banishes himself for 45 s and calls the Brood of Anzu, but the seven birds spawned at fixed
+spots 18-95 yards above the floor, so only the lowest one reached the fight. Now five birds appear in a ring 20
+yards out and 25 up and join the fight, and the banish ends as soon as the last one dies (AzerothCore). Only
+`boss_anzu.cpp`. Goes with `sql/fixes/world/2026_12_19_00_sethekk_brood_of_anzu.sql`.
+
+`halaa-reset-timer.patch` (after `sethekk-anzu-brood.patch`) makes Halaa's reset work when nobody is in the town.
 The guards were counted only from creatures in loaded grids, so once everyone left and the grids unloaded the count
 read 0 (all guards killed): Halaa turned capturable and its hold clock started over every hour, so it never went back
 to neutral. Guards are now counted only while all of the town's grids are loaded. The hold time is set in minutes with
@@ -1535,6 +1542,7 @@ git apply ../tools-repo/tools/bfa/arcatraz-prison-wipe.patch
 git apply ../tools-repo/tools/bfa/group-quest-scale.patch
 git apply ../tools-repo/tools/bfa/halaa-skirmish.patch
 git apply ../tools-repo/tools/bfa/nagrand-corki-cages.patch
+git apply ../tools-repo/tools/bfa/sethekk-anzu-brood.patch
 git apply ../tools-repo/tools/bfa/halaa-reset-timer.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
@@ -1874,6 +1882,7 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_17_30_nagrand_aged_clefthoof_still.sql` | Aged Clefthoof (17133) near Oshu'gun stand still (dead-posed corpses no longer slide; the review had given them TDB's random movement) |
 | `2026_12_17_31_outland_thrash_auras.sql` | Gutripper, Greater Windroc, Fen Strider, Marticar: dump Thrash aura 3417 (extra attacks) removed, as TDB |
 | `2026_12_17_33_corki_first_cage.sql` | Corki's first cage (HELP!) spawns closed with a 300 s respawn (dump had it open); goes with `nagrand-corki-cages.patch` |
+| `2026_12_19_00_sethekk_brood_of_anzu.sql` | Sethekk Halls (heroic): Brood of Anzu cast Screech (AzerothCore). Goes with `sethekk-anzu-brood.patch` |
 | `2026_11_26_32_tower_skirmish_all_classes.sql` | Tower skirmishes: every class for `tower-skirmish-all-classes.patch` (Crusader, Confessor, Runeblade, Windwalker, Grovewarden, Felblade and an elite of every class for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100137-9100208); bigger kits for the first seven classes |
 | `2026_11_26_31_tower_skirmish_class_pool.sql` | Tower skirmishes: the class pool for `tower-skirmish-class-pool.patch` (Pyromancer, Tracker + pet, Earthcaller, Shadowcaller + imp, Cutthroat for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100113-9100136) |
 | `2026_11_26_30_terokkar_tower_skirmishers.sql` | Terokkar Spirit Towers: the six wave soldiers for `terokkar-tower-skirmish.patch` (Stonebreaker / Allerian Skirmisher, Battlemage and elite Warbringer / Vanguard, level-scaled 62-83, honor kill, no XP); removes five dead duplicate capture banners |
