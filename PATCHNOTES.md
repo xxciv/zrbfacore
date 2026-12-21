@@ -12,6 +12,18 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** CONFIRMED by Four 2026-12-21.
 - **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`.
 
+## 2026-12-19 (World fixes: Halaa)
+
+### Core: Halaa goes back to neutral, timer in the config, `.halaa` command
+- **Found** (Four, 2026-12-19): Halaa was held over 4 hours and never went back to neutral.
+- **Cause:** the guard check counts guards from the creatures in loaded grids. Once nobody is near Halaa its grids unload, the guards leave the map, and the count read 0, as if every guard had been killed. That made Halaa capturable and reset the hold clock. An hour later the guards came back on paper, the next check read 0 again, and so on, so the clock never got past an hour. It only worked on 2026-12-14 because someone stayed near the town.
+- **Changed:** `tools/bfa/halaa-reset-timer.patch` (after `sethekk-anzu-brood.patch`, `OutdoorPvPNA.cpp/.h`):
+  - Guards are only counted while all four of the town's grids are loaded. Otherwise the last count stands.
+  - The hold time is now `OutdoorPvP.Halaa.ResetMinutes` in `worldserver.conf`, read at startup. The default is 60 minutes (was a fixed 4 hours).
+  - New GM command `.halaa`, which also works in the worldserver console. It shows who holds Halaa, guards alive, the capture bar, and how long until it goes neutral (or until the guards return while they are down).
+- **Status:** CONFIRMED by Four 2026-12-19 (Halaa flipped to neutral; `.halaa` works).
+- **Pick up:** apply the patch, rebuild, restart `worldserver`. Optionally add `OutdoorPvP.Halaa.ResetMinutes = 60` to `worldserver.conf`, with any number of minutes.
+
 ## 2026-12-18 (Quests: Raliq the Drunk)
 
 ### Quests: Raliq the Drunk can be talked to (Crackin' Some Skulls)
