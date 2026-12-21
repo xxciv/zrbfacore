@@ -3,6 +3,36 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-21 (World fixes: Shattrath City zone review)
+
+### World: Shattrath City spawns, interaction and poses set to TDB
+- **Asked** (Four, 2026-12-21): zone pass of Shattrath City with the latest directive, in its own PR. Examples: Arcanist Raestan lay "dead", Auctioneer Lyrsara could not be clicked.
+- **Found** (against TDB 8.3.7; ours 940 spawns, TDB 883):
+  - Arcanist Raestan (Scryer's Tier) cast Feign Death on himself on spawn. The script was a per-guid script on his guid 92149 that belonged to another creature in the source database; TDB has none. He also sat a yard too high.
+  - Auctioneer Lyrsara and Auctioneer Braku, the Horde auctioneers on Scryer's Tier and Aldor Rise, had no auctioneer flag (TDB has 0 too), so right-click did nothing. Their Alliance partners Kalaren and Itoran have it.
+  - Four Vagabonds in Lower City lay in the dead pose; TDB has them standing.
+  - Midsummer Celebrant and the Eye of the Storm Envoy carried the LOOTABLE dynamic flag (the client offers loot instead of talk); six more NPCs carried TRACK_UNIT. TDB has 0 on all of them.
+  - Five trainers and vendors used the generic greeting where TDB has their menu: Mildred Fletcher, Thunderbrew "Apprentice", Alchemist Kanhu, Jijia, Weaver Aoa.
+  - 76 friendly templates could be attacked (no IMMUNE_TO_PC, which TDB has).
+  - 70 copies stacked on top of each other (Aldor Neophytes 15, Refugee Kids 11, Skettis Outcasts 6, Peasant Refugees 6 and other refugees).
+  - Static copies TDB never spawns: Dornaa and Salandria (the Children's Week orphans the whistles summon), a Summoned Satchel Charge and a Puzzle Box of Yogg-Saron (toy summon), standing in town all year.
+  - Missing spawns (182): the battleground-weekend envoys and emissaries (Call to Arms events), Brewfest and holiday Goblin Commoners, Shattered Sun Trainees, Clerics and Marksmen, Scryer Arcanists, Aldor Marksmen, Lady Liadrin, the Brewfest and battleground event vendors.
+- **Changed** (`sql/fixes/world/2026_12_21_30_shattrath_zone_review.sql`):
+  - Raestan's stray script is removed and his height set to TDB.
+  - The 70 stacked copies and the 4 statics are removed.
+  - The 182 missing spawns are added (guids 735406700-735406881, with TDB's creature_addon and event links; event ids checked against ours).
+  - 3 patrols linked to their TDB paths (2 Peacekeepers, Kevin Browning); wander as TDB on 21 spawns, height on 10, stand state, emote or mount on 14 (the Vagabonds stand up).
+  - Prints `zone_creatures 1048` and `stray_scripts 0`.
+- **Changed** (`sql/fixes/world/2026_12_21_32_shattrath_templates.sql`): IMMUNE_TO_PC on the 76 friendly templates; the auctioneer flag on Lyrsara and Braku (both pairs open the same neutral auction house, so either works for either faction); dynamic flags 0 on the eight NPCs; the five TDB gossip menus (each keeps its Train me / browse goods options). Prints `attackable_friendlies 0`.
+- **Not changed:**
+  - Critters and wild pets; quest givers.
+  - Stand states TDB would add as "dead" (some Injured, Mag'har and Orc Refugees): they keep lying or sitting as they do now.
+  - npcflag extras the dump has beyond TDB (trainer/vendor flags from later patches), factions, and the gossip menus of Kradu Grimblade, Zula Slagfury and Nutral (TDB's menus would hide their trainer/flight options), plus the holiday Goblin Commoner/Midsummer Celebrant menus.
+  - TDB-less NPCs with events or quests, and Grand Apothecary Putress, Bishop Lazaril, High Exarch Commodus and Harbinger Argomen (no script summons them; left standing).
+  - Mining: no stacked ore spots (no `_31` file).
+- **Status:** untested.
+- **Pick up:** run both SQL files, restart `worldserver`, delete the client Cache folder.
+
 ## 2026-12-19 (Sethekk Halls heroic: Anzu's birds)
 
 ### Core + DB: Anzu's Brood of Anzu wave reaches the fight
