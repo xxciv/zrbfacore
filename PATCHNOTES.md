@@ -3,6 +3,22 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-21 (Quests: Shattrath City pass)
+
+### Shattrath City quest pass
+- **Asked** (Four, 2026-12-21): run the full zone quest directive on Shattrath City, own PR. Four found that Magistrix Fyalenn would not take Sunfury Signets at level 68+ while Neutral with the Scryers.
+- **Checked:** the 190 quests started, ended or sorted in Shattrath, against TDB 8.3.7 (and AzerothCore for the signets): drop rates, quest chains and starters, quest NPC flags, gossip reachability, event wiring, single-use quest objects and sniff leftovers. The Dec 11 Terokkar pass had already covered Shattrath drop rates and hidden gossip options (Dirty Larry).
+- **Changed** (`sql/fixes/world/2026_12_21_70_shattrath_quest_pass.sql`):
+  - **Sunfury Signets / Marks of Sargeras:** TDB 8.3.7 only lets you turn these in from Friendly. AzerothCore (and the game since patch 2.1) lets anyone level 68+ turn them in at any standing that isn't Hostile. Both rules now apply: Friendly or better at any level, or level 68+ at Neutral or better. This covers Magistrix Fyalenn (10656/10658/10659), Adyen the Lightwarden (10653/10654/10655), and the Shadowmoon Valley copies at the Sanctum of the Stars and Altar of Sha'tar (10822-10824, 10826-10828). The Friendly rule moved from the quest's reputation field into conditions so it can be either/or with the level. The Revered cap stays as in TDB. The Shadowmoon Valley Single/More pairs also get TDB's exclusive groups.
+  - **Chains (TDB):** WANTED: The Exarch's Soul Gem joins the one-per-day heroic group. The Rokk's four cooking dailies share one group (Super Hot Stew was outside it, so two a day were possible). Intercepting the Mana Cells and Maintaining the Sunwell Portal now need their Report to Nasuun step first. The old and live Trial of the Naaru: Magtheridon copies are one-or-the-other.
+  - **Ilthuril** (Aldor Rise stable master) lacked the stable master flag (TDB 4194433).
+  - **The Bundle of Bloodthistle:** Tobias the Filth Gorger's scene when you accept the quest had no script. He now drinks the rotten egg, walks off and belches (TDB script; the texts and path were already there).
+  - **World's End Tavern comedy show:** Perry Gatner's script pointed at two creatures that don't exist here, so Shattrath Saul never announced the show and Albert Quarksprocket never introduced him. They now point at Saul and Albert.
+  - **Children's Week:** Orphan Matron Mercy's "I need a new Orphan Whistle" options sat in a menu her talk window never opens, so a lost whistle couldn't be replaced (TDB has the same gap). The options are now in her main menu, with TDB's conditions.
+- **Left alone:** Aldor/Scryer token drop rates (your rule). Quests that need an earlier step only in our data (The Eyes of Skettis). The Sunwell breadcrumbs that use the newer chain. Holiday quest differences (Lunar Festival, Midsummer, Hallow's End), which belong to the holiday work. Class trainer and battlemaster option flags, which are game-wide. Grand Apothecary Putress and Bishop Lazaril standing in Lower City with quest-giver flags but no quests (dump-only, purpose unknown).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-19 (Sethekk Halls heroic: Anzu's birds)
 
 ### Core + DB: Anzu's Brood of Anzu wave reaches the fight
