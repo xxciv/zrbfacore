@@ -3,6 +3,14 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-22 (Sethekk Halls heroic: Anzu's Spirit Shards)
+
+### DB: Anzu always drops Spirit Shards
+- **Found** (Wayfarer's Spirit Shard check, Four 2026-12-22): every boss in the four Auchindoun dungeons drops 1-2 Spirit Shards (28558) every kill, normal and heroic, matching TDB 8.3.7, except heroic Anzu (23035): 23.7%, always 2. TDB has him at 100%, 1-2.
+- **Changed** (`sql/fixes/world/2026_12_22_00_anzu_spirit_shards.sql`): Anzu's Spirit Shards at 100%, 1-2, as TDB. Prints a check line; safe to run twice.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-19 (Sethekk Halls heroic: Anzu's birds)
 
 ### Core + DB: Anzu's Brood of Anzu wave reaches the fight
