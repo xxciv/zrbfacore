@@ -9,7 +9,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found:** Spirit Sage Zran (19773, Terokkar Forest) shows a vendor icon and sells the Exorcist's helms, but his "Let's see what you have." option did nothing (Four). The option is a plain gossip option (`OptionType` 1) with no follow-up page, so clicking it just closes the window. Working vendor options (689 of them) use `OptionType` 3 / `OptionNpcFlag` 128.
 - **Changed:** `sql/fixes/world/2026_12_17_32_vendor_gossip_options.sql` sets 57 such vendor-bag options game-wide to vendor (3 / 128), among them Zran, Caretaker Alen, Augustus the Touched, Nipsy, Rin'wosho, Vi'el, Parkat Steelfur, Timothy Jones, Zorbin Fandazzle, Sprinkle Noggenfogger, Narianna, the Krom'gar Quartermaster, Brann Bronzebeard, Meng Chi, Falara Nightsong and many Kul Tiras / Zandalar vendors. Only options where every NPC on the menu is a vendor with items, with no C++ script and no SAI gossip-select handler. Prints `vendor_options 57` and `3 128`.
 - **Not changed:** 13 options whose menu belongs to a scripted or repair-only NPC (Calandrath, Matron Tikkit, Erunak Stonespeaker, Whiskey Slim, Narkk, Ibdil, Argus Highbeacon, Ooka Dooker, First Arcanist Thalyssra, Chief Telemancer Oculeth, Jol the Ancient).
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-22 (vendor-bag options open the shop).
 - **Pick up:** run the SQL file and restart the worldserver.
 
 ## 2026-12-13 (Core + world: Northrend starts at 68)
