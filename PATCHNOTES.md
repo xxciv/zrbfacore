@@ -3,6 +3,17 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-22 (Quests: Fel Crystalforge)
+
+### Core + DB: the Fel Crystalforge opens its purchase menu (Our Boy Wants To Be A Skyguard Ranger)
+- **Found** (Four, 2026-12-22): right-clicking the Fel Crystalforge at Ogri'la played an animation and sound but nothing else, so no Unstable Flask of the Beast could be bought for quest 11030.
+- **Cause:** the forge is a quest-giver object behind lock 1690. The client first casts an opening spell (that was the animation and sound), and the core's open-lock handler then sent loot for an object that has none. So the forge's C++ purchase menu (`go_fel_crystalforge`: 1 flask for 10 Apexis Shards, 5 for 50) never opened. The same lock sits on the Bash'ir Crystalforge, Ogri'la's dragon eggs, the Fel Crystal Prisms, the Apexis Relics/Monuments and the Proton Accelerator Controllers.
+- **Changed:**
+  - `tools/bfa/questgiver-open-lock.patch` (after `halaa-reset-timer.patch`; `SpellEffects.cpp`): when the opened object is a quest giver, the core uses it (C++ script, SmartAI, or its quest and gossip menu) instead of sending loot.
+  - `sql/fixes/world/2026_12_22_70_fel_crystalforge.sql`: removed a second, unscripted Fel Crystalforge (guid 183125, dump only, TDB has none) standing 4 yd from the real one, and the dump's unused SmartAI rows on both crystalforges (TDB has none; the C++ scripts run).
+- **Status:** untested.
+- **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`.
+
 ## 2026-12-18 (Quests: Getting the Bladespire Tanked, Planting the Banner, Nether Drake Eggs)
 
 ### Quests: Bladespire Brutes go for the Brutebane keg
