@@ -3,6 +3,114 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-22 (Quests: Fel Crystalforge)
+
+### Core + DB: the Fel Crystalforge opens its purchase menu (Our Boy Wants To Be A Skyguard Ranger)
+- **Found** (Four, 2026-12-22): right-clicking the Fel Crystalforge at Ogri'la played an animation and sound but nothing else, so no Unstable Flask of the Beast could be bought for quest 11030.
+- **Cause:** the forge is a quest-giver object behind lock 1690. The client first casts an opening spell (that was the animation and sound), and the core's open-lock handler then sent loot for an object that has none. So the forge's C++ purchase menu (`go_fel_crystalforge`: 1 flask for 10 Apexis Shards, 5 for 50) never opened. The same lock sits on the Bash'ir Crystalforge, Ogri'la's dragon eggs, the Fel Crystal Prisms, the Apexis Relics/Monuments and the Proton Accelerator Controllers.
+- **Changed:**
+  - `tools/bfa/questgiver-open-lock.patch` (after `halaa-reset-timer.patch`; `SpellEffects.cpp`): when the opened object is a quest giver, the core uses it (C++ script, SmartAI, or its quest and gossip menu) instead of sending loot.
+  - `sql/fixes/world/2026_12_22_70_fel_crystalforge.sql`: removed a second, unscripted Fel Crystalforge (guid 183125, dump only, TDB has none) standing 4 yd from the real one, and the dump's unused SmartAI rows on both crystalforges (TDB has none; the C++ scripts run).
+- **Status:** untested.
+- **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`.
+
+## 2026-12-18 (Quests: Getting the Bladespire Tanked, Planting the Banner, Nether Drake Eggs)
+
+### Quests: Bladespire Brutes go for the Brutebane keg
+- **Found** (Four, 2026-12-18): a planted Bloodmaul Brutebane Keg did nothing for Getting the Bladespire Tanked 10512; no ogre came to it.
+- **Checked:** the keg spawns its trigger, and the trigger calls the closest Bladespire Brute 19995 (same as TDB 8.3.7). But the Brute's own script in our data only had combat spells. It had nothing to answer the call, walk to the keg or drink.
+- **Changed** (`sql/fixes/world/2026_12_18_72_bladespire_tanked_brutes.sql`): Bladespire Brute script copied from TDB 8.3.7. The closest Brute within 100 yards walks to the keg, says its brew line, drinks, gets drunk (Bloodmaul Intoxication), gives the keg's owner the credit, then goes back to normal. Only Bladespire Brutes drink it (TDB the same). Aggro and death lines as TDB.
+- **Follow-up** (`sql/fixes/world/2026_12_18_74_bladespire_tanked_arrival.sql`, Four 2026-12-18: the Brute walked to the keg, then wandered off with no drink and no credit): TDB starts the drink with a check that runs only every 5 seconds, and by then he had already wandered away again. Now reaching the keg starts the drink at once, and he stands still until he's done. The 5-second check stays as a fallback.
+- **Status:** CONFIRMED by Four 2026-12-18 (`_72` + `_74`: Brute drinks, credit given).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: the Bladespire banner shows on the Northmaul Tower (Planting the Banner)
+- **Found** (Four, 2026-12-18): using the Bladespire Clan Banner for Planting the Banner 10518 used up its charge, but no banner appeared and nothing seemed to happen.
+- **Checked:** the banner's event shows the banner object on the tower and sends Bloodmaul waves, then Gurn Grubnosh at about 3 minutes. The quest credit is his helm (100%) plus the used banner you keep. The "show banner" step pointed at TDB's object number, which in our data is a Northrend herb, so the banner never showed. The waves were not affected.
+- **Changed** (`sql/fixes/world/2026_12_18_75_event_script_go_guids.sql`): that step now points at our own banner on the tower (70179). A scan for the same mismatch found one more, Sword in the Back in Icecrown (event 21076 -> 16031). Shadowmoon's Illidari-Bane blade is fixed on its own PR. Stratholme chapel fires (event 11206) are cosmetic and left alone.
+- **Follow-up** (`sql/fixes/world/2026_12_18_77_planting_the_banner_waves_attack.sql`, Four 2026-12-18, screenshot: the waves and Gurn stood stuck at the foot of the tower): the waves are summoned at the tower's base (TDB the same), and nothing told them to go after anyone. Each wave creature and Gurn now attacks the player who planted the banner as soon as it appears. Only summoned copies do this; the normal Bloodmaul ogres are unchanged.
+- **Status:** CONFIRMED by Four 2026-12-18 (`_75` + `_77`: banner shows, waves and Gurn come, helm drops). Icecrown sword part untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: Test Flight chain lands where it should
+- **Found** (Four, 2026-12-18): every Test Flight from Toshley's Station landed somewhere wrong. The Singing Ridge flight ended on Scalewing Shelf, Razaan's Landing ended in a fatal fall at Mok'Nathal Village, and Ruuan Weald nearly went into the void.
+- **Checked:** each flight is a launch the player casts on themselves, so it flies in the direction the player is facing. The step that should put the player in the cannon facing the right way ("Cannon Port Accepted Loc 0") does nothing in the 8.3.7 client, and TDB has the same gap. The distances were already right: the Ruuan flight landed about as far away as Evergrove.
+- **Changed** (`sql/fixes/world/2026_12_18_86_test_flight_directions.sql`, superseded by `_87` below): 1.5 seconds before launch, each flight placed you on the Zephyrium Capacitorium, facing its landing area: R-3D0 on Jagged Ridge, the Singing Ridge, Razaan's Landing, or Evergrove. The cannon's beam effect now targets our Capacitorium bunny; it pointed at a Shadowmoon NPC before.
+- **Follow-up** (`sql/fixes/world/2026_12_18_87_test_flight_aim_no_teleport.sql`, Four 2026-12-18, screen recording): the teleport moved the player off the cog and into nearby geometry. Four asked that the player keep their position and only the direction change. The server can't turn a player in place, so the launch itself is aimed instead. An invisible stalker appears 2 yards behind you, on the side away from the landing area, and casts the launch on you, which pushes you away from it. Your position and facing are left alone. `_87` replaces `_86`'s teleport. Keep `_86` as well, because it also fixes the cannon beam.
+- **Follow-up 2** (`sql/fixes/world/2026_12_18_88_test_flight_ruuan_aim.sql`, Four 2026-12-18: the Ruuan Weald flight hit a spike on the way, at 2574.16, 5526.27, z 294): its launch line passed under 9 yards from that spike. It now launches a little further south (6.17 instead of 6.198 radians). The line passes 27 yards clear of the spike and still lands in Evergrove.
+- **Follow-up 3** (`sql/fixes/world/2026_12_18_89_test_flight_ruuan_aim_west.sql`, Four 2026-12-18: the `_88` path hit a second spike in Cursed Hollow, at 2692.68, 5494.14, z 252): both spikes sit just west of the old lines, so the flight now passes them on the other side (6.26 radians). It clears them by 32 and 61 yards and lands in the middle of Evergrove. `_89` replaces `_88`'s aim.
+- **Status:** `_86` teleport rejected by Four (geometry). `_87` CONFIRMED by Four 2026-12-18 for R-3D0, Singing Ridge and Razaan's Landing. `_88` hit a second spike. Ruuan Weald `_89` CONFIRMED by Four 2026-12-18. All four Test Flights land where they should.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: Oscillating Frequency Scanners work (Gauging the Resonant Frequency)
+- **Found** (Four, 2026-12-18, screenshots): placing an Oscillating Frequency Scanner on the Singing Ridge put the player in combat with the scanner, and nothing else happened.
+- **Checked:** the scanner's hidden Master Bunny runs the core script that gives you the Oscillation Field every 3 seconds; five fields at once complete the quest. Our copy was hostile, so it attacked you. When combat ended it reset, found its own scanner top within 25 yards, and removed itself, so the field stopped. TDB 8.3.7 has it friendly and hidden. The scanner tops also had no script for the beam between scanners.
+- **Changed** (`sql/fixes/world/2026_12_18_94_resonant_frequency_scanners.sql`, TDB 8.3.7 values): the Master Bunny is friendly and hidden again. The scanner tops are hidden and cast the Top Bunny Beam at each other, as TDB.
+- **Note:** the core script keeps each scanner for 50 seconds, not the 3.5 minutes the item says. Left as is for now.
+- **Status:** CONFIRMED by Four 2026-12-18 (quest completed with the 50-second scanners).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: Toshley's Station cannon markers hidden
+- **Found** (Four, 2026-12-18, screenshot): "Gnome Cannon Shooter #Ruuan" showed a name and tooltip at Toshley's Station.
+- **Checked:** the five Gnome Cannon Shooters (#0, #1, #Shattrath, #Singing Ridge, #Ruuan) are invisible aim markers for the cannon. Our copy had no trigger flag, so players got the marker's own model and could mouse over it. TDB 8.3.7 marks #1 as a trigger.
+- **Changed** (`sql/fixes/world/2026_12_18_92_gnome_cannon_shooters_hidden.sql`): all five are now triggers (and civilian, as TDB), so players see nothing there. GMs with `.gm on` still see them.
+- **Follow-up** (`sql/fixes/world/2026_12_18_93_gnome_cannon_shooters_no_root_visual.sql`, Four 2026-12-18): with GM off the name was gone, but a "dizzy" swirl still floated at #Ruuan. #Shattrath, #Singing Ridge and #Ruuan also cast a root spell with a visible effect when they spawn. All five are already rooted by a no-visual version of the same root, so that cast is removed.
+- **Status:** CONFIRMED by Four 2026-12-18 (`_92` + `_93`: markers and swirl hidden).
+- **Pick up:** run the SQL, restart `worldserver`, and delete the client's Cache folder if the old marker still shows.
+
+### Quests: single-use quest objects check (Grove Seedlings)
+- **Asked** (Four, 2026-12-18): add the missing "consumable" setting to the zone quest checks.
+- **Checked:** every clickable quest object in Blade's Edge, Netherstorm and Shadowmoon Valley that is not marked consumable. Besides the eggs and converters, only the Grove Seedlings (Protecting Our Own) are spread around for players to use. Left reusable on purpose: one-of-a-kind consoles and control units (Arcano Control Units, Fel Reaver consoles), the Legion Obelisks, kegs, cages and books, and the Ogri'la Simon game pieces.
+- **Changed** (`sql/fixes/world/2026_12_18_91_grove_seedling_single_use.sql`): a Grove Seedling now goes away once used and comes back after 5 minutes. Before, one seedling clicked 5 times finished the quest.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: Power Converters are single use (Picking Up Some Power Converters)
+- **Found** (Four, 2026-12-18, screenshot): the same Power Converter could be used over and over, and Encased Electromentals stood in a ring around Toshley's Station. The summoned Electromental, the Magneto Collector and the credit already worked.
+- **Checked:** the converter was not marked consumable, so it never went away after use (same as the Nether Drake Eggs). Encased Electromental 21731 is only the credit name. The Electromental you defeat gives it, and TDB 8.3.7 has no standing copies of it. Our 10 are sniffed leftovers.
+- **Changed** (`sql/fixes/world/2026_12_18_90_power_converters.sql`): a Power Converter now disappears once used and comes back after 3 minutes. Removed the 10 standing Encased Electromentals around Toshley's Station. The quest credit is unchanged.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: Blade's Edge event-wiring check (Showdown, Gorgrom, Soulgrinder, Thunderspike, Mechazod)
+- **Asked** (Four, 2026-12-18): add the event-wiring check to the zone directive and run it on the rest of Blade's Edge.
+- **Checked:** every quest item, quest object and summoned quest NPC in Blade's Edge, link by link: spells missing from the 8.3.7 client, event-script and SmartAI summons with no script, and statics that TDB summons. Whispers of the Raven God, Goc and Gor Grimgut were already fixed by the 2026-12-15 pass.
+- **Changed** (`sql/fixes/world/2026_12_18_81_blades_edge_event_wiring.sql`, TDB 8.3.7 scripts):
+  - Showdown (Rexxar or Baron Sablemane against Goc): Rexxar and Sablemane used scripts that didn't exist here, so they stood still and never woke Goc. Now they talk, and Goc turns and fights.
+  - Gorgrom the Dragon-Eater stood forever after you set the trap. Now he walks to the bait, explodes and leaves the corpse for the Grisly Totem.
+  - Into the Soulgrinder: the ritual never started. Now Sundered Spirits attack the Soulgrinder, and Skulloc Soulgrinder appears.
+  - The Thunderspike: removed the extra Gor Grimgut that always stood on the spike. TDB has none, and the summoned one keeps the quest role.
+  - Gearmaster Mechazod (The Gearmaster's Manual) now talks and fights.
+- **Left alone:** Grove Seedlings (Protecting Our Own) still give credit but summon no Living Grove Defender, because its spell is missing in TDB too. Also left: the Midsummer ribbon pole (its own script), Huffer and the Kaliri Totem (flavor only), and the dragons Furywing, Obsidia, Rivendark and Insidion (they spawn as static bosses here).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: Nether Drake Eggs hatch whelps (What Came First, the Drake or the Egg?)
+- **Found** (Four, 2026-12-18): opening a Nether Drake Egg hatched nothing, and Nether Whelps already stood next to the eggs.
+- **Checked:** the egg's own hatch spell is missing from the 8.3.7 client, so it did nothing. TDB 8.3.7 has no standing whelps because they hatch from the eggs. Our 33 are sniffed leftovers.
+- **Changed** (`sql/fixes/world/2026_12_18_78_nether_drake_eggs_hatch.sql`): opening an egg (you still need the quest) hatches a Nether Whelp that goes for you. Use the Temporal Phase Modulator on it as before. Eggs come back after 3 minutes.
+- **Follow-up** (`sql/fixes/world/2026_12_18_80_nether_drake_eggs_corpse_stays.sql`, Four 2026-12-18): the eggs hatched the whelp, but the drake it turned into vanished as soon as it died, with nothing to loot. `_78` used a summon type that removes the creature the moment it dies. It now uses one that keeps the corpse for 5 minutes. An unused whelp still goes away 5 minutes after it leaves combat.
+- **Follow-up 2** (`sql/fixes/world/2026_12_18_85_nether_drake_eggs_consumable.sql`, Four 2026-12-18): the same egg could be opened over and over. Now an egg disappears once opened and comes back after 3 minutes.
+- **Step 2** (`sql/fixes/world/2026_12_18_79_nether_whelps_static_removed.sql`, only after `_78` + `_80` are confirmed): removes the 33 standing whelps, as TDB has none.
+- **Status:** CONFIRMED by Four 2026-12-18 (`_78`, `_80`, `_85`, `_79`: eggs hatch once, drake corpse loots, standing whelps gone).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-12-15 (Quests: Blade's Edge Mountains pass)
+
+### Blade's Edge Mountains quest pass
+- **Asked** (Four, 2026-12-15): run the zone quest directive on Blade's Edge Mountains, own PR.
+- **Checked:** every Blade's Edge quest (QuestSortID 3522) plus the quests started by Blade's Edge NPCs (158), against TDB 8.3.7: drop rates, quest chains, starters, scripts, gossip, summoned bosses and sniff leftovers.
+- **Changed** (`sql/fixes/world/2026_12_15_70_blades_edge_quest_pass.sql`):
+  - Drops: 22 collect items from common mobs to 50% (Fey Drake dust, Draenethyst crystal 12%, Vekh'nir crystals 2-33%, drake essences, Daggermaw tooth, Fel Cannonball 15-28%, Grisly Totem 5% on the Chieftain, prisoner marks and others). Named single sources to 100% (Stronglimb's trunk, Vuuleen's blade and shield, The Thunderspike, Dragon Teeth on Insidion/Rivendark/Furywing). Orb of the Grishna (starts The Truth Unorbed) to TDB's 15%. Apexis Shards unchanged.
+  - Chains (TDB): Ruuan Weald test flight after Razaan's Landing; 10784 after 10749, 10786 after 10785; Grulloc, Maggoc and Slaag all needed for Grim(oire) Business; Speak with Mog'dorg no longer shares an exclusive group with Mog'dorg the Wizened; Ogre Heaven after Speak with Mog'dorg; Ogri'la prerequisites (11059, 11062, 11078, 11010/11102, 11040); Smuggled Mana Cells after their breadcrumbs.
+  - Starters: removed dump copies (Netherstorm's Image of Commander Ameer on the Bash'ir quests, Tree Warden Chawn on The Truth Unorbed, and five NPCs offering their own follow-ups).
+  - Scripts from TDB: Banish the Demons credit, ravenspeech/Raven God prophecies, Light Orbs and the Orb Collecting Totem, Razaan's Landing (Razaan appears when his raiders die, drops Collection of Souls), wolf/Aether Ray/druid quests, Baelmon, Misha, Nekthar, Gor'drek, R-3D0, the Fel Crystal Prism demons. Grulloc, Maggoc, Slaag and Vim'gol now drop their quest chests on death. Vim'gol is summoned by standing in a circle (the summon bunny had no spawn or script). Mog'dorg calls his worshippers after Into the Soulgrinder; the Bladespire Supplicants offer Speak with Mog'dorg (they stay 60 seconds).
+  - Gossip: Rally Zapnabber shows each test flight only while its quest is taken (return trips once rewarded), one "old location" option; Irena's and Fizit's duplicate options hidden.
+  - Templates (TDB): Apexis Guardian attackable, Sai'kkal the Elder friendly faction, Cave Bat flags.
+  - Removed static copies of what the scripts now summon: Collection of Souls, Maggoc's chest, Slaag's Standard, Vim'gol's Grimoire, a Summoned Wrath Hound, 3 Wrangled Aether Rays.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-19 (Sethekk Halls heroic: Anzu's birds)
 
 ### Core + DB: Anzu's Brood of Anzu wave reaches the fight

@@ -203,6 +203,7 @@ git apply ../tools-repo/tools/bfa/halaa-skirmish.patch
 git apply ../tools-repo/tools/bfa/nagrand-corki-cages.patch
 git apply ../tools-repo/tools/bfa/sethekk-anzu-brood.patch
 git apply ../tools-repo/tools/bfa/halaa-reset-timer.patch
+git apply ../tools-repo/tools/bfa/questgiver-open-lock.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -940,6 +941,12 @@ to neutral. Guards are now counted only while all of the town's grids are loaded
 (also in the console) shows who holds Halaa, its guards, the capture bar and the time left before it goes neutral.
 `OutdoorPvPNA.cpp/.h` only.
 
+`questgiver-open-lock.patch` (after `halaa-reset-timer.patch`) opens quest-giver objects that sit behind a lock.
+For those (lock 1690: the Fel and Bash'ir Crystalforges, Ogri'la's dragon eggs, Fel Crystal Prisms and Proton
+Accelerator Controllers) the client casts an opening spell first, and `Spell::EffectOpenLock` then sent loot for an
+object with none, so the window never opened. It now uses the object (its C++ script, SmartAI or quest/gossip menu).
+`SpellEffects.cpp` only.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1544,6 +1551,7 @@ git apply ../tools-repo/tools/bfa/halaa-skirmish.patch
 git apply ../tools-repo/tools/bfa/nagrand-corki-cages.patch
 git apply ../tools-repo/tools/bfa/sethekk-anzu-brood.patch
 git apply ../tools-repo/tools/bfa/halaa-reset-timer.patch
+git apply ../tools-repo/tools/bfa/questgiver-open-lock.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
