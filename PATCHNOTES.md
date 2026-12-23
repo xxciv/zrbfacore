@@ -9,6 +9,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-12-22, via Wayfarer): Apexis Shards dropped quickly while on The Crystals 11025, then stopped once the quest was done. They are also spent at the Fel/Bash'ir Crystalforges and the Apexis Relics and Monuments, so they must keep dropping.
 - **Cause:** the dump had QuestRequired 1 on 27 of the 30 creature loot rows for item 32569. TDB 8.3.7 has 0 on all of its rows.
 - **Changed** (`sql/fixes/world/2026_12_23_70_apexis_shard_drops.sql`): QuestRequired 0 on every row. Common-mob rows under 50% raised to 50% (zone quest rule: Wrath Hounds, Apexis Flayers, Bash'ir, Furnace Guards, Gan'arg Analyzers and the rest). Rows already higher stay (bosses, dragons, Mo'arg Extractors, Crystalfused Miners at 93-99%). Daggertail Lizard 22255 (1.5%) and Bash'ir's Harbinger 23390 (2.4%) are dump-only rows TDB lacks and stay as they are.
+- **Rates:** kept as set by Four's choice (2026-12-23), even though they are above TDB 8.3.7's (TDB: dragons 25%, Hemathion 15%, Wrath Hound 8%, most common mobs 15-34%).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
