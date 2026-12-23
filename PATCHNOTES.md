@@ -6,7 +6,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ## 2026-12-23 (World fixes: Blade's Edge Mountains)
 
 ### DB: Daggertail Lizards show themselves when they attack
-- **Found** (Four, 2026-12-22): at Hemathion's second spot something invisible attacked; Hemathion was up at his first spot.
+- **Found** (2026-12-22, while checking Hemathion's second spot): the lizards there stayed invisible while fighting.
 - **Cause:** the 7 Daggertail Lizards (22255) around that spot cast Phasing Invisibility (32942) on themselves out of combat, and nothing removed it when they attacked. TDB 8.3.7 has no lizard spawns; the dump's 7 are tied to no quest.
 - **Changed** (`sql/fixes/world/2026_12_23_31_daggertail_lizard_visible_in_combat.sql`): the lizards drop the aura when they aggro, as the Warp Stalkers do in TDB. They are still hidden while idle and hide again after the fight. Prints a check line; safe to run twice.
 - **Status:** untested.
