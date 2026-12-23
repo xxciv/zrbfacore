@@ -3,6 +3,16 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-23 (World fixes: Apexis Shards)
+
+### DB: Apexis Shards drop without the quest
+- **Found** (Four, 2026-12-22): Apexis Shards dropped quickly while on the quest, then stopped once it was done. They should always drop, since the Ogri'la and Skyguard quests and the Crystalforges spend them.
+- **Cause:** 27 of the 30 mobs that drop the shard (item 32569) had it as quest-only loot (`QuestRequired` 1), so it only dropped while The Crystals (11025) was in the log. TDB 8.3.7 has it as a normal drop on every mob.
+- **Changed** (`sql/fixes/world/2026_12_23_30_apexis_shard_always_drops.sql`): every shard row is a normal drop. Chances and counts follow TDB on the 25 mobs TDB has, since the dump's chances were quest-only rates (for example Rivendark 93% to 24.9%, Wrath Hound 34.6% to 8.3%, Hemathion 98% to 15% at 2-3). Mo'arg Extractors, Bash'ir Surveyors, Mana-Debt Slaves and Crystalfused Miners stay at 97-99% for 2-3. The four mobs TDB lacks (Daggertail Lizard, Simon Unit, Bash'ir's Harbinger, Phase Wyrm) keep their chance. Prints a check line; safe to run twice.
+- **Not changed:** the Apexis relic chest (gameobject 22114) already drops them every time.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-22 (Auchindoun: Spirit Shards)
 
 ### Core + DB: Auchindoun bosses drop Spirit Shards again
