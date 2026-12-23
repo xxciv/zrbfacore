@@ -203,7 +203,7 @@ git apply ../tools-repo/tools/bfa/halaa-skirmish.patch
 git apply ../tools-repo/tools/bfa/nagrand-corki-cages.patch
 git apply ../tools-repo/tools/bfa/sethekk-anzu-brood.patch
 git apply ../tools-repo/tools/bfa/halaa-reset-timer.patch
-git apply ../tools-repo/tools/bfa/questgiver-open-lock.patch
+git apply ../tools-repo/tools/bfa/crystalforge-gossip.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -941,11 +941,11 @@ to neutral. Guards are now counted only while all of the town's grids are loaded
 (also in the console) shows who holds Halaa, its guards, the capture bar and the time left before it goes neutral.
 `OutdoorPvPNA.cpp/.h` only.
 
-`questgiver-open-lock.patch` (after `halaa-reset-timer.patch`) opens quest-giver objects that sit behind a lock.
-For those (lock 1690: the Fel and Bash'ir Crystalforges, Ogri'la's dragon eggs, Fel Crystal Prisms and Proton
-Accelerator Controllers) the client casts an opening spell first, and `Spell::EffectOpenLock` then sent loot for an
-object with none, so the window never opened. It now uses the object (its C++ script, SmartAI or quest/gossip menu).
-`SpellEffects.cpp` only.
+`crystalforge-gossip.patch` (after `halaa-reset-timer.patch`) makes the Fel and Bash'ir Crystalforges open their
+purchase window. Their C++ scripts sent npc_text 31000/31001/31100/31101, which neither our world database nor
+TDB 8.3.7 has, and the 8.3.7 client shows no gossip window whose text it cannot load. They now use the forges' own
+texts from gossip_menu 8672/8677 (10910/10922, 10913/10921) with TDB's shard checks: 10 Apexis Shards for the
+purchase text and 1-flask option, 50 for the 5-flask option. `go_scripts.cpp` only.
 
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
@@ -1551,7 +1551,7 @@ git apply ../tools-repo/tools/bfa/halaa-skirmish.patch
 git apply ../tools-repo/tools/bfa/nagrand-corki-cages.patch
 git apply ../tools-repo/tools/bfa/sethekk-anzu-brood.patch
 git apply ../tools-repo/tools/bfa/halaa-reset-timer.patch
-git apply ../tools-repo/tools/bfa/questgiver-open-lock.patch
+git apply ../tools-repo/tools/bfa/crystalforge-gossip.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
