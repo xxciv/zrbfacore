@@ -10,7 +10,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Cause:** the dump had QuestRequired 1 on 27 of the 30 creature loot rows for item 32569. TDB 8.3.7 has 0 on all of its rows.
 - **Changed** (`sql/fixes/world/2026_12_23_70_apexis_shard_drops.sql`): QuestRequired 0 on every row. Common-mob rows under 50% raised to 50% (zone quest rule: Wrath Hounds, Apexis Flayers, Bash'ir, Furnace Guards, Gan'arg Analyzers and the rest). Rows already higher stay (bosses, dragons, Mo'arg Extractors, Crystalfused Miners at 93-99%). Daggertail Lizard 22255 (1.5%) and Bash'ir's Harbinger 23390 (2.4%) are dump-only rows TDB lacks and stay as they are.
 - **Rates:** kept as set by Four's choice (2026-12-23), even though they are above TDB 8.3.7's (TDB: dragons 25%, Hemathion 15%, Wrath Hound 8%, most common mobs 15-34%).
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-23 (shards drop without the quest).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ## 2026-12-22 (Quests: Fel Crystalforge)
@@ -22,7 +22,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Changed:**
   - `tools/bfa/crystalforge-gossip.patch` (after `halaa-reset-timer.patch`; `go_scripts.cpp`): both forge scripts use their own texts from gossip_menu 8672/8677 and TDB's conditions. With 10+ Apexis Shards: text 10910 (Bash'ir 10913) and the "Purchase 1" option. With 50+: also "Purchase 5". With fewer than 10: text 10922 (Bash'ir 10921), "you do not have the ten shards", and no options. Choosing an option closes the window and casts the create spell (40964/40965, Bash'ir 40968/40970), as before.
   - `sql/fixes/world/2026_12_22_70_fel_crystalforge.sql`: removed a second, unscripted Fel Crystalforge (guid 183125, dump only, TDB has none) standing 4 yd from the Forge Camp: Terror forge, and the dump's unused SmartAI rows on both crystalforges (TDB has none; the C++ scripts run).
-- **Status:** untested (`_70` already applied by Four).
+- **Status:** CONFIRMED by Four 2026-12-23 (10 Apexis Shards traded for 1 Unstable Flask of the Beast).
 - **Pick up:** reverse the debug and open-lock patches, apply `crystalforge-gossip.patch`, rebuild, restart `worldserver`.
 
 ## 2026-12-18 (Quests: Getting the Bladespire Tanked, Planting the Banner, Nether Drake Eggs)
