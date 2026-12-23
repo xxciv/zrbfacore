@@ -5,6 +5,13 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-23 (Quests: Apexis Shards)
 
+### DB: no static Simon game helpers at the western Apexis Monument
+- **Found** (Four, 2026-12-23): at the western Apexis Monument a hostile "Simon Unit" and an Apexis Guardian stood around, a "Simon Game Bunny Large" showed its name, and attacking the Guardian pulled the Simon Unit too.
+- **Cause:** the dump spawned the Simon game's own helpers as static NPCs. TDB 8.3.7 spawns none of them; the game scripts summon what they need (the Simon Game Bunny that runs a round, and the Apexis Guardian as the Monument's punishment). The dump also made Simon Unit 23385 a hostile mob (faction 90, combat SmartAI: bolt, Arcane Explosion, Energy Surge) where TDB has a hidden trigger.
+- **Changed** (`sql/fixes/world/2026_12_23_71_apexis_monument_statics.sql`): removed 8 static spawns (Simon Game Bunny 22923 x4, Simon Game Summon Target 23382, Simon Unit 23385, Apexis Guardian 22275, Simon Game Bunny Large 23378). Templates as TDB: Simon Unit faction 35, hidden trigger (flags_extra 128), no SmartAI; Simon Game Bunny Large flags_extra 130; Summon Target flags_extra 128; Apexis Guardian unit_flags 64 (the dump's 320 made the summoned Guardian immune to players).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: Apexis Shards keep dropping after The Crystals
 - **Found** (Four, 2026-12-22, via Wayfarer): Apexis Shards dropped quickly while on The Crystals 11025, then stopped once the quest was done. They are also spent at the Fel/Bash'ir Crystalforges and the Apexis Relics and Monuments, so they must keep dropping.
 - **Cause:** the dump had QuestRequired 1 on 27 of the 30 creature loot rows for item 32569. TDB 8.3.7 has 0 on all of its rows.
