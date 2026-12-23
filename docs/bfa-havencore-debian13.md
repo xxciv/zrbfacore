@@ -205,6 +205,7 @@ git apply ../tools-repo/tools/bfa/sethekk-anzu-brood.patch
 git apply ../tools-repo/tools/bfa/halaa-reset-timer.patch
 git apply ../tools-repo/tools/bfa/crystalforge-gossip.patch
 git apply ../tools-repo/tools/bfa/gossip-object-distance.patch
+git apply ../tools-repo/tools/bfa/apexis-reprisal-damage.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -953,6 +954,11 @@ up to 10 yd instead of 5. The client opens an object's menu from a little farthe
 distance (the Apexis Relics float 2-3 yd above their base), so the option picked was silently dropped. The menu
 must still be the one the server sent for that object. `NPCHandler.cpp` only.
 
+`apexis-reprisal-damage.patch` (after `gossip-object-distance.patch`) fixes the Apexis Relic game's punishment.
+In 8.3.7 Apexis Reprisal (40065) deals a percent of max health, and the script fed it fails x 33% of max health
+as that percent, so the first wrong or late press killed. Each wrong or late press now takes 33%, 66%, 99% of max
+health, and the 4th kills, as the script intended. `zone_blades_edge_mountains.cpp` only.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1559,6 +1565,7 @@ git apply ../tools-repo/tools/bfa/sethekk-anzu-brood.patch
 git apply ../tools-repo/tools/bfa/halaa-reset-timer.patch
 git apply ../tools-repo/tools/bfa/crystalforge-gossip.patch
 git apply ../tools-repo/tools/bfa/gossip-object-distance.patch
+git apply ../tools-repo/tools/bfa/apexis-reprisal-damage.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 

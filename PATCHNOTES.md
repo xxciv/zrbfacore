@@ -5,11 +5,19 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-23 (Quests: Apexis Shards)
 
+### Core: a wrong press in the Apexis Relic game no longer kills outright
+- **Found** (Four, 2026-12-23): with the game running, every press ended with a ray of light that killed the player.
+- **Cause:** the punishment uses Apexis Reprisal (40065). In 8.3.7 that spell deals a percent of max health, but the script (written for the old flat-damage spell) gave it fails x 33% of max health as the value, so the first mistake was a few thousand percent. Bad Press (41241) also force-cast the spell a second time with its default value.
+- **Changed:** `tools/bfa/apexis-reprisal-damage.patch` (after `gossip-object-distance.patch`; `zone_blades_edge_mountains.cpp`): each wrong or late press casts Apexis Reprisal once at fails x 33%: 33%, 66%, 99% of max health, and the 4th ends the game (and kills), as the script meant. The Bad Press spell is no longer cast.
+- **How the game plays:** after you insert the shard, the crystals around the relic light up one by one with a sound. When they stop, repeat the same order by clicking the coloured crystal bases. Each correct round adds one more colour; levels 6, 8 and 10 give the Apexis buffs, and the quest credit comes with them. You have about 3 seconds per colour, and a late press counts as a wrong one.
+- **Status:** untested.
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
 ### Core: the Apexis Relic's "Insert an Apexis Shard, and begin!" starts the game (An Apexis Relic)
 - **Found** (Four, 2026-12-23): an eastern Apexis Relic showed its menu, but choosing "Insert an Apexis Shard, and begin!" did nothing: no shard taken, no game.
 - **Cause** (debug trace on Four's server): the option reached the server with the right menu (8703), but the server then dropped it as "too far from the object". The relic floats 2-3 yd above its base and the client opens its menu from a bit beyond the server's 5 yd interaction distance, so the relic's script (`go_apexis_relic`) never ran.
 - **Changed:** `tools/bfa/gossip-object-distance.patch` (after `crystalforge-gossip.patch`; `NPCHandler.cpp`): a gossip option on an object counts from up to 10 yd (5 yd more). The menu must still be the one the server sent the player for that object. The temporary `zrdebug-apexis-relic.patch` is withdrawn.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-23 (the relic game starts).
 - **Pick up:** reverse the debug patch, apply this one, rebuild, restart `worldserver`.
 
 ### DB: no static Simon game helpers at the western Apexis Monument
