@@ -12,6 +12,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+### DB: Hemathion at his second spot is above the ground
+- **Found** (Four, 2026-12-22): Hemathion attacked from his second spot with his frame up but no body. Four's `.gps` there: ground 367.225, his spawn z 366.064 (TDB 8.3.7 has the same height).
+- **Changed** (`sql/fixes/world/2026_12_23_32_hemathion_second_spot_height.sql`): spawn 124627 raised to z 367.23. His first spot (124626) was fine. Prints the new height; safe to run twice.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-22 (Auchindoun: Spirit Shards)
 
 ### Core + DB: Auchindoun bosses drop Spirit Shards again
