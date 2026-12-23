@@ -203,6 +203,7 @@ git apply ../tools-repo/tools/bfa/halaa-skirmish.patch
 git apply ../tools-repo/tools/bfa/nagrand-corki-cages.patch
 git apply ../tools-repo/tools/bfa/sethekk-anzu-brood.patch
 git apply ../tools-repo/tools/bfa/halaa-reset-timer.patch
+git apply ../tools-repo/tools/bfa/loot-currency.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -940,6 +941,12 @@ to neutral. Guards are now counted only while all of the town's grids are loaded
 (also in the console) shows who holds Halaa, its guards, the capture bar and the time left before it goes neutral.
 `OutdoorPvPNA.cpp/.h` only.
 
+`loot-currency.patch` (after `halaa-reset-timer.patch`) makes currency loot work. A negative item id in a loot table
+is a currency, but the loot window listed it as an item with the currency's id, and a reference row's conditions
+were never checked, so it was always rolled. Currencies now go in the loot window's currency list (looting one adds
+it to the currency tab), and a reference row is skipped when its conditions (difficulty, skill) fail for the looter.
+`Loot.cpp` and `LootMgr.cpp` only. Goes with `sql/fixes/world/2026_12_22_01_auchindoun_spirit_shards.sql`.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1544,6 +1551,7 @@ git apply ../tools-repo/tools/bfa/halaa-skirmish.patch
 git apply ../tools-repo/tools/bfa/nagrand-corki-cages.patch
 git apply ../tools-repo/tools/bfa/sethekk-anzu-brood.patch
 git apply ../tools-repo/tools/bfa/halaa-reset-timer.patch
+git apply ../tools-repo/tools/bfa/loot-currency.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
@@ -1883,6 +1891,7 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_17_31_outland_thrash_auras.sql` | Gutripper, Greater Windroc, Fen Strider, Marticar: dump Thrash aura 3417 (extra attacks) removed, as TDB |
 | `2026_12_17_33_corki_first_cage.sql` | Corki's first cage (HELP!) spawns closed with a 300 s respawn (dump had it open); goes with `nagrand-corki-cages.patch` |
 | `2026_12_19_00_sethekk_brood_of_anzu.sql` | Sethekk Halls (heroic): Brood of Anzu cast Screech (AzerothCore). Goes with `sethekk-anzu-brood.patch` |
+| `2026_12_22_01_auchindoun_spirit_shards.sql` | Auchindoun: every boss drops Spirit Shards (currency 1704; the old item 28558 no longer exists): normal 1 in Mana-Tombs / Auchenai Crypts and 2 in Sethekk Halls / Shadow Labyrinth, heroic double (Yor 2, Anzu 4). Goes with `loot-currency.patch` |
 | `2026_12_17_32_vendor_gossip_options.sql` | 57 vendor-bag gossip options that only closed the window now open the shop (OptionType 3 / OptionNpcFlag 128), e.g. Spirit Sage Zran in Terokkar |
 | `2026_11_26_32_tower_skirmish_all_classes.sql` | Tower skirmishes: every class for `tower-skirmish-all-classes.patch` (Crusader, Confessor, Runeblade, Windwalker, Grovewarden, Felblade and an elite of every class for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100137-9100208); bigger kits for the first seven classes |
 | `2026_11_26_31_tower_skirmish_class_pool.sql` | Tower skirmishes: the class pool for `tower-skirmish-class-pool.patch` (Pyromancer, Tracker + pet, Earthcaller, Shadowcaller + imp, Cutthroat for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100113-9100136) |

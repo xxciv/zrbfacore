@@ -3,6 +3,15 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-22 (Auchindoun: Spirit Shards)
+
+### Core + DB: Auchindoun bosses drop Spirit Shards again
+- **Found** (Four, 2026-12-22): no Auchindoun boss ever dropped a Spirit Shard. Every boss had a 100% row for the Spirit Shard item (28558), but that item is gone from the 8.3.7 game data, so the server skipped all 24 rows at startup (`item does not exist - skipped` in Four's log). Blizzard turned the shards into a currency (1704) that every Auchindoun boss drops, with no Spirit Towers needed (Wowhead comments, 2020-2022).
+- **Changed:** `tools/bfa/loot-currency.patch` (after `halaa-reset-timer.patch`; `Loot.cpp`, `LootMgr.cpp`): a currency in loot goes in the loot window's currency list (it was listed as an item with the currency's id), and a reference row whose conditions fail for the looter is not rolled (they were ignored). The only reference row with conditions before this was a tailoring-only drop (creature 32353), which now honours its skill check.
+- **Changed** (`sql/fixes/world/2026_12_22_01_auchindoun_spirit_shards.sql`): the 24 dead item rows removed; 13 bosses drop the currency through references 1704001/1704002/1704004 (1, 2, 4 shards) with a difficulty condition. Four's tuning, heroic gives more: normal 1 in Mana-Tombs and Auchenai Crypts, 2 in Sethekk Halls and Shadow Labyrinth; heroic double that; Yor 2 and Anzu 4 (heroic only). Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-22 (4 shards from heroic Darkweaver Syth).
+- **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`.
+
 ## 2026-12-19 (Sethekk Halls heroic: Anzu's birds)
 
 ### Core + DB: Anzu's Brood of Anzu wave reaches the fight
