@@ -10,7 +10,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Cause:** the punishment uses Apexis Reprisal (40065). In 8.3.7 that spell deals a percent of max health, but the script (written for the old flat-damage spell) gave it fails x 33% of max health as the value, so the first mistake was a few thousand percent. Bad Press (41241) also force-cast the spell a second time with its default value.
 - **Changed:** `tools/bfa/apexis-reprisal-damage.patch` (after `gossip-object-distance.patch`; `zone_blades_edge_mountains.cpp`): each wrong or late press casts Apexis Reprisal once at fails x 33%: 33%, 66%, 99% of max health, and the 4th ends the game (and kills), as the script meant. The Bad Press spell is no longer cast.
 - **How the game plays:** after you insert the shard, the crystals around the relic light up one by one with a sound. When they stop, repeat the same order by clicking the coloured crystal bases. Each correct round adds one more colour; levels 6, 8 and 10 give the Apexis buffs, and the quest credit comes with them. You have about 3 seconds per colour, and a late press counts as a wrong one.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-23 (mistakes take chunks of health; An Apexis Relic completed, played to round 8).
 - **Pick up:** apply the patch, rebuild, restart `worldserver`.
 
 ### Core: the Apexis Relic's "Insert an Apexis Shard, and begin!" starts the game (An Apexis Relic)
