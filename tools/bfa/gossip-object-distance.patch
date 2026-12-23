@@ -1,0 +1,19 @@
+diff --git a/src/server/game/Handlers/NPCHandler.cpp b/src/server/game/Handlers/NPCHandler.cpp
+index d43e72d..a35fb23 100644
+--- a/src/server/game/Handlers/NPCHandler.cpp
++++ b/src/server/game/Handlers/NPCHandler.cpp
+@@ -390,6 +390,14 @@ void WorldSession::HandleGossipSelectOptionOpcode(WorldPackets::NPC::GossipSelec
+     else if (packet.GossipUnit.IsGameObject())
+     {
+         go = _player->GetGameObjectIfCanInteractWith(packet.GossipUnit);
++        // zrbfacore: the client opens an object's gossip from a little farther than the 5 yd interaction
++        // distance (small floating objects such as the Apexis Relics, whose center sits 2-3 yd above the
++        // ground), so the option the player then picked was dropped and nothing happened (Four, 2026-12-23).
++        // The menu itself came from the server for this object (checked above), so allow 5 yd more.
++        if (!go)
++            if (GameObject* far = _player->GetMap()->GetGameObject(packet.GossipUnit))
++                if (far->IsWithinDistInMap(_player, far->GetInteractionDistance() + 5.0f))
++                    go = far;
+         if (!go)
+         {
+             TC_LOG_DEBUG("network", "WORLD: HandleGossipSelectOptionOpcode - %s not found or you can't interact with it.", packet.GossipUnit.ToString().c_str());

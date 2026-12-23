@@ -5,6 +5,13 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-23 (Quests: Apexis Shards)
 
+### Core: the Apexis Relic's "Insert an Apexis Shard, and begin!" starts the game (An Apexis Relic)
+- **Found** (Four, 2026-12-23): an eastern Apexis Relic showed its menu, but choosing "Insert an Apexis Shard, and begin!" did nothing: no shard taken, no game.
+- **Cause** (debug trace on Four's server): the option reached the server with the right menu (8703), but the server then dropped it as "too far from the object". The relic floats 2-3 yd above its base and the client opens its menu from a bit beyond the server's 5 yd interaction distance, so the relic's script (`go_apexis_relic`) never ran.
+- **Changed:** `tools/bfa/gossip-object-distance.patch` (after `crystalforge-gossip.patch`; `NPCHandler.cpp`): a gossip option on an object counts from up to 10 yd (5 yd more). The menu must still be the one the server sent the player for that object. The temporary `zrdebug-apexis-relic.patch` is withdrawn.
+- **Status:** untested.
+- **Pick up:** reverse the debug patch, apply this one, rebuild, restart `worldserver`.
+
 ### DB: no static Simon game helpers at the western Apexis Monument
 - **Found** (Four, 2026-12-23): at the western Apexis Monument a hostile "Simon Unit" and an Apexis Guardian stood around, a "Simon Game Bunny Large" showed its name, and attacking the Guardian pulled the Simon Unit too.
 - **Cause:** the dump spawned the Simon game's own helpers as static NPCs. TDB 8.3.7 spawns none of them; the game scripts summon what they need (the Simon Game Bunny that runs a round, and the Apexis Guardian as the Monument's punishment). The dump also made Simon Unit 23385 a hostile mob (faction 90, combat SmartAI: bolt, Arcane Explosion, Energy Surge) where TDB has a hidden trigger.

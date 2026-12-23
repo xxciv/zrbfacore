@@ -204,6 +204,7 @@ git apply ../tools-repo/tools/bfa/nagrand-corki-cages.patch
 git apply ../tools-repo/tools/bfa/sethekk-anzu-brood.patch
 git apply ../tools-repo/tools/bfa/halaa-reset-timer.patch
 git apply ../tools-repo/tools/bfa/crystalforge-gossip.patch
+git apply ../tools-repo/tools/bfa/gossip-object-distance.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -947,6 +948,11 @@ TDB 8.3.7 has, and the 8.3.7 client shows no gossip window whose text it cannot 
 texts from gossip_menu 8672/8677 (10910/10922, 10913/10921) with TDB's shard checks: 10 Apexis Shards for the
 purchase text and 1-flask option, 50 for the 5-flask option. `go_scripts.cpp` only.
 
+`gossip-object-distance.patch` (after `crystalforge-gossip.patch`) lets a gossip option on an object count from
+up to 10 yd instead of 5. The client opens an object's menu from a little farther than the server's interaction
+distance (the Apexis Relics float 2-3 yd above their base), so the option picked was silently dropped. The menu
+must still be the one the server sent for that object. `NPCHandler.cpp` only.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1552,6 +1558,7 @@ git apply ../tools-repo/tools/bfa/nagrand-corki-cages.patch
 git apply ../tools-repo/tools/bfa/sethekk-anzu-brood.patch
 git apply ../tools-repo/tools/bfa/halaa-reset-timer.patch
 git apply ../tools-repo/tools/bfa/crystalforge-gossip.patch
+git apply ../tools-repo/tools/bfa/gossip-object-distance.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
