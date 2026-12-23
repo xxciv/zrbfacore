@@ -24,7 +24,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-12-23): at the western Apexis Monument a hostile "Simon Unit" and an Apexis Guardian stood around, a "Simon Game Bunny Large" showed its name, and attacking the Guardian pulled the Simon Unit too.
 - **Cause:** the dump spawned the Simon game's own helpers as static NPCs. TDB 8.3.7 spawns none of them; the game scripts summon what they need (the Simon Game Bunny that runs a round, and the Apexis Guardian as the Monument's punishment). The dump also made Simon Unit 23385 a hostile mob (faction 90, combat SmartAI: bolt, Arcane Explosion, Energy Surge) where TDB has a hidden trigger.
 - **Changed** (`sql/fixes/world/2026_12_23_71_apexis_monument_statics.sql`): removed 8 static spawns (Simon Game Bunny 22923 x4, Simon Game Summon Target 23382, Simon Unit 23385, Apexis Guardian 22275, Simon Game Bunny Large 23378). Templates as TDB: Simon Unit faction 35, hidden trigger (flags_extra 128), no SmartAI; Simon Game Bunny Large flags_extra 130; Summon Target flags_extra 128; Apexis Guardian unit_flags 64 (the dump's 320 made the summoned Guardian immune to players).
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-23 (Guardian of the Monument: summoned Apexis Guardian killed).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Apexis Shards keep dropping after The Crystals
