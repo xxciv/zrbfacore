@@ -27,7 +27,7 @@ to do to pick it up (rebuild, restart, run SQL).
   - Blade's Legion Target 22436: trigger + civilian, unit_flags as TDB, dynamicflags 0, empty SmartAI removed.
   - Death's Door: Unstable Fel-Imp 22474 and Warp-Gate Explosion Bunny 22502 (hostile, same problem waiting to happen): trigger + civilian.
   - Ethereal Ring bunnies at the Forge 23262/23424/23445 (friendly): trigger flag.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-24 (Blade's Legion Target).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Fel Crystal Prisms summon the Ogri'la demons; no static demons
