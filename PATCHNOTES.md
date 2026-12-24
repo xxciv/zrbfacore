@@ -5,6 +5,13 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-24 (Quests: A Fel Whip For Gahk)
 
+### DB: bombed cannonball stacks disappear for 30 seconds
+- **Found** (Four, 2026-12-24): a bombed stack stays up, so there is no sign it was destroyed.
+- **Cause:** the stack's SmartAI (same as TDB) answers the bomb with "respawn", which does nothing to a stack that is already up, and the stack wasn't consumable, so the core marked it never to despawn.
+- **Changed** (`sql/fixes/world/2026_12_24_73_bombing_run_stacks_despawn.sql`): stack 185861 consumable, the bomb now despawns it, and it comes back after 30 seconds (with its red mark, which returns after 29 s). Prints `185861 1`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: Bombing Run bombs hit the cannonball stacks
 - **Found** (Four, 2026-12-24): Bombing Run (11010/11102): the Skyguard Bombs did nothing on the Forge Camp cannonball stacks.
 - **Cause:** the bomb (Throw Bomb 40160) only credits a marked Bombing Run Target Bunny 23118 sitting on a Fel Cannonball Stack. TDB has each bunny on its stack. Our dump moved the stacks (and their explosion bunnies) but left the target bunnies at TDB's spots, about 3 yards underground, so only 3 of our 22 stacks had one; the rest were 2-74 yards off.
