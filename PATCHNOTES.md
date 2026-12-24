@@ -12,6 +12,13 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** CONFIRMED by Four 2026-12-24.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+### DB: Ogri'la nest dragons land where players can hit them
+- **Found** (Four, 2026-12-24): Obsidia's Egg works, but Obsidia appeared slightly underground and every attack failed (needed `.die`).
+- **Cause:** the nest events (event_scripts 15002-15005) summon each dragon high above its nest. TDB 8.3.7 then flies them down by script (Rivendark, Furywing and Insidion move to the nest on spawn; Obsidia flies in once her whelp reaches the nest). Our dragon scripts have no such move, so they stayed where the summon put them.
+- **Changed** (`sql/fixes/world/2026_12_24_31_nest_dragons_land_on_ground.sql`): all four are summoned at TDB's landing spot instead: Obsidia 2428.08, 6980.77, 369.77; Rivendark, Furywing and Insidion on their nests. No fly-in. Prints the four spots; safe to run twice.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-23 (World fixes: Blade's Edge Mountains)
 
 ### DB: Daggertail Lizards show themselves when they attack
