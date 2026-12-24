@@ -3,6 +3,19 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-24 (Quests: Shadowmoon Valley, new directive checks)
+
+### DB: hostile helper NPCs kept out of fights, stray Enraged Souls removed (TDB values)
+- **Why:** after Ogri'la (invisible Blade's Legion Target and Simon Unit attacking), Four added checks to the zone quest directive; this is the Shadowmoon Valley run.
+- **Changed** (`sql/fixes/world/2026_12_24_75_shadowmoon_helper_flags.sql`), all values as TDB 8.3.7:
+  - Enraged Earthen / Watery / Airy Soul: one static of each stood hostile and attackable (TDB has none; the Enraged Spirits summon them on death and walk them to your Totem of Spirits). Statics removed, templates flagged as TDB.
+  - Trigger + civilian flags on invisible helpers: Deathforge Caster, Legion Hold Glyph, Legion Teleporter, Arcano-Scorp Credit, Illidari Blade Target / Bane Caster, Arakkoa Target, Altar of Shadows caster, Dragonmaw Raid Credit Markers, Voice of Gorefiend.
+  - Immune to players as TDB: Vagath and the 7 Fel Reaver Sentinels at Legion Hold, Neltharaku, Karynaku, Xi'ri.
+  - Left alone: Illidan Stormrage at the Crimson Watch (C++ event; TDB marks him a trigger, which would hide him), Karsius and his chains (our own Teron event).
+  - Other checks clean: no empty scripts blocking a quest, no misplaced script partners, no missing gossip texts, no normal-rank quest bosses with elite damage.
+- **Status:** untested. Prints `static_enraged_souls 0`.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client's `Cache` folder.
+
 ## 2026-12-18 (Quests: Shadowmoon Valley follow-up)
 
 ### Quests: Cyrukh waits for Oronok; Spirit of Ar'tor speaks
