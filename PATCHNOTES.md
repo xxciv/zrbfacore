@@ -3,6 +3,15 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-24 (World fixes: Blade's Edge Mountains)
+
+### DB: Legion Flak Cannons leave players on foot alone
+- **Found** (Four, 2026-12-24): a Legion Flak Cannon (guid 102207) aggroed Four on foot and chased them around. The cannons should only shoot at players flying overhead.
+- **Cause:** the dump's template (23076) had unit flags 0; TDB 8.3.7 has 256 (immune to players), so the cannons treated nearby players as targets. Their anti-air fire comes from their script, which doesn't need combat.
+- **Changed** (`sql/fixes/world/2026_12_24_30_legion_flak_cannon_ignores_ground.sql`): unit flag 256 added to the template (all 11 cannons). No quest kills them. Prints the new flags; safe to run twice.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-23 (World fixes: Blade's Edge Mountains)
 
 ### DB: Daggertail Lizards show themselves when they attack
