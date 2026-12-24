@@ -3,6 +3,18 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-24 (Quests: Netherstorm, new directive checks)
+
+### DB: hostile helper bunnies and static NPCs kept out of fights (TDB values)
+- **Why:** after Ogri'la (invisible Blade's Legion Target and Simon Unit attacking), Four added checks to the zone quest directive; this is the Netherstorm run.
+- **Changed** (`sql/fixes/world/2026_12_24_74_netherstorm_helper_flags.sql`), all values as TDB 8.3.7:
+  - Trigger + civilian flags on invisible helpers: Event Generator 001, Work Mining / Shoot / Netherstorm Targets, Arena Event Controller, Ethereum Prisoners in stasis, Ethereum Sparring Dummy, Surveying Markers One-Three (Two and Three were hostile).
+  - Kaylaan the Lost stood hostile: friendly civilian. Ethereum Gladiator (dummy sparring) attacked players with a dump-only script: TDB faction, immune to players, no script.
+  - Scrapped Fel Reaver: immune to players until the Fel Zapper hits it (it could be pulled any time); TDB script (dump had a duplicate row).
+  - Other checks clean: no empty object scripts blocking a quest, no misplaced script partners, no missing gossip texts, no normal-rank quest bosses with elite damage.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client's `Cache` folder.
+
 ## 2026-12-18 (Quests: Netherstorm event-wiring check)
 
 ### Quests: Energy Field Testing (Farahlon Lasher modulator)
