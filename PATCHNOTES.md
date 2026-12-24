@@ -3,6 +3,19 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-24 (Quests: A Fel Whip For Gahk)
+
+### DB: Fel Crystal Prisms summon the Ogri'la demons; no static demons
+- **Found** (Four, 2026-12-24, via Wayfarer): a Mo'arg Incinerator stood in the world at Forge Camp: Wrath and charged and killed on pull. A Fel Whip For Gahk 11079 needs its whip, which should come from a demon you summon at a Fel Crystal Prism for 35 Apexis Shards.
+- **Cause:** our prisms (185927) had no SmartAI, so "Place 35 Apexis Shards into the prism." did nothing. The dump also had three of the prism demons (Braxxus, Mo'arg Incinerator, Zarcsin) as static spawns at Forge Camp: Wrath, standing where TDB 8.3.7 has three more prisms. TDB has no static demons.
+- **Changed** (`sql/fixes/world/2026_12_24_70_fel_crystal_prism.sql`):
+  - Added the three Forge Camp: Wrath prisms from TDB (guids 21036-21038), so all 8 TDB prisms exist.
+  - Removed the static Braxxus 372361, Mo'arg Incinerator 318185 and Zarcsin 318186.
+  - Prism SmartAI from TDB: choosing the option summons one of the four demons at random (Galvanoth, Braxxus, Mo'arg Incinerator, Zarcsin), closes the window and despawns the prism for 5 minutes. All four drop the Fel Whip (100%, quest).
+  - Demon SmartAI from TDB (hostile on spawn, TDB ability timings; the dump's Incinerator charged on aggro). They are level 70 elites built for a group, so they still hit hard.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-23 (Quests: Apexis Shards)
 
 ### Core: a wrong press in the Apexis Relic game no longer kills outright
