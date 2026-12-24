@@ -5,6 +5,16 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-24 (Quests: A Fel Whip For Gahk)
 
+### DB: invisible trigger NPCs no longer attack (Blade's Legion Target and others)
+- **Found** (Four, 2026-12-24): an invisible Blade's Legion Target (22436) at Forge Camp: Wrath attacked, like the Simon Unit at the Apexis Monument.
+- **Cause:** TDB 8.3.7 marks these bunnies as triggers and civilians (`flags_extra` 130); the dump left the flags off, so hostile ones fought players.
+- **Changed** (`sql/fixes/world/2026_12_24_71_bem_hostile_triggers.sql`), values as TDB:
+  - Blade's Legion Target 22436: trigger + civilian, unit_flags as TDB, dynamicflags 0, empty SmartAI removed.
+  - Death's Door: Unstable Fel-Imp 22474 and Warp-Gate Explosion Bunny 22502 (hostile, same problem waiting to happen): trigger + civilian.
+  - Ethereal Ring bunnies at the Forge 23262/23424/23445 (friendly): trigger flag.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: Fel Crystal Prisms summon the Ogri'la demons; no static demons
 - **Found** (Four, 2026-12-24, via Wayfarer): a Mo'arg Incinerator stood in the world at Forge Camp: Wrath and charged and killed on pull. A Fel Whip For Gahk 11079 needs its whip, which should come from a demon you summon at a Fel Crystal Prism for 35 Apexis Shards.
 - **Cause:** our prisms (185927) had no SmartAI, so "Place 35 Apexis Shards into the prism." did nothing. The dump also had three of the prism demons (Braxxus, Mo'arg Incinerator, Zarcsin) as static spawns at Forge Camp: Wrath, standing where TDB 8.3.7 has three more prisms. TDB has no static demons.
