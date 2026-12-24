@@ -19,6 +19,13 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+### DB: Ogri'la nest dragons can be hurt
+- **Found** (Four, 2026-12-24): after the landing fix Obsidia stood on the ground, but every attack still showed "Immune".
+- **Cause:** the dump gave all four dragons (Rivendark 23061, Furywing 23261, Insidion 23281, Obsidia 23282) a template aura 39991 that TDB 8.3.7 doesn't have and nothing else uses, plus sniffed values TDB doesn't have: unit_flags3 1, flags_extra 2 (Rivendark, Obsidia), dynamic flags 132 (Rivendark) and flying stand bytes.
+- **Changed** (`sql/fixes/world/2026_12_24_32_nest_dragons_attackable.sql`): aura removed and those fields set to TDB's values (also TDB's mechanic immunities). Prints the four templates; safe to run twice.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client Cache folder.
+
 ## 2026-12-23 (World fixes: Blade's Edge Mountains)
 
 ### DB: Daggertail Lizards show themselves when they attack
