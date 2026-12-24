@@ -16,14 +16,14 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-12-24): Obsidia's Egg works, but Obsidia appeared slightly underground and every attack failed (needed `.die`).
 - **Cause:** the nest events (event_scripts 15002-15005) summon each dragon high above its nest. TDB 8.3.7 then flies them down by script (Rivendark, Furywing and Insidion move to the nest on spawn; Obsidia flies in once her whelp reaches the nest). Our dragon scripts have no such move, so they stayed where the summon put them.
 - **Changed** (`sql/fixes/world/2026_12_24_31_nest_dragons_land_on_ground.sql`): all four are summoned at TDB's landing spot instead: Obsidia 2428.08, 6980.77, 369.77; Rivendark, Furywing and Insidion on their nests. No fly-in. Prints the four spots; safe to run twice.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-24 (Obsidia lands by the nest).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Ogri'la nest dragons can be hurt
 - **Found** (Four, 2026-12-24): after the landing fix Obsidia stood on the ground, but every attack still showed "Immune".
 - **Cause:** the dump gave all four dragons (Rivendark 23061, Furywing 23261, Insidion 23281, Obsidia 23282) a template aura 39991 that TDB 8.3.7 doesn't have and nothing else uses, plus sniffed values TDB doesn't have: unit_flags3 1, flags_extra 2 (Rivendark, Obsidia), dynamic flags 132 (Rivendark) and flying stand bytes.
 - **Changed** (`sql/fixes/world/2026_12_24_32_nest_dragons_attackable.sql`): aura removed and those fields set to TDB's values (also TDB's mechanic immunities). Prints the four templates; safe to run twice.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-24 (Obsidia can be hurt).
 - **Pick up:** run the SQL, restart `worldserver`, delete the client Cache folder.
 
 ## 2026-12-23 (World fixes: Blade's Edge Mountains)
