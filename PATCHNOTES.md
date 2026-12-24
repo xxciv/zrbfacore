@@ -3,6 +3,44 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-24 (World fixes: Blade's Edge Mountains)
+
+### DB: Legion Flak Cannons leave players on foot alone
+- **Found** (Four, 2026-12-24): a Legion Flak Cannon (guid 102207) aggroed Four on foot and chased them around. The cannons should only shoot at players flying overhead.
+- **Cause:** the dump's template (23076) had unit flags 0; TDB 8.3.7 has 256 (immune to players), so the cannons treated nearby players as targets. Their anti-air fire comes from their script, which doesn't need combat.
+- **Changed** (`sql/fixes/world/2026_12_24_30_legion_flak_cannon_ignores_ground.sql`): unit flag 256 added to the template (all 11 cannons). No quest kills them. Prints the new flags; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-24.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Ogri'la nest dragons land where players can hit them
+- **Found** (Four, 2026-12-24): Obsidia's Egg works, but Obsidia appeared slightly underground and every attack failed (needed `.die`).
+- **Cause:** the nest events (event_scripts 15002-15005) summon each dragon high above its nest. TDB 8.3.7 then flies them down by script (Rivendark, Furywing and Insidion move to the nest on spawn; Obsidia flies in once her whelp reaches the nest). Our dragon scripts have no such move, so they stayed where the summon put them.
+- **Changed** (`sql/fixes/world/2026_12_24_31_nest_dragons_land_on_ground.sql`): all four are summoned at TDB's landing spot instead: Obsidia 2428.08, 6980.77, 369.77; Rivendark, Furywing and Insidion on their nests. No fly-in. Prints the four spots; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-24 (Obsidia lands by the nest).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Ogri'la nest dragons can be hurt
+- **Found** (Four, 2026-12-24): after the landing fix Obsidia stood on the ground, but every attack still showed "Immune".
+- **Cause:** the dump gave all four dragons (Rivendark 23061, Furywing 23261, Insidion 23281, Obsidia 23282) a template aura 39991 that TDB 8.3.7 doesn't have and nothing else uses, plus sniffed values TDB doesn't have: unit_flags3 1, flags_extra 2 (Rivendark, Obsidia), dynamic flags 132 (Rivendark) and flying stand bytes.
+- **Changed** (`sql/fixes/world/2026_12_24_32_nest_dragons_attackable.sql`): aura removed and those fields set to TDB's values (also TDB's mechanic immunities). Prints the four templates; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-24 (Obsidia can be hurt).
+- **Pick up:** run the SQL, restart `worldserver`, delete the client Cache folder.
+
+## 2026-12-23 (World fixes: Blade's Edge Mountains)
+
+### DB: Daggertail Lizards show themselves when they attack
+- **Found** (2026-12-22, while checking Hemathion's second spot): the lizards there stayed invisible while fighting.
+- **Cause:** the 7 Daggertail Lizards (22255) around that spot cast Phasing Invisibility (32942) on themselves out of combat, and nothing removed it when they attacked. TDB 8.3.7 has no lizard spawns; the dump's 7 are tied to no quest.
+- **Changed** (`sql/fixes/world/2026_12_23_31_daggertail_lizard_visible_in_combat.sql`): the lizards drop the aura when they aggro, as the Warp Stalkers do in TDB. They are still hidden while idle and hide again after the fight. Prints a check line; safe to run twice.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Hemathion at his second spot is above the ground
+- **Found** (Four, 2026-12-22): Hemathion attacked from his second spot with his frame up but no body. Four's `.gps` there: ground 367.225, his spawn z 366.064 (TDB 8.3.7 has the same height).
+- **Changed** (`sql/fixes/world/2026_12_23_32_hemathion_second_spot_height.sql`): spawn 124627 raised to z 367.23. His first spot (124626) was fine. Prints the new height; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-22 (he stands on the ground at the second spot).
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-22 (Auchindoun: Spirit Shards)
 
 ### Core + DB: Auchindoun bosses drop Spirit Shards again
@@ -42,6 +80,15 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Sweep** (`sql/fixes/world/2026_12_18_71_interactable_npcs_dynamic_flags.sql`): the same sniffed 0x80 bit sat on 30 more interactable NPCs (gossip, quest givers, click-to-use) where TDB 8.3.7 has 0; they get TDB's 0. Among them: Zar'jira 38306, the Firelands quest givers Nemesis 52383, Galenges 52399, Millagazor 52649, Pyrachnis 52749, Lylagar 52766, Bloodfang/Frenzied Stalker (Gilneas), Wintergrasp Catapult 27881, Abandoned Siege Engine 45344, Windmaster Julan 95403, Brother Alen 133951, Cedonu/Berazus, Kindle Candlecrafter. 62 interactable NPCs that TDB 8.3.7 also gives 0x80 are left alone.
 - **Status:** `_70` CONFIRMED by Four 2026-12-17 (Raliq can be talked to). `_71` untested.
 - **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-12-18 (World fixes: Blade's Edge Mountains)
+
+### World: invisible triggers no longer show as imps
+- **Found:** imps that couldn't be selected stood on the Grove Seedlings near Sylvanaar (Four). They are Living Grove Defender Triggers (21074), invisible helpers for Protecting Our Own. Their template has the invisible trigger model 11686 and an imp model 17035 that is never picked (probability 0), but the dump pins 18 of the 27 spawns to the imp. TDB spawns them with model 0, so the core picks the invisible one. A game-wide check found the same on 4 Ogre Building Bunny Summoners and 1 Death's Door Fel Cannon Target Bunny in Blade's Edge, plus 1 Feknut's Firecrackers Bunny in Arathi Highlands.
+- **Changed:** `sql/fixes/world/2026_12_18_30_visible_trigger_models.sql` sets those 24 trigger spawns to model 0, as in TDB. Their scripts and quest roles stay. Prints `visible_triggers 0`.
+- **Not changed:** the Grove Seedlings themselves are the quest objects and stay visible.
+- **Status:** CONFIRMED by Four 2026-12-18 (Sylvanaar seedlings).
+- **Pick up:** run the SQL and restart the worldserver.
 
 ## 2026-12-17 (Quests: Lantresor's plan quests, Ruthless Cunning banners, Living Fire, Aged Clefthoof, show-as-dead sweep)
 
@@ -284,6 +331,54 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Changed** (`sql/fixes/world/2026_12_16_07_botanica_protector_faction.sql`): faction 16. Prints a check line; safe to run twice.
 - **Status:** CONFIRMED by Four 2026-12-16 (Botanica signed off).
 - **Pick up:** run the SQL, restart `worldserver`, delete the client's `Cache` folder.
+
+## 2026-12-15 (World fixes: Blade's Edge Mountains zone review)
+
+### World: Blade's Edge spawns, paths, poses and stray scripts set to TDB
+- **Asked** (Four, 2026-12-15): continue the zone directive with Blade's Edge Mountains, one PR per zone.
+- **Found** (against TDB 8.3.7, every Blade's Edge spawn matched within 40 yards; ours 3000, TDB 2589):
+  - 11 spawns carried per-spawn scripts from unrelated creatures that once used the same guid: Cave Bats and Cavern Crawlers shooting guns and throwing hammers, Daggermaw Lashtails following a Deathguard or playing a drowning emote, a Bladespire Ravager lying in feign death, a bombing-run bunny emoting.
+  - 220 extras: Cave Bat 55 (TDB 12), Dire Raven 36 (TDB 14), Bladespire Enforcer 53 (TDB 33), Ridgespine Horror 24 (TDB 3), Raven's Wood Leafbeard 28 (TDB 15) and others.
+  - Static copies TDB never spawns: Rivendark (2), Furywing, Insidion and Obsidia stood up permanently, although players summon them at their perches with Apexis shards; a Summoned Wrath Hound; a Blasted Lands Ashmane Boar.
+  - 372 TDB spawns missing: the Toshley's Station / Sylvanaar / Thunderlord Air Force alarm bots, trip wires and guard posts, Cavern Crawlers 27, Aether Rays 26, Gan'arg Analyzers 15, Silkwing Larvae, Bladewing Bloodletters, Vekh'nir Keeneyes, Bloodmaul Skirmishers, Evergrove Druids, Lashh'an Kaliri, the arena vendors Meminnie and Frixee Brasstumbler, and many event bunnies and orb flights.
+  - 42 patrols stood still or wandered: their TDB paths were in waypoint_data, but nothing pointed to them.
+  - 171 spawns floated or sat sunk on the TDB spot.
+  - Poses: Lashh'an Wing Guards, Station Technicians, Dullgrom Dredgers, Wyrmcult Hewers and others missed TDB's work, ready or kneel poses.
+  - Morcrush (3 spots), Hemathion (2) and Speaker Mar'grom (5) had every spawn point up at once.
+  - 3 Ruuan'ok Matriarchs followed formation "leaders" that are creatures elsewhere.
+  - Mining: 109 spots had Adamantite, Rich Adamantite and a Khorium Vein stacked, unpooled (109 Khorium Veins; TDB 4).
+- **Changed** (`sql/fixes/world/2026_12_15_30_blades_edge_zone_review.sql`):
+  - The stray scripts are removed.
+  - The 220 extras and the 7 statics are removed.
+  - The 372 missing spawns are added (guids 735403000-735403371, with TDB's creature_addon, the Midsummer event link and formations).
+  - The 42 patrols are linked to their paths and start at the TDB spot.
+  - Wander is set to TDB on 687 spawns, height on 171, stand state/emote/mount on 53.
+  - The 3 rares are pooled (5101000-5101002), one spot up at a time.
+  - The broken Matriarch formations are dropped.
+  - Two Expedition Wardens get TDB's talk emote script.
+  - Prints `zone_creatures 3145` and `stray_scripts 0`.
+- **Quest rule:** quest mobs only lose spawns down to 3x their quest count or the TDB count, whichever is higher; every quest giver stays.
+- **Not changed:**
+  - Critters and wild pets.
+  - Event pieces TDB doesn't spawn but we have as statics: the Bash'ir Landing crew and wyrms, Shartuul's Transporter demons, the Ogri'la Simon game, Forge Camp commanders, the evil-spirit and Encased Electromental quest targets, Doomcryer, the Midsummer scorchlings. They carry quests or events; left for their own passes.
+  - Galvanoth, the Soulgrinder ritual bunny and Vim'gol's summon bunny (summon-only; not added), and 3 Nether Drake Egg bunnies tied to an arena-season event.
+  - Herbs.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Blade's Edge mining spots show one node at a time
+- **Changed** (`sql/fixes/world/2026_12_15_31_blades_edge_mining_spots.sql`): the 109 stacked spots are pools showing one node (pools 5101010-5101118): Adamantite 70%, Rich Adamantite 25%, Khorium 5%. Nothing is deleted. Prints `mining_spots 109`, `pooled_nodes 327`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Blade's Edge NPC templates set to TDB
+- **Changed** (`sql/fixes/world/2026_12_15_32_blades_edge_templates.sql`, template-wide):
+  - 17 friendly NPCs get IMMUNE_TO_PC as in TDB (players could attack them): Toshley's Station, Sylvanaar and Evergrove NPCs, the Thunderlord sub-chief, Garm Wolfbrother and Lobo, Skyguard officers, the ogre agents, the flame keepers.
+  - 34 invisible triggers, event bunnies and quest-credit markers become unselectable.
+  - Idle work/talk emotes from TDB: Lashh'an Wing Guards, Deathforge Over-Smith, the three Spiritcallers, Station Technicians, Dullgrom Dredgers, Rally Zapnabber, Zakk, Kronk.
+  - Prints `attackable_friendlies 0`, `selectable_bunnies 0`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client `Cache` folder.
 
 ## 2026-12-14 (Quests: group quests soloable)
 
