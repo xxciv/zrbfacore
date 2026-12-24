@@ -12,9 +12,10 @@ to do to pick it up (rebuild, restart, run SQL).
   - Added the three Forge Camp: Wrath prisms from TDB (guids 21036-21038), so all 8 TDB prisms exist.
   - Removed the static Braxxus 372361, Mo'arg Incinerator 318185 and Zarcsin 318186.
   - Prism SmartAI from TDB: choosing the option summons one of the four demons at random (Galvanoth, Braxxus, Mo'arg Incinerator, Zarcsin), closes the window and despawns the prism for 5 minutes. All four drop the Fel Whip (100%, quest).
-  - Demon SmartAI from TDB (hostile on spawn, TDB ability timings; the dump's Incinerator charged on aggro). They are level 70 elites built for a group, so they still hit hard.
+  - Demon SmartAI from TDB (hostile on spawn, TDB ability timings; the dump's Incinerator charged on aggro).
+  - **Solo scaling** (Four, 2026-12-24: "Can a player solo them?"): the demons are normal rank with 7.5x damage (4.6x Galvanoth), as TDB, and their quest has no suggested group, so `group-quest-scale.patch` doesn't detect them. Listed in `worldserver.conf` instead: `GroupQuestScale.Entries = "22281, 23353, 23354, 23355"` (size 5). Solo they get 40% health and 35% damage, and no hit over 35% of your health, as the Ring of Blood bosses. Config only, no rebuild.
 - **Status:** untested.
-- **Pick up:** run the SQL, restart `worldserver`.
+- **Pick up:** run the SQL, add the `GroupQuestScale.Entries` line to `worldserver.conf`, restart `worldserver`.
 
 ## 2026-12-23 (Quests: Apexis Shards)
 

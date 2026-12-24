@@ -911,6 +911,9 @@ creatures are read from the world database at startup (elite kill objectives of 
 creatures, creatures whose death gives a group quest's event credit, and adds those summon). Only `solocraft.cpp`
 and the `GroupQuestScale.*` keys in `worldserver.conf.dist` (all optional; missing keys use the defaults).
 `.dungeonscale quest` with a creature selected shows how it is scaled. No SQL.
+Creatures it can't detect are listed in `worldserver.conf` (any rank). The Ogri'la demons summoned at the Fel
+Crystal Prisms for A Fel Whip For Gahk are normal rank but hit like group bosses, so list them:
+`GroupQuestScale.Entries = "22281, 23353, 23354, 23355"`.
 
 `halaa-skirmish.patch` (after `group-quest-scale.patch`) turns Halaa into a skirmish like the Zangarmarsh
 beacons: while players of one faction stand at the Halaa banner with no enemy players there, waves of the other
