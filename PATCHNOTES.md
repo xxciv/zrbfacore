@@ -8,15 +8,15 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: bombed cannonball stacks disappear for 30 seconds
 - **Found** (Four, 2026-12-24): a bombed stack stays up, so there is no sign it was destroyed.
 - **Cause:** the stack's SmartAI (same as TDB) answers the bomb with "respawn", which does nothing to a stack that is already up, and the stack wasn't consumable, so the core marked it never to despawn.
-- **Changed** (`sql/fixes/world/2026_12_24_73_bombing_run_stacks_despawn.sql`): stack 185861 consumable, the bomb now despawns it, and it comes back after 30 seconds (with its red mark, which returns after 29 s). Prints `185861 1`.
-- **Status:** untested.
+- **Changed** (`sql/fixes/world/2026_12_24_73_bombing_run_stacks_despawn.sql`): stack 185861 consumable, the bomb now despawns it, and it comes back after 30 seconds (its bunny's ready mark returns after 29 s). Prints `185861 1`.
+- **Status:** CONFIRMED by Four 2026-12-24.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Bombing Run bombs hit the cannonball stacks
 - **Found** (Four, 2026-12-24): Bombing Run (11010/11102): the Skyguard Bombs did nothing on the Forge Camp cannonball stacks.
 - **Cause:** the bomb (Throw Bomb 40160) only credits a marked Bombing Run Target Bunny 23118 sitting on a Fel Cannonball Stack. TDB has each bunny on its stack. Our dump moved the stacks (and their explosion bunnies) but left the target bunnies at TDB's spots, about 3 yards underground, so only 3 of our 22 stacks had one; the rest were 2-74 yards off.
 - **Changed** (`sql/fixes/world/2026_12_24_72_bombing_run_targets.sql`): one target bunny on each of the 22 stacks (Wrath and Terror), 15 leftover bunnies removed. Prints `bombing_targets 22`. Not related to Wayfarer's Legion Flak Cannon fix (that one only stops the cannons chasing players on foot).
-- **How it plays:** on a flying mount (or flight form) in Forge Camp: Wrath or Terror, use the bombs and place the circle on a stack with the red mark, within 35 yards. 15 stacks; a hit stack comes back after 30 seconds.
+- **How it plays:** on a flying mount (or flight form) in Forge Camp: Wrath or Terror, use the bombs and place the circle on a cannonball stack (not the flak cannons), within 35 yards. 15 stacks; a hit stack disappears and comes back after 30 seconds. There is no visible marker: the 'Hunter's Mark' aura (40196) sits on an invisible bunny (Bombing Run: Invisibility 40194) and only tells the bomb which stacks are ready, as in TDB.
 - **Status:** CONFIRMED by Four 2026-12-24.
 - **Pick up:** run the SQL, restart `worldserver`.
 
