@@ -12,13 +12,6 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
-### DB: lone Mo'arg Incinerator removed
-- **Found** (Four, 2026-12-23): a Mo'arg Incinerator east of Vortex Summit charged in and killed Four at once (Sundering Cleave 3,996 + melee 1,313).
-- **Cause:** a static dump spawn (guid 318185, 2979 7125). TDB 8.3.7 and AzerothCore have no spawn of it; both script it as a summon, and no quest uses it.
-- **Changed** (`sql/fixes/world/2026_12_23_33_moarg_incinerator_static_removed.sql`): that spawn removed. Prints a check line (0); safe to run twice.
-- **Status:** untested.
-- **Pick up:** run the SQL, restart `worldserver`.
-
 ### DB: Hemathion at his second spot is above the ground
 - **Found** (Four, 2026-12-22): Hemathion attacked from his second spot with his frame up but no body. Four's `.gps` there: ground 367.225, his spawn z 366.064 (TDB 8.3.7 has the same height).
 - **Changed** (`sql/fixes/world/2026_12_23_32_hemathion_second_spot_height.sql`): spawn 124627 raised to z 367.23. His first spot (124626) was fine. Prints the new height; safe to run twice.

@@ -1866,7 +1866,6 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_18_30_visible_trigger_models.sql` | 24 invisible trigger spawns pinned to a visible fallback model (imps on Sylvanaar's Grove Seedlings, Blade's Edge ogre/cannon bunnies, an Arathi firecracker bunny) back to model 0, as TDB |
 | `2026_12_23_31_daggertail_lizard_visible_in_combat.sql` | Blade's Edge: Daggertail Lizards drop Phasing Invisibility when they aggro (they attacked while invisible) |
 | `2026_12_23_32_hemathion_second_spot_height.sql` | Blade's Edge: Hemathion's second spawn raised 1.16 yd out of the ground (he fought unseen) |
-| `2026_12_23_33_moarg_incinerator_static_removed.sql` | Blade's Edge: the dump's lone static Mo'arg Incinerator removed (TDB and AzerothCore don't spawn it) |
 | `2026_12_04_30_zangarmarsh_beacon_skirmishers.sql` | Zangarmarsh beacons: the wave soldiers for `zangarmarsh-beacon-skirmish.patch` (Zabra'jin / Telredor copies of the Terokkar pool, 9100209-9100260, level-scaled 60-83); removes static duplicate capture banners and Field Scouts; the battle standard option works for both factions |
 | `2026_12_04_31_spawning_glen_stalemate.sql` | Spawning Glen: sporelings vs starving giants and bog lords made a stalemate (flags_extra 0x400) so the Natural Enemies mobs live; dump-only aura 35360 removed; respawn times as TDB |
 | `2026_12_08_30_wrekt_slave_selectable.sql` | Zangarmarsh: Wrekt Slaves can be targeted and attacked again (dump's unselectable unit_flags and unit_flags3 back to TDB 8.3.7); their idle mining emote as TDB |
