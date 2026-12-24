@@ -10,7 +10,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Cause:** the bomb (Throw Bomb 40160) only credits a marked Bombing Run Target Bunny 23118 sitting on a Fel Cannonball Stack. TDB has each bunny on its stack. Our dump moved the stacks (and their explosion bunnies) but left the target bunnies at TDB's spots, about 3 yards underground, so only 3 of our 22 stacks had one; the rest were 2-74 yards off.
 - **Changed** (`sql/fixes/world/2026_12_24_72_bombing_run_targets.sql`): one target bunny on each of the 22 stacks (Wrath and Terror), 15 leftover bunnies removed. Prints `bombing_targets 22`. Not related to Wayfarer's Legion Flak Cannon fix (that one only stops the cannons chasing players on foot).
 - **How it plays:** on a flying mount (or flight form) in Forge Camp: Wrath or Terror, use the bombs and place the circle on a stack with the red mark, within 35 yards. 15 stacks; a hit stack comes back after 30 seconds.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-24.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: invisible trigger NPCs no longer attack (Blade's Legion Target and others)
