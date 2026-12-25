@@ -9,7 +9,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-12-25): Mistletoe (21519, spell 26004) failed on Brother Kristoff ("Out of Range" from the item, "Invalid target" from `.cast 26004`), but worked on a Stormwind guard.
 - **Cause:** `Unit::_IsValidAssistTarget` lets a player assist a creature that is not PvP-flagged only if its `type_flags` have CAN_ASSIST (0x1000) or TREAT_AS_RAID_UNIT. Guards are PvP-flagged through their faction; the Brothers are not, and only Brother Keltan (31261) has CAN_ASSIST (same in TDB 8.3.7). The achievement criteria were fine.
 - **Changed** (`sql/fixes/world/2026_12_25_24_winter_veil_bros_mistletoe.sql`): `type_flags |= 0x1000` on 739 Nimetz, 927 Wilhelm, 1351 Cassius, 1444 Kristoff, 5484 Benjamin, 5489 Joshua, 8140 Karman, 12336 Crowley, 5661 Malach, 26044 Durkot Wolfbrother. Side effect: players can now heal and buff them, and they may help a player who is attacked right next to them.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`, clear the client Cache folder.
 
 ### The Danger Zone: Practice Flyers (custom)
@@ -2036,21 +2036,21 @@ Draft PR, not merged yet.
 - **Found** (Four, 2026-11-24, sent to him by Wing Commander Dabir'ee): Runetog's SmartAI differed from TDB 8.3.7. Accepting Wing Commander Gryphongar (10344) summoned an Enraged Gryphon (creature 9526) next to the player instead of casting 35237, the Shatter Point to Beach Head flight to Gryphongar.
 - **Changed** (`sql/fixes/world/2026_11_24_34_runetog_wildhammer.sql`): his three SmartAI rows are now exactly TDB 8.3.7's. On aggro he casts 14313 (summons the gryphon) and yells "Guards!"; on accepting 10344 he casts 35237 on the player.
 - **Not changed:** his flight map ("Show me where I can fly", node Shatter Point): it only lists flight points the character has already discovered.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Northern Barrens second pass
 - **Found** (Four, 2026-11-24): six Horde Guards stacked on Thork at the Crossroads. The first pass (`2026_11_17_33`, ten zones at once) only thinned hostile mobs with big surpluses and skipped friendly NPCs. Horde Guard 51914 has 8 spawns here (6 on Thork) and none in 8.3.7; the Crossroads guards are 3501. Smaller surpluses were also left: Razormane Pillager 49 (8.3.7: 14), Devouring Ectoplasm 18 (9), Swarm of bees 12 (4), Theramore Marine 30 (22), Trok 3 (1), and a few spawns stacked under 1 yard apart.
 - **Changed** (`sql/fixes/world/2026_11_24_33_northern_barrens_second_pass.sql`): 159 extra creatures removed (Razormane Pillager 31, Fleeting Plainstrider 27, Savannah Huntress 14, Devouring Ectoplasm 9, Horde Guard 8, Swarm of bees 8, Theramore Marine 8, and smaller counts). Cap'n Garvey stands still as in 8.3.7. Guard 354890 had a stray SmartAI row giving credit for the Draenor quest Going Undercover (33080), which cannot happen in the Barrens; it goes with the guard.
 - **Not changed:** the same rules as before (critters, events, pools, paths, scripts, staged fighters, quest givers and quest counts), plus the caravan quests' NPCs and the Wounded Mor'shan Defenders.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Hellfire Peninsula zone review
 - **Found:** compared with TDB 8.3.7, Hellfire Peninsula had piles of extra mobs in some camps (74 Razorfang Hatchlings where 8.3.7 has 48, 44 Marauding Crust Bursters for 25), was short on others (28 Shattered Hand Guards for 71, 27 Heckling Fel Sprites for 64), and 408 spawns moved differently from 8.3.7. That includes quest givers such as Commander Hogarth, Arch Mage Xintor and Watch Commander Leonus, and the Honor Hold target dummies, which wandered around.
 - **Changed** (`sql/fixes/world/2026_11_24_32_hellfire_peninsula_review.sql`): 126 extra creatures removed, 200 missing 8.3.7 spawns added (guids 735401549-735401748), and wander set to 8.3.7 on 408 spawns. The rules are the same as the earlier reviews: no critters or wild battle pets; nothing linked to an event, pool, formation, path or script; nothing next to a hostile it fights; quest targets and quest-loot mobs never drop below the 8.3.7 count.
 - **Not changed:** the Honor Hold Defenders and Thrallmar Grunts (8.3.7's guards under newer entries 51800/51904/51903), gameobjects and gathering nodes.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: walking into the Dark Portal teleports you, both ways
@@ -2064,7 +2064,7 @@ Draft PR, not merged yet.
 - **Found** (Four, 2026-11-24): "the dark portal doesn't take you to outland ... you walk right through it" (Map 0, Area 72 The Dark Portal, -11815.2 -3195.54 -30.9). Area trigger 4354 (the portal) runs the C++ Warlords intro script `at_wod_dark_portal`. Below level 90 (or with Time Shift) the script returns false so the normal Outland teleport can take over, but there is no `areatrigger_teleport` row for 4354, so nothing happens. At 90 and above it sends players into the Tanaan Jungle intro or Ashran instead.
 - **Changed** (`sql/fixes/world/2026_11_24_30_dark_portal_to_outland.sql`), as in TDB 8.3.7: trigger 4354 runs `SmartTrigger`. One SmartAI row (source 2, event 46) teleports the player to the Hellfire Peninsula side of the portal (map 530: -248.149, 921.875, 84.3885), with the 8.3.7 condition that the player is above level 57.
 - **Not changed:** the C++ script stays in the core (unused). The way back from Hellfire Peninsula is not touched.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`.
 ## 2026-11-25 (Quest fixes: Disrupt Their Reinforcements)
 
@@ -2667,7 +2667,7 @@ Open in the same draft PR as the 2026-11-20 to 2026-11-18 world entries below. F
   patrons removed (backup `zr_backup_brd_creature`), leaving Grim 32, Guzzling 25, Hammered 12 (Pandaria 32,
   24, 12); the 64 formation rows removed (backup `zr_backup_brd_creature_formations`). The patrons have no
   quest, gossip or script of their own.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Panzor the Invincible spawned twice
@@ -4897,7 +4897,7 @@ Merged to main (PR #76, 2026-11-18). Same method as the starter zones (TDB 8.3.7
 
 - **Found** (Four, 2026-11-18: "i think you got rid of mobs everywhere". The Blackwood camp, the shore and the Ruins of Auberdine in Darkshore were empty; so were the Ruins of Gilneas apart from the Forward Command battle): `2026_11_18_30` and `2026_11_18_31` give a quest phase (Darkshore 308/310, Ruins of Gilneas 274/312) to the whole zone. A player in a quest phase who isn't also in the default phase 169 only sees that quest phase's spawns, so every normal spawn in both zones disappeared. Four's location readout showed "Phases: 274" only.
 - **Changed** (`sql/fixes/world/2026_11_18_35_default_phase_in_phased_zones.sql`): both zones always add phase 169 too (`phase_area` 148/169 and 4706/169), the same way Westfall, the Lost Isles, Kezan and Vashj'ir already do. Nothing was deleted; the spawns were only hidden.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Ruins of Gilneas, more worgen in the forest around the Forward Command
@@ -4907,7 +4907,7 @@ Merged to main (PR #76, 2026-11-18). Same method as the starter zones (TDB 8.3.7
   - Every Forsaken Vanguard of the battle (phase 274) in the Forward Command and the forest around it with no worgen within 15 yards gets one Worgen Rusher. That makes 29 Rushers (guids 735401158-735401186).
   - Each Rusher stands 2.5 yards from its Vanguard, on the side the nearest worgen come from, faces it and stands still. The 5-yard Rusher fight starter makes each pair fight.
   - The five Vanguards guarding the north road (around -995, 2000) are left alone.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Ruins of Gilneas, worgen back inside the Forward Command
@@ -4916,7 +4916,7 @@ Merged to main (PR #76, 2026-11-18). Same method as the starter zones (TDB 8.3.7
 - **Changed** (`sql/fixes/world/2026_11_18_33_ruins_of_gilneas_rushers_inside.sql`; our own tuning, not 8.3.7):
   - 11 Rushers are back on the dump spots that stood next to a defender. Each is within 5 yards of its own Forsaken Vanguard, Catapult or Sharpshooter (one Rusher per defender), faces it and stands still. Guids 735401147-735401157. The dump's other Rushers were piled on the same few defenders and stay removed.
   - The Rusher fight starter (`smart_scripts` 45375 ids 10 and 11) now looks only 5 yards out instead of 8, so each Rusher fights its own defender. New id 12 makes Rushers attack Sharpshooters 45376 too.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Ruins of Gilneas, the Forward Command battle at the 8.3.7 numbers, no floating catapult crews
@@ -4929,7 +4929,7 @@ Merged to main (PR #76, 2026-11-18). Same method as the starter zones (TDB 8.3.7
   - All 13 + 12 Blightspreaders removed.
   - Catapults 45282 and Sharpshooters 45376 stand still (8.3.7; dump wander 3).
 - **Not changed:** the overrun camp's numbers (8.3.7 has no overrun camp to compare with).
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Ruins of Gilneas, the Forward Command battle until What Tomorrow Brings, the overrun camp after
@@ -4942,7 +4942,7 @@ Merged to main (PR #76, 2026-11-18). Same method as the starter zones (TDB 8.3.7
   - The fight starters from `2026_11_17_46` now pair each set with itself: Worgen Rusher 45375 attacks Forsaken Vanguard 45280 (id 10) and Catapult 45282 (id 11); Worgen Rusher 45535 attacks Forsaken Vanguard 45532 (id 10).
   - `phase_area` 4706 + `conditions` type 26 (quest 27401 rewarded / not rewarded). Both phases are in Phase.db2 and used nowhere else here.
 - **Not changed** (no 8.3.7 data to go by): the coast Submariners 45403 (Vengeance for Our Soldiers), Captain Rutsak, the worgen and the 35 Forsaken Vanguards fighting at Tempest's Reach (Resistance is Futile), the Abominations 45345, the telescope scene with Halford Wyrmbane, and Belmont and Arthura on the shore (The Great Escape).
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Darkshore, Shatterspear Vale alive for its quest, then the 8.3.7 aftermath
@@ -4956,7 +4956,7 @@ Merged to main (PR #76, 2026-11-18). Same method as the starter zones (TDB 8.3.7
   - Phase 308 shows in Darkshore until The Ancients' Ire is turned in, phase 310 after (`phase_area` 148 + `conditions` type 26, quest rewarded / not rewarded). Both are free normal phases in Phase.db2.
   - Priestesses and hut fire bunnies stand still (8.3.7).
 - **Not changed:** the dancing Champions and Priestesses (emote 10 in our data; 8.3.7 has no living trolls to compare); the Shatterspear Laborers at the war camp (quest 13504 needs them alive).
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`, delete the client's `Cache` folder (Raider template changed).
 
 ### World: staged battle pairs that stand still start fighting
@@ -4976,7 +4976,7 @@ Merged to main (PR #76, 2026-11-18). Same method as the starter zones (TDB 8.3.7
   - The dump's "on reset, attack" rows removed: `smart_scripts` 32969 id 20 and 34309 id 22 (8.3.7 has neither).
   - Added the 12 raiders and 14 sentinels of 8.3.7 we lacked, at 8.3.7 positions, standing still (guids 735401043-735401068). The pass now has 18 raiders and 17 sentinels, as in 8.3.7.
 - **Not changed:** the phase-170 copies (aura 65181); they stay hidden.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`, delete the client's `Cache` folder (the raider template changed).
 
 ### World: staged NPC battles last instead of dying out
@@ -5010,14 +5010,14 @@ Merged to main (PR #76, 2026-11-18). Same method as the starter zones (TDB 8.3.7
   - 4 sitting/emoting NPCs back to standing still: Bloodmyst Isle: Sunhawk Spy 1; Ruins of Gilneas: Worgen Rebel 2; The Lost Isles: Alliance Paratrooper 1.
   - 12 added spawns removed again: Bloodmyst Isle: Void Critter 4, Blacksilt Warrior 2; Silverpine Forest: Forsaken Trooper 6.
 - **Checked and fine:** no event, pool, formation, scripted or pathed spawn was removed; added spawns only use phases we already use; holiday links and rare pools are additions only.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Sentinel Hill guards no longer outnumbered, stray Defias removed
 
 - **Found** (Four, 2026-11-17, screenshots): after `2026_11_17_41` the Sentinel Hill fight was back but the guards were outnumbered and died almost at once. `2026_11_17_37` had added 19 Riverpaw gnolls at TDB spots; TDB pairs those with guards we do not spawn. A Defias Knuckleduster (308243) stood alone near the hill: it and five other Defias are leftovers of the Defias attack on Sentinel Hill, which TDB keeps in quest phase 226 (we have no such phase).
 - **Changed** (`sql/fixes/world/2026_11_17_42_sentinel_hill_balance.sql`): the 19 added gnolls removed (back to our 13), and Defias 308180, 308184, 308237, 308239, 308242, 308243 removed.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: second-tier zones, NPCs standing twice and the Sentinel Hill fight
@@ -5028,7 +5028,7 @@ Merged to main (PR #76, 2026-11-18). Same method as the starter zones (TDB 8.3.7
   - 23 removed: a second copy of a unique named NPC next to the first (Deborah Fain 215425, Foreman Silixiz, Cap'n Garvey, Taskmaster Fizzule, Karu, Mountaineer Morran, Warlord Krogg, Teresa Spireleaf), or a copy stacked within half a yard of another in the same phase (Lost Isles: Oomlot Warrior 5, Jungle Panther 4, Goblin Zombie 2, Spiny Raptor 2, Orc Battlesworn 1; Azshara: Spitelash Myrmidon 1).
   - Sentinel Hill: 12 guards and 12 gnolls back to the 3-yard wander they had before 37, and the gnolls 37 added wander too. Our own call, not TDB.
 - **Not changed:** normal mob groups standing close together, bunnies and other invisible helpers.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Lost Isles Bomb-Throwing Monkeys stand instead of floating
@@ -5049,7 +5049,7 @@ Merged to main (PR #76, 2026-11-18). Same method as the starter zones (TDB 8.3.7
   - Patrols put on the TDB waypoint paths already in our database: Rathis Tomber 67932 (path 817200).
   - Holiday spawns tied to their events: creatures 352635 to Midsummer (1).
 - **Not changed:** Zul'Aman Exterior InvisMen, campfires and the burning troll huts (not in TDB) stay. Harvest nodes exist (copper, tin, silver, herbs) and were not touched.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Bloodmyst Isle review
@@ -5062,7 +5062,7 @@ Merged to main (PR #76, 2026-11-18). Same method as the starter zones (TDB 8.3.7
   - Patrols put on the TDB waypoint paths already in our database: Void Anomaly 56327 (path 631500), Myst Spinner 66196 (path 630220), Nazzivus Satyr 66556 (path 623610), Nazzivus Rogue 66566 (path 623840), Nazzivus Satyr 66569 (path 623630), Nazzivus Rogue 66572 (path 623740), Bloodcursed Naga 68554 (path 634860), Nazzivus Felsworn 68667 (path 623980).
   - Holiday spawns tied to their events: creatures 353197, 353194 to Midsummer (1).
 - **Not changed:** Harvest nodes exist and were not touched.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Darkshore review
@@ -5076,7 +5076,7 @@ Merged to main (PR #76, 2026-11-18). Same method as the starter zones (TDB 8.3.7
   - Rares pooled so only one spawn point is up at a time (pools 5100601-5100609): Flagglemurk the Cruel (4 spots), Carnivous the Breaker (4 spots), Lady Vespira (3 spots), Shadowclaw (2 spots), Lord Sinslayer (2 spots), Licillin (2 spots), Lady Moongazer (2 spots), Firecaller Radison (2 spots), Strider Clutchmother (2 spots).
   - Holiday spawns tied to their events: creatures 353122 to Midsummer (1).
 - **Not changed:** Darkshore's spawns otherwise match TDB closely (only 4 extra Greymist Refugees). TDB's 58 Deer are ambient animals and were not added. Harvest nodes exist and were not touched.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Northern Barrens review
@@ -5089,7 +5089,7 @@ Merged to main (PR #76, 2026-11-18). Same method as the starter zones (TDB 8.3.7
   - Rares pooled so only one spawn point is up at a time (pools 5100610-5100614): Stonearm (3 spots), Trigore the Lasher (3 spots), Sister Rathtalon (2 spots), Elder Mystic Razorsnout (2 spots), Boahn (3 spots).
   - Patrols put on the TDB waypoint paths already in our database: King Reaperclaw 303909 (path 3039090), Trok 303759 (path 3037590), Razormane Defender 262497 (path 3040270).
 - **Not changed:** TDB's Caravan Kodos were not added (caravan quests spawn their own). Harvest nodes exist and were not touched.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Silverpine Forest review
@@ -5103,7 +5103,7 @@ Merged to main (PR #76, 2026-11-18). Same method as the starter zones (TDB 8.3.7
   - Rares pooled so only one spawn point is up at a time (pools 5100615-5100618): Gorefang (6 spots), Rot Hide Bruiser (2 spots), Krethis the Shadowspinner (2 spots), Old Vicejaw (11 spots).
   - Holiday spawns tied to their events: creatures 352539 to Midsummer (1); 2 Winter Veil decorations to Winter Veil (2).
 - **Not changed:** The Forsaken and worgen battle NPCs that TDB lacks stay. Harvest nodes exist and were not touched.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Ruins of Gilneas review
@@ -5114,7 +5114,7 @@ Merged to main (PR #76, 2026-11-18). Same method as the starter zones (TDB 8.3.7
   - 56 TDB spawns added (guids 735400688-735400743, only where none of ours stands within 30 yards): Gilnean Hound 28, Highlands Fox 28.
   - Wander set to TDB on 201 spawns (most: Forsaken Vanguard 81, Worgen Rebel 52, Forsaken Sharpshooter 20, Worgen Rusher 20, Forsaken Catapult 11, General Purpose Bunny JMF x2 size 5, Gilnean Hound 5, Highlands Fox 3).
 - **Not changed:** The Forsaken vs Gilneas battle (Bloodfang Scouts, 7th Legion Submariners, Gilnean Warhounds and others, not in TDB) stays. TDB's quest-phase copies of the hounds and foxes were not added. Neither TDB nor our database has harvest nodes in Ruins of Gilneas, so none were added.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Loch Modan review
@@ -5127,7 +5127,7 @@ Merged to main (PR #76, 2026-11-18). Same method as the starter zones (TDB 8.3.7
   - Rares pooled so only one spawn point is up at a time (pools 5100619-5100623): Magosh (2 spots), Gosh-Haldir (2 spots), Kubb (2 spots), Shanda the Spinner (2 spots), Boss Galgosh (3 spots).
   - Holiday spawns tied to their events: creatures 352648, 352647 to Midsummer (1).
 - **Not changed:** Harvest nodes exist and were not touched.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Westfall review
@@ -5141,7 +5141,7 @@ Merged to main (PR #76, 2026-11-18). Same method as the starter zones (TDB 8.3.7
   - Rares pooled so only one spawn point is up at a time (pools 5100624-5100625): Brainwashed Noble (2 spots), Slark (2 spots).
   - Holiday spawns tied to their events: creatures 352749, 352754 to Midsummer (1).
 - **Not changed:** Westfall keeps our own quest phasing (170/171): TDB phases the Defias and the homeless NPCs differently, so its Defias copies and the Thugs were not added. Harvest nodes exist and were not touched.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: The Lost Isles review
@@ -5152,7 +5152,7 @@ Merged to main (PR #76, 2026-11-18). Same method as the starter zones (TDB 8.3.7
   - 106 TDB spawns added (guids 735400897-735401002, only where none of ours stands within 30 yards): Pterrordax Scavenger 35, Spiny Raptor 13, Venom Spitter 9, Iceeya 8, Naga Hatchling 8, Alliance Sailor 7, Steamwheedle Shark 6, Vashj'elan Warrior 5, Smart Mining Monkey 5, Frightened Miner 5, Oostan Headhunter 2, Vashj'elan Siren 2, Bomb-Throwing Monkey 1.
   - Wander set to TDB on 389 spawns (most: Jungle Panther 109, Goblin Zombie 65, Spiny Raptor 31, Oomlot Warrior 27, Alliance Sailor 25, Daggertooth Shark 17, Child of Volcanoth 14, Naga Hatchling 12).
 - **Not changed:** The Lost Isles keep our own quest phasing: 1,222 spawns sit in a different phase than in TDB, and TDB's extra per-phase copies were not added where one of ours already stands. Harvest nodes exist and were not touched.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Azshara review
@@ -5165,7 +5165,7 @@ Merged to main (PR #76, 2026-11-18). Same method as the starter zones (TDB 8.3.7
   - Rares pooled so only one spawn point is up at a time (pools 5100626-5100634): Master Feardred (2 spots), The Evalcharr (4 spots), Antilos (5 spots), Varo'then's Ghost (5 spots), Scalebeard (2 spots), Monnos the Elder (2 spots), Gatekeeper Rageroar (2 spots), Lady Sesspira (2 spots), General Fangferror (2 spots).
   - Holiday spawns tied to their events: 59 Winter Veil decorations to Winter Veil (2).
 - **Not changed:** Land mines and the old high-level harvest nodes (not in TDB) were not touched.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ## 2026-11-16 (Quest fixes: The Lesson of the Burning Scroll)
@@ -5409,7 +5409,7 @@ Open in a draft PR, not merged yet.
   Undercity bats did. All 70 wandered in a 3-yard radius at their template walk speed of 4.4. TDB 8.3.7 has the same
   speed but a 10-yard radius (86 spawns) or none (30).
 - **Changed** (`sql/fixes/world/2026_11_16_54_lost_isles_pterrordax.sql`): wander radius 10 yards, as in TDB.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Master Shang Xi stops handing out The Master's Flame
@@ -5566,7 +5566,7 @@ Open in a draft PR, not merged yet.
 - **Changed** (`sql/fixes/world/2026_11_16_42_kezan_review.sql`):
   - Removed: Kezan Citizen 1, Kezan Small Fire - Phase 7 2, Kezan Large Fire - Phase 7 1.
 - **Not changed:** Kezan's party fireworks and fires belong to the zone's own phases and stay.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: The Wandering Isle review
@@ -9056,7 +9056,7 @@ From Four, 2026-11-06: Tan My Hide (29519) finished after 2 of its 4 Staked Skin
   TrinityCore gives no quest credit on the report.
 - **Changed:** the report no longer gives quest credit for goobers; other object types keep it.
   The achievement update on the report is unchanged.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 ### Darkmoon Faire: profession quests need only the profession
 
@@ -9068,7 +9068,7 @@ From Four, 2026-11-06 ("Stamp Thunderhorn is only a vendor here"). World SQL
   never see them offered.
 - **Changed:** the conditions ask for 1 point (the profession), as in Battle for Azeroth;
   `quest_template_addon` already had RequiredSkillPoints 1.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 ### Darkmoon Faire: fished crates and clams open with contents
 
@@ -9084,7 +9084,7 @@ Run the SQL, restart. No rebuild.
   Meat 89% (1-3), Northsea Pearl 10%, Siren's Tear 1%. Big-Mouth Clam: Zesty Clam Meat 100%, Black
   Pearl 1%, Golden Pearl 1.7%, Iridescent Pearl 2.3%, Small Lustrous Pearl 1%. Jaggal Clam: Jaggal
   Clam Meat 100% (1-3), Jaggal Pearl 8%, Shadow Pearl 5%.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 ### Darkmoon Faire: Darkmoon Island fishing loot
 
@@ -9102,7 +9102,7 @@ after `_17`). Run the SQL, restart. No rebuild.
   for Spoilin' for Salty Sea Dogs.
 - **Not covered:** Sealed Darkmoon Crate (124670) and the Big-Mouth, Darkwater and Jaggal Clams
   have no contents in our DB, so they open empty.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 ### Darkmoon Faire: four quests that could not be finished
 
@@ -9123,7 +9123,7 @@ From Four's questions, 2026-11-06. World SQL `2026_11_06_17_darkmoon_quest_items
 - **Master Pit Fighter (29761), found:** Pit Fighter (74034) only comes from the Darkmoon Treasure
   Chest (209620, 95%), which was never placed. **Changed:** one chest in the Deathmatch pit, back
   2 hours after it is looted (Pandaria value), guid 974000022.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 ### Darkmoon Faire: Firebird rings kept over the island
 
@@ -9160,7 +9160,7 @@ run the SQL, restart, delete the client Cache folder.
   name overlapped the balloons. **Changed:** hotfix row for seat 10236 with AttachmentOffsetX 1.0
   (other fields are the client's values), hotfix_data id 9110236, table hash 0xD4A85CEB. Only
   Carl's vehicle (1769) uses this seat.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 ### Darkmoon Faire: Firebird rings keep coming, gallery names hidden, balloons raised
 
@@ -9183,7 +9183,7 @@ restart, delete the client Cache folder.
   **Changed:** the cart (55306) has a script, `npc_darkmoon_balloon_cart`, that seats the bunny
   once the cart rides on Carl (up to 5 tries, 2 s apart); the bunny carries the balloons again
   and the cart's aura is back to `96847`.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 ### Darkmoon Faire: Tonk return point, faster Shooting Gallery, Carl's balloons
 
@@ -9206,7 +9206,7 @@ Rebuild, run the SQL, restart, delete the client Cache folder.
   second accessory; that second step does not follow the cart. **Changed:** the aura is on the
   cart itself (55306 auras `96847 103320`), the bunny accessory row and the cart's spellclick row
   are removed.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 ### Darkmoon Faire: concert in sync, Carl's cart, one cannon target, Shooting Gallery aim
 
@@ -9238,7 +9238,7 @@ From Four's retest, 2026-11-06. World SQL `2026_11_06_12_darkmoon_concert_sync.s
   cone with the same tiny radius problem as the tonk cannon. The middle target spawned at z 12.57,
   under the counter. **Changed:** Shoot hits the gallery target closest to where you face (30 yd,
   90 degrees); the middle spot is z 13.30 and the third spot's 12.24 variant is 13.24.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 ### Darkmoon Faire: Tauren Chieftains, Carl Goodup's cart, Tonk enemies fire back
 
@@ -9305,7 +9305,7 @@ run the SQL, restart.
   60 degree cone in front of the tonk.
 - **Not changed yet:** Enemy Tonks and MiniZeps don't shoot back (their Cannon Blast 102227 drops a
   cannonball whose Bombs Away 102211 is a dummy with no script) and show friendly (faction 1616).
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 ### Darkmoon Faire: Horde Citizens and the Champions
 
@@ -9349,7 +9349,7 @@ From Four, 2026-11-06 ("Ziggie Sparks, Firebird challenge, no rings"). World SQL
     3069 -> 3069 (id 3069 was unused).
 - **Not known:** whether the client draws the ring from 170815's own visual; if you can fly
   through invisible rings and get credit, the visual is the remaining gap.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 ### Darkmoon Faire: Tonk Commander (Finlay Coolshot)
 
@@ -9374,7 +9374,7 @@ battlefield at the end. Enemy tonks leave the arena."). World SQL
     MiniZeps die and respawn after 10 s (was 120). Enemy tonks and MiniZeps are passive.
   - Finlay's end-of-game event removes 102178, takes the player out of the tonk, puts them back at
     the consoles (-4127.5, 6327.0, 13.12) and despawns the tonks.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 ### Darkmoon Faire: Ring Toss (Jessica Rogers)
 
@@ -9482,7 +9482,7 @@ Rebuild, run the SQL, restart.
   - Christoph gets the gossip flag. Chronos no longer offers 29512.
   - The Terokkar spawns are removed; copies are kept in `zr_dmf_terokkar_creature` and
     `zr_dmf_terokkar_gameobject`.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 ### Darkmoon Faire: Whack-a-Gnoll barrels and score bar
 
@@ -9518,7 +9518,7 @@ Updated `tools/bfa/darkmoon-faire-gossip.patch` (`DarkmoonWhackGnoll.cpp`). Rebu
   game, but the quest is "score 30 points in a minute".
 - **Changed:** gnoll every 1.5 s, doll every 5 s, boss every 9 s. When a game ends with It's Hammer
   Time (29463) still incomplete, its count goes back to 0.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 ### Darkmoon Faire: Game Prize hang, Let's Keep Racing
 
@@ -9539,7 +9539,7 @@ racing - nothing happens. Crossing the start line doesn't start the race"). Worl
     old rare contents and is still often empty.
   - `darkmoon-race.patch`: Let's Keep Racing! uses Malle's start banner and the Real Race posts
     (no achievements, those are for The Real Race).
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 ### Darkmoon Faire: course names, empty Game Prize
 
@@ -9560,7 +9560,7 @@ the client's Cache folder.
     0x02000000 (not selectable).
   - `item_loot_template` (93724, -515, chance 100, count 1): one Darkmoon Prize Ticket in every
     prize. A negative `Item` is a currency in this core's loot loader.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 ### Darkmoon Faire: Dusty's strider ride at the arrival hill
 
@@ -9576,7 +9576,7 @@ Run the SQL, restart.
   and npc_text 21955 already in the DB), `unit_flags` 768, SAI removed. Striders `npcflag`
   16777216 (spellclick), `unit_flags` 33536, `npc_spellclick_spells` (68491, 134931, 3, 0):
   clicking one mounts you on a Darkmoon Strider (spell 134931).
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 ### Darkmoon Faire: the strider races
 
@@ -9624,7 +9624,7 @@ Rebuild, run the SQL, restart.
     Racer** (179804) leaps to the nearest other racer ahead. Cooldowns are the client's.
 - **Not done:** the Rocketeer, Powermonger and Wanderluster racers (toys) aren't supported, only
   the Racing Strider.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 ### Darkmoon Faire: Selina, jugglers, Maxima, citizens
 
@@ -9660,7 +9660,7 @@ Rebuild, run the SQL, restart.
   - Citizens 55347, 55348: `unit_flags` 768 (adds IMMUNE_TO_PC, as in the Pandaria 5.4.8 DB).
 - **Not changed:** the carousel (its mounts aren't seated on the moving carousel, which needs core
   transport work) and the rollercoaster (none at the retail Faire as far as we know; asked Four).
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 ### Darkmoon Faire: missing from the calendar, and on the wrong days
 
@@ -11425,7 +11425,7 @@ new version: revert the old one first), the data in
   and script never ran.
 - **Changed:** the SQL clears that flag on the template, and `npc_scm_fuel_tank` also clears it when
   the tank spawns.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 #### Brother Korloff left players burning
 - **Found** (reported by Four, with screenshot): after Korloff, the player kept a fire glow with no
@@ -11468,7 +11468,7 @@ new version: revert the old one first), the data in
     for difficulties 1 and 2 (23682, 23775, 23694, 23904: scaled to you, up to 120), moves the dungeon
     finder arrival for 285 from map 189 coordinates to the Monastery entrance, and adds a reward row for
     levels 86 to 120.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 ### Scarlet Monastery (map 1004): spawns, scripts and the Blades quest
 
@@ -11490,14 +11490,14 @@ Pandaria 5.4.8 project (alexkulya). None of it has been tested in game yet.
   entrance Hooded Crusader (64827, quests 31513 and 31514) and the Blade of the Anointed at the pool
   (64854). It also adds Korloff's patrol path and the two drunk Judicators in the graveyard hall.
   Gameobjects were already the same as Pandaria's and are untouched.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 #### "Level ??" Zombified Corpses
 - **Found:** Zombified Corpse (59771), Fallen Crusader (59884), Empowered Zombie (59930), Evicted Soul
   (59974) and Spirit of Redemption (58592) only had a `creature_template_scaling` row for difficulty 0.
   The dungeon runs as difficulty 1, so they got no scaling and rolled a random level between 31 and 90.
 - **Changed:** the SQL copies their difficulty 0 rows to difficulty 1 (level 1 to 100, scaled to you).
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 #### Fuel Tanks glowed but did nothing
 - **Found** (reported by Four): Fuel Tanks have the spell-click flag and `npc_spellclick_spells` row
@@ -11506,7 +11506,7 @@ Pandaria 5.4.8 project (alexkulya). None of it has been tested in game yet.
   it despawns. New `conditions` rows make the explosion hit creatures only, never players or other
   tanks. Scarlet Flamethrowers (`npc_scarlet_flamethrower`) now drop a Fuel Tank when they die (it lasts
   5 minutes), and burn the dead with their flamethrower (115506) out of combat.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 #### Graveyard trash
 - **Changed:**
@@ -11522,7 +11522,7 @@ Pandaria 5.4.8 project (alexkulya). None of it has been tested in game yet.
     solo play.
   - **The entrance Hooded Crusader** warns "Destroy the Piles of Corpses to stop the Zombified
     Corpses!" (raid warning) the first time a player comes within 30 yards.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 #### Scarlet Zealots
 - **Changed:** `npc_scarlet_zealot` replaces their SmartAI:
@@ -11532,7 +11532,7 @@ Pandaria 5.4.8 project (alexkulya). None of it has been tested in game yet.
     every 15 to 25 seconds. The body gets up when the cast finishes.
   - When one dies it leaves a Spirit of Redemption (58592) for 12 seconds. The spirit can't be
     attacked and keeps healing (111024) the most hurt Scarlet.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 #### Thalnos the Soulrender had no fight
 - **Found:** Thalnos (59789) had no script and no SmartAI rows.
@@ -11551,7 +11551,7 @@ Pandaria 5.4.8 project (alexkulya). None of it has been tested in game yet.
     puts its damage-over-time (115291) on players standing in it. The 3-yard size is a guess: neither
     database had this data.
   - The Graveyard Door (211844) opens when he dies.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 #### Brother Korloff had no fight
 - **Found:** Korloff (59223) had no script and no SmartAI rows.
@@ -11563,7 +11563,7 @@ Pandaria 5.4.8 project (alexkulya). None of it has been tested in game yet.
   - Below 50% health he leaves Scorched Earth (59507, burning ground, 114464) where he walks; each
     patch lasts 30 seconds.
   - He patrols his room (Pandaria path), and the cathedral door (210564) opens when he dies.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 #### Commander Durand and High Inquisitor Whitemane
 - **Found:** Durand (60040) had no script. Whitemane (3977) still ran the old Cathedral script for the
@@ -11579,7 +11579,7 @@ Pandaria 5.4.8 project (alexkulya). None of it has been tested in game yet.
     to Durand and raises him with Scarlet Resurrection (9232; a new `conditions` row lets it target
     Durand). From then on both fight until dead, and she heals Durand when he is lower than her.
   - A wipe resets both. When both are dead, the Hooded Crusader (64842) comes out of her room.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 #### "Unto Dust Thou Shalt Return" couldn't be finished
 - **Found** (reported by Four): the Blades of the Anointed said "Requires High Inquisitor Whitemane's
@@ -11622,7 +11622,7 @@ Found in Four's first visit.
 - **Changed** (Four's request, 2026-10-24): new `sql/fixes/world/2026_10_24_02_scarlet_halls_arrival.sql`
   moves the arrival spot for 163, 473 and the door's `world_safe_locs` 4077 to Four's new `.gps`:
   821.987, 608.059, 13.5985, facing 0.021594 (into the hall).
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 #### The Scarlet Halls door outside did nothing
 - **Found:** area trigger 614 (the Scarlet Halls door) points at WorldSafeLoc 4077, and that row was
@@ -11666,7 +11666,7 @@ Found in Four's first visit.
 - **Found** (reported by Four): Angry Hound (58674) was level 1 with faction 7 (neutral creature). It
   is an elite with its own loot table, and the Pandaria 5.4.8 database has it hostile at level 30.
 - **Changed:** the same SQL sets faction 14, level 29 to 90, matching the Starving Hounds next to it.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 #### Codex of the Crusade almost never dropped
 - **Found** (reported by Four): Flameweaver Koegler (59150) didn't drop the Codex of the Crusade for
@@ -11674,7 +11674,7 @@ Found in Four's first visit.
   `QuestRequired` 0. The heroic item 87268 (quest 31497) used loot mode 2, which this core never turns on.
 - **Changed:** new `sql/fixes/world/2026_10_23_04_scarlet_halls_codex.sql` sets both to `Chance` 100,
   `QuestRequired` 1, `LootMode` 1: they drop every kill, only for players on the quest.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 ### Scarlet Halls: the events and bosses
 
@@ -11696,7 +11696,7 @@ keeps it.
 - **Changed:** the patch's `instance_scarlet_halls` tracks the three bosses and Lindon's gauntlet, and
   opens Lindon's gate (212160) and Braun's fire wall (210097) when they die. Herod's Door (210480)
   closes while Harlan is fought. The SQL sets the instance script.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 #### Half the dungeon's creatures were missing
 - **Found:** map 1001 had 84 spawns, a partial and slightly shifted set. Braun's six Obedient Hounds,
@@ -11853,7 +11853,7 @@ keeps it.
 - **Changed:** new `sql/fixes/world/2026_10_24_00_scarlet_graveyards.sql` links both zones to the
   Scarlet Monastery graveyard in Tirisfal Glades (`world_safe_locs` 1874), as the Pandaria 5.4.8
   database does.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 #### To pick up these fixes
 New patch on top of the others: apply it and rebuild. It adds a new source file (`scarlet_halls.cpp`),
@@ -11936,7 +11936,7 @@ Merged to `main` with PR #16 on 2026-10-23. Found in a survey before the first r
   Chomper 6215) and gameobject guids 189336 to 189339 (Explosive Charge 144065) and 189340, 189341
   (red rockets 103820), with their `gameobject_addon` rows. The event still summons its own. The original
   rows are in the world dump.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 #### Stuck in combat after killing an Irradiated Pillager
 - **Found** (reported by Four): right after killing an Irradiated Pillager (6329), `.debug combat`
@@ -11948,7 +11948,7 @@ Merged to `main` with PR #16 on 2026-10-23. Found in a survey before the first r
 - **Changed:** new `sql/fixes/world/2026_10_19_10_gnomeregan_irradiated_pillager_death.sql` deletes
   `smart_scripts` 6329 ids 2 and 5. The living Pillager's own Radiation auras (9769, and 9798 on 18
   spawns, from `creature_addon` and On Reset) stay.
-- **Status:** untested in game.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
 
 #### Mekgineer Thermaplugg: bombs from the Gnome Faces, one Knock Away
 - **Found** (reported by Four): Thermaplugg (7800) used Knock Away very often. Walking Bombs (7915)
