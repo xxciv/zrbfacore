@@ -204,6 +204,10 @@ git apply ../tools-repo/tools/bfa/nagrand-corki-cages.patch
 git apply ../tools-repo/tools/bfa/sethekk-anzu-brood.patch
 git apply ../tools-repo/tools/bfa/halaa-reset-timer.patch
 git apply ../tools-repo/tools/bfa/loot-currency.patch
+git apply ../tools-repo/tools/bfa/holiday-worldstates.patch
+git apply ../tools-repo/tools/bfa/winter-veil-solo.patch
+git apply ../tools-repo/tools/bfa/winter-veil-reindeer.patch
+git apply ../tools-repo/tools/bfa/winter-veil-flyers.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -947,6 +951,31 @@ were never checked, so it was always rolled. Currencies now go in the loot windo
 it to the currency tab), and a reference row is skipped when its conditions (difficulty, skill) fail for the looter.
 `Loot.cpp` and `LootMgr.cpp` only. Goes with `sql/fixes/world/2026_12_22_01_auchindoun_spirit_shards.sql`.
 
+`holiday-worldstates.patch` (after `loot-currency.patch`; needs `holiday-schedule.patch`)
+sets the "holiday is on" world states that holiday achievements check (criteria modifier 67, a
+WorldStateExpression): 841 Feast of Winter Veil, 4488 Love is in the Air, 1472 Children's Week. Nothing set
+them, so those criteria always failed ('Tis the Season, The Winter Veil Gourmet, Holiday Bromance, ...).
+They follow the holiday's game event. Only `GameEventMgr.cpp`.
+
+`winter-veil-solo.patch` (after `holiday-worldstates.patch`) makes the Winter Veil achievements that need
+other players doable alone, with the spawns in `sql/fixes/world/2026_12_15_23_winter_veil_solo.sql`: the ten
+Snowflake Volunteers (9510001-9510010) count as a player of their race and class for "target must be a player
+/ race / class" criteria (Let It Snow); Practice Racers (9510012) and other players' racers in a Crashin'
+Thrashin' slam's path crash and count for the slamming player; kills of non-grey enemy-faction NPCs as a
+Little Helper count as honorable kills for With a Little Helper from My Friends. Also adds the missing PX-238
+Winter Wondervolt script (26275). Only `CriteriaHandler.cpp` and `winter_veil.cpp`.
+
+`winter-veil-reindeer.patch` (after `winter-veil-solo.patch`) makes Preserved Holly work. In 8.3.7 it casts
+Festive Holiday Mount (62061, a one-hour dummy buff) and the core did nothing with it: now a mount summoned
+under that buff shows as the Flying Mounted Reindeer (24906) where it can fly, or the Mounted Reindeer (15665),
+and Fa-la-la-la-Ogri'la counts a flying festive mount as the old Flying Reindeer auras (44824/44825/44827) it
+asks for. Only `CriteriaHandler.cpp` and `SpellAuraEffects.cpp`.
+
+`winter-veil-flyers.patch` (after `winter-veil-reindeer.patch`) scripts the Crashin' Thrashin' Flyer's Rocket
+Attack (148581, a dummy cone): other flyers in the cone, another player's or a Practice Flyer (9510013, from
+`sql/fixes/world/2026_12_25_23_winter_veil_practice_flyers.sql`), are shot down and the kill goes to the
+controlling player (The Danger Zone). Only `winter_veil.cpp`.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1552,6 +1581,10 @@ git apply ../tools-repo/tools/bfa/nagrand-corki-cages.patch
 git apply ../tools-repo/tools/bfa/sethekk-anzu-brood.patch
 git apply ../tools-repo/tools/bfa/halaa-reset-timer.patch
 git apply ../tools-repo/tools/bfa/loot-currency.patch
+git apply ../tools-repo/tools/bfa/holiday-worldstates.patch
+git apply ../tools-repo/tools/bfa/winter-veil-solo.patch
+git apply ../tools-repo/tools/bfa/winter-veil-reindeer.patch
+git apply ../tools-repo/tools/bfa/winter-veil-flyers.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
@@ -1634,6 +1667,22 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_09_21_darkmoon_wanderluster.sql` | Darkmoon races: Wanderluster button scripts (Jump To Hazard, Lasso Powerup, Danger Zone) |
 | `2026_12_09_22_darkmoon_race_rotating_powerups.sql` | Darkmoon races: rotating powerup pads cycle Blink/Rocket/Jump instead of showing empty |
 | `2026_12_09_23_darkmoon_powermonger.sql` | Darkmoon races: Powermonger button scripts (Jump To Powerup, Battery, Overwrite, Summon Aggrobots) |
+| `2026_12_15_20_winter_veil_greench.sql` | Winter Veil: Stolen Treats drop 100% from the Abominable Greench (was 1%); Greench tuned for one player |
+| `2026_12_15_21_winter_veil_schedule.sql` | Winter Veil runs every year on the calendar dates (Dec 16 to Jan 2); Dec 25 presents every year (both ended in 2020) |
+| `2026_12_15_22_winter_veil_scripts.sql` | Winter Veil: Crashin' Thrashin' Racer no longer invisible, Wondervolt makes Little Helpers, Disguise Kit mailed a day after A Smokywood Pastures' Thank You! |
+| `2026_12_15_23_winter_veil_solo.sql` | Winter Veil solo achievements: Snowflake Volunteers and Practice Racers in Ironforge, Dancing Snowman in Dalaran (needs `winter-veil-solo.patch`) |
+| `2026_12_15_24_winter_veil_greench_cc.sql` | Winter Veil: the Abominable Greench can be stunned, Gouged, Blinded, feared etc. (kept charm/grip/polymorph/banish/shackle/turn/sap immunity); damage 3.25 -> 2.75 |
+| `2026_12_15_25_winter_veil_snowflake_hunt.sql` | Winter Veil: Snowflake Volunteers scattered around Ironforge, a second set around Orgrimmar, plus Practice Racers in Orgrimmar (run after `_23`) |
+| `2026_12_15_26_winter_veil_smokywood_wagons.sql` | Winter Veil: Smokywood Pastures wagons in Stormwind, Ironforge and Orgrimmar back in Winter Veil (were on Brewfest) |
+| `2026_12_15_27_winter_veil_orgrimmar_floating_lights.sql` | Winter Veil: five floating Lights by the Pandaren tent in Orgrimmar's Valley of Wisdom removed |
+| `2026_12_15_28_winter_reveler_faction.sql` | Winter Veil: Winter Revelers in the inns friendly again (could be attacked) |
+| `2026_12_17_20_smokywood_thank_you_daily_prereq.sql` | Winter Veil: A Smokywood Pastures' Thank You! offered after the daily You're a Mean One... (the daily never counted as its prerequisite) |
+| `2026_12_17_21_copper_racers_race.sql` | Winter Veil: Trusty/Zippy/Heavy Copper Racers race 20 yards ahead instead of sitting still |
+| `2026_12_19_20_mean_one_daily_after_thank_you.sql` | Winter Veil: You're a Mean One... stays a daily after A Smokywood Pastures' Thank You! is done |
+| `2026_12_25_20_winter_veil_gifts.sql` | Winter Veil: every vintage gift (2007-2019) offered under the Dec 25 trees; empty gift boxes filled |
+| `2026_12_25_21_winter_veil_garb_vendors.sql` | Winter Veil (custom): Smokywood Pastures vendors sell the Winter Clothes and Winter Boots for 'Tis the Season |
+| `2026_12_25_22_winter_veil_gift_faction_toys.sql` | Winter Veil: 2017-2019 gifts always hold your faction's toy (could open empty) |
+| `2026_12_25_23_winter_veil_practice_flyers.sql` | Winter Veil (custom): Practice Flyers in Ironforge and Orgrimmar for The Danger Zone; Rocket Attack on the Flyer's bar (needs `winter-veil-flyers.patch`) |
 | `2026_11_07_05_darkmoon_token_vendors_one_pair.sql` | Darkmoon Faire: token vendors sell only the 60s pouch and the 1g 92s sack (after `_04`) |
 | `2026_11_07_06_darkmoon_carousel_empty.sql` | Darkmoon Faire: carousel rides removed, the platform spins empty |
 | `2026_11_07_30_darkmoon_island_rares.sql` | Darkmoon Island rares: Darkmoon Rabbit spawned (its pet always drops, no solo-lethal bite), Moonfang gets her fight and always drops one of her items, Death Metal Knight spawned in the Cauldron of Rock with his sword; all three are elites that scale with your level (verified in game 2026-11-07) |
