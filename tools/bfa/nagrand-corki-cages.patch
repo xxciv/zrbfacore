@@ -1,0 +1,77 @@
+diff --git a/src/server/scripts/Outland/zone_nagrand.cpp b/src/server/scripts/Outland/zone_nagrand.cpp
+index 4b43b26..7c86c5e 100644
+--- a/src/server/scripts/Outland/zone_nagrand.cpp
++++ b/src/server/scripts/Outland/zone_nagrand.cpp
+@@ -295,12 +295,18 @@ public:
+ 
+   bool OnGossipHello(Player* player, GameObject* go) override
+   {
+-      go->SetGoState(GO_STATE_READY);
++      // zr: open the cage (it used to be forced closed, so Corki walked through the bars) and close
++      // it again after 30 s. The world data has the first-rescue Corki (18369, quest HELP!) in the
++      // first cage and the third-rescue Corki (18445, Cho'war the Pillager) in the third, as their
++      // quests and texts say; look for those entries (TDB had the two spawns swapped).
++      go->UseDoorOrButton(30 * IN_MILLISECONDS, false, player);
+       if (go->GetEntry() == GO_CORKIS_PRISON)
+       {
+-          if (Creature* corki = go->FindNearestCreature(NPC_CORKI, 25, true))
++          if (Creature* corki = go->FindNearestCreature(NPC_CORKI_CREDIT_1, 25, true))
+           {
+               corki->GetMotionMaster()->MovePoint(1, go->GetPositionX()+5, go->GetPositionY(), go->GetPositionZ());
++              if (player)
++                  corki->AI()->SetGUID(player->GetGUID()); // zr: thank the rescuer by name/race
+               if (player)
+                   player->KilledMonsterCredit(NPC_CORKI_CREDIT_1);
+           }
+@@ -311,6 +317,8 @@ public:
+           if (Creature* corki = go->FindNearestCreature(NPC_CORKI_2, 25, true))
+           {
+               corki->GetMotionMaster()->MovePoint(1, go->GetPositionX()-5, go->GetPositionY(), go->GetPositionZ());
++              if (player)
++                  corki->AI()->SetGUID(player->GetGUID()); // zr: thank the rescuer by name/race
+               if (player)
+                   player->KilledMonsterCredit(NPC_CORKI_2);
+           }
+@@ -318,9 +326,11 @@ public:
+ 
+       if (go->GetEntry() == GO_CORKIS_PRISON_3)
+       {
+-          if (Creature* corki = go->FindNearestCreature(NPC_CORKI_3, 25, true))
++          if (Creature* corki = go->FindNearestCreature(NPC_CORKI, 25, true))
+           {
+               corki->GetMotionMaster()->MovePoint(1, go->GetPositionX()+4, go->GetPositionY(), go->GetPositionZ());
++              if (player)
++                  corki->AI()->SetGUID(player->GetGUID()); // zr: thank the rescuer by name/race
+               if (player)
+                   player->KilledMonsterCredit(NPC_CORKI_CREDIT_3);
+           }
+@@ -354,6 +364,12 @@ public:
+ 
+       uint32 Say_Timer;
+       bool ReleasedFromCage;
++      ObjectGuid RescuerGUID; // zr: the player who opened the cage ($n / $r in his thanks)
++
++      void SetGUID(ObjectGuid guid, int32 /*id*/) override
++      {
++          RescuerGUID = guid;
++      }
+ 
+       void Reset() override
+       {
+@@ -380,12 +396,13 @@ public:
+           {
+               Say_Timer = 5000;
+               ReleasedFromCage = true;
++              Player* rescuer = ObjectAccessor::GetPlayer(*me, RescuerGUID);
+               if (me->GetEntry() == NPC_CORKI)
+-                  Talk(CORKI_SAY_THANKS);
++                  Talk(CORKI_SAY_THANKS, rescuer);
+               if (me->GetEntry() == NPC_CORKI_2)
+-                  Talk(CORKI_SAY_PROMISE);
++                  Talk(CORKI_SAY_PROMISE, rescuer);
+               if (me->GetEntry() == NPC_CORKI_3)
+-                  Talk(CORKI_SAY_LAST);
++                  Talk(CORKI_SAY_LAST, rescuer);
+           }
+       };
+   };

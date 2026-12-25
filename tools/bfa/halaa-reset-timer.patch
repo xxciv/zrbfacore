@@ -1,0 +1,203 @@
+diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPNA.cpp b/src/server/scripts/OutdoorPvP/OutdoorPvPNA.cpp
+--- a/src/server/scripts/OutdoorPvP/OutdoorPvPNA.cpp
++++ b/src/server/scripts/OutdoorPvP/OutdoorPvPNA.cpp
+@@ -16,6 +16,11 @@
+  */
+ 
+ #include "ScriptMgr.h"
++#include "Chat.h"
++#include "Config.h"
++#include "OutdoorPvPMgr.h"
++#include "RBAC.h"
++#include "Util.h"
+ #include "Creature.h"
+ #include "GameObject.h"
+ #include "MapManager.h"
+@@ -107,6 +112,20 @@ uint32 OPvPCapturePointNA::GetAliveGuardsCount()
+     return cnt;
+ }
+ 
++bool OPvPCapturePointNA::AreGuardGridsLoaded() const
++{
++    for (auto const& itr : m_Creatures)
++    {
++        if (itr.first < NA_NPC_GUARD_01 || itr.first > NA_NPC_GUARD_15)
++            continue;
++
++        if (CreatureData const* data = sObjectMgr->GetCreatureData(itr.second))
++            if (!m_PvP->GetMap()->IsGridLoaded(data->spawnPoint))
++                return false;
++    }
++    return true;
++}
++
+ uint32 OPvPCapturePointNA::GetControllingFaction() const
+ {
+     return m_ControllingFaction;
+@@ -214,6 +233,8 @@ OPvPSkirmishCapturePoint(pvp, NAAllianceSoldiers, NAHordeSoldiers, NA_SKIRMISH_F
+ m_WyvernStateNorth(0), m_WyvernStateSouth(0), m_WyvernStateEast(0), m_WyvernStateWest(0),
+ m_HalaaState(HALAA_N), m_RespawnTimer(NA_RESPAWN_TIME), m_GuardCheckTimer(NA_GUARD_CHECK_TIME), m_HoldTimer(0)
+ {
++    m_HoldResetTime = uint32(std::max<int32>(1, sConfigMgr->GetIntDefault("OutdoorPvP.Halaa.ResetMinutes", NA_HOLD_RESET_MINUTES_DEFAULT))) * MINUTE * IN_MILLISECONDS;
++
+     SetCapturePointData(182210, 530, -1572.57f, 7945.3f, -22.475f, 2.05949f, 0.0f, 0.0f, 0.857167f, 0.515038f);
+ 
+     // a neutral zone, so the bar has a way to go and the waves time to come
+@@ -231,7 +252,7 @@ bool OPvPCapturePointNA::UpdateHoldTimer(uint32 diff)
+     }
+ 
+     m_HoldTimer += diff;
+-    return m_HoldTimer >= NA_HOLD_RESET_TIME;
++    return m_HoldTimer >= m_HoldResetTime;
+ }
+ 
+ void OPvPCapturePointNA::ResetHalaa()
+@@ -401,7 +422,7 @@ void OutdoorPvPNA::SendRemoveWorldStates(Player* player)
+ 
+ bool OutdoorPvPNA::Update(uint32 diff)
+ {
+-    // held 4 hours with nobody challenging it: Halaa back to neutral, the strength of the halaani gone
++    // held unchallenged for OutdoorPvP.Halaa.ResetMinutes: Halaa back to neutral, the strength of the halaani gone
+     if (m_obj->UpdateHoldTimer(diff))
+     {
+         m_obj->ResetHalaa();
+@@ -618,13 +639,18 @@ bool OPvPCapturePointNA::Update(uint32 diff)
+     else if (m_ControllingFaction == HORDE && m_activePlayers[0].size() < m_activePlayers[1].size())
+         capturable = true;
+ 
+-    if (m_GuardCheckTimer < diff)
++    // guards are only counted while the whole town is loaded: once everyone has left, the grids unload, the guards
++    // leave the map and the old count read 0 = all guards killed, so Halaa turned capturable and the hold clock
++    // started over every hour (it never went back to neutral)
++    if (m_GuardCheckTimer < diff && !AreGuardGridsLoaded())
++        m_GuardCheckTimer = NA_GUARD_CHECK_TIME;
++    else if (m_GuardCheckTimer < diff)
+     {
+         m_GuardCheckTimer = NA_GUARD_CHECK_TIME;
+         uint32 cnt = GetAliveGuardsCount();
+         if (cnt != m_GuardsAlive)
+         {
+-            // a guard killed counts as a challenge: the 4 hours start over
++            // a guard killed counts as a challenge: the hold clock starts over
+             if (cnt < m_GuardsAlive)
+                 m_HoldTimer = 0;
+             m_GuardsAlive = cnt;
+@@ -747,7 +773,61 @@ class OutdoorPvP_nagrand : public OutdoorPvPScript
+         }
+ };
+ 
++// .halaa: who holds Halaa, its guards, and how long until it goes back to neutral
++class halaa_commandscript : public CommandScript
++{
++    public:
++        halaa_commandscript() : CommandScript("halaa_commandscript") { }
++
++        std::vector<ChatCommand> GetCommands() const override
++        {
++            static std::vector<ChatCommand> commandTable =
++            {
++                { "halaa", rbac::RBAC_PERM_COMMAND_NPC_INFO, true, &HandleHalaaCommand, "" },
++            };
++            return commandTable;
++        }
++
++        static bool HandleHalaaCommand(ChatHandler* handler, char const* /*args*/)
++        {
++            OutdoorPvP* pvp = sOutdoorPvPMgr->GetOutdoorPvPToZoneId(NA_BUFF_ZONE);
++            if (!pvp || pvp->GetTypeId() != OUTDOOR_PVP_NA)
++            {
++                handler->SendSysMessage("Halaa: outdoor PvP for Nagrand is not running.");
++                return true;
++            }
++
++            OPvPCapturePointNA const* halaa = static_cast<OutdoorPvPNA*>(pvp)->GetCapturePoint();
++            uint32 const team = halaa->GetControllingFaction();
++            float const bar = halaa->GetBarPct();
++            std::string const barText = bar > 0.0f ? Trinity::StringFormat("%.0f%% toward Alliance", bar)
++                : bar < 0.0f ? Trinity::StringFormat("%.0f%% toward Horde", -bar) : std::string("in the middle");
++
++            if (!team)
++            {
++                handler->PSendSysMessage("Halaa: neutral, open to capture. Capture bar %s.", barText.c_str());
++                return true;
++            }
++
++            char const* holder = team == ALLIANCE ? "Alliance" : "Horde";
++            std::string const loaded = halaa->AreGuardGridsLoaded() ? "" : " (nobody near the town: count from the last visit)";
++            if (halaa->IsCapturable())
++            {
++                handler->PSendSysMessage("Halaa: held by the %s, guards down%s, open to capture. Guards return in %s unless it is taken. Capture bar %s.",
++                    holder, loaded.c_str(), secsToTimeString(halaa->GetRespawnTimer() / IN_MILLISECONDS).c_str(), barText.c_str());
++                return true;
++            }
++
++            uint32 const left = halaa->GetHoldResetTime() > halaa->GetHoldTimer() ? halaa->GetHoldResetTime() - halaa->GetHoldTimer() : 0;
++            handler->PSendSysMessage("Halaa: held by the %s, %u/%u guards%s. Back to neutral in %s unless challenged (reset after %s unchallenged).",
++                holder, halaa->GetGuardsAlive(), uint32(NA_GUARDS_MAX), loaded.c_str(),
++                secsToTimeString(left / IN_MILLISECONDS).c_str(), secsToTimeString(halaa->GetHoldResetTime() / IN_MILLISECONDS).c_str());
++            return true;
++        }
++};
++
+ void AddSC_outdoorpvp_na()
+ {
+     new OutdoorPvP_nagrand();
++    new halaa_commandscript();
+ }
+diff --git a/src/server/scripts/OutdoorPvP/OutdoorPvPNA.h b/src/server/scripts/OutdoorPvP/OutdoorPvPNA.h
+--- a/src/server/scripts/OutdoorPvP/OutdoorPvPNA.h
++++ b/src/server/scripts/OutdoorPvP/OutdoorPvPNA.h
+@@ -75,9 +75,10 @@ const uint32 NA_SKIRMISH_FIRST_MIXED_WAVE = 4; // 0-based: waves 5-7
+ // town at once). 80 as the Zangarmarsh and Terokkar banners: 480 of 600 points from neutral to capture
+ const uint32 NA_SKIRMISH_NEUTRAL_PCT = 80;
+ 
+-// Four, 2026-12-14: Halaa goes back to neutral after 4 hours held with nobody challenging it (no guard killed, guards
+-// not all down), so it can be taken again. Counted while the server runs; a restart starts Halaa neutral anyway
+-const uint32 NA_HOLD_RESET_TIME = 4 * HOUR * IN_MILLISECONDS;
++// Four, 2026-12-14: Halaa goes back to neutral after a while held with nobody challenging it (no guard killed, guards
++// not all down), so it can be taken again. Counted while the server runs; a restart starts Halaa neutral anyway.
++// Four, 2026-12-19: one hour by default, set in minutes with OutdoorPvP.Halaa.ResetMinutes in worldserver.conf
++const uint32 NA_HOLD_RESET_MINUTES_DEFAULT = 60;
+ 
+ enum OutdoorPvPNAWorldStates
+ {
+@@ -303,9 +304,20 @@ class OPvPCapturePointNA : public OPvPSkirmishCapturePoint
+         // a lone faction captures twice as fast, as at the Zangarmarsh beacons
+         float GetSimulatedPresence() const override;
+ 
+-        // true once Halaa has been held NA_HOLD_RESET_TIME with nobody challenging it
++        // true once Halaa has been held m_HoldResetTime with nobody challenging it
+         bool UpdateHoldTimer(uint32 diff);
+ 
++        // for .halaa
++        uint32 GetHoldTimer() const { return m_HoldTimer; }
++        uint32 GetHoldResetTime() const { return m_HoldResetTime; }
++        uint32 GetRespawnTimer() const { return m_RespawnTimer; }
++        uint32 GetGuardsAlive() const { return m_GuardsAlive; }
++        bool IsCapturable() const { return m_capturable; }
++        float GetBarPct() const { return m_maxValue > 0.0f ? m_value * 100.0f / m_maxValue : 0.0f; }
++
++        // all of the town's guard spawns sit in loaded grids (Halaa spans four grids)
++        bool AreGuardGridsLoaded() const;
++
+         // the reset: town, guards and roosts gone, graveyard unlinked, banner back to neutral
+         void ResetHalaa();
+ 
+@@ -343,6 +355,8 @@ class OPvPCapturePointNA : public OPvPSkirmishCapturePoint
+         uint32 m_GuardCheckTimer;
+ 
+         uint32 m_HoldTimer; // held and unchallenged this long
++
++        uint32 m_HoldResetTime; // OutdoorPvP.Halaa.ResetMinutes, in ms
+ };
+ 
+ class OutdoorPvPNA : public OutdoorPvP
+@@ -363,6 +377,8 @@ class OutdoorPvPNA : public OutdoorPvP
+ 
+         void HandleKillImpl(Player* player, Unit* killed) override;
+ 
++        OPvPCapturePointNA const* GetCapturePoint() const { return m_obj; }
++
+     private:
+         OPvPCapturePointNA * m_obj;
+ };
