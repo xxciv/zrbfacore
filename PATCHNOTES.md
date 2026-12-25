@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-25 (Feast of Winter Veil)
 
+### 2017-2019 Winter Veil Gifts opened empty
+- **Found** (Four, 2026-12-25): the Toy Weapon Set (2017), Toy Armor Set (2018) and Crashin' Splashin' (2019) gifts opened empty. Each box lists an Alliance and a Horde version of its toy as two independent rolls at sniffed shares (29/71, 53/47, 51/49), so a box could hold nothing (about 1 in 4) or both.
+- **Changed** (`sql/fixes/world/2026_12_25_22_winter_veil_gift_faction_toys.sql`): each faction always gets its own version (loot condition 6, team 469/67). Alliance 151349 (sword set), 162643, 172223 Battleship; Horde 151348 (axe set), 162642, 172222 Juggernaught (split from Toy.db2 order, Alliance entry first).
+- **Status:** SQL runs twice cleanly on MariaDB; untested in game.
+- **Pick up:** run the SQL, restart `worldserver`. Redo opened gifts after `.quest remove 47751`, `52965`, `57642`.
+
 ### 'Tis the Season: Winter Garb pieces sold by Smokywood Pastures (custom)
 - **Asked** (Four, 2026-12-25): no tailor on the account, so make the winter clothes obtainable.
 - **Found:** 'Tis the Season counts eating Graccu's Mince Meat Fruitcake while you have Winter Garb (55000), the 3-piece bonus of item set 761: Red/Green Winter Clothes (151790/151792), Winter Boots (151791), Red/Green Winter Hat (21524/21525). Only hat + clothes + boots can be worn together. Clothes and boots come only from Tailoring 250 (patterns at the Smokywood vendors); hats drop from dungeon bosses (Lord Godfrey green 30%, High Priestess Azil red 30%, heroic Telestra/Jedoga/Urom 100%).

@@ -1572,6 +1572,7 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_19_20_mean_one_daily_after_thank_you.sql` | Winter Veil: You're a Mean One... stays a daily after A Smokywood Pastures' Thank You! is done |
 | `2026_12_25_20_winter_veil_gifts.sql` | Winter Veil: every vintage gift (2007-2019) offered under the Dec 25 trees; empty gift boxes filled |
 | `2026_12_25_21_winter_veil_garb_vendors.sql` | Winter Veil (custom): Smokywood Pastures vendors sell the Winter Clothes and Winter Boots for 'Tis the Season |
+| `2026_12_25_22_winter_veil_gift_faction_toys.sql` | Winter Veil: 2017-2019 gifts always hold your faction's toy (could open empty) |
 | `2026_11_07_05_darkmoon_token_vendors_one_pair.sql` | Darkmoon Faire: token vendors sell only the 60s pouch and the 1g 92s sack (after `_04`) |
 | `2026_11_07_06_darkmoon_carousel_empty.sql` | Darkmoon Faire: carousel rides removed, the platform spins empty |
 | `2026_11_07_30_darkmoon_island_rares.sql` | Darkmoon Island rares: Darkmoon Rabbit spawned (its pet always drops, no solo-lethal bite), Moonfang gets her fight and always drops one of her items, Death Metal Knight spawned in the Cauldron of Rock with his sword; all three are elites that scale with your level (verified in game 2026-11-07) |
