@@ -3,6 +3,17 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-25 (Feast of Winter Veil)
+
+### Presents under the tree: missing vintage gifts and empty boxes
+- **Found** (Four, 2026-12-25): no Crashin' Thrashin' Racer under the tree, and a couple of presents opened empty. The Winter Veil Gift tree (187236) could turn in the 2008 (Racer, 13203), 2009 (Red Rider Air Rifle, 13966) and 2016 (Endothermic Blaster, 43363) gifts but never offered them (TDB 8.3.7 has the same gap), and 2017-2019 had no tree link at all. The Gently Shaken Gift tree (180746) missed 2016-2019 the same way. The 2011, 2012 and 2013 Winter Veil Gift boxes and the 2015 Gently Shaken Gift had no contents.
+- **Changed** (`sql/fixes/world/2026_12_25_20_winter_veil_gifts.sql`):
+  - Tree 187236 offers 13203, 13966, 43363, 47751, 52965 and 57642; turn-ins added for 47751, 52965, 57642.
+  - Tree 180746 offers 43364, 50420, 53011 and 57643; turn-ins added for 50420, 53011, 57643.
+  - Box contents (from the "Proud owner" achievement criteria and the wiki's Gently Shaken Gift list): 70938 Gaudy Winter Veil Sweater 70923; 90892 The Pigskin 90883 + Foot Ball 90888; 104319 Crashin' Thrashin' Flyer Controller 104318; Gently Shaken Gifts 128652 Red Wooden Sled 128776, 151345 Hearthstation (151343 Alliance / 151344 Horde, by loot condition), 162974 Greatfather Winter's Hearthstone 162973, 172225 Wild Holly 172219, each plus 5 Candy Canes 128768.
+- **Status:** SQL runs twice cleanly on MariaDB; untested in game.
+- **Pick up:** run the SQL, restart `worldserver`. Gifts already opened empty can be redone after `.quest remove <id>`.
+
 ## 2026-12-19 (Feast of Winter Veil)
 
 ### You're a Mean One... gone after the Thank You!
