@@ -5,11 +5,14 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-25 (Feast of Winter Veil)
 
-### Preserved Holly: no reindeer
-- **Found** (Four, 2026-12-25): using Preserved Holly (21213) on a gryphon dismounted Four and left a buff, but no reindeer. The script (`spell_item_reindeer_transformation`) picks one of five reindeer spells by the old mount's speed. With 8.3.7 riding speeds it picks Flying Reindeer 44824/44825, whose mount type 229 has no `MountTypeXCapability` rows: no speed capability, so no working flying mount. 44827 (type 248) and the ground Reindeer 25859 (type 230) take their speed from the riding skill like normal mounts. Fa-la-la-la-Ogri'la accepts 44824, 44825 or 44827.
-- **Changed** (`tools/bfa/winter-veil-reindeer.patch`, after `winter-veil-solo.patch`; only `spell_item.cpp`): a flying mount (flight speed rate >= 1.6) becomes 44827, anything else 25859.
-- **Status:** syntax-checked with GCC (`spell_item.cpp`); applies after `cannonball-runner.patch`; untested in game.
-- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+### Preserved Holly: no reindeer, no Fa-la-la-la-Ogri'la credit
+- **Found** (Four, 2026-12-25): Preserved Holly (21213) dismounted Four and left the buff Festive Holiday Mount (62061, one hour), but the next mount was still a gryphon, and Bomb Them Again! turned in under the buff gave no Fa-la-la-la-Ogri'la. In 8.3.7 the item casts 62061 (a dummy aura), not the old Reindeer Transformation (25860) that has a script; nothing in the core reacted to 62061. The achievement still asks for one of the old Flying Reindeer mount auras (44824, 44825, 44827).
+- **Changed** (`tools/bfa/winter-veil-reindeer.patch`, after `winter-veil-solo.patch`; only `CriteriaHandler.cpp`, `SpellAuraEffects.cpp`):
+  - A mount summoned while 62061 is up shows as the Flying Mounted Reindeer (24906, display 22724) when its current mount capability can fly, otherwise as the Mounted Reindeer (15665, display 15902). Speed stays the mount's own. Druid/self mounts are left alone.
+  - The criteria condition "has aura 44824/44825/44827" also passes while you have 62061 and sit on a mount whose capability can fly.
+  - The first version of this patch (commit 10f33d1, `spell_item.cpp`) changed the unused 25860 script and is replaced.
+- **Status:** syntax-checked with GCC (both files); untested in game.
+- **Pick up:** reverse the old version if applied, apply the patch, rebuild, restart `worldserver`. Use the Holly, then summon a flying mount and turn in Bomb Them Again! while riding it.
 
 ### Presents under the tree: missing vintage gifts and empty boxes
 - **Found** (Four, 2026-12-25): no Crashin' Thrashin' Racer under the tree, and a couple of presents opened empty. The Winter Veil Gift tree (187236) could turn in the 2008 (Racer, 13203), 2009 (Red Rider Air Rifle, 13966) and 2016 (Endothermic Blaster, 43363) gifts but never offered them (TDB 8.3.7 has the same gap), and 2017-2019 had no tree link at all. The Gently Shaken Gift tree (180746) missed 2016-2019 the same way. The 2011, 2012 and 2013 Winter Veil Gift boxes and the 2015 Gently Shaken Gift had no contents.

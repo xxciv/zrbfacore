@@ -1,31 +1,63 @@
---- a/src/server/scripts/Spells/spell_item.cpp
-+++ b/src/server/scripts/Spells/spell_item.cpp
-@@ -2884,21 +2884,16 @@
-                     caster->RemoveAurasByType(SPELL_AURA_MOUNTED);
-                     //5 different spells used depending on mounted speed and if mount can fly or not
+--- a/src/server/game/Achievements/CriteriaHandler.cpp
++++ b/src/server/game/Achievements/CriteriaHandler.cpp
+@@ -41,6 +41,7 @@
+ #include "ReputationMgr.h"
+ #include "Scenario.h"
+ #include "ScriptMgr.h"
++#include "SpellAuraEffects.h"
+ #include "SpellInfo.h"
+ #include "SpellMgr.h"
+ #include "WarCampaign.h"
+@@ -1805,6 +1806,25 @@
+         auto itr = standIns.find(unit->GetEntry());
+         return itr != standIns.end() ? &itr->second : nullptr;
+     }
++
++    // zrbfacore: in 8.3.7 Preserved Holly casts Festive Holiday Mount (62061), which turns the next mount into
++    // a reindeer (see AuraEffect::HandleAuraMounted). Fa-la-la-la-Ogri'la still asks for the old Flying Reindeer
++    // auras (44824, 44825, 44827), so a festive mount that can fly counts as having them.
++    bool IsFestiveFlyingReindeer(Player const* player, uint32 auraId)
++    {
++        if (auraId != 44824 && auraId != 44825 && auraId != 44827)
++            return false;
++
++        if (!player->HasAura(62061) || !player->IsMounted())
++            return false;
++
++        for (AuraEffect const* mounted : player->GetAuraEffectsByType(SPELL_AURA_MOUNTED))
++            if (MountCapabilityEntry const* capability = sMountCapabilityStore.LookupEntry(mounted->GetAmount()))
++                if (capability->Flags & MOUNT_CAPABILITY_FLAG_FLYING)
++                    return true;
++
++        return false;
++    }
+ }
  
--                    if (flyspeed >= 4.1f)
-+                    // zrbfacore: in 8.3.7 the 60% and 280% Flying Reindeer (44824/44825) use mount type 229,
-+                    // which has no MountTypeXCapability rows: no speed, no flight. 44827 (type 248) and the
-+                    // ground reindeer (type 230) pick their speed from the riding skill, like every other mount.
-+                    (void)speed;
-+                    if (flyspeed >= 1.6f)
-                         // Flying Reindeer
--                        caster->CastSpell(caster, SPELL_FLYING_REINDEER_310, true); //310% flying Reindeer
--                    else if (flyspeed >= 3.8f)
--                        // Flying Reindeer
--                        caster->CastSpell(caster, SPELL_FLYING_REINDEER_280, true); //280% flying Reindeer
--                    else if (flyspeed >= 1.6f)
--                        // Flying Reindeer
--                        caster->CastSpell(caster, SPELL_FLYING_REINDEER_60, true); //60% flying Reindeer
--                    else if (speed >= 2.0f)
--                        // Reindeer
--                        caster->CastSpell(caster, SPELL_REINDEER_100, true); //100% ground Reindeer
-+                        caster->CastSpell(caster, SPELL_FLYING_REINDEER_310, true);
-                     else
-                         // Reindeer
--                        caster->CastSpell(caster, SPELL_REINDEER_60, true); //60% ground Reindeer
-+                        caster->CastSpell(caster, SPELL_REINDEER_100, true);
-                 }
-             }
+ bool CriteriaHandler::ModifierSatisfied(ModifierTreeEntry const* modifier, uint64 miscValue1, uint64 miscValue2, Unit const* unit, Player* referencePlayer) const
+@@ -1853,7 +1873,7 @@
+                 return false;
+             break;
+         case CRITERIA_ADDITIONAL_CONDITION_SOURCE_HAS_AURA: // 8
+-            if (!referencePlayer->HasAura(reqValue))
++            if (!referencePlayer->HasAura(reqValue) && !IsFestiveFlyingReindeer(referencePlayer, reqValue))
+                 return false;
+             break;
+         case CRITERIA_ADDITIONAL_CONDITION_SOURCE_HAS_AURA_TYPE: // 9
+--- a/src/server/game/Spells/Auras/SpellAuraEffects.cpp
++++ b/src/server/game/Spells/Auras/SpellAuraEffects.cpp
+@@ -2600,6 +2600,15 @@
+             //    creatureEntry = mountVehicle->VehicleCreatureId;
+         }
  
++        // zrbfacore: Festive Holiday Mount (Preserved Holly, 62061): the mount shows as a reindeer,
++        // Flying Mounted Reindeer (24906) if it can fly here, Mounted Reindeer (15665) if not.
++        if (target->HasAura(62061) && displayId != DISPLAYID_HIDDEN_MOUNT)
++        {
++            MountCapabilityEntry const* capability = sMountCapabilityStore.LookupEntry(GetAmount());
++            creatureEntry = (capability && (capability->Flags & MOUNT_CAPABILITY_FLAG_FLYING)) ? 24906 : 15665;
++            displayId = 0;
++        }
++
+         if (CreatureTemplate const* creatureInfo = sObjectMgr->GetCreatureTemplate(creatureEntry))
+         {
+             vehicleId = creatureInfo->VehicleId;

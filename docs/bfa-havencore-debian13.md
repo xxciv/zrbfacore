@@ -874,10 +874,11 @@ Thrashin' slam's path crash and count for the slamming player; kills of non-grey
 Little Helper count as honorable kills for With a Little Helper from My Friends. Also adds the missing PX-238
 Winter Wondervolt script (26275). Only `CriteriaHandler.cpp` and `winter_veil.cpp`.
 
-`winter-veil-reindeer.patch` (after `winter-veil-solo.patch`) makes Preserved Holly turn a flying mount into
-the Flying Reindeer 44827 and a ground mount into the Reindeer 25859. 8.3.7's other two Flying Reindeer
-spells (44824, 44825) use mount type 229, which has no mount capabilities (no speed, no flight). Only
-`spell_item.cpp`.
+`winter-veil-reindeer.patch` (after `winter-veil-solo.patch`) makes Preserved Holly work. In 8.3.7 it casts
+Festive Holiday Mount (62061, a one-hour dummy buff) and the core did nothing with it: now a mount summoned
+under that buff shows as the Flying Mounted Reindeer (24906) where it can fly, or the Mounted Reindeer (15665),
+and Fa-la-la-la-Ogri'la counts a flying festive mount as the old Flying Reindeer auras (44824/44825/44827) it
+asks for. Only `CriteriaHandler.cpp` and `SpellAuraEffects.cpp`.
 
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
