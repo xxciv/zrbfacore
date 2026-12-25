@@ -194,6 +194,7 @@ git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse-aggro.patch
 git apply ../tools-repo/tools/bfa/holiday-worldstates.patch
 git apply ../tools-repo/tools/bfa/winter-veil-solo.patch
+git apply ../tools-repo/tools/bfa/winter-veil-reindeer.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -873,6 +874,11 @@ Thrashin' slam's path crash and count for the slamming player; kills of non-grey
 Little Helper count as honorable kills for With a Little Helper from My Friends. Also adds the missing PX-238
 Winter Wondervolt script (26275). Only `CriteriaHandler.cpp` and `winter_veil.cpp`.
 
+`winter-veil-reindeer.patch` (after `winter-veil-solo.patch`) makes Preserved Holly turn a flying mount into
+the Flying Reindeer 44827 and a ground mount into the Reindeer 25859. 8.3.7's other two Flying Reindeer
+spells (44824, 44825) use mount type 229, which has no mount capabilities (no speed, no flight). Only
+`spell_item.cpp`.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1468,6 +1474,7 @@ git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse-aggro.patch
 git apply ../tools-repo/tools/bfa/holiday-worldstates.patch
 git apply ../tools-repo/tools/bfa/winter-veil-solo.patch
+git apply ../tools-repo/tools/bfa/winter-veil-reindeer.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 

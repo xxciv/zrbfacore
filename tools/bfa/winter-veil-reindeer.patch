@@ -1,0 +1,31 @@
+--- a/src/server/scripts/Spells/spell_item.cpp
++++ b/src/server/scripts/Spells/spell_item.cpp
+@@ -2884,21 +2884,16 @@
+                     caster->RemoveAurasByType(SPELL_AURA_MOUNTED);
+                     //5 different spells used depending on mounted speed and if mount can fly or not
+ 
+-                    if (flyspeed >= 4.1f)
++                    // zrbfacore: in 8.3.7 the 60% and 280% Flying Reindeer (44824/44825) use mount type 229,
++                    // which has no MountTypeXCapability rows: no speed, no flight. 44827 (type 248) and the
++                    // ground reindeer (type 230) pick their speed from the riding skill, like every other mount.
++                    (void)speed;
++                    if (flyspeed >= 1.6f)
+                         // Flying Reindeer
+-                        caster->CastSpell(caster, SPELL_FLYING_REINDEER_310, true); //310% flying Reindeer
+-                    else if (flyspeed >= 3.8f)
+-                        // Flying Reindeer
+-                        caster->CastSpell(caster, SPELL_FLYING_REINDEER_280, true); //280% flying Reindeer
+-                    else if (flyspeed >= 1.6f)
+-                        // Flying Reindeer
+-                        caster->CastSpell(caster, SPELL_FLYING_REINDEER_60, true); //60% flying Reindeer
+-                    else if (speed >= 2.0f)
+-                        // Reindeer
+-                        caster->CastSpell(caster, SPELL_REINDEER_100, true); //100% ground Reindeer
++                        caster->CastSpell(caster, SPELL_FLYING_REINDEER_310, true);
+                     else
+                         // Reindeer
+-                        caster->CastSpell(caster, SPELL_REINDEER_60, true); //60% ground Reindeer
++                        caster->CastSpell(caster, SPELL_REINDEER_100, true);
+                 }
+             }
+ 
