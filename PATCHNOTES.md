@@ -5,6 +5,13 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-25 (Feast of Winter Veil)
 
+### Bros. Before Ho Ho Ho's: Mistletoe works on the Brothers
+- **Found** (Four, 2026-12-25): Mistletoe (21519, spell 26004) failed on Brother Kristoff ("Out of Range" from the item, "Invalid target" from `.cast 26004`), but worked on a Stormwind guard.
+- **Cause:** `Unit::_IsValidAssistTarget` lets a player assist a creature that is not PvP-flagged only if its `type_flags` have CAN_ASSIST (0x1000) or TREAT_AS_RAID_UNIT. Guards are PvP-flagged through their faction; the Brothers are not, and only Brother Keltan (31261) has CAN_ASSIST (same in TDB 8.3.7). The achievement criteria were fine.
+- **Changed** (`sql/fixes/world/2026_12_25_24_winter_veil_bros_mistletoe.sql`): `type_flags |= 0x1000` on 739 Nimetz, 927 Wilhelm, 1351 Cassius, 1444 Kristoff, 5484 Benjamin, 5489 Joshua, 8140 Karman, 12336 Crowley, 5661 Malach, 26044 Durkot Wolfbrother. Side effect: players can now heal and buff them, and they may help a player who is attacked right next to them.
+- **Status:** untested in game.
+- **Pick up:** run the SQL, restart `worldserver`, clear the client Cache folder.
+
 ### The Danger Zone: Practice Flyers (custom)
 - **Asked** (Four, 2026-12-25): "The Danger Zone - yes, just like the racers in each city."
 - **Found:** The Danger Zone counts killing a Crashin' Thrashin' Flyer (73743) while you control your own (aura 148577). The flyer had no action bar spell at all (no creature spells in the dump or TDB 8.3.7), and its Rocket Attack (148581) is a dummy cone with no script, so nothing could ever be shot down.
