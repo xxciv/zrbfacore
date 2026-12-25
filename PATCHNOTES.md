@@ -5,6 +5,13 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-25 (Feast of Winter Veil)
 
+### 'Tis the Season: Winter Garb pieces sold by Smokywood Pastures (custom)
+- **Asked** (Four, 2026-12-25): no tailor on the account, so make the winter clothes obtainable.
+- **Found:** 'Tis the Season counts eating Graccu's Mince Meat Fruitcake while you have Winter Garb (55000), the 3-piece bonus of item set 761: Red/Green Winter Clothes (151790/151792), Winter Boots (151791), Red/Green Winter Hat (21524/21525). Only hat + clothes + boots can be worn together. Clothes and boots come only from Tailoring 250 (patterns at the Smokywood vendors); hats drop from dungeon bosses (Lord Godfrey green 30%, High Priestess Azil red 30%, heroic Telestra/Jedoga/Urom 100%).
+- **Changed** (`sql/fixes/world/2026_12_25_21_winter_veil_garb_vendors.sql`, custom): the nine Smokywood Pastures vendors (13420, 13429, 13432, 13433, 13435, 23010, 23012, 23064, 96304) also sell 151790, 151792 and 151791 at their item price (36c, 37c, 12c). The vendors only stand during Winter Veil.
+- **Status:** SQL runs twice cleanly on MariaDB; untested in game.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### Preserved Holly: no reindeer, no Fa-la-la-la-Ogri'la credit
 - **Found** (Four, 2026-12-25): Preserved Holly (21213) dismounted Four and left the buff Festive Holiday Mount (62061, one hour), but the next mount was still a gryphon, and Bomb Them Again! turned in under the buff gave no Fa-la-la-la-Ogri'la. In 8.3.7 the item casts 62061 (a dummy aura), not the old Reindeer Transformation (25860) that has a script; nothing in the core reacted to 62061. The achievement still asks for one of the old Flying Reindeer mount auras (44824, 44825, 44827).
 - **Changed** (`tools/bfa/winter-veil-reindeer.patch`, after `winter-veil-solo.patch`; only `CriteriaHandler.cpp`, `SpellAuraEffects.cpp`):
