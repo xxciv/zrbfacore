@@ -5,6 +5,16 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-25 (Feast of Winter Veil)
 
+### The Danger Zone: Practice Flyers (custom)
+- **Asked** (Four, 2026-12-25): "The Danger Zone - yes, just like the racers in each city."
+- **Found:** The Danger Zone counts killing a Crashin' Thrashin' Flyer (73743) while you control your own (aura 148577). The flyer had no action bar spell at all (no creature spells in the dump or TDB 8.3.7), and its Rocket Attack (148581) is a dummy cone with no script, so nothing could ever be shot down.
+- **Changed** (`tools/bfa/winter-veil-flyers.patch`, after `winter-veil-reindeer.patch`; only `winter_veil.cpp`): new `spell_winter_veil_flyer_rocket_attack`: every other live flyer (73743 or 9510013) in the cone is shot down by the shooter, so the kill goes to the controlling player.
+- **Changed** (`sql/fixes/world/2026_12_25_23_winter_veil_practice_flyers.sql`, custom, Winter Veil only):
+  - 73743 `spell1` = 148581 (Rocket Attack on the flyer's bar), cone conditions for 73743 and 9510013, script name.
+  - Practice Flyer 9510013 (copy of the Practice Racer, level 1, Flyer model 51507, `KillCredit1` 73743), four next to the Practice Racers in Ironforge and four in Orgrimmar (guids 975100030-975100037), back 15 seconds after being shot down.
+- **Status:** patch syntax-checked with GCC; SQL runs twice cleanly on MariaDB; untested in game.
+- **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`, clear the client Cache folder (new creature, changed flyer template).
+
 ### 2017-2019 Winter Veil Gifts opened empty
 - **Found** (Four, 2026-12-25): the Toy Weapon Set (2017), Toy Armor Set (2018) and Crashin' Splashin' (2019) gifts opened empty. Each box lists an Alliance and a Horde version of its toy as two independent rolls at sniffed shares (29/71, 53/47, 51/49), so a box could hold nothing (about 1 in 4) or both.
 - **Changed** (`sql/fixes/world/2026_12_25_22_winter_veil_gift_faction_toys.sql`): each faction always gets its own version (loot condition 6, team 469/67). Alliance 151349 (sword set), 162643, 172223 Battleship; Horde 151348 (axe set), 162642, 172222 Juggernaught (split from Toy.db2 order, Alliance entry first).

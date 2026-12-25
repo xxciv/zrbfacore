@@ -195,6 +195,7 @@ git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse-aggro.patch
 git apply ../tools-repo/tools/bfa/holiday-worldstates.patch
 git apply ../tools-repo/tools/bfa/winter-veil-solo.patch
 git apply ../tools-repo/tools/bfa/winter-veil-reindeer.patch
+git apply ../tools-repo/tools/bfa/winter-veil-flyers.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -880,6 +881,11 @@ under that buff shows as the Flying Mounted Reindeer (24906) where it can fly, o
 and Fa-la-la-la-Ogri'la counts a flying festive mount as the old Flying Reindeer auras (44824/44825/44827) it
 asks for. Only `CriteriaHandler.cpp` and `SpellAuraEffects.cpp`.
 
+`winter-veil-flyers.patch` (after `winter-veil-reindeer.patch`) scripts the Crashin' Thrashin' Flyer's Rocket
+Attack (148581, a dummy cone): other flyers in the cone, another player's or a Practice Flyer (9510013, from
+`sql/fixes/world/2026_12_25_23_winter_veil_practice_flyers.sql`), are shot down and the kill goes to the
+controlling player (The Danger Zone). Only `winter_veil.cpp`.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1476,6 +1482,7 @@ git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse-aggro.patch
 git apply ../tools-repo/tools/bfa/holiday-worldstates.patch
 git apply ../tools-repo/tools/bfa/winter-veil-solo.patch
 git apply ../tools-repo/tools/bfa/winter-veil-reindeer.patch
+git apply ../tools-repo/tools/bfa/winter-veil-flyers.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
@@ -1573,6 +1580,7 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_25_20_winter_veil_gifts.sql` | Winter Veil: every vintage gift (2007-2019) offered under the Dec 25 trees; empty gift boxes filled |
 | `2026_12_25_21_winter_veil_garb_vendors.sql` | Winter Veil (custom): Smokywood Pastures vendors sell the Winter Clothes and Winter Boots for 'Tis the Season |
 | `2026_12_25_22_winter_veil_gift_faction_toys.sql` | Winter Veil: 2017-2019 gifts always hold your faction's toy (could open empty) |
+| `2026_12_25_23_winter_veil_practice_flyers.sql` | Winter Veil (custom): Practice Flyers in Ironforge and Orgrimmar for The Danger Zone; Rocket Attack on the Flyer's bar (needs `winter-veil-flyers.patch`) |
 | `2026_11_07_05_darkmoon_token_vendors_one_pair.sql` | Darkmoon Faire: token vendors sell only the 60s pouch and the 1g 92s sack (after `_04`) |
 | `2026_11_07_06_darkmoon_carousel_empty.sql` | Darkmoon Faire: carousel rides removed, the platform spins empty |
 | `2026_11_07_30_darkmoon_island_rares.sql` | Darkmoon Island rares: Darkmoon Rabbit spawned (its pet always drops, no solo-lethal bite), Moonfang gets her fight and always drops one of her items, Death Metal Knight spawned in the Cauldron of Rock with his sword; all three are elites that scale with your level (verified in game 2026-11-07) |
