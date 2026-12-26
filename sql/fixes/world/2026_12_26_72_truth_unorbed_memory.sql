@@ -8,11 +8,15 @@
 -- Positions are the dump's (they match the event: Chawn, the Grishna 9 yd from the koi-koi spot, the
 -- Leafbeard 9 yd past it). The Grishna starts 5 yd back and walks in. Texts from the wiki, no
 -- BroadcastTextId (not in our data). Channel visual: Arcane Channeling 32783 (guess, the retail one is
--- not known).
+-- not known). The "totem" is the Grishnath Orb 185185 (Four found it, static at the koi-koi spot; TDB
+-- has no spawn): now summoned when the Grishna starts channeling.
 
 -- statics out (they are summoned now)
 DELETE FROM `creature_addon` WHERE `guid` IN (367198, 367199, 367200);
 DELETE FROM `creature` WHERE `guid` IN (367198, 367199, 367200) AND `id` IN (22232, 22233, 22235);
+DELETE FROM `game_event_gameobject` WHERE `guid` = 212460;
+DELETE FROM `gameobject_addon` WHERE `guid` = 212460;
+DELETE FROM `gameobject` WHERE `guid` = 212460 AND `id` = 185185;
 
 -- ghostly look the statics had (Spirit Particles), now on the templates
 DELETE FROM `creature_template_addon` WHERE `entry` IN (22232, 22233, 22235);
@@ -37,9 +41,10 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (22007, 0, 2, 0, 20, 0, 100, 0, 10825, 0, 0, 0, 80, 2200700, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Tree Warden Chawn - On Quest The Truth Unorbed Rewarded - Run Memory'),
 (2200700, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 12, 22233, 3, 40000, 0, 0, 0, 8, 0, 0, 0, 2976.34, 5476.45, 143.226, 1.5, 'Tree Warden Chawn - Memory - Summon Unsuspecting Leafbeard'),
 (2200700, 9, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 12, 22232, 3, 40000, 0, 0, 0, 8, 0, 0, 0, 2979.4, 5498.4, 143.5, 4.45, 'Tree Warden Chawn - Memory - Summon Grishna Arakkoa'),
-(2200700, 9, 2, 0, 0, 0, 100, 0, 7000, 7000, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Tree Warden Chawn - Memory - Say Oh no!'),
-(2200700, 9, 3, 0, 0, 0, 100, 0, 1000, 1000, 0, 0, 12, 22235, 3, 35000, 0, 0, 0, 8, 0, 0, 0, 2975.68, 5485.07, 143.317, 4.79, 'Tree Warden Chawn - Memory - Summon Evil Koi-Koi'),
-(2200700, 9, 4, 0, 0, 0, 100, 0, 8000, 8000, 0, 0, 1, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Tree Warden Chawn - Memory - Say I can watch no longer'),
+(2200700, 9, 2, 0, 0, 0, 100, 0, 4000, 4000, 0, 0, 50, 185185, 20, 0, 0, 0, 0, 8, 0, 0, 0, 2975.68, 5485.08, 143.234, 1.69297, 'Tree Warden Chawn - Memory - Summon Grishnath Orb'),
+(2200700, 9, 3, 0, 0, 0, 100, 0, 3000, 3000, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Tree Warden Chawn - Memory - Say Oh no!'),
+(2200700, 9, 4, 0, 0, 0, 100, 0, 1000, 1000, 0, 0, 12, 22235, 3, 35000, 0, 0, 0, 8, 0, 0, 0, 2975.68, 5485.07, 143.317, 4.79, 'Tree Warden Chawn - Memory - Summon Evil Koi-Koi'),
+(2200700, 9, 5, 0, 0, 0, 100, 0, 8000, 8000, 0, 0, 1, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Tree Warden Chawn - Memory - Say I can watch no longer'),
 -- Grishna Arakkoa: walk up, face the Leafbeard, channel; leave with the memory
 (22232, 0, 0, 1, 54, 0, 100, 0, 0, 0, 0, 0, 59, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Grishna Arakkoa - On Just Summoned - Set Walk'),
 (22232, 0, 1, 0, 61, 0, 100, 0, 0, 0, 0, 0, 69, 1, 0, 0, 0, 0, 0, 8, 0, 0, 0, 2978.09, 5493.56, 143.236, 0, 'Grishna Arakkoa - On Just Summoned - Move To Channel Spot'),
@@ -56,4 +61,4 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (22233, 0, 1, 2, 61, 0, 100, 0, 0, 0, 0, 0, 45, 1, 1, 0, 0, 0, 0, 19, 22232, 40, 0, 0, 0, 0, 0, 'Unsuspecting Leafbeard - On Data Set 1 1 - Set Data 1 1 Grishna Arakkoa'),
 (22233, 0, 2, 0, 61, 0, 100, 0, 0, 0, 0, 0, 41, 4000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Unsuspecting Leafbeard - On Data Set 1 1 - Despawn In 4 s');
 
-SELECT 'memory_statics_left' AS `check`, COUNT(*) AS `n` FROM `creature` WHERE `id` IN (22232, 22233, 22235);
+SELECT 'memory_statics_left' AS `check`, (SELECT COUNT(*) FROM `creature` WHERE `id` IN (22232, 22233, 22235)) + (SELECT COUNT(*) FROM `gameobject` WHERE `id` = 185185) AS `n`;
