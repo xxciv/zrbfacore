@@ -3,6 +3,20 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-26 (Quests: The Truth Unorbed memory)
+
+### DB: Orb of the Grishna memory plays after the turn-in instead of standing at Evergrove
+- **Found** (Four, 2026-12-26): next to Tree Warden Chawn at Evergrove, Grishna Arakkoa and Evil Koi-Koi had red names and could be attacked, and Unsuspecting Leafbeard stood there all the time. On retail they are a memory shown after you turn in The Truth Unorbed (10825).
+- **Cause:** the dump has them as permanent spawns, without TDB's "immune to players" flag, and nothing plays the event. TDB 8.3.7 has no script for it either.
+- **Changed** (`sql/fixes/world/2026_12_26_72_truth_unorbed_memory.sql`): the three spawns (guids 367198-367200) are removed; turning in the quest makes Chawn run the memory at the same spots, following the wiki's notes. The Grishna walks up and channels at the Leafbeard. Chawn: "Oh no!". The Evil Koi-Koi comes out and slowly walks to the Leafbeard and possesses it. Chawn: "I can watch no longer...". The Leafbeard creaks in pain, and the memory fades about 4 seconds later. The figures keep their ghostly Spirit Particles look. Texts are from the wiki. The channel visual (Arcane Channeling) is a guess, and there is no totem model.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Blade's Edge NPCs that players could attack although TDB has them immune
+- **Changed** (`sql/fixes/world/2026_12_26_71_bem_immune_to_players.sql`): `unit_flags` gets 256 (IMMUNE_TO_PC, as TDB 8.3.7) on 23 templates spawned in the zone, among them the three memory figures, Leokk, the Blackwhelps, Garm Wolfbrother, the Thunderlord sub-chiefs, Lobo, the Skyguard NPCs and the Midsummer flame keeper/warden. Eight of them also lose an empty SmartAI. Not touched: Vim'gol the Vile (summoned boss), the Death's Door Fel Cannons (quest targets), the Legion Flak Cannon (Wayfarer), Enraged Hippogryph, Wisp.
+- **Status:** untested.
+- **Pick up:** run the SQL (before `_72`), restart `worldserver`.
+
 ## 2026-12-24 (Quests: A Fel Whip For Gahk)
 
 ### DB: bombed cannonball stacks disappear for 30 seconds
