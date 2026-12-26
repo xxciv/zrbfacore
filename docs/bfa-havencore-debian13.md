@@ -208,6 +208,7 @@ git apply ../tools-repo/tools/bfa/holiday-worldstates.patch
 git apply ../tools-repo/tools/bfa/winter-veil-solo.patch
 git apply ../tools-repo/tools/bfa/winter-veil-reindeer.patch
 git apply ../tools-repo/tools/bfa/winter-veil-flyers.patch
+git apply ../tools-repo/tools/bfa/gossip-close-keep.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -1585,6 +1586,7 @@ git apply ../tools-repo/tools/bfa/holiday-worldstates.patch
 git apply ../tools-repo/tools/bfa/winter-veil-solo.patch
 git apply ../tools-repo/tools/bfa/winter-veil-reindeer.patch
 git apply ../tools-repo/tools/bfa/winter-veil-flyers.patch
+git apply ../tools-repo/tools/bfa/gossip-close-keep.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
