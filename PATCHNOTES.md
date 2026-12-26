@@ -5,6 +5,13 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-26 (World fixes: Dalaran zone review)
 
+### World: Dalaran Visitors fly in to Krasus' Landing
+- **Found** (Four, 2026-12-26): after the zone review one Dalaran Visitor still hung still in the air south of Krasus' Landing (352284) and a troll on a drake circled there (87291). Are they meant to fly down to the landing and disappear?
+- **Cause:** TDB 8.3.7 has no visitor spawns or script, so the zone review removed the hovering ones it could match; these two were left. AzerothCore has the arrival scene: 6 visitors (32596-32598, 32600-32602) spawn over Crystalsong Forest, fly a path to Krasus' Landing, land, dismount, walk into the city and despawn, then come in again 1-3 minutes later.
+- **Changed** (`sql/fixes/world/2026_12_26_37_dalaran_visitors_fly_in.sql`): the two dump visitors removed; AzerothCore's 6 spawns (guids 735407026-735407031), their 45 flight points and the landing script added; the 6 templates can fly. Our core's "can fly" is SAI action 119; AzerothCore's action 213 has no equivalent and is left out. Prints `visitors 6`, `flight_points 45`, `script_rows 45`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### World: Dalaran inn mobs, a sunken guardian mage, Nolric's imp, Minigob's mail
 - **Found** (Four, 2026-12-26): a Frostbrood Whelp and a Magmoth Shaman aggroing inside A Hero's Welcome; a Silver Covenant Guardian Mage (95120) under the floor; Summoner Nolric's imp Fizzle running back and forth; Minigob Manabonk polymorphing the player and mailing The Mischief Maker every few minutes (two pages of mail).
 - **Cause:** the two inn mobs are dump statics (TDB 8.3.7 and AzerothCore have neither in Dalaran). The mage sat 0.3 yd low. Nolric has a dump-only spawn script that summons the imp (spell 44163) while he walks his patrol; TDB gives him no AI. Minigob respawns every 5 minutes (TDB and AzerothCore too) and his script picks a random player in Dalaran each time; on a solo realm that is always the same player.
