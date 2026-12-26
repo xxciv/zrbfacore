@@ -1,0 +1,13 @@
+diff --git a/src/server/game/Handlers/ChatHandler.cpp b/src/server/game/Handlers/ChatHandler.cpp
+--- a/src/server/game/Handlers/ChatHandler.cpp
++++ b/src/server/game/Handlers/ChatHandler.cpp
+@@ -647,7 +647,8 @@
+ 
+     Unit* unit = ObjectAccessor::GetUnit(*_player, packet.Target);
+ 
+-    _player->UpdateCriteria(CRITERIA_TYPE_DO_EMOTE, packet.SoundIndex, 0, 0, unit);
++    // zrbfacore: criteria Asset is the text emote id (34 = dance), not the sound variant index
++    _player->UpdateCriteria(CRITERIA_TYPE_DO_EMOTE, packet.EmoteID, 0, 0, unit);
+ 
+     // Send scripted event call
+     if (unit)
