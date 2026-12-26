@@ -3,6 +3,30 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-26 (World fixes: Dalaran zone review)
+
+### World: Dalaran (Northrend) spawns and interaction set to TDB
+- **Asked** (Four, 2026-12-26): zone pass of Dalaran over Crystalsong Forest. Seen: static flyers, random NPCs aggroing, what looked like quest NPCs running around.
+- **Found** (against TDB 8.3.7 and AzerothCore; ours 668 spawns, TDB 545):
+  - 90 static spawns neither TDB nor AzerothCore has: Alliance/Horde-faction "adventurers" (Danric the Bold x4, Drool, Tabitha, Juwanamana, Garl Grimgrizzle, Linzi Redgrin and others) and the Gold/Green duelists below the city, which attacked players of the other faction; Dalaran Visitors hovering mid-air over Krasus' Landing; the heroic-daily boss images (Ley-Guardian Eregos, Malygos, Sartharion, Lord Marrowgar and nine more) all standing in the Violet Hold square at once, where TDB's image bunnies summon one; Children's Week orphans; Brann Bronzebeard; the laundry "Wants" bunnies; firework guys; toys and pets (Crashin' Thrashin' Robot, Fetch Ball, Puzzle Box of Yogg-Saron, Hootie, a Mekgineer's Chopper); Cataclysm elemental-invasion NPCs and elementals wrongly tied to Midsummer, Brewfest, Love is in the Air and Wintergrasp; and 6 copies of Minigob Manabonk (TDB 1, his script moves him).
+  - 73 friendly templates could be attacked (no IMMUNE_TO_PC, which TDB has), among them Rhonin, Archmage Modera and Aethas Sunreaver, the Kirin Tor and Sunreaver/Silver Covenant guards, vendors and trainers.
+  - Dynamic flags TDB doesn't have: LOOTABLE on the Frostwolf Envoy, Segacedi and the two faction agents (the client offers loot instead of talk), TRACK_UNIT on 15 vendors and city NPCs.
+  - 26 TDB spawns missing (holiday commoners and emissaries, clockwork robots, Warmage Silva, a Sunreaver Guardian Mage, Nargle Lashcord, the battleground envoy).
+- **Changed** (`sql/fixes/world/2026_12_26_30_dalaran_zone_review.sql`):
+  - The 90 statics and 3 stacked extras (Dalaran Citizen 2, Vern 1) removed; one Minigob kept.
+  - 26 TDB spawns added (guids 735407000-735407025, with TDB's addon and event links).
+  - 13 patrols linked to their TDB paths (Apollo, Vinsun, Apprentice Nelphi, Dark Ranger Vorel, Archmage John Nicholas and others), wander as TDB on 15, height on 3, stand state/emote/mount on 13; a broken formation link dropped (Sebastian Bower).
+  - Prints `zone_creatures 601`.
+- **Changed** (`sql/fixes/world/2026_12_26_32_dalaran_templates.sql`): IMMUNE_TO_PC on the 73 friendly templates; NOT_SELECTABLE on 4 bunnies; dynamic flags 0 on 19 NPCs; holiday gossip 9148 on the Human and Goblin Commoners (only where 0). Prints `attackable_friendlies 0` and `selectable_bunnies 0`.
+- **Not changed:**
+  - Critters and wild pets (rabbits, rats, frogs); quest givers; event-linked NPCs.
+  - The Violet Hold guards keep their dump feign-death aura (TDB has some of them alive and one patrolling; left for a closer look).
+  - The arena vendors in the Circle of Wills stay as ours (TDB has older copies tied to Arena Season 5-8 events); TDB's Nargle Lashcord is added next to them.
+  - TDB's 11 Algalon-event trigger bunnies (their scripts are per-guid TDB scripts we don't have).
+  - Gameobjects (ours 1,546, TDB 1,862), npcflag extras the dump has beyond TDB, and gossip menus that differ from TDB but exist.
+- **Status:** untested.
+- **Pick up:** run both SQL files, restart `worldserver`, delete the client Cache folder.
+
 ## 2026-12-25 (Feast of Winter Veil)
 
 ### Bros. Before Ho Ho Ho's: Mistletoe works on the Brothers
