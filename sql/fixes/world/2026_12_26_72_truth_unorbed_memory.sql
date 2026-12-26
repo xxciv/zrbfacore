@@ -12,8 +12,9 @@
 -- has no spawn): now summoned when the Grishna starts channeling.
 
 -- statics out (they are summoned now)
--- plus the two event helper bunnies left standing there (Leafbeard Flavor Event Channel / Particle Bunny
--- 22240 / 22246, imp models; TDB has no spawns, nothing uses them)
+-- plus the two event helper bunnies left standing on the orb (Leafbeard Flavor Event Channel / Particle Bunny
+-- 22240 / 22246; TDB has no spawns). Four 2026-12-26: they give the orb the same ghostly glow during the
+-- event, so they are summoned with the orb now. Triggers: players get their invisible model (GMs see imps).
 DELETE FROM `creature_addon` WHERE `guid` IN (367198, 367199, 367200, 367201, 367202);
 DELETE FROM `creature` WHERE `guid` IN (367198, 367199, 367200) AND `id` IN (22232, 22233, 22235);
 DELETE FROM `creature` WHERE `guid` IN (367201, 367202) AND `id` IN (22240, 22246);
@@ -23,11 +24,13 @@ DELETE FROM `gameobject_addon` WHERE `guid` = 212460;
 DELETE FROM `gameobject` WHERE `guid` = 212460 AND `id` = 185185;
 
 -- ghostly look the statics had (Spirit Particles), now on the templates
-DELETE FROM `creature_template_addon` WHERE `entry` IN (22232, 22233, 22235);
+DELETE FROM `creature_template_addon` WHERE `entry` IN (22232, 22233, 22235, 22240, 22246);
 INSERT INTO `creature_template_addon` (`entry`, `path_id`, `mount`, `bytes1`, `bytes2`, `emote`, `aiAnimKit`, `movementAnimKit`, `meleeAnimKit`, `visibilityDistanceType`, `auras`) VALUES
 (22232, 0, 0, 0, 1, 0, 0, 0, 0, 0, '37119'),
 (22233, 0, 0, 0, 1, 0, 0, 0, 0, 0, '37119'),
-(22235, 0, 0, 0, 1, 0, 0, 0, 0, 0, '37119');
+(22235, 0, 0, 0, 1, 0, 0, 0, 0, 0, '37119'),
+(22240, 0, 0, 0, 1, 0, 0, 0, 0, 0, '37119'),
+(22246, 0, 0, 0, 1, 0, 0, 0, 0, 0, '37119');
 
 UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` IN (22007, 22232, 22233, 22235);
 
@@ -46,9 +49,11 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (2200700, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 12, 22233, 3, 40000, 0, 0, 0, 8, 0, 0, 0, 2976.34, 5476.45, 143.226, 1.5, 'Tree Warden Chawn - Memory - Summon Unsuspecting Leafbeard'),
 (2200700, 9, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 12, 22232, 3, 40000, 0, 0, 0, 8, 0, 0, 0, 2979.4, 5498.4, 143.5, 4.45, 'Tree Warden Chawn - Memory - Summon Grishna Arakkoa'),
 (2200700, 9, 2, 0, 0, 0, 100, 0, 4000, 4000, 0, 0, 50, 185185, 20, 0, 0, 0, 0, 8, 0, 0, 0, 2975.68, 5485.08, 143.234, 1.69297, 'Tree Warden Chawn - Memory - Summon Grishnath Orb'),
-(2200700, 9, 3, 0, 0, 0, 100, 0, 3000, 3000, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Tree Warden Chawn - Memory - Say Oh no!'),
-(2200700, 9, 4, 0, 0, 0, 100, 0, 1000, 1000, 0, 0, 12, 22235, 3, 35000, 0, 0, 0, 8, 0, 0, 0, 2975.68, 5485.07, 143.317, 4.79, 'Tree Warden Chawn - Memory - Summon Evil Koi-Koi'),
-(2200700, 9, 5, 0, 0, 0, 100, 0, 8000, 8000, 0, 0, 1, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Tree Warden Chawn - Memory - Say I can watch no longer'),
+(2200700, 9, 3, 0, 0, 0, 100, 0, 0, 0, 0, 0, 12, 22246, 3, 20000, 0, 0, 0, 8, 0, 0, 0, 2975.68, 5485.08, 143.318, 0, 'Tree Warden Chawn - Memory - Summon Leafbeard Flavor Event Particle Bunny on the orb'),
+(2200700, 9, 4, 0, 0, 0, 100, 0, 0, 0, 0, 0, 12, 22240, 3, 20000, 0, 0, 0, 8, 0, 0, 0, 2975.77, 5484.84, 145.373, 4.7822, 'Tree Warden Chawn - Memory - Summon Leafbeard Flavor Event Channel Bunny above the orb'),
+(2200700, 9, 5, 0, 0, 0, 100, 0, 3000, 3000, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Tree Warden Chawn - Memory - Say Oh no!'),
+(2200700, 9, 6, 0, 0, 0, 100, 0, 1000, 1000, 0, 0, 12, 22235, 3, 35000, 0, 0, 0, 8, 0, 0, 0, 2975.68, 5485.07, 143.317, 4.79, 'Tree Warden Chawn - Memory - Summon Evil Koi-Koi'),
+(2200700, 9, 7, 0, 0, 0, 100, 0, 8000, 8000, 0, 0, 1, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Tree Warden Chawn - Memory - Say I can watch no longer'),
 -- Grishna Arakkoa: walk up, face the Leafbeard, channel; leave with the memory
 (22232, 0, 0, 1, 54, 0, 100, 0, 0, 0, 0, 0, 59, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Grishna Arakkoa - On Just Summoned - Set Walk'),
 (22232, 0, 1, 0, 61, 0, 100, 0, 0, 0, 0, 0, 69, 1, 0, 0, 0, 0, 0, 8, 0, 0, 0, 2978.09, 5493.56, 143.236, 0, 'Grishna Arakkoa - On Just Summoned - Move To Channel Spot'),
