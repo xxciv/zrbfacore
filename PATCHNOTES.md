@@ -9,7 +9,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-12-26): Allies in Dalaran (29608) says "Accept a gryphon ride to Dalaran", but the flight master offered no ride and Dalaran wasn't on the flight map.
 - **Cause:** the patch 4.3 ride option isn't in TDB 8.3.7. The dump had a half-done Horde version (Turida Coldwind, Adeline Chambers) that swapped in an unrelated old menu with no quest check and used Warsong Hold's path at Vengeance Landing too.
 - **Changed** (`sql/fixes/world/2026_12_26_70_northrend_dalaran_ride.sql`): while the quest is in your log (it has no objectives, so it counts as complete as soon as you take it: the option checks "in progress or complete", first version checked "in progress" only and never showed), the arrival flight masters show "I need a ride to Dalaran."; it closes the window and flies you on the client's direct path to Dalaran, without needing the Dalaran flight point. Pricilla Winterwind (Valgarde) and Tomas Riverwell (Valiance Keep) for Allies in Dalaran; Adeline Chambers (Vengeance Landing) and Turida Coldwind (Warsong Hold) for Friends in Dalaran (29609). The path's normal fare applies (2g before reputation discount). You learn the Dalaran flight point by talking to its flight master after landing, as usual.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-26 (Tomas Riverwell). Known quirk: right after accepting the quest, the menu the NPC shows again needs closing and reopening before the ride option works.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ## 2026-12-25 (Feast of Winter Veil)
