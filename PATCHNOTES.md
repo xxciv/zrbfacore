@@ -5,6 +5,14 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-26 (World fixes: Dalaran zone review)
 
+### World: Dalaran static Argent Peacekeeper and Sholazar portal
+- **Found** (Four, 2026-12-26): an Argent Peacekeeper (35587, guid 77232) hanging still in the air over Krasus' Landing, and a portal floating above the landing.
+- **Cause:** the dump has two mounted Peacekeepers 40 yards above Krasus' Landing (77232, 136675); TDB 8.3.7 has its two over the city centre. The portal is Pentarus' Portal to Sholazar Basin (190488), which Archmage Pentarus opens in the air for 19 seconds when he sends a player on the Flight to Sholazar (action list 2816000, same in TDB and AzerothCore). TDB has no fixed spawn; the dump kept one there all the time.
+- **Changed** (`sql/fixes/world/2026_12_26_33_dalaran_flyer_and_sholazar_portal.sql`): 77232 moved to TDB's second Peacekeeper spot with TDB's 5-yard drift (the first was added by the zone review), 136675 removed; the static portal (guid 6659) removed. Prints `peacekeepers 2` and `static_sholazar_portals 0`.
+- **Not changed:** Pentarus's script; the portal still opens during his flight.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### World: Dalaran (Northrend) spawns and interaction set to TDB
 - **Asked** (Four, 2026-12-26): zone pass of Dalaran over Crystalsong Forest. Seen: static flyers, random NPCs aggroing, what looked like quest NPCs running around.
 - **Found** (against TDB 8.3.7 and AzerothCore; ours 668 spawns, TDB 545):
