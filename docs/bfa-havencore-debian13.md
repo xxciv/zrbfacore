@@ -1950,6 +1950,7 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_26_36_minigob_hourly.sql` | Dalaran: Minigob Manabonk respawns hourly instead of every 5 minutes (solo realm: fewer polymorphs and mails) |
 | `2026_12_26_37_dalaran_visitors_fly_in.sql` | Dalaran: Dalaran Visitors fly in to Krasus' Landing, land, walk into the city and despawn on a loop (AzerothCore spawns, paths and script); last two hovering dump visitors removed |
 | `2026_12_26_38_dalaran_visitor_mount.sql` | Dalaran: blood elf Dalaran Visitor 32601 rides in on AzerothCore's mount instead of lying flat in the air |
+| `2026_12_26_39_dalaran_visitor_routes.sql` | Dalaran: all six Dalaran Visitors fly one of the two routes Four approved (four of them on copies shifted sideways) |
 | `2026_12_17_32_vendor_gossip_options.sql` | 57 vendor-bag gossip options that only closed the window now open the shop (OptionType 3 / OptionNpcFlag 128), e.g. Spirit Sage Zran in Terokkar |
 | `2026_11_26_32_tower_skirmish_all_classes.sql` | Tower skirmishes: every class for `tower-skirmish-all-classes.patch` (Crusader, Confessor, Runeblade, Windwalker, Grovewarden, Felblade and an elite of every class for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100137-9100208); bigger kits for the first seven classes |
 | `2026_11_26_31_tower_skirmish_class_pool.sql` | Tower skirmishes: the class pool for `tower-skirmish-class-pool.patch` (Pyromancer, Tracker + pet, Earthcaller, Shadowcaller + imp, Cutthroat for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100113-9100136) |
