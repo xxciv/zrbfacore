@@ -59,7 +59,7 @@ to do to pick it up (rebuild, restart, run SQL).
   - The arena vendors in the Circle of Wills stay as ours (TDB has older copies tied to Arena Season 5-8 events); TDB's Nargle Lashcord is added next to them.
   - TDB's 11 Algalon-event trigger bunnies (their scripts are per-guid TDB scripts we don't have).
   - Gameobjects (ours 1,546, TDB 1,862), npcflag extras the dump has beyond TDB, and gossip menus that differ from TDB but exist.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-26 (zone walked).
 - **Pick up:** run both SQL files, restart `worldserver`, delete the client Cache folder.
 
 ## 2026-12-25 (Feast of Winter Veil)
