@@ -3,6 +3,65 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-26 (World fixes: Dalaran zone review)
+
+### World: Dalaran Visitors fly in to Krasus' Landing
+- **Found** (Four, 2026-12-26): after the zone review one Dalaran Visitor still hung still in the air south of Krasus' Landing (352284) and a troll on a drake circled there (87291). Are they meant to fly down to the landing and disappear?
+- **Cause:** TDB 8.3.7 has no visitor spawns or script, so the zone review removed the hovering ones it could match; these two were left. AzerothCore has the arrival scene: 6 visitors (32596-32598, 32600-32602) spawn over Crystalsong Forest, fly a path to Krasus' Landing, land, dismount, walk into the city and despawn, then come in again 1-3 minutes later.
+- **Changed** (`sql/fixes/world/2026_12_26_37_dalaran_visitors_fly_in.sql`): the two dump visitors removed; AzerothCore's 6 spawns (guids 735407026-735407031), their 45 flight points and the landing script added; the 6 templates can fly. Our core's "can fly" is SAI action 119; AzerothCore's action 213 has no equivalent and is left out. Prints `visitors 6`, `flight_points 45`, `script_rows 45`.
+- **Follow-up** (Four, 2026-12-26: one visitor dismounted and swam through the air): Dalaran Visitor 32601 had no mount and the dump's hover anim tier (bytes1 0x02000000), so she lay flat in flight and on the ground. `sql/fixes/world/2026_12_26_38_dalaran_visitor_mount.sql` gives her AzerothCore's mount 22471 and bytes1 0. Prints `32601 22471 0`.
+- **Follow-up** (Four, 2026-12-26: the routes of 32596 and 32598 are the good ones, all others should be variants): `sql/fixes/world/2026_12_26_39_dalaran_visitor_routes.sql` gives 32597 and 32602 copies of 32596's route and 32600 and 32601 copies of 32598's, shifted up to 6 yards sideways in the air and joining the original line for the last two points; each starts at its route's first point. Prints 8 points for each of the 6 visitors.
+- **Follow-up** (Four, 2026-12-26: routes good, but all six arrived together and all swam after dismounting): Creature::Update runs UpdateMovementFlags every tick and sets CAN_FLY again on a fly-capable template (InhabitType 7) standing on the ground, which the client draws as swimming. `sql/fixes/world/2026_12_26_40_dalaran_visitors_landing_pose.sql` adds flags_extra 0x200 (NO_MOVE_FLAGS_UPDATE) so their script controls flight, and each visitor now waits out of sight for a random 1-120 seconds after spawning before flying in. Prints `visitors_script_moved 6`, `visitor_script_rows 54`.
+- **Status:** CONFIRMED by Four 2026-12-26.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Dalaran inn mobs, a sunken guardian mage, Nolric's imp, Minigob's mail
+- **Found** (Four, 2026-12-26): a Frostbrood Whelp and a Magmoth Shaman aggroing inside A Hero's Welcome; a Silver Covenant Guardian Mage (95120) under the floor; Summoner Nolric's imp Fizzle running back and forth; Minigob Manabonk polymorphing the player and mailing The Mischief Maker every few minutes (two pages of mail).
+- **Cause:** the two inn mobs are dump statics (TDB 8.3.7 and AzerothCore have neither in Dalaran). The mage sat 0.3 yd low. Nolric has a dump-only spawn script that summons the imp (spell 44163) while he walks his patrol; TDB gives him no AI. Minigob respawns every 5 minutes (TDB and AzerothCore too) and his script picks a random player in Dalaran each time; on a solo realm that is always the same player.
+- **Changed** (`sql/fixes/world/2026_12_26_35_dalaran_inn_mobs_mage_imp.sql`): inn mobs 111385 and 97343 removed (the Magmoth Shaman's 39 Borean Tundra spawns for quest 11639 stay); 95120 moved to the spot Four set in game; Nolric's script removed. Prints `inn_mobs 0` and `nolric_imp_rows 0`.
+- **Changed** (`sql/fixes/world/2026_12_26_36_minigob_hourly.sql`): Minigob respawns every hour instead of every 5 minutes (Four's call). Prints his guid with `3600`.
+- **Not changed:** Minigob's script (polymorph, mail, blink away).
+- **Status:** CONFIRMED by Four 2026-12-26.
+- **Pick up:** run both SQL files, restart `worldserver`.
+
+### World: Violet Hold guards in Dalaran stand guard again
+- **Found** (Four, 2026-12-26): the Violet Hold Guards outside the Violet Hold lay dead; one sat on the ground in a weapon stance. None of them should be dead: they stand guard or patrol.
+- **Cause:** the dump's template addon for Violet Hold Guard 30659 carries Permanent Feign Death 29266 (TDB 8.3.7 has none). Two guards had stand state 1 (sitting) with the ready-stance emote; TDB has them standing. One guard walked TDB's patrol from the stance spot, and another stood still at the far end of that patrol.
+- **Changed** (`sql/fixes/world/2026_12_26_34_violet_hold_guards_standing.sql`): aura removed from the template; both guards stand; 98345 holds TDB's stance spot and 98348 walks TDB's patrol (path identical to TDB's). Prints `dalaran_guards_down 0` and `dalaran_guard_patrols 2`.
+- **Not changed:** the 5 guards in Legion's Violet Hold (map 1544) keep their per-spawn aura.
+- **Status:** CONFIRMED by Four 2026-12-26.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Dalaran static Argent Peacekeeper and Sholazar portal
+- **Found** (Four, 2026-12-26): an Argent Peacekeeper (35587, guid 77232) hanging still in the air over Krasus' Landing, and a portal floating above the landing.
+- **Cause:** the dump has two mounted Peacekeepers 40 yards above Krasus' Landing (77232, 136675); TDB 8.3.7 has its two over the city centre. The portal is Pentarus' Portal to Sholazar Basin (190488), which Archmage Pentarus opens in the air for 19 seconds when he sends a player on the Flight to Sholazar (action list 2816000, same in TDB and AzerothCore). TDB has no fixed spawn; the dump kept one there all the time.
+- **Changed** (`sql/fixes/world/2026_12_26_33_dalaran_flyer_and_sholazar_portal.sql`): 77232 moved to TDB's second Peacekeeper spot with TDB's 5-yard drift (the first was added by the zone review), 136675 removed; the static portal (guid 6659) removed. Prints `peacekeepers 2` and `static_sholazar_portals 0`.
+- **Not changed:** Pentarus's script; the portal still opens during his flight.
+- **Status:** CONFIRMED by Four 2026-12-26.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Dalaran (Northrend) spawns and interaction set to TDB
+- **Asked** (Four, 2026-12-26): zone pass of Dalaran over Crystalsong Forest. Seen: static flyers, random NPCs aggroing, what looked like quest NPCs running around.
+- **Found** (against TDB 8.3.7 and AzerothCore; ours 668 spawns, TDB 545):
+  - 90 static spawns neither TDB nor AzerothCore has: Alliance/Horde-faction "adventurers" (Danric the Bold x4, Drool, Tabitha, Juwanamana, Garl Grimgrizzle, Linzi Redgrin and others) and the Gold/Green duelists below the city, which attacked players of the other faction; Dalaran Visitors hovering mid-air over Krasus' Landing; the heroic-daily boss images (Ley-Guardian Eregos, Malygos, Sartharion, Lord Marrowgar and nine more) all standing in the Violet Hold square at once, where TDB's image bunnies summon one; Children's Week orphans; Brann Bronzebeard; the laundry "Wants" bunnies; firework guys; toys and pets (Crashin' Thrashin' Robot, Fetch Ball, Puzzle Box of Yogg-Saron, Hootie, a Mekgineer's Chopper); Cataclysm elemental-invasion NPCs and elementals wrongly tied to Midsummer, Brewfest, Love is in the Air and Wintergrasp; and 6 copies of Minigob Manabonk (TDB 1, his script moves him).
+  - 73 friendly templates could be attacked (no IMMUNE_TO_PC, which TDB has), among them Rhonin, Archmage Modera and Aethas Sunreaver, the Kirin Tor and Sunreaver/Silver Covenant guards, vendors and trainers.
+  - Dynamic flags TDB doesn't have: LOOTABLE on the Frostwolf Envoy, Segacedi and the two faction agents (the client offers loot instead of talk), TRACK_UNIT on 15 vendors and city NPCs.
+  - 26 TDB spawns missing (holiday commoners and emissaries, clockwork robots, Warmage Silva, a Sunreaver Guardian Mage, Nargle Lashcord, the battleground envoy).
+- **Changed** (`sql/fixes/world/2026_12_26_30_dalaran_zone_review.sql`):
+  - The 90 statics and 3 stacked extras (Dalaran Citizen 2, Vern 1) removed; one Minigob kept.
+  - 26 TDB spawns added (guids 735407000-735407025, with TDB's addon and event links).
+  - 13 patrols linked to their TDB paths (Apollo, Vinsun, Apprentice Nelphi, Dark Ranger Vorel, Archmage John Nicholas and others), wander as TDB on 15, height on 3, stand state/emote/mount on 13; a broken formation link dropped (Sebastian Bower).
+  - Prints `zone_creatures 601`.
+- **Changed** (`sql/fixes/world/2026_12_26_32_dalaran_templates.sql`): IMMUNE_TO_PC on the 73 friendly templates; NOT_SELECTABLE on 4 bunnies; dynamic flags 0 on 19 NPCs; holiday gossip 9148 on the Human and Goblin Commoners (only where 0). Prints `attackable_friendlies 0` and `selectable_bunnies 0`.
+- **Not changed:**
+  - Critters and wild pets (rabbits, rats, frogs); quest givers; event-linked NPCs.
+  - The Violet Hold guards (fixed afterwards by `2026_12_26_34`).
+  - The arena vendors in the Circle of Wills stay as ours (TDB has older copies tied to Arena Season 5-8 events); TDB's Nargle Lashcord is added next to them.
+  - TDB's 11 Algalon-event trigger bunnies (their scripts are per-guid TDB scripts we don't have).
+  - Gameobjects (ours 1,546, TDB 1,862), npcflag extras the dump has beyond TDB, and gossip menus that differ from TDB but exist.
+- **Status:** CONFIRMED by Four 2026-12-26 (zone walked).
+- **Pick up:** run both SQL files, restart `worldserver`, delete the client Cache folder.
+
 ## 2026-12-26 (Quests: ride to Dalaran)
 
 ### DB: Northrend flight masters fly you to Dalaran for Allies / Friends in Dalaran
