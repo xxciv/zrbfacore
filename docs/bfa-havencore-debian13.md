@@ -208,6 +208,7 @@ git apply ../tools-repo/tools/bfa/holiday-worldstates.patch
 git apply ../tools-repo/tools/bfa/winter-veil-solo.patch
 git apply ../tools-repo/tools/bfa/winter-veil-reindeer.patch
 git apply ../tools-repo/tools/bfa/winter-veil-flyers.patch
+git apply ../tools-repo/tools/bfa/emote-criteria.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -976,6 +977,10 @@ Attack (148581, a dummy cone): other flyers in the cone, another player's or a P
 `sql/fixes/world/2026_12_25_23_winter_veil_practice_flyers.sql`), are shot down and the kill goes to the
 controlling player (The Danger Zone). Only `winter_veil.cpp`.
 
+`emote-criteria.patch` (after `winter-veil-flyers.patch`) makes emote achievements count. The core passed the
+emote's sound variant index to "do an emote" criteria instead of the emote id the criteria ask for (34 = dance),
+so no emote criterion could ever match (A Frosty Shake and every other /emote achievement). Only `ChatHandler.cpp`.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1585,6 +1590,7 @@ git apply ../tools-repo/tools/bfa/holiday-worldstates.patch
 git apply ../tools-repo/tools/bfa/winter-veil-solo.patch
 git apply ../tools-repo/tools/bfa/winter-veil-reindeer.patch
 git apply ../tools-repo/tools/bfa/winter-veil-flyers.patch
+git apply ../tools-repo/tools/bfa/emote-criteria.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
