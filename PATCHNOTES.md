@@ -5,6 +5,15 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-26 (World fixes: Dalaran zone review)
 
+### World: Dalaran inn mobs, a sunken guardian mage, Nolric's imp, Minigob's mail
+- **Found** (Four, 2026-12-26): a Frostbrood Whelp and a Magmoth Shaman aggroing inside A Hero's Welcome; a Silver Covenant Guardian Mage (95120) under the floor; Summoner Nolric's imp Fizzle running back and forth; Minigob Manabonk polymorphing the player and mailing The Mischief Maker every few minutes (two pages of mail).
+- **Cause:** the two inn mobs are dump statics (TDB 8.3.7 and AzerothCore have neither in Dalaran). The mage sat 0.3 yd low. Nolric has a dump-only spawn script that summons the imp (spell 44163) while he walks his patrol; TDB gives him no AI. Minigob respawns every 5 minutes (TDB and AzerothCore too) and his script picks a random player in Dalaran each time; on a solo realm that is always the same player.
+- **Changed** (`sql/fixes/world/2026_12_26_35_dalaran_inn_mobs_mage_imp.sql`): inn mobs 111385 and 97343 removed (the Magmoth Shaman's 39 Borean Tundra spawns for quest 11639 stay); 95120 moved to the spot Four set in game; Nolric's script removed. Prints `inn_mobs 0` and `nolric_imp_rows 0`.
+- **Changed** (`sql/fixes/world/2026_12_26_36_minigob_hourly.sql`): Minigob respawns every hour instead of every 5 minutes. Prints his guid with `3600`.
+- **Not changed:** Minigob's script (polymorph, mail, blink away).
+- **Status:** untested.
+- **Pick up:** run both SQL files, restart `worldserver`.
+
 ### World: Violet Hold guards in Dalaran stand guard again
 - **Found** (Four, 2026-12-26): the Violet Hold Guards outside the Violet Hold lay dead; one sat on the ground in a weapon stance. None of them should be dead: they stand guard or patrol.
 - **Cause:** the dump's template addon for Violet Hold Guard 30659 carries Permanent Feign Death 29266 (TDB 8.3.7 has none). Two guards had stand state 1 (sitting) with the ready-stance emote; TDB has them standing. One guard walked TDB's patrol from the stance spot, and another stood still at the far end of that patrol.
