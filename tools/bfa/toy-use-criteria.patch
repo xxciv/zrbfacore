@@ -1,0 +1,17 @@
+diff --git a/src/server/game/Spells/Spell.cpp b/src/server/game/Spells/Spell.cpp
+--- a/src/server/game/Spells/Spell.cpp
++++ b/src/server/game/Spells/Spell.cpp
+@@ -3377,6 +3377,13 @@
+             player->StartCriteriaTimer(CRITERIA_TIMED_TYPE_ITEM, m_CastItem->GetEntry());
+             player->UpdateCriteria(CRITERIA_TYPE_USE_ITEM, m_CastItem->GetEntry());
+         }
++        // zrbfacore: a toy used from the Toy Box has no item instance (m_CastItem is null), only its entry.
++        // Count it as using the item, as retail does (A Frosty Shake: "use the Winter Veil Disguise Kit").
++        else if (!(_triggeredCastFlags & TRIGGERED_IGNORE_CAST_ITEM) && (m_castFlagsEx & CAST_FLAG_EX_USE_TOY_SPELL) && m_castItemEntry)
++        {
++            player->StartCriteriaTimer(CRITERIA_TIMED_TYPE_ITEM, m_castItemEntry);
++            player->UpdateCriteria(CRITERIA_TYPE_USE_ITEM, m_castItemEntry);
++        }
+ 
+         player->UpdateCriteria(CRITERIA_TYPE_CAST_SPELL, m_spellInfo->Id);
+     }
