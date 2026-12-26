@@ -5,6 +5,14 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-26 (World fixes: Dalaran zone review)
 
+### World: Violet Hold guards in Dalaran stand guard again
+- **Found** (Four, 2026-12-26): the Violet Hold Guards outside the Violet Hold lay dead; one sat on the ground in a weapon stance. None of them should be dead: they stand guard or patrol.
+- **Cause:** the dump's template addon for Violet Hold Guard 30659 carries Permanent Feign Death 29266 (TDB 8.3.7 has none). Two guards had stand state 1 (sitting) with the ready-stance emote; TDB has them standing. One guard walked TDB's patrol from the stance spot, and another stood still at the far end of that patrol.
+- **Changed** (`sql/fixes/world/2026_12_26_34_violet_hold_guards_standing.sql`): aura removed from the template; both guards stand; 98345 holds TDB's stance spot and 98348 walks TDB's patrol (path identical to TDB's). Prints `dalaran_guards_down 0` and `dalaran_guard_patrols 2`.
+- **Not changed:** the 5 guards in Legion's Violet Hold (map 1544) keep their per-spawn aura.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### World: Dalaran static Argent Peacekeeper and Sholazar portal
 - **Found** (Four, 2026-12-26): an Argent Peacekeeper (35587, guid 77232) hanging still in the air over Krasus' Landing, and a portal floating above the landing.
 - **Cause:** the dump has two mounted Peacekeepers 40 yards above Krasus' Landing (77232, 136675); TDB 8.3.7 has its two over the city centre. The portal is Pentarus' Portal to Sholazar Basin (190488), which Archmage Pentarus opens in the air for 19 seconds when he sends a player on the Flight to Sholazar (action list 2816000, same in TDB and AzerothCore). TDB has no fixed spawn; the dump kept one there all the time.
@@ -28,7 +36,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Changed** (`sql/fixes/world/2026_12_26_32_dalaran_templates.sql`): IMMUNE_TO_PC on the 73 friendly templates; NOT_SELECTABLE on 4 bunnies; dynamic flags 0 on 19 NPCs; holiday gossip 9148 on the Human and Goblin Commoners (only where 0). Prints `attackable_friendlies 0` and `selectable_bunnies 0`.
 - **Not changed:**
   - Critters and wild pets (rabbits, rats, frogs); quest givers; event-linked NPCs.
-  - The Violet Hold guards keep their dump feign-death aura (TDB has some of them alive and one patrolling; left for a closer look).
+  - The Violet Hold guards (fixed afterwards by `2026_12_26_34`).
   - The arena vendors in the Circle of Wills stay as ours (TDB has older copies tied to Arena Season 5-8 events); TDB's Nargle Lashcord is added next to them.
   - TDB's 11 Algalon-event trigger bunnies (their scripts are per-guid TDB scripts we don't have).
   - Gameobjects (ours 1,546, TDB 1,862), npcflag extras the dump has beyond TDB, and gossip menus that differ from TDB but exist.
