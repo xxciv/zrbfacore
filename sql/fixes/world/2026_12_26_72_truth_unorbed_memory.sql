@@ -12,8 +12,12 @@
 -- has no spawn): now summoned when the Grishna starts channeling.
 
 -- statics out (they are summoned now)
-DELETE FROM `creature_addon` WHERE `guid` IN (367198, 367199, 367200);
+-- plus the two event helper bunnies left standing there (Leafbeard Flavor Event Channel / Particle Bunny
+-- 22240 / 22246, imp models; TDB has no spawns, nothing uses them)
+DELETE FROM `creature_addon` WHERE `guid` IN (367198, 367199, 367200, 367201, 367202);
 DELETE FROM `creature` WHERE `guid` IN (367198, 367199, 367200) AND `id` IN (22232, 22233, 22235);
+DELETE FROM `creature` WHERE `guid` IN (367201, 367202) AND `id` IN (22240, 22246);
+UPDATE `creature_template` SET `AIName` = '' WHERE `entry` IN (22240, 22246) AND `AIName` = 'SmartAI';
 DELETE FROM `game_event_gameobject` WHERE `guid` = 212460;
 DELETE FROM `gameobject_addon` WHERE `guid` = 212460;
 DELETE FROM `gameobject` WHERE `guid` = 212460 AND `id` = 185185;
@@ -61,4 +65,4 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (22233, 0, 1, 2, 61, 0, 100, 0, 0, 0, 0, 0, 45, 1, 1, 0, 0, 0, 0, 19, 22232, 40, 0, 0, 0, 0, 0, 'Unsuspecting Leafbeard - On Data Set 1 1 - Set Data 1 1 Grishna Arakkoa'),
 (22233, 0, 2, 0, 61, 0, 100, 0, 0, 0, 0, 0, 41, 4000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Unsuspecting Leafbeard - On Data Set 1 1 - Despawn In 4 s');
 
-SELECT 'memory_statics_left' AS `check`, (SELECT COUNT(*) FROM `creature` WHERE `id` IN (22232, 22233, 22235)) + (SELECT COUNT(*) FROM `gameobject` WHERE `id` = 185185) AS `n`;
+SELECT 'memory_statics_left' AS `check`, (SELECT COUNT(*) FROM `creature` WHERE `id` IN (22232, 22233, 22235, 22240, 22246)) + (SELECT COUNT(*) FROM `gameobject` WHERE `id` = 185185) AS `n`;
