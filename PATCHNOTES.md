@@ -12,6 +12,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** syntax-checked with GCC; untested in game.
 - **Pick up:** apply the patch, rebuild, restart `worldserver`.
 
+### Core: toys used from the Toy Box count as using the item (A Frosty Shake)
+- **Found** (Four, 2026-12-26, criteria log): after the emote fix the dance step of A Frosty Shake counted (criterion 6261), but the other two steps, "use the Winter Veil Disguise Kit" (6257) and "use it in Dalaran" (6258), are "use item 17712" criteria. The kit is a toy (Toy.db2), used from the Toy Box, and `Spell::_cast` only counted item use when the spell came from an item in the bags (`m_CastItem`), so a toy never counted.
+- **Changed** (`tools/bfa/toy-use-criteria.patch`, after `emote-criteria.patch`; only `Spell.cpp`): a cast flagged as a toy use (`CAST_FLAG_EX_USE_TOY_SPELL`, set by `HandleUseToy`) counts as using its item entry (also starts "use item" timed criteria).
+- **Status:** syntax-checked with GCC; untested in game.
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
 ## 2026-12-25 (Feast of Winter Veil)
 
 ### Bros. Before Ho Ho Ho's: Mistletoe works on the Brothers
