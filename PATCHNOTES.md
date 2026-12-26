@@ -3,6 +3,16 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-26 (World fixes: Blade's Edge Mountains)
+
+### World: Grishna Falconwing no longer bites for 2.5k
+- **Found** (Four, 2026-12-26): Grishna Falconwing at Grishnath hit for "Fatal Bite 2,517" every few seconds, far above her melee (about 150).
+- **Cause:** her script (TDB 8.3.7, imported by the Blade's Edge quest pass `2026_12_15_70`) casts Wild Wrath 37587 on her target every 10-11 seconds. In the 8.3.7 client Wild Wrath also force-casts Fatal Bite 16495 on the enemy target, so each cast turned into a big bite on the player. Her listed ability is Bestial Wrath on her pet raven.
+- **Changed** (`sql/fixes/world/2026_12_26_41_grishna_falconwing_fatal_bite.sql`): she casts the creature Bestial Wrath 38371 (pet +50% damage, immune to control, no Fatal Bite) on a nearby Grishna Raven 20327 every 30-35 seconds in combat, with a spell target condition like TDB's Coilfang Beast-Tamer. Prints `falconwing_wild_wrath 0` and `bestial_wrath_rows 1`.
+- **Not changed:** her on-death Understanding Ravenspeech for Whispers of the Raven God; three BfA rares that cast Wild Wrath on themselves.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-24 (World fixes: Blade's Edge Mountains)
 
 ### DB: Legion Flak Cannons leave players on foot alone

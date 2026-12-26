@@ -1869,6 +1869,7 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_24_30_legion_flak_cannon_ignores_ground.sql` | Blade's Edge: Legion Flak Cannons immune to players as TDB (they chased players on foot) |
 | `2026_12_24_31_nest_dragons_land_on_ground.sql` | Blade's Edge: Obsidia, Rivendark, Furywing and Insidion summoned at TDB's landing spot by their nest (Obsidia was underground) |
 | `2026_12_24_32_nest_dragons_attackable.sql` | Blade's Edge: the four nest dragons lose the dump's aura 39991 and sniffed flags (attacks showed Immune); template as TDB |
+| `2026_12_26_41_grishna_falconwing_fatal_bite.sql` | Blade's Edge: Grishna Falconwing casts Bestial Wrath on her raven instead of Wild Wrath, which in 8.3.7 force-casts a 2.5k Fatal Bite on the player |
 | `2026_12_04_30_zangarmarsh_beacon_skirmishers.sql` | Zangarmarsh beacons: the wave soldiers for `zangarmarsh-beacon-skirmish.patch` (Zabra'jin / Telredor copies of the Terokkar pool, 9100209-9100260, level-scaled 60-83); removes static duplicate capture banners and Field Scouts; the battle standard option works for both factions |
 | `2026_12_04_31_spawning_glen_stalemate.sql` | Spawning Glen: sporelings vs starving giants and bog lords made a stalemate (flags_extra 0x400) so the Natural Enemies mobs live; dump-only aura 35360 removed; respawn times as TDB |
 | `2026_12_08_30_wrekt_slave_selectable.sql` | Zangarmarsh: Wrekt Slaves can be targeted and attacked again (dump's unselectable unit_flags and unit_flags3 back to TDB 8.3.7); their idle mining emote as TDB |
