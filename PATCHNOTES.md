@@ -12,7 +12,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Follow-up** (Four, 2026-12-26: one visitor dismounted and swam through the air): Dalaran Visitor 32601 had no mount and the dump's hover anim tier (bytes1 0x02000000), so she lay flat in flight and on the ground. `sql/fixes/world/2026_12_26_38_dalaran_visitor_mount.sql` gives her AzerothCore's mount 22471 and bytes1 0. Prints `32601 22471 0`.
 - **Follow-up** (Four, 2026-12-26: the routes of 32596 and 32598 are the good ones, all others should be variants): `sql/fixes/world/2026_12_26_39_dalaran_visitor_routes.sql` gives 32597 and 32602 copies of 32596's route and 32600 and 32601 copies of 32598's, shifted up to 6 yards sideways in the air and joining the original line for the last two points; each starts at its route's first point. Prints 8 points for each of the 6 visitors.
 - **Follow-up** (Four, 2026-12-26: routes good, but all six arrived together and all swam after dismounting): Creature::Update runs UpdateMovementFlags every tick and sets CAN_FLY again on a fly-capable template (InhabitType 7) standing on the ground, which the client draws as swimming. `sql/fixes/world/2026_12_26_40_dalaran_visitors_landing_pose.sql` adds flags_extra 0x200 (NO_MOVE_FLAGS_UPDATE) so their script controls flight, and each visitor now waits out of sight for a random 1-120 seconds after spawning before flying in. Prints `visitors_script_moved 6`, `visitor_script_rows 54`.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-26.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Dalaran inn mobs, a sunken guardian mage, Nolric's imp, Minigob's mail
@@ -21,7 +21,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Changed** (`sql/fixes/world/2026_12_26_35_dalaran_inn_mobs_mage_imp.sql`): inn mobs 111385 and 97343 removed (the Magmoth Shaman's 39 Borean Tundra spawns for quest 11639 stay); 95120 moved to the spot Four set in game; Nolric's script removed. Prints `inn_mobs 0` and `nolric_imp_rows 0`.
 - **Changed** (`sql/fixes/world/2026_12_26_36_minigob_hourly.sql`): Minigob respawns every hour instead of every 5 minutes (Four's call). Prints his guid with `3600`.
 - **Not changed:** Minigob's script (polymorph, mail, blink away).
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-26.
 - **Pick up:** run both SQL files, restart `worldserver`.
 
 ### World: Violet Hold guards in Dalaran stand guard again
@@ -29,7 +29,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Cause:** the dump's template addon for Violet Hold Guard 30659 carries Permanent Feign Death 29266 (TDB 8.3.7 has none). Two guards had stand state 1 (sitting) with the ready-stance emote; TDB has them standing. One guard walked TDB's patrol from the stance spot, and another stood still at the far end of that patrol.
 - **Changed** (`sql/fixes/world/2026_12_26_34_violet_hold_guards_standing.sql`): aura removed from the template; both guards stand; 98345 holds TDB's stance spot and 98348 walks TDB's patrol (path identical to TDB's). Prints `dalaran_guards_down 0` and `dalaran_guard_patrols 2`.
 - **Not changed:** the 5 guards in Legion's Violet Hold (map 1544) keep their per-spawn aura.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-26.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Dalaran static Argent Peacekeeper and Sholazar portal
@@ -37,7 +37,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Cause:** the dump has two mounted Peacekeepers 40 yards above Krasus' Landing (77232, 136675); TDB 8.3.7 has its two over the city centre. The portal is Pentarus' Portal to Sholazar Basin (190488), which Archmage Pentarus opens in the air for 19 seconds when he sends a player on the Flight to Sholazar (action list 2816000, same in TDB and AzerothCore). TDB has no fixed spawn; the dump kept one there all the time.
 - **Changed** (`sql/fixes/world/2026_12_26_33_dalaran_flyer_and_sholazar_portal.sql`): 77232 moved to TDB's second Peacekeeper spot with TDB's 5-yard drift (the first was added by the zone review), 136675 removed; the static portal (guid 6659) removed. Prints `peacekeepers 2` and `static_sholazar_portals 0`.
 - **Not changed:** Pentarus's script; the portal still opens during his flight.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-26.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Dalaran (Northrend) spawns and interaction set to TDB
