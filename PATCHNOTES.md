@@ -9,6 +9,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-12-26): after the zone review one Dalaran Visitor still hung still in the air south of Krasus' Landing (352284) and a troll on a drake circled there (87291). Are they meant to fly down to the landing and disappear?
 - **Cause:** TDB 8.3.7 has no visitor spawns or script, so the zone review removed the hovering ones it could match; these two were left. AzerothCore has the arrival scene: 6 visitors (32596-32598, 32600-32602) spawn over Crystalsong Forest, fly a path to Krasus' Landing, land, dismount, walk into the city and despawn, then come in again 1-3 minutes later.
 - **Changed** (`sql/fixes/world/2026_12_26_37_dalaran_visitors_fly_in.sql`): the two dump visitors removed; AzerothCore's 6 spawns (guids 735407026-735407031), their 45 flight points and the landing script added; the 6 templates can fly. Our core's "can fly" is SAI action 119; AzerothCore's action 213 has no equivalent and is left out. Prints `visitors 6`, `flight_points 45`, `script_rows 45`.
+- **Follow-up** (Four, 2026-12-26: one visitor dismounted and swam through the air): Dalaran Visitor 32601 had no mount and the dump's hover anim tier (bytes1 0x02000000), so she lay flat in flight and on the ground. `sql/fixes/world/2026_12_26_38_dalaran_visitor_mount.sql` gives her AzerothCore's mount 22471 and bytes1 0. Prints `32601 22471 0`.
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
