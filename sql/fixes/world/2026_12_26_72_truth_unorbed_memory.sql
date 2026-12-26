@@ -42,15 +42,15 @@ INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Lan
 
 DELETE FROM `smart_scripts` WHERE `entryorguid` = 22007 AND `source_type` = 0 AND `id` = 2;
 DELETE FROM `smart_scripts` WHERE `entryorguid` IN (22232, 22233, 22235) AND `source_type` = 0;
-DELETE FROM `smart_scripts` WHERE `entryorguid` = 2200700 AND `source_type` = 9;
+DELETE FROM `smart_scripts` WHERE `entryorguid` IN (2200700, 2223300) AND `source_type` = 9;
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
 -- Chawn: on turn-in run the memory
 (22007, 0, 2, 0, 20, 0, 100, 0, 10825, 0, 0, 0, 80, 2200700, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Tree Warden Chawn - On Quest The Truth Unorbed Rewarded - Run Memory'),
 (2200700, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 12, 22233, 3, 40000, 0, 0, 0, 8, 0, 0, 0, 2976.34, 5476.45, 143.226, 1.5, 'Tree Warden Chawn - Memory - Summon Unsuspecting Leafbeard'),
 (2200700, 9, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 12, 22232, 3, 40000, 0, 0, 0, 8, 0, 0, 0, 2979.4, 5498.4, 143.5, 4.45, 'Tree Warden Chawn - Memory - Summon Grishna Arakkoa'),
-(2200700, 9, 2, 0, 0, 0, 100, 0, 4000, 4000, 0, 0, 50, 185185, 20, 0, 0, 0, 0, 8, 0, 0, 0, 2975.68, 5485.08, 143.234, 1.69297, 'Tree Warden Chawn - Memory - Summon Grishnath Orb'),
-(2200700, 9, 3, 0, 0, 0, 100, 0, 0, 0, 0, 0, 12, 22246, 3, 20000, 0, 0, 0, 8, 0, 0, 0, 2975.68, 5485.08, 143.318, 0, 'Tree Warden Chawn - Memory - Summon Leafbeard Flavor Event Particle Bunny on the orb'),
-(2200700, 9, 4, 0, 0, 0, 100, 0, 0, 0, 0, 0, 12, 22240, 3, 20000, 0, 0, 0, 8, 0, 0, 0, 2975.77, 5484.84, 145.373, 4.7822, 'Tree Warden Chawn - Memory - Summon Leafbeard Flavor Event Channel Bunny above the orb'),
+(2200700, 9, 2, 0, 0, 0, 100, 0, 4000, 4000, 0, 0, 50, 185185, 40, 0, 0, 0, 0, 8, 0, 0, 0, 2975.68, 5485.08, 143.234, 1.69297, 'Tree Warden Chawn - Memory - Summon Grishnath Orb'),
+(2200700, 9, 3, 0, 0, 0, 100, 0, 0, 0, 0, 0, 12, 22246, 3, 40000, 0, 0, 0, 8, 0, 0, 0, 2975.68, 5485.08, 143.318, 0, 'Tree Warden Chawn - Memory - Summon Leafbeard Flavor Event Particle Bunny on the orb'),
+(2200700, 9, 4, 0, 0, 0, 100, 0, 0, 0, 0, 0, 12, 22240, 3, 40000, 0, 0, 0, 8, 0, 0, 0, 2975.77, 5484.84, 145.373, 4.7822, 'Tree Warden Chawn - Memory - Summon Leafbeard Flavor Event Channel Bunny above the orb'),
 (2200700, 9, 5, 0, 0, 0, 100, 0, 3000, 3000, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Tree Warden Chawn - Memory - Say Oh no!'),
 (2200700, 9, 6, 0, 0, 0, 100, 0, 1000, 1000, 0, 0, 12, 22235, 3, 35000, 0, 0, 0, 8, 0, 0, 0, 2975.68, 5485.07, 143.317, 4.79, 'Tree Warden Chawn - Memory - Summon Evil Koi-Koi'),
 (2200700, 9, 7, 0, 0, 0, 100, 0, 8000, 8000, 0, 0, 1, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Tree Warden Chawn - Memory - Say I can watch no longer'),
@@ -65,9 +65,14 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (22235, 0, 1, 0, 61, 0, 100, 0, 0, 0, 0, 0, 69, 1, 0, 0, 0, 0, 0, 8, 0, 0, 0, 2976.2, 5479.0, 143.25, 0, 'Evil Koi-Koi - On Just Summoned - Move To Unsuspecting Leafbeard'),
 (22235, 0, 2, 3, 34, 0, 100, 0, 8, 1, 0, 0, 45, 1, 1, 0, 0, 0, 0, 19, 22233, 15, 0, 0, 0, 0, 0, 'Evil Koi-Koi - On Reached Leafbeard - Set Data 1 1 Unsuspecting Leafbeard'),
 (22235, 0, 3, 0, 61, 0, 100, 0, 0, 0, 0, 0, 41, 500, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Evil Koi-Koi - On Reached Leafbeard - Despawn (possessed it)'),
--- Unsuspecting Leafbeard: creak, then the memory disappears
-(22233, 0, 0, 1, 38, 0, 100, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Unsuspecting Leafbeard - On Data Set 1 1 - Emote creaks in pain'),
-(22233, 0, 1, 2, 61, 0, 100, 0, 0, 0, 0, 0, 45, 1, 1, 0, 0, 0, 0, 19, 22232, 40, 0, 0, 0, 0, 0, 'Unsuspecting Leafbeard - On Data Set 1 1 - Set Data 1 1 Grishna Arakkoa'),
-(22233, 0, 2, 0, 61, 0, 100, 0, 0, 0, 0, 0, 41, 4000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Unsuspecting Leafbeard - On Data Set 1 1 - Despawn In 4 s');
+-- Unsuspecting Leafbeard: creak, then the whole memory disappears together 4 s later (orb, its two
+-- bunnies, the Grishna, the Leafbeard). The orb was summoned by Chawn, so loot state 3 deletes it.
+(22233, 0, 0, 0, 38, 0, 100, 0, 1, 1, 0, 0, 80, 2223300, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Unsuspecting Leafbeard - On Data Set 1 1 - Run Possessed'),
+(2223300, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Unsuspecting Leafbeard - Possessed - Emote creaks in pain'),
+(2223300, 9, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 45, 1, 1, 0, 0, 0, 0, 19, 22232, 40, 0, 0, 0, 0, 0, 'Unsuspecting Leafbeard - Possessed - Set Data 1 1 Grishna Arakkoa (despawns in 4 s)'),
+(2223300, 9, 2, 0, 0, 0, 100, 0, 4000, 4000, 0, 0, 99, 3, 0, 0, 0, 0, 0, 20, 185185, 20, 0, 0, 0, 0, 0, 'Unsuspecting Leafbeard - Possessed - Grishnath Orb Despawn'),
+(2223300, 9, 3, 0, 0, 0, 100, 0, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 19, 22246, 20, 0, 0, 0, 0, 0, 'Unsuspecting Leafbeard - Possessed - Despawn Particle Bunny'),
+(2223300, 9, 4, 0, 0, 0, 100, 0, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 19, 22240, 20, 0, 0, 0, 0, 0, 'Unsuspecting Leafbeard - Possessed - Despawn Channel Bunny'),
+(2223300, 9, 5, 0, 0, 0, 100, 0, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Unsuspecting Leafbeard - Possessed - Despawn');
 
 SELECT 'memory_statics_left' AS `check`, (SELECT COUNT(*) FROM `creature` WHERE `id` IN (22232, 22233, 22235, 22240, 22246)) + (SELECT COUNT(*) FROM `gameobject` WHERE `id` = 185185) AS `n`;
