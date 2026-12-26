@@ -16,7 +16,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-12-26): after accepting Allies in Dalaran from Tomas Riverwell, the window goes back to his menu, but "I need a ride to Dalaran." only works after closing and reopening the window. The same symptom as Skorn Whitecloud's vendor option on 2026-11-16.
 - **Cause:** `quest-gossip-options.patch` keeps the new menu valid through ONE `CMSG_CLOSE_INTERACTION` from the client. Its options are then checked against the NPC the server thinks you are talking to, and dropped without a message when that was reset. Allies in Dalaran has no objectives and is complete the moment you take it; the most likely reading is that the client then closes the quest conversation more than once, so the second close reset it (no packet trace was taken).
 - **Changed:** new `tools/bfa/gossip-close-keep.patch` (last in the chain, after `winter-veil-flyers.patch`), `MiscHandler.cpp` only: the menu shown again after Accept now stays valid through every close until the server sends the next menu or close itself. Options are still checked against that menu and the interaction distance. Only one source file, so the build is short. No DB change.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-26 (Tomas Riverwell, ride picked from the menu shown after Accept).
 - **Pick up:** apply the patch, build, restart `worldserver`.
 
 ## 2026-12-25 (Feast of Winter Veil)
