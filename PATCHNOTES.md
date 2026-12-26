@@ -62,6 +62,37 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** CONFIRMED by Four 2026-12-26 (zone walked).
 - **Pick up:** run both SQL files, restart `worldserver`, delete the client Cache folder.
 
+## 2026-12-26 (Quests: ride to Dalaran)
+
+### DB: Northrend flight masters fly you to Dalaran for Allies / Friends in Dalaran
+- **Found** (Four, 2026-12-26): Allies in Dalaran (29608) says "Accept a gryphon ride to Dalaran", but the flight master offered no ride and Dalaran wasn't on the flight map.
+- **Cause:** the patch 4.3 ride option isn't in TDB 8.3.7. The dump had a half-done Horde version (Turida Coldwind, Adeline Chambers) that swapped in an unrelated old menu with no quest check and used Warsong Hold's path at Vengeance Landing too.
+- **Changed** (`sql/fixes/world/2026_12_26_70_northrend_dalaran_ride.sql`): while the quest is in your log (it has no objectives, so it counts as complete as soon as you take it: the option checks "in progress or complete", first version checked "in progress" only and never showed), the arrival flight masters show "I need a ride to Dalaran."; it closes the window and flies you on the client's direct path to Dalaran, without needing the Dalaran flight point. Pricilla Winterwind (Valgarde) and Tomas Riverwell (Valiance Keep) for Allies in Dalaran; Adeline Chambers (Vengeance Landing) and Turida Coldwind (Warsong Hold) for Friends in Dalaran (29609). The path's normal fare applies (2g before reputation discount). You learn the Dalaran flight point by talking to its flight master after landing, as usual.
+- **Status:** CONFIRMED by Four 2026-12-26 (Tomas Riverwell). Right after accepting the quest, the menu the NPC shows again needed closing and reopening before the ride option worked: see the core entry below.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Core: gossip options dead on the menu shown again after accepting a quest that is done at once
+- **Found** (Four, 2026-12-26): after accepting Allies in Dalaran from Tomas Riverwell, the window goes back to his menu, but "I need a ride to Dalaran." only works after closing and reopening the window. The same symptom as Skorn Whitecloud's vendor option on 2026-11-16.
+- **Cause:** `quest-gossip-options.patch` keeps the new menu valid through ONE `CMSG_CLOSE_INTERACTION` from the client. Its options are then checked against the NPC the server thinks you are talking to, and dropped without a message when that was reset. Allies in Dalaran has no objectives and is complete the moment you take it; the most likely reading is that the client then closes the quest conversation more than once, so the second close reset it (no packet trace was taken).
+- **Changed:** new `tools/bfa/gossip-close-keep.patch` (last in the chain, after `toy-use-criteria.patch`), `MiscHandler.cpp` only: the menu shown again after Accept now stays valid through every close until the server sends the next menu or close itself. Options are still checked against that menu and the interaction distance. Only one source file, so the build is short. No DB change.
+- **Status:** CONFIRMED by Four 2026-12-26 (Tomas Riverwell, ride picked from the menu shown after Accept).
+- **Pick up:** apply the patch, build, restart `worldserver`.
+
+## 2026-12-26 (Feast of Winter Veil)
+
+### Core: /emote achievements count (A Frosty Shake)
+- **Found** (Four, 2026-12-26): in Dalaran as a snowman (Winter Veil Disguise Kit), `/dance` with the Dancing Snowman targeted gave no A Frosty Shake credit.
+- **Cause:** A Frosty Shake's criterion is "do emote 34 (dance)" with you and your target both under Snowman (21848), in Dalaran (4395), during Winter Veil. `WorldSession::HandleTextEmoteOpcode` passed the text emote's `SoundIndex` (a sound variant) to `UpdateCriteria(CRITERIA_TYPE_DO_EMOTE, ...)` instead of its `EmoteID`, so no emote criterion ever matched. TrinityCore passes `EmoteID`.
+- **Changed** (`tools/bfa/emote-criteria.patch`, after `winter-veil-flyers.patch`; only `ChatHandler.cpp`): passes `packet.EmoteID`. Fixes every "/emote at something" achievement, not only this one.
+- **Status:** CONFIRMED by Four 2026-12-26 (A Frosty Shake and Merrymaker earned).
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
+### Core: toys used from the Toy Box count as using the item (A Frosty Shake)
+- **Found** (Four, 2026-12-26, criteria log): after the emote fix the dance step of A Frosty Shake counted (criterion 6261), but the other two steps, "use the Winter Veil Disguise Kit" (6257) and "use it in Dalaran" (6258), are "use item 17712" criteria. The kit is a toy (Toy.db2), used from the Toy Box, and `Spell::_cast` only counted item use when the spell came from an item in the bags (`m_CastItem`), so a toy never counted.
+- **Changed** (`tools/bfa/toy-use-criteria.patch`, after `emote-criteria.patch`; only `Spell.cpp`): a cast flagged as a toy use (`CAST_FLAG_EX_USE_TOY_SPELL`, set by `HandleUseToy`) counts as using its item entry (also starts "use item" timed criteria).
+- **Status:** CONFIRMED by Four 2026-12-26 (A Frosty Shake and Merrymaker earned).
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
 ## 2026-12-25 (Feast of Winter Veil)
 
 ### Bros. Before Ho Ho Ho's: Mistletoe works on the Brothers
