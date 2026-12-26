@@ -3,6 +3,22 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-26 (Quests: ride to Dalaran)
+
+### DB: Northrend flight masters fly you to Dalaran for Allies / Friends in Dalaran
+- **Found** (Four, 2026-12-26): Allies in Dalaran (29608) says "Accept a gryphon ride to Dalaran", but the flight master offered no ride and Dalaran wasn't on the flight map.
+- **Cause:** the patch 4.3 ride option isn't in TDB 8.3.7. The dump had a half-done Horde version (Turida Coldwind, Adeline Chambers) that swapped in an unrelated old menu with no quest check and used Warsong Hold's path at Vengeance Landing too.
+- **Changed** (`sql/fixes/world/2026_12_26_70_northrend_dalaran_ride.sql`): while the quest is in your log (it has no objectives, so it counts as complete as soon as you take it: the option checks "in progress or complete", first version checked "in progress" only and never showed), the arrival flight masters show "I need a ride to Dalaran."; it closes the window and flies you on the client's direct path to Dalaran, without needing the Dalaran flight point. Pricilla Winterwind (Valgarde) and Tomas Riverwell (Valiance Keep) for Allies in Dalaran; Adeline Chambers (Vengeance Landing) and Turida Coldwind (Warsong Hold) for Friends in Dalaran (29609). The path's normal fare applies (2g before reputation discount). You learn the Dalaran flight point by talking to its flight master after landing, as usual.
+- **Status:** CONFIRMED by Four 2026-12-26 (Tomas Riverwell). Right after accepting the quest, the menu the NPC shows again needed closing and reopening before the ride option worked: see the core entry below.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Core: gossip options dead on the menu shown again after accepting a quest that is done at once
+- **Found** (Four, 2026-12-26): after accepting Allies in Dalaran from Tomas Riverwell, the window goes back to his menu, but "I need a ride to Dalaran." only works after closing and reopening the window. The same symptom as Skorn Whitecloud's vendor option on 2026-11-16.
+- **Cause:** `quest-gossip-options.patch` keeps the new menu valid through ONE `CMSG_CLOSE_INTERACTION` from the client. Its options are then checked against the NPC the server thinks you are talking to, and dropped without a message when that was reset. Allies in Dalaran has no objectives and is complete the moment you take it; the most likely reading is that the client then closes the quest conversation more than once, so the second close reset it (no packet trace was taken).
+- **Changed:** new `tools/bfa/gossip-close-keep.patch` (last in the chain, after `winter-veil-flyers.patch`), `MiscHandler.cpp` only: the menu shown again after Accept now stays valid through every close until the server sends the next menu or close itself. Options are still checked against that menu and the interaction distance. Only one source file, so the build is short. No DB change.
+- **Status:** untested.
+- **Pick up:** apply the patch, build, restart `worldserver`.
+
 ## 2026-12-25 (Feast of Winter Veil)
 
 ### Bros. Before Ho Ho Ho's: Mistletoe works on the Brothers

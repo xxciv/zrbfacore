@@ -1,0 +1,22 @@
+diff --git a/src/server/game/Handlers/MiscHandler.cpp b/src/server/game/Handlers/MiscHandler.cpp
+index c488a71..15e6d30 100644
+--- a/src/server/game/Handlers/MiscHandler.cpp
++++ b/src/server/game/Handlers/MiscHandler.cpp
+@@ -1156,8 +1156,16 @@ void WorldSession::HandleCloseInteraction(WorldPackets::Misc::CloseInteraction&
+     // closes the quest conversation with the same NPC. That close must not invalidate the new menu, or
+     // its options are silently dropped in HandleGossipSelectOptionOpcode.
+     if (_player->PlayerTalkClass->GetInteractionData().SourceGuid == closeInteraction.SourceGuid)
+-        if (!_player->PlayerTalkClass->ConsumeKeepInteraction())
++    {
++        // zrbfacore (gossip-close-keep.patch): keep it for every close until the next menu or close the
++        // server sends. When the accepted quest is done at once (no objectives, e.g. Allies in Dalaran),
++        // the client can close more than once, and a second close dropped the ride option of the new
++        // menu until the window was opened again (Four, 2026-12-26).
++        if (_player->PlayerTalkClass->ConsumeKeepInteraction())
++            _player->PlayerTalkClass->KeepInteractionOnNextClose();
++        else
+             _player->PlayerTalkClass->GetInteractionData().Reset();
++    }
+ }
+ 
+ void WorldSession::HandleAdventureJournalOpenQuest(WorldPackets::Misc::AdventureJournalOpenQuest& packet)
