@@ -27,7 +27,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-12-26): using the Multi-Spectrum Light Trap at Razaan's Landing played the cast animation but placed nothing, and nothing happened.
 - **Cause:** the item's spell (37899) summons the Multi-Spectrum Light Trap Bunny (21926), which had an empty SmartAI.
 - **Changed** (`sql/fixes/world/2026_12_26_76_trapping_the_light.sql`): TDB 8.3.7's script for the bunny. It places the trap object for 30 s, and 3 s later pulls the nearest Razaani Light Orb or Light Orb - Mini within 20 yd (Magnetic Pull). The orb flies in, pops and gives you the credit. TDB's credit spell is not in the 8.3.7 client, so the bunny gives the kill credit (21929) to the player who placed the trap. Razaani Light Orb 20635 also gets TDB's trigger flags (its body is invisible and the pink light is an aura).
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-26 (quest completed).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### Core: quest chests could only be clicked in GM mode (Grishnath Orbs)
