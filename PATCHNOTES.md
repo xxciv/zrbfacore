@@ -5,6 +5,13 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
+### DB: Bloodgem Shard drops
+- **Found** (Four, 2026-12-27): Bloodgem Crystals 10204: no Bloodgem Shard from Sunfury Magisters.
+- **Cause:** the shard's loot rows were QuestRequired 1, which only drops an item that is an objective or ItemDrop of a quest in the log; 10204 has neither (the shard's spell completes it). TDB has QuestRequired 0.
+- **Changed** (`sql/fixes/world/2026_12_27_77_bloodgem_shard_drops.sql`): QuestRequired 0 on all shard rows; Sunfury Magister stays at 50%. The check prints qr1_left 0, magister_chance 50.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: Annihilator Servo 100%
 - **Asked** (Four, 2026-12-27): the Annihilator Servo (quest 10261) dropped 55% from the few Arcane Annihilators 18856; TDB has 100%.
 - **Changed** (`sql/fixes/world/2026_12_27_76_annihilator_servo_drop.sql`): 100%. The check prints chance 100.
