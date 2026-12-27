@@ -3,7 +3,7 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
-## 2026-12-26 (Quests: Exorcising the Trees, Showdown, Trapping the Light Fantastic, Show Them Gnome Mercy!, Into the Soulgrinder, Wrangle Some Aether Rays!)
+## 2026-12-26 (Quests: Exorcising the Trees, Showdown, Trapping the Light Fantastic, Show Them Gnome Mercy!, Into the Soulgrinder, Wrangle Some Aether Rays!, To Rule The Skies)
 
 ### DB: Showdown signet works at the Altar of Goc
 - **Found** (Four, 2026-12-26): using Sablemane's Signet at the Altar of Goc failed with "Requires Altar of Goc and that Goc has not been summoned"; with GM mode on there was a "TEMP Altar of Goc..." object there.
@@ -22,6 +22,13 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Changed** (`sql/fixes/world/2026_12_26_75_spell_focus_names.sql`): plain names for Altar of Goc (300125), Equinex Monolith (300138) and Foulweald Totem Mound (300131). All 234 spell focus objects (type 8) with such placeholder names (many read like "TEMP you to be closer to ...") get `GO_FLAG_NOT_SELECTABLE` in `gameobject_template_addon`, so they show no name or highlight at all. Spell focus checks don't need them selectable, and `.gobject target` still finds them.
 - **Status:** CONFIRMED by Four 2026-12-26 (Altar of Goc).
 - **Pick up:** run the SQL, restart `worldserver`, delete the client's `Cache` folder.
+
+### DB: To Rule The Skies: Obsidia always drops her tooth
+- **Found** (Four, 2026-12-26): Obsidia didn't drop the quest item.
+- **Cause:** the dump gives Obsidia (23282) only a 55% chance at the item (32732); TDB 8.3.7 and the other three Ogri'la dragons have 100%.
+- **Changed** (`sql/fixes/world/2026_12_26_82_obsidia_teeth_drop.sql`): 100%, as a single named quest source. Prints the four dragons' rows, all at 100.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Wrangle Some Aether Rays!: wrangled rays give credit
 - **Found** (Four, 2026-12-26): a roped Aether Ray turns friendly, follows and vanishes at Skyguard Khatie, but the counter never goes up.
