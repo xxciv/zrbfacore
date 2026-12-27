@@ -3,7 +3,14 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
-## 2026-12-26 (Quests: Exorcising the Trees, Showdown, Trapping the Light Fantastic, Show Them Gnome Mercy!, Into the Soulgrinder, Wrangle Some Aether Rays!, To Rule The Skies, From the Ashes, Felsworn Gas Mask, Fire At Will!)
+## 2026-12-26 (Quests: Exorcising the Trees, Showdown, Trapping the Light Fantastic, Show Them Gnome Mercy!, Into the Soulgrinder, Wrangle Some Aether Rays!, To Rule The Skies, From the Ashes, Felsworn Gas Mask, Fire At Will!, Ruuan Weald leftovers)
+
+### DB: Whispers of the Raven God and Maxnar Must Die! reachable for the Alliance
+- **Found** (Four, 2026-12-27): On the Blade's Edge still missing its Ruuan Weald part. That part needs Whispers of the Raven God 10607 and Maxnar Must Die! 10748 (plus From the Ashes, You're Fired!, The Hound-Master, done).
+- **Cause:** (1) Creating the Pendant 10567, which Whispers of the Raven God needs, required Ruuan Weald 10615, the Horde breadcrumb from Dertrok at Thunderlord Stronghold. TDB 8.3.7 has no prerequisite. (2) Meeting Note 31120, which starts Did You Get The Note? 10719 (the chain to Maxnar), dropped 5-6% from the Wyrmcult; TDB has 100% on Wyrmcult Poacher 21809 and Wyrmcult Hewer 21810. (3) A dump-only static Harbinger of the Raven 21767 (guid 367203) floated friendly above the Oracle Circle; the real one is summoned by the claws (event 14029).
+- **Changed** (`sql/fixes/world/2026_12_26_90_bem_raven_god_and_meeting_note.sql`): 10567 PrevQuestID 0; Meeting Note 100% on 21809/21810/21811; static Harbinger removed. The check prints pendant_prev 0, three meeting_note rows at 100, static_harbinger 0.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Fire At Will! fires burn at the gate
 - **Found** (Four, 2026-12-26): the fires from the Artillery hits burned on the ground well short of the warp-gate.
