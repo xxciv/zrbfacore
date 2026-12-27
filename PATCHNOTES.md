@@ -17,6 +17,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+### DB: spell focus spots no longer show "TEMP ..." names
+- **Found** (Four, 2026-12-26): hovering the Altar of Goc showed "TEMP Altar of Goc and that Goc has not been summoned".
+- **Changed** (`sql/fixes/world/2026_12_26_75_spell_focus_names.sql`): plain names for Altar of Goc (300125), Equinex Monolith (300138) and Foulweald Totem Mound (300131). All 234 spell focus objects (type 8) with such placeholder names (many read like "TEMP you to be closer to ...") get `GO_FLAG_NOT_SELECTABLE` in `gameobject_template_addon`, so they show no name or highlight at all. Spell focus checks don't need them selectable, and `.gobject target` still finds them.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client's `Cache` folder.
+
 ### Core: quest chests could only be clicked in GM mode (Grishnath Orbs)
 - **Found** (Four, 2026-12-26, screenshots with `.gm` off and on): the Grishnath Orbs around Grishnath (182941) for Exorcising the Trees (10830) showed no name and could not be clicked; with GM mode on they could.
 - **Cause:** the orb is a chest tied to the quest (`Data8` = 10830). Its loot (Grishnath Orb 31495, 100%) is not marked as quest loot, since the item is crafted into the Exorcism Feather and is not a quest objective. `GameObject::ActivateToQuest` only turned such chests on for players when their loot held a quest item, so the client got no "can interact" flag. GMs always get it. TDB 8.3.7 has the same data, and TrinityCore master also checks the chest's quest.
