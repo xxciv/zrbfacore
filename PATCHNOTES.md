@@ -9,7 +9,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-12-26): no Fertile Volcanic Soil where the quest map points; the mounds were found elsewhere.
 - **Cause:** the dump has the three mounds (185124 / 185147 / 185148, guids 39505-39507) 30-40 yd north of the TDB 8.3.7 spots that the quest map uses.
 - **Changed** (`sql/fixes/world/2026_12_26_83_from_the_ashes_soil.sql`): TDB positions and rotations, respawn 181 s (TDB).
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-26 (mounds on the map spots, credit given).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Showdown signet works at the Altar of Goc
