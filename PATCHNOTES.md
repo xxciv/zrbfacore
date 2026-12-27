@@ -3,6 +3,19 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
+
+### DB: Netherstorm findings of the newer checks
+- **Found** (Herald, 2026-12-27): checks 14-22 run on Netherstorm on top of the earlier Netherstorm files. The Into the Nether achievement walk, prerequisites, stacked duplicates, timed items (Flaming Torch, Phase Disruptor) and quest-taken conditions came out clean.
+- **Changed** (`sql/fixes/world/2026_12_27_74_netherstorm_newer_checks.sql`):
+  - Quest-starting items from one named NPC each drop 100% (TDB 100%, ours 69-90%): Dathric's Blade, Belmara's Tome, Luminrath's Mantle, Cohlien's Cap, Vial of Void Horror Ooze.
+  - Captain Tyralius (Captain Tyralius 10422) was never spawned, and his prison only gives credit when he is inside it. He now stands in the prison at TDB's spot (guid 735499002), with TDB's faction 1797 and civilian flag.
+  - Invaluable Asset Zapping 10203: the Hyper Rotational Dig-A-Matic and Servo-Pneumatic Dredging Claw moved about 25 yd to TDB's spots.
+  - The check prints starter_drops_100 5, tyralius 1, asset_objects_moved 2.
+- **Also needed:** Sabotage the Warp-Gate! (Drijya's escort) has linked script steps sharing ids; that is fixed by the game-wide `2026_12_27_71_sai_duplicate_link_steps.sql` on PR #186.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-27 (Quests: Meeting at the Blackwing Coven)
 
 ### DB: Kolphis Darkscale back to TDB
