@@ -5,6 +5,13 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-26 (Quests: Exorcising the Trees, Showdown, Trapping the Light Fantastic, Show Them Gnome Mercy!, Into the Soulgrinder, Wrangle Some Aether Rays!, To Rule The Skies, From the Ashes, Felsworn Gas Mask, Fire At Will!)
 
+### DB: Fire At Will! cannons face their warp-gate
+- **Found** (Four, 2026-12-26): the south cannon faced away from the gate it shells.
+- **Cause:** both cannon spawns (TDB has the same) face away; AzerothCore's cannon script turned them toward the target every update.
+- **Changed** (`sql/fixes/world/2026_12_26_87_fire_at_will_cannon_facing.sql`): south cannon 92096 orientation 6.0027, north cannon 92095 3.3235 (toward their gates).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: Fire At Will! Artillery on the Warp-Gate works
 - **Found** (Four, 2026-12-26): the charmed cannon's "Artillery on the Warp-Gate" could not be used, and the cannon walked after the player like a pet.
 - **Cause:** the spell (39221) was set to target Warp-Gate Shield 23116, which has no spawn near the gates (TDB 8.3.7 has none). AzerothCore targets Death's Door Fel Cannon Target Bunny 22495 and runs the gate event in C++; TDB has the bunnies but no script, and our north bunny was missing.
