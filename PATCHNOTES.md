@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
+### DB: Annihilator Servo 100%
+- **Asked** (Four, 2026-12-27): the Annihilator Servo (quest 10261) dropped 55% from the few Arcane Annihilators 18856; TDB has 100%.
+- **Changed** (`sql/fixes/world/2026_12_27_76_annihilator_servo_drop.sql`): 100%. The check prints chance 100.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: Scrapped Fel Reaver visible
 - **Found** (Four, 2026-12-27): It's a Fel Reaver, But with Heart 10309: the Scrapped Fel Reaver was not where its target circle was (only a wrecked-reaver doodad stood nearby), and its corpse could not be looted.
 - **Cause:** its template model is the invisible bunny 21072. TDB gives it the reaver look with the aura Scrapped Fel Reaver Transform 39311, a server-side spell that does not exist in the 8.3.7 client, so it stayed invisible and there was nothing to click.
