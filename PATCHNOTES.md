@@ -20,6 +20,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart worldserver.
 
+### World: Voidshriekers, Sunfury Astromancers and Daughters of Destiny on TDB spots (Four's call)
+- **Found** (new "wrong place, right count" check after the Nether Rays): three groups sat in the right area but 100-300 yd off the spots TDB 8.3.7 and AzerothCore agree on.
+- **Changed** (`sql/fixes/world/2026_12_27_33_netherstorm_tdb_layouts.sql`): Voidshriekers 7 swapped for TDB's 7 (2 on patrol paths); Sunfury Astromancers 8 -> TDB's 4; Daughters of Destiny keep 8 (quest kill), the 4 farthest east moved to TDB's 4 spots. Guids 735407049-735407063. Prints `voidshriekers 7`, `astromancers 4`, `daughters 8`.
+- **Status:** waiting on Four's call; untested.
+- **Pick up:** run the SQL, restart worldserver.
+
 ## 2026-12-15 (World fixes: Netherstorm zone review)
 
 ### World: Netherstorm spawns, paths, poses and scripts set to TDB
