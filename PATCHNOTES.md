@@ -12,6 +12,11 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
+### DB: eight more spell focus objects that never spawned
+- **Changed** (`sql/fixes/world/2026_12_26_74_spell_focus_always_spawned.sql`, Four asked for it after the Altar of Goc): the same "negative respawn time, nothing respawns it" bug on 9 spawns of 7 spell focus objects, so the quest spell needing them always said "Requires ...". Respawn time made positive (same length): TEMP Equinex Monolith 49596, Bank 49591, TEMP Foulweald Totem Mound 49590, Preserved Threshadon Carcass 25265, Witherbark Village 39297/39280, Earthbinder's Circle 49549, First Burning Blade Pyre 1931/1932 (Nagrand; TDB has them positive). None is in a pool, game event or script.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### Core: quest chests could only be clicked in GM mode (Grishnath Orbs)
 - **Found** (Four, 2026-12-26, screenshots with `.gm` off and on): the Grishnath Orbs around Grishnath (182941) for Exorcising the Trees (10830) showed no name and could not be clicked; with GM mode on they could.
 - **Cause:** the orb is a chest tied to the quest (`Data8` = 10830). Its loot (Grishnath Orb 31495, 100%) is not marked as quest loot, since the item is crafted into the Exorcism Feather and is not a quest objective. `GameObject::ActivateToQuest` only turned such chests on for players when their loot held a quest item, so the client got no "can interact" flag. GMs always get it. TDB 8.3.7 has the same data, and TrinityCore master also checks the chest's quest.
