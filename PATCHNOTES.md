@@ -8,7 +8,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Fire At Will! fires burn at the gate
 - **Found** (Four, 2026-12-26): the fires from the Artillery hits burned on the ground well short of the warp-gate.
 - **Changed** (`sql/fixes/world/2026_12_26_89_fire_at_will_fires_on_gate.sql`): the fires are placed at the gate's Explosion Bunny 22502 (small fires 3 yd to either side, the big fire in the middle) instead of at the target bunny.
-- **Status:** untested. (The 7th-shot fix below: south gate credit CONFIRMED by Four 2026-12-26.)
+- **Status:** CONFIRMED by Four 2026-12-26 (both gates destroyed, quest done).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Fire At Will! the 7th shot counts
@@ -22,21 +22,21 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-12-26): the south cannon faced away from the gate it shells.
 - **Cause:** both cannon spawns (TDB has the same) face away; AzerothCore's cannon script turned them toward the target every update.
 - **Changed** (`sql/fixes/world/2026_12_26_87_fire_at_will_cannon_facing.sql`): south cannon 92096 orientation 6.0027, north cannon 92095 3.3235 (toward their gates).
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-26 (both gates destroyed, quest done).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Fire At Will! Artillery on the Warp-Gate works
 - **Found** (Four, 2026-12-26): the charmed cannon's "Artillery on the Warp-Gate" could not be used, and the cannon walked after the player like a pet.
 - **Cause:** the spell (39221) was set to target Warp-Gate Shield 23116, which has no spawn near the gates (TDB 8.3.7 has none). AzerothCore targets Death's Door Fel Cannon Target Bunny 22495 and runs the gate event in C++; TDB has the bunnies but no script, and our north bunny was missing.
 - **Changed** (`sql/fixes/world/2026_12_26_86_fire_at_will_artillery.sql`), SmartAI after the AzerothCore script: Artillery targets the bunny; north bunny spawned at the TDB spot (guid 735499001); each bunny counts hits: the first starts Unstable Fel-Imp / Void Hound waves every 3 s that attack the cannon, fires appear at hits 3 and 5, and hit 7 gives the gate credit (North 22503 / South 22504, players within 80 yd), a big fire and the gate explosion, and the cannon despawns 5 s later. The count resets after 90 s if the gate is not finished (5 minutes since 2026_12_26_88). The cannon is rooted so it stays in place while you control it. The check prints `fire_at_will_rows 32 2 22495`.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-26 (both gates destroyed, quest done).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Fire At Will! no second cannon shooting at you
 - **Found** (Four, 2026-12-26): after Naturalized Ammunition took over a Death's Door Fel Cannon, a copy of the cannon stayed in place and kept attacking.
 - **Cause:** the dump had a second cannon (51612, guid 307788; TDB has no 51612 spawn) standing inside the south cannon 22443 (guid 92095). The ammunition (39219, charm) only works on 22443, so the copy stayed hostile.
 - **Changed** (`sql/fixes/world/2026_12_26_85_fire_at_will_stacked_cannon.sql`): the stacked copy removed. Nothing scripts or uses 51612. The check lists 22443 with 2 spawns and no 51612.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-26 (both gates destroyed, quest done).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Felsworn Gas Mask can be replaced at Wildlord Antelarion
