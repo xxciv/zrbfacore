@@ -3,7 +3,14 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
-## 2026-12-26 (Quests: Exorcising the Trees, Showdown, Trapping the Light Fantastic, Show Them Gnome Mercy!, Into the Soulgrinder, Wrangle Some Aether Rays!, To Rule The Skies)
+## 2026-12-26 (Quests: Exorcising the Trees, Showdown, Trapping the Light Fantastic, Show Them Gnome Mercy!, Into the Soulgrinder, Wrangle Some Aether Rays!, To Rule The Skies, From the Ashes)
+
+### DB: From the Ashes soil mounds where the map shows them
+- **Found** (Four, 2026-12-26): no Fertile Volcanic Soil where the quest map points; the mounds were found elsewhere.
+- **Cause:** the dump has the three mounds (185124 / 185147 / 185148, guids 39505-39507) 30-40 yd north of the TDB 8.3.7 spots that the quest map uses.
+- **Changed** (`sql/fixes/world/2026_12_26_83_from_the_ashes_soil.sql`): TDB positions and rotations, respawn 181 s (TDB).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Showdown signet works at the Altar of Goc
 - **Found** (Four, 2026-12-26): using Sablemane's Signet at the Altar of Goc failed with "Requires Altar of Goc and that Goc has not been summoned"; with GM mode on there was a "TEMP Altar of Goc..." object there.
