@@ -3,7 +3,7 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
-## 2026-12-26 (Quests: Exorcising the Trees, Showdown, Trapping the Light Fantastic, Show Them Gnome Mercy!)
+## 2026-12-26 (Quests: Exorcising the Trees, Showdown, Trapping the Light Fantastic, Show Them Gnome Mercy!, Into the Soulgrinder)
 
 ### DB: Showdown signet works at the Altar of Goc
 - **Found** (Four, 2026-12-26): using Sablemane's Signet at the Altar of Goc failed with "Requires Altar of Goc and that Goc has not been summoned"; with GM mode on there was a "TEMP Altar of Goc..." object there.
@@ -22,6 +22,13 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Changed** (`sql/fixes/world/2026_12_26_75_spell_focus_names.sql`): plain names for Altar of Goc (300125), Equinex Monolith (300138) and Foulweald Totem Mound (300131). All 234 spell focus objects (type 8) with such placeholder names (many read like "TEMP you to be closer to ...") get `GO_FLAG_NOT_SELECTABLE` in `gameobject_template_addon`, so they show no name or highlight at all. Spell focus checks don't need them selectable, and `.gobject target` still finds them.
 - **Status:** CONFIRMED by Four 2026-12-26 (Altar of Goc).
 - **Pick up:** run the SQL, restart `worldserver`, delete the client's `Cache` folder.
+
+### DB: Into the Soulgrinder: the grimoire starts the ritual
+- **Found** (Four, 2026-12-26): reading Vim'gol's Grimoire at the TEMP Soulgrinder's Altar says "You have no target".
+- **Cause:** the grimoire's spell (Vim'gol's Cantation 40328) has two parts: one sends the event that summons The Soulgrinder (23019), the other must hit a Soulgrinder Ritual Bunny (23037) next to the altar. TDB has that bunny as a static spawn (guid 12481); our dump never had it, so the spell found no target. The bunny template also lacked TDB's trigger flags.
+- **Changed** (`sql/fixes/world/2026_12_26_79_soulgrinder_ritual_bunny.sql`): bunny spawned at TDB's spot (guid 12481); template gets TDB's flags (trigger, not selectable, flying); the altar focus 300127 is renamed "Soulgrinder's Altar". Prints `soulgrinder_bunny 1`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
 
 ### Core + DB: Show Them Gnome Mercy!: Collection of Souls can be opened
 - **Found** (Four, 2026-12-26): the Collection of Souls that Nexus-Prince Razaan drops can only be clicked with GM mode on.
