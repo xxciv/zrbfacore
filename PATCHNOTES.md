@@ -9,7 +9,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-12-27): It's a Fel Reaver, But with Heart 10309: the Scrapped Fel Reaver was not where its target circle was (only a wrecked-reaver doodad stood nearby), and its corpse could not be looted.
 - **Cause:** its template model is the invisible bunny 21072. TDB gives it the reaver look with the aura Scrapped Fel Reaver Transform 39311, a server-side spell that does not exist in the 8.3.7 client, so it stayed invisible and there was nothing to click.
 - **Changed** (`sql/fixes/world/2026_12_27_75_scrapped_fel_reaver_corpse.sql`): model 19501 (the Fel Reaver of Scrapped Fel Reaver Transform 22509), still lying in its "dead" pose until zapped. The first version of the file (a stand-up-on-death step) is taken back out. The check prints display 19501, sai_rows 9.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-27 (reaver visible, heart looted, quest done).
 - **Pick up:** run the SQL, restart `worldserver`. Delete the client's Cache folder if it still looks invisible.
 
 ### DB: Netherstorm findings of the newer checks
