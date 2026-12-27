@@ -3,6 +3,15 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-27 (Quests: SmartAI steps that never ran)
+
+### DB: 86 scripts whose linked steps shared an id
+- **Found** (Herald, 2026-12-27, after Wrangle Some Aether Rays!): when two linked steps (event 61) of one script share an id, the core only ever runs the first one; the rest are skipped. The wrangled ray's credit sat behind such a step.
+- **Cause:** dump scripts edited by inserting rows with ids already in use. 149 scripts have such a pair; in 86 the skipped step does something that otherwise never happens (quest credit in Omusa Thunderhorn, Horrid Abomination, Orgus, the Stagecoach Carriage, the Wandering Isle sparring partners, Arctic Grizzly, Offering Bunny; despawns, gossip moves, ranged mobs' stop-melee step).
+- **Changed** (`sql/fixes/world/2026_12_27_71_sai_duplicate_link_steps.sql`): a skipped step that repeats the first is dropped and the step it led to is chained on; a different skipped step gets a new id and runs after the first step's chain; an "on aggro" step is put back on the aggro row that pointed at it. Lashtail Hatchling's feeding chain also reaches its orphan credit row (I Think She's Hungry). Every change is listed at the top of the file. Left alone: 62 scripts where the skipped step only repeats something that already runs, and Gurgthock (Ring of Blood, confirmed working). Prints `duplicate_link_steps_left 0`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-26 (World fixes: Dalaran zone review)
 
 ### World: Dalaran Visitors fly in to Krasus' Landing
