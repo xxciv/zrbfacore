@@ -3,6 +3,15 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-27 (Quests: "quest taken" checks on quests with no objectives)
+
+### DB: "has the quest" checks work for quests with no objectives
+- **Found** (Four, 2026-12-26): Felsworn Gas Mask (10819) had no way to get a new mask after it expired (1 hour); Wildlord Antelarion's "The Felsworn Gas Mask was destroyed, do you have another one?" option never showed.
+- **Cause:** a quest with no objectives is complete the moment it is accepted (unless quest_template_addon.SpecialFlags has 2, exploration/event). Condition type 9 means "quest in the log and NOT complete", so it is never true for these quests, and a negated one is always true.
+- **Changed** (`sql/fixes/world/2026_12_27_72_objectiveless_quest_taken_conditions.sql`, Four asked for the game-wide sweep): 14 condition rows on 12 quests switched to type 47 (quest state) mask 10 = incomplete or complete: Felsworn Gas Mask 10819 (Antelarion's option), Arelion's Secret 10286, Street "Cred" 11509, The Keeper's Favor 13073 (spellclick), Honor Above All Else 13036 (Judgment Day Comes! only without it), Orgrim's Hammer 13224 / The Skybreaker 13225 (Mind Tricks), Beyond the Graves 25089, Valley of Sorrows 48987, Rumors of Exile 47314, Escaped From Gilneas 24992 (SAI), The Lich King's Command 12800 (phase 176). Quests with SpecialFlags 2 (Test Flight, Dirty Larry and so on) stay on type 9: they really are incomplete until their event. The final check prints `objectiveless_taken_conditions_left 0`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`. It also covers the BEM PR's 2026_12_26_84 (either order is fine).
+
 ## 2026-12-26 (World fixes: Dalaran zone review)
 
 ### World: Dalaran Visitors fly in to Krasus' Landing
