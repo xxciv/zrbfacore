@@ -203,6 +203,9 @@ git apply ../tools-repo/tools/bfa/halaa-skirmish.patch
 git apply ../tools-repo/tools/bfa/nagrand-corki-cages.patch
 git apply ../tools-repo/tools/bfa/sethekk-anzu-brood.patch
 git apply ../tools-repo/tools/bfa/halaa-reset-timer.patch
+git apply ../tools-repo/tools/bfa/crystalforge-gossip.patch
+git apply ../tools-repo/tools/bfa/gossip-object-distance.patch
+git apply ../tools-repo/tools/bfa/apexis-reprisal-damage.patch
 git apply ../tools-repo/tools/bfa/loot-currency.patch
 git apply ../tools-repo/tools/bfa/holiday-worldstates.patch
 git apply ../tools-repo/tools/bfa/winter-veil-solo.patch
@@ -211,6 +214,8 @@ git apply ../tools-repo/tools/bfa/winter-veil-flyers.patch
 git apply ../tools-repo/tools/bfa/emote-criteria.patch
 git apply ../tools-repo/tools/bfa/toy-use-criteria.patch
 git apply ../tools-repo/tools/bfa/gossip-close-keep.patch
+git apply ../tools-repo/tools/bfa/chest-quest-activate.patch
+git apply ../tools-repo/tools/bfa/sai-summon-go-wild.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -916,6 +921,9 @@ creatures are read from the world database at startup (elite kill objectives of 
 creatures, creatures whose death gives a group quest's event credit, and adds those summon). Only `solocraft.cpp`
 and the `GroupQuestScale.*` keys in `worldserver.conf.dist` (all optional; missing keys use the defaults).
 `.dungeonscale quest` with a creature selected shows how it is scaled. No SQL.
+Creatures it can't detect are listed in `worldserver.conf` (any rank). The Ogri'la demons summoned at the Fel
+Crystal Prisms for A Fel Whip For Gahk are normal rank but hit like group bosses, so list them:
+`GroupQuestScale.Entries = "22281, 23353, 23354, 23355"`.
 
 `halaa-skirmish.patch` (after `group-quest-scale.patch`) turns Halaa into a skirmish like the Zangarmarsh
 beacons: while players of one faction stand at the Halaa banner with no enemy players there, waves of the other
@@ -947,6 +955,33 @@ to neutral. Guards are now counted only while all of the town's grids are loaded
 `OutdoorPvP.Halaa.ResetMinutes` in `worldserver.conf` (default 60, read at startup), and the GM command `.halaa`
 (also in the console) shows who holds Halaa, its guards, the capture bar and the time left before it goes neutral.
 `OutdoorPvPNA.cpp/.h` only.
+
+`crystalforge-gossip.patch` (after `halaa-reset-timer.patch`) makes the Fel and Bash'ir Crystalforges open their
+purchase window. Their C++ scripts sent npc_text 31000/31001/31100/31101, which neither our world database nor
+TDB 8.3.7 has, and the 8.3.7 client shows no gossip window whose text it cannot load. They now use the forges' own
+texts from gossip_menu 8672/8677 (10910/10922, 10913/10921) with TDB's shard checks: 10 Apexis Shards for the
+purchase text and 1-flask option, 50 for the 5-flask option. `go_scripts.cpp` only.
+
+`gossip-object-distance.patch` (after `crystalforge-gossip.patch`) lets a gossip option on an object count from
+up to 10 yd instead of 5. The client opens an object's menu from a little farther than the server's interaction
+distance (the Apexis Relics float 2-3 yd above their base), so the option picked was silently dropped. The menu
+must still be the one the server sent for that object. `NPCHandler.cpp` only.
+
+`apexis-reprisal-damage.patch` (after `gossip-object-distance.patch`) fixes the Apexis Relic game's punishment.
+In 8.3.7 Apexis Reprisal (40065) deals a percent of max health, and the script fed it fails x 33% of max health
+as that percent, so the first wrong or late press killed. Each wrong or late press now takes 33%, 66%, 99% of max
+health, and the 4th kills, as the script intended. `zone_blades_edge_mountains.cpp` only.
+
+`chest-quest-activate.patch` (after `gossip-close-keep.patch`) makes a chest that belongs to a
+quest (gameobject_template Data8) clickable while that quest is in progress, also when its loot has no item marked
+as quest loot, as TrinityCore master does. Before, only GMs could use such chests (Grishnath Orb for Exorcising the
+Trees, and 41 other spawned chests). `GameObject.cpp` only.
+
+`sai-summon-go-wild.patch` (last in the chain, after `chest-quest-activate.patch`) adds a third parameter to SmartAI
+action 50 (summon gameobject): with `action_param3` 1 the object gets no owner, like an object a spell summons with
+"summon object wild". An object owned by a creature can't be opened by players, so Collection of Souls (185033),
+which Nexus-Prince Razaan drops for Show Them Gnome Mercy! through a summon spell that isn't in the 8.3.7 client,
+was clickable only for GMs. `SmartScript.cpp` and `SmartScriptMgr.h` only.
 
 `loot-currency.patch` (after `halaa-reset-timer.patch`) makes currency loot work. A negative item id in a loot table
 is a currency, but the loot window listed it as an item with the currency's id, and a reference row's conditions
@@ -1591,6 +1626,9 @@ git apply ../tools-repo/tools/bfa/halaa-skirmish.patch
 git apply ../tools-repo/tools/bfa/nagrand-corki-cages.patch
 git apply ../tools-repo/tools/bfa/sethekk-anzu-brood.patch
 git apply ../tools-repo/tools/bfa/halaa-reset-timer.patch
+git apply ../tools-repo/tools/bfa/crystalforge-gossip.patch
+git apply ../tools-repo/tools/bfa/gossip-object-distance.patch
+git apply ../tools-repo/tools/bfa/apexis-reprisal-damage.patch
 git apply ../tools-repo/tools/bfa/loot-currency.patch
 git apply ../tools-repo/tools/bfa/holiday-worldstates.patch
 git apply ../tools-repo/tools/bfa/winter-veil-solo.patch
@@ -1599,6 +1637,8 @@ git apply ../tools-repo/tools/bfa/winter-veil-flyers.patch
 git apply ../tools-repo/tools/bfa/emote-criteria.patch
 git apply ../tools-repo/tools/bfa/toy-use-criteria.patch
 git apply ../tools-repo/tools/bfa/gossip-close-keep.patch
+git apply ../tools-repo/tools/bfa/chest-quest-activate.patch
+git apply ../tools-repo/tools/bfa/sai-summon-go-wild.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 

@@ -1,0 +1,17 @@
+diff --git a/src/server/game/Entities/GameObject/GameObject.cpp b/src/server/game/Entities/GameObject/GameObject.cpp
+index 6edf4ae..99dd7c3 100644
+--- a/src/server/game/Entities/GameObject/GameObject.cpp
++++ b/src/server/game/Entities/GameObject/GameObject.cpp
+@@ -1365,7 +1365,11 @@ bool GameObject::ActivateToQuest(Player const* target) const
+         case GAMEOBJECT_TYPE_CHEST:
+         {
+             // scan GO chest with loot including quest items
+-            if (LootTemplates_Gameobject.HaveQuestLootForPlayer(GetGOInfo()->GetLootId(), target))
++            // zrbfacore (chest-quest-activate.patch): a chest tied to a quest (Data8 questID) is also
++            // usable while that quest is in progress, even when its loot holds no quest item (as
++            // TrinityCore master). Grishnath Orb 182941 for Exorcising the Trees could not be clicked.
++            if ((GetGOInfo()->chest.questID && target->GetQuestStatus(GetGOInfo()->chest.questID) == QUEST_STATUS_INCOMPLETE)
++                || LootTemplates_Gameobject.HaveQuestLootForPlayer(GetGOInfo()->GetLootId(), target))
+             {
+                 if (Battleground const* bg = target->GetBattleground())
+                     return bg->CanActivateGO(GetEntry(), target->GetTeam());

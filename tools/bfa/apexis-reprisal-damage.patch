@@ -1,0 +1,40 @@
+diff --git a/src/server/scripts/Outland/zone_blades_edge_mountains.cpp b/src/server/scripts/Outland/zone_blades_edge_mountains.cpp
+index ab0249d..880d5a8 100644
+--- a/src/server/scripts/Outland/zone_blades_edge_mountains.cpp
++++ b/src/server/scripts/Outland/zone_blades_edge_mountains.cpp
+@@ -824,26 +824,22 @@ class npc_simon_bunny : public CreatureScript
+                 {
+                     fails++;
+ 
++                    // zrbfacore: in 8.3.7 Apexis Reprisal (40065) deals a percent of max health, not flat damage.
++                    // The old code gave it fails * 33% of max health as the damage value, which became a
++                    // percent of thousands and killed on the first wrong press (Four, 2026-12-23), and Bad
++                    // Press (41241) force-casts it once more on top. Now each wrong or late press takes
++                    // fails * 33% of max health: 33%, 66%, 99%, and the 4th one kills, as the comment above says.
+                     if (Player* player = ObjectAccessor::GetPlayer(*me, playerGUID))
+-                        DoCast(player, SPELL_BAD_PRESS_TRIGGER, true);
++                    {
++                        int32 pct = int32(fails) * 33;
++                        player->CastCustomSpell(player, SPELL_BAD_PRESS_DAMAGE, &pct, nullptr, nullptr, true);
++                    }
+ 
+                     if (fails >= 4)
+                         ResetNode();
+                 }
+             }
+ 
+-            void SpellHitTarget(Unit* target, const SpellInfo* spell) override
+-            {
+-                // Cast SPELL_BAD_PRESS_DAMAGE with scaled basepoints when the visual hits the target.
+-                // Need Fix: When SPELL_BAD_PRESS_TRIGGER hits target it triggers spell SPELL_BAD_PRESS_DAMAGE by itself
+-                // so player gets damage equal to calculated damage  dbc basepoints for SPELL_BAD_PRESS_DAMAGE (~50)
+-                if (spell->Id == SPELL_BAD_PRESS_TRIGGER)
+-                {
+-                    int32 bp = (int32)((float)(fails)*0.33f*target->GetMaxHealth());
+-                    target->CastCustomSpell(target, SPELL_BAD_PRESS_DAMAGE, &bp, nullptr, nullptr, true);
+-                }
+-            }
+-
+             // Checks if player has already die or has get too far from the current node
+             bool CheckPlayer()
+             {
