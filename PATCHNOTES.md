@@ -9,7 +9,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-12-26, screenshots with `.gm` off and on): the Grishnath Orbs around Grishnath (182941) for Exorcising the Trees (10830) showed no name and could not be clicked; with GM mode on they could.
 - **Cause:** the orb is a chest tied to the quest (`Data8` = 10830). Its loot (Grishnath Orb 31495, 100%) is not marked as quest loot, since the item is crafted into the Exorcism Feather and is not a quest objective. `GameObject::ActivateToQuest` only turned such chests on for players when their loot held a quest item, so the client got no "can interact" flag. GMs always get it. TDB 8.3.7 has the same data, and TrinityCore master also checks the chest's quest.
 - **Changed:** new `tools/bfa/chest-quest-activate.patch` (last in the chain, after `gossip-close-keep.patch`), `GameObject.cpp` only: a chest with a quest in `Data8` is usable (and sparkles) while that quest is in progress for you. This applies to 42 spawned chests game-wide that had the same problem, for example the Yellow Raptor Nests, the Flames of Byltan/Lahassa/Imbel/Samha, the Draenei Vessel, and several Pandaria quest objects. No DB change.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-26 (Grishnath Orbs).
 - **Pick up:** apply the patch, build, restart `worldserver`.
 
 ## 2026-12-26 (Quests: The Truth Unorbed memory)
