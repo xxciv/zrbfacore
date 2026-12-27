@@ -26,7 +26,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Wrangle Some Aether Rays!: wrangled rays give credit
 - **Found** (Four, 2026-12-26): a roped Aether Ray turns friendly, follows and vanishes at Skyguard Khatie, but the counter never goes up.
 - **Cause:** the dump script of the Wrangled Aether Ray (23343) has two rows with id 1 (the follow, and a 180 s despawn that leads on to the credit row). The spawn row's link reached the follow row, so the credit row never ran.
-- **Changed** (`sql/fixes/world/2026_12_26_81_wrangled_aether_ray_credit.sql`): TDB 8.3.7's script (rope channel, follow towards Khatie, credit when the ray is wrangled), plus a 180 s despawn and despawn on reaching Khatie. Prints `wrangled_ray_rows 5 5`.
+- **Changed** (`sql/fixes/world/2026_12_26_81_wrangled_aether_ray_credit.sql`): TDB 8.3.7's script (rope channel, follow towards Khatie, credit when the ray is wrangled), plus a 180 s despawn and despawn on reaching Khatie. Prints `wrangled_ray_rows 5 5`. Follow-up (Four, 2026-12-26: credit works, but the ray stood still): TDB has the ray channel the rope, and a channeling creature can't move; the player casts it now (as the dump did). Same file, run it again.
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
