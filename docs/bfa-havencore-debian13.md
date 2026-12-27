@@ -203,7 +203,19 @@ git apply ../tools-repo/tools/bfa/halaa-skirmish.patch
 git apply ../tools-repo/tools/bfa/nagrand-corki-cages.patch
 git apply ../tools-repo/tools/bfa/sethekk-anzu-brood.patch
 git apply ../tools-repo/tools/bfa/halaa-reset-timer.patch
+git apply ../tools-repo/tools/bfa/crystalforge-gossip.patch
+git apply ../tools-repo/tools/bfa/gossip-object-distance.patch
+git apply ../tools-repo/tools/bfa/apexis-reprisal-damage.patch
 git apply ../tools-repo/tools/bfa/loot-currency.patch
+git apply ../tools-repo/tools/bfa/holiday-worldstates.patch
+git apply ../tools-repo/tools/bfa/winter-veil-solo.patch
+git apply ../tools-repo/tools/bfa/winter-veil-reindeer.patch
+git apply ../tools-repo/tools/bfa/winter-veil-flyers.patch
+git apply ../tools-repo/tools/bfa/emote-criteria.patch
+git apply ../tools-repo/tools/bfa/toy-use-criteria.patch
+git apply ../tools-repo/tools/bfa/gossip-close-keep.patch
+git apply ../tools-repo/tools/bfa/chest-quest-activate.patch
+git apply ../tools-repo/tools/bfa/sai-summon-go-wild.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -909,6 +921,9 @@ creatures are read from the world database at startup (elite kill objectives of 
 creatures, creatures whose death gives a group quest's event credit, and adds those summon). Only `solocraft.cpp`
 and the `GroupQuestScale.*` keys in `worldserver.conf.dist` (all optional; missing keys use the defaults).
 `.dungeonscale quest` with a creature selected shows how it is scaled. No SQL.
+Creatures it can't detect are listed in `worldserver.conf` (any rank). The Ogri'la demons summoned at the Fel
+Crystal Prisms for A Fel Whip For Gahk are normal rank but hit like group bosses, so list them:
+`GroupQuestScale.Entries = "22281, 23353, 23354, 23355"`.
 
 `halaa-skirmish.patch` (after `group-quest-scale.patch`) turns Halaa into a skirmish like the Zangarmarsh
 beacons: while players of one faction stand at the Halaa banner with no enemy players there, waves of the other
@@ -941,11 +956,71 @@ to neutral. Guards are now counted only while all of the town's grids are loaded
 (also in the console) shows who holds Halaa, its guards, the capture bar and the time left before it goes neutral.
 `OutdoorPvPNA.cpp/.h` only.
 
+`crystalforge-gossip.patch` (after `halaa-reset-timer.patch`) makes the Fel and Bash'ir Crystalforges open their
+purchase window. Their C++ scripts sent npc_text 31000/31001/31100/31101, which neither our world database nor
+TDB 8.3.7 has, and the 8.3.7 client shows no gossip window whose text it cannot load. They now use the forges' own
+texts from gossip_menu 8672/8677 (10910/10922, 10913/10921) with TDB's shard checks: 10 Apexis Shards for the
+purchase text and 1-flask option, 50 for the 5-flask option. `go_scripts.cpp` only.
+
+`gossip-object-distance.patch` (after `crystalforge-gossip.patch`) lets a gossip option on an object count from
+up to 10 yd instead of 5. The client opens an object's menu from a little farther than the server's interaction
+distance (the Apexis Relics float 2-3 yd above their base), so the option picked was silently dropped. The menu
+must still be the one the server sent for that object. `NPCHandler.cpp` only.
+
+`apexis-reprisal-damage.patch` (after `gossip-object-distance.patch`) fixes the Apexis Relic game's punishment.
+In 8.3.7 Apexis Reprisal (40065) deals a percent of max health, and the script fed it fails x 33% of max health
+as that percent, so the first wrong or late press killed. Each wrong or late press now takes 33%, 66%, 99% of max
+health, and the 4th kills, as the script intended. `zone_blades_edge_mountains.cpp` only.
+
+`chest-quest-activate.patch` (after `gossip-close-keep.patch`) makes a chest that belongs to a
+quest (gameobject_template Data8) clickable while that quest is in progress, also when its loot has no item marked
+as quest loot, as TrinityCore master does. Before, only GMs could use such chests (Grishnath Orb for Exorcising the
+Trees, and 41 other spawned chests). `GameObject.cpp` only.
+
+`sai-summon-go-wild.patch` (last in the chain, after `chest-quest-activate.patch`) adds a third parameter to SmartAI
+action 50 (summon gameobject): with `action_param3` 1 the object gets no owner, like an object a spell summons with
+"summon object wild". An object owned by a creature can't be opened by players, so Collection of Souls (185033),
+which Nexus-Prince Razaan drops for Show Them Gnome Mercy! through a summon spell that isn't in the 8.3.7 client,
+was clickable only for GMs. `SmartScript.cpp` and `SmartScriptMgr.h` only.
+
 `loot-currency.patch` (after `halaa-reset-timer.patch`) makes currency loot work. A negative item id in a loot table
 is a currency, but the loot window listed it as an item with the currency's id, and a reference row's conditions
 were never checked, so it was always rolled. Currencies now go in the loot window's currency list (looting one adds
 it to the currency tab), and a reference row is skipped when its conditions (difficulty, skill) fail for the looter.
 `Loot.cpp` and `LootMgr.cpp` only. Goes with `sql/fixes/world/2026_12_22_01_auchindoun_spirit_shards.sql`.
+
+`holiday-worldstates.patch` (after `loot-currency.patch`; needs `holiday-schedule.patch`)
+sets the "holiday is on" world states that holiday achievements check (criteria modifier 67, a
+WorldStateExpression): 841 Feast of Winter Veil, 4488 Love is in the Air, 1472 Children's Week. Nothing set
+them, so those criteria always failed ('Tis the Season, The Winter Veil Gourmet, Holiday Bromance, ...).
+They follow the holiday's game event. Only `GameEventMgr.cpp`.
+
+`winter-veil-solo.patch` (after `holiday-worldstates.patch`) makes the Winter Veil achievements that need
+other players doable alone, with the spawns in `sql/fixes/world/2026_12_15_23_winter_veil_solo.sql`: the ten
+Snowflake Volunteers (9510001-9510010) count as a player of their race and class for "target must be a player
+/ race / class" criteria (Let It Snow); Practice Racers (9510012) and other players' racers in a Crashin'
+Thrashin' slam's path crash and count for the slamming player; kills of non-grey enemy-faction NPCs as a
+Little Helper count as honorable kills for With a Little Helper from My Friends. Also adds the missing PX-238
+Winter Wondervolt script (26275). Only `CriteriaHandler.cpp` and `winter_veil.cpp`.
+
+`winter-veil-reindeer.patch` (after `winter-veil-solo.patch`) makes Preserved Holly work. In 8.3.7 it casts
+Festive Holiday Mount (62061, a one-hour dummy buff) and the core did nothing with it: now a mount summoned
+under that buff shows as the Flying Mounted Reindeer (24906) where it can fly, or the Mounted Reindeer (15665),
+and Fa-la-la-la-Ogri'la counts a flying festive mount as the old Flying Reindeer auras (44824/44825/44827) it
+asks for. Only `CriteriaHandler.cpp` and `SpellAuraEffects.cpp`.
+
+`winter-veil-flyers.patch` (after `winter-veil-reindeer.patch`) scripts the Crashin' Thrashin' Flyer's Rocket
+Attack (148581, a dummy cone): other flyers in the cone, another player's or a Practice Flyer (9510013, from
+`sql/fixes/world/2026_12_25_23_winter_veil_practice_flyers.sql`), are shot down and the kill goes to the
+controlling player (The Danger Zone). Only `winter_veil.cpp`.
+
+`emote-criteria.patch` (after `winter-veil-flyers.patch`) makes emote achievements count. The core passed the
+emote's sound variant index to "do an emote" criteria instead of the emote id the criteria ask for (34 = dance),
+so no emote criterion could ever match (A Frosty Shake and every other /emote achievement). Only `ChatHandler.cpp`.
+
+`toy-use-criteria.patch` (after `emote-criteria.patch`) counts a toy used from the Toy Box as using the item for
+"use item" criteria. A toy has no item in your bags, so the core never counted it (A Frosty Shake's "use the
+Winter Veil Disguise Kit" steps). Only `Spell.cpp`.
 
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
@@ -1551,7 +1626,19 @@ git apply ../tools-repo/tools/bfa/halaa-skirmish.patch
 git apply ../tools-repo/tools/bfa/nagrand-corki-cages.patch
 git apply ../tools-repo/tools/bfa/sethekk-anzu-brood.patch
 git apply ../tools-repo/tools/bfa/halaa-reset-timer.patch
+git apply ../tools-repo/tools/bfa/crystalforge-gossip.patch
+git apply ../tools-repo/tools/bfa/gossip-object-distance.patch
+git apply ../tools-repo/tools/bfa/apexis-reprisal-damage.patch
 git apply ../tools-repo/tools/bfa/loot-currency.patch
+git apply ../tools-repo/tools/bfa/holiday-worldstates.patch
+git apply ../tools-repo/tools/bfa/winter-veil-solo.patch
+git apply ../tools-repo/tools/bfa/winter-veil-reindeer.patch
+git apply ../tools-repo/tools/bfa/winter-veil-flyers.patch
+git apply ../tools-repo/tools/bfa/emote-criteria.patch
+git apply ../tools-repo/tools/bfa/toy-use-criteria.patch
+git apply ../tools-repo/tools/bfa/gossip-close-keep.patch
+git apply ../tools-repo/tools/bfa/chest-quest-activate.patch
+git apply ../tools-repo/tools/bfa/sai-summon-go-wild.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
@@ -1634,6 +1721,23 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_09_21_darkmoon_wanderluster.sql` | Darkmoon races: Wanderluster button scripts (Jump To Hazard, Lasso Powerup, Danger Zone) |
 | `2026_12_09_22_darkmoon_race_rotating_powerups.sql` | Darkmoon races: rotating powerup pads cycle Blink/Rocket/Jump instead of showing empty |
 | `2026_12_09_23_darkmoon_powermonger.sql` | Darkmoon races: Powermonger button scripts (Jump To Powerup, Battery, Overwrite, Summon Aggrobots) |
+| `2026_12_15_20_winter_veil_greench.sql` | Winter Veil: Stolen Treats drop 100% from the Abominable Greench (was 1%); Greench tuned for one player |
+| `2026_12_15_21_winter_veil_schedule.sql` | Winter Veil runs every year on the calendar dates (Dec 16 to Jan 2); Dec 25 presents every year (both ended in 2020) |
+| `2026_12_15_22_winter_veil_scripts.sql` | Winter Veil: Crashin' Thrashin' Racer no longer invisible, Wondervolt makes Little Helpers, Disguise Kit mailed a day after A Smokywood Pastures' Thank You! |
+| `2026_12_15_23_winter_veil_solo.sql` | Winter Veil solo achievements: Snowflake Volunteers and Practice Racers in Ironforge, Dancing Snowman in Dalaran (needs `winter-veil-solo.patch`) |
+| `2026_12_15_24_winter_veil_greench_cc.sql` | Winter Veil: the Abominable Greench can be stunned, Gouged, Blinded, feared etc. (kept charm/grip/polymorph/banish/shackle/turn/sap immunity); damage 3.25 -> 2.75 |
+| `2026_12_15_25_winter_veil_snowflake_hunt.sql` | Winter Veil: Snowflake Volunteers scattered around Ironforge, a second set around Orgrimmar, plus Practice Racers in Orgrimmar (run after `_23`) |
+| `2026_12_15_26_winter_veil_smokywood_wagons.sql` | Winter Veil: Smokywood Pastures wagons in Stormwind, Ironforge and Orgrimmar back in Winter Veil (were on Brewfest) |
+| `2026_12_15_27_winter_veil_orgrimmar_floating_lights.sql` | Winter Veil: five floating Lights by the Pandaren tent in Orgrimmar's Valley of Wisdom removed |
+| `2026_12_15_28_winter_reveler_faction.sql` | Winter Veil: Winter Revelers in the inns friendly again (could be attacked) |
+| `2026_12_17_20_smokywood_thank_you_daily_prereq.sql` | Winter Veil: A Smokywood Pastures' Thank You! offered after the daily You're a Mean One... (the daily never counted as its prerequisite) |
+| `2026_12_17_21_copper_racers_race.sql` | Winter Veil: Trusty/Zippy/Heavy Copper Racers race 20 yards ahead instead of sitting still |
+| `2026_12_19_20_mean_one_daily_after_thank_you.sql` | Winter Veil: You're a Mean One... stays a daily after A Smokywood Pastures' Thank You! is done |
+| `2026_12_25_20_winter_veil_gifts.sql` | Winter Veil: every vintage gift (2007-2019) offered under the Dec 25 trees; empty gift boxes filled |
+| `2026_12_25_21_winter_veil_garb_vendors.sql` | Winter Veil (custom): Smokywood Pastures vendors sell the Winter Clothes and Winter Boots for 'Tis the Season |
+| `2026_12_25_22_winter_veil_gift_faction_toys.sql` | Winter Veil: 2017-2019 gifts always hold your faction's toy (could open empty) |
+| `2026_12_25_23_winter_veil_practice_flyers.sql` | Winter Veil (custom): Practice Flyers in Ironforge and Orgrimmar for The Danger Zone; Rocket Attack on the Flyer's bar (needs `winter-veil-flyers.patch`) |
+| `2026_12_25_24_winter_veil_bros_mistletoe.sql` | Winter Veil: Mistletoe can be used on the Brothers for Bros. Before Ho Ho Ho's (CAN_ASSIST type flag; was "Invalid target") |
 | `2026_11_07_05_darkmoon_token_vendors_one_pair.sql` | Darkmoon Faire: token vendors sell only the 60s pouch and the 1g 92s sack (after `_04`) |
 | `2026_11_07_06_darkmoon_carousel_empty.sql` | Darkmoon Faire: carousel rides removed, the platform spins empty |
 | `2026_11_07_30_darkmoon_island_rares.sql` | Darkmoon Island rares: Darkmoon Rabbit spawned (its pet always drops, no solo-lethal bite), Moonfang gets her fight and always drops one of her items, Death Metal Knight spawned in the Cauldron of Rock with his sword; all three are elites that scale with your level (verified in game 2026-11-07) |
@@ -1902,6 +2006,16 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_17_33_corki_first_cage.sql` | Corki's first cage (HELP!) spawns closed with a 300 s respawn (dump had it open); goes with `nagrand-corki-cages.patch` |
 | `2026_12_19_00_sethekk_brood_of_anzu.sql` | Sethekk Halls (heroic): Brood of Anzu cast Screech (AzerothCore). Goes with `sethekk-anzu-brood.patch` |
 | `2026_12_22_01_auchindoun_spirit_shards.sql` | Auchindoun: every boss drops Spirit Shards (currency 1704; the old item 28558 no longer exists): normal 1 in Mana-Tombs / Auchenai Crypts and 2 in Sethekk Halls / Shadow Labyrinth, heroic double (Yor 2, Anzu 4). Goes with `loot-currency.patch` |
+| `2026_12_26_30_dalaran_zone_review.sql` | Dalaran (Northrend) zone review against TDB 8.3.7 and AzerothCore: 90 statics neither has (faction adventurers and duelists that aggroed, hovering visitors, stacked boss images, orphans, toys, elemental-invasion NPCs), 6 Minigobs to 1, 26 TDB spawns, paths, wander |
+| `2026_12_26_32_dalaran_templates.sql` | Dalaran NPC templates as TDB: 73 friendly NPCs immune to players, 4 unselectable bunnies, dynamic flags 0 on 19, commoner holiday gossip |
+| `2026_12_26_33_dalaran_flyer_and_sholazar_portal.sql` | Dalaran: still Argent Peacekeeper over Krasus' Landing moved to its TDB spot (second copy removed); static Pentarus' Portal to Sholazar removed (Pentarus opens it during his flight) |
+| `2026_12_26_34_violet_hold_guards_standing.sql` | Dalaran: Violet Hold Guards outside the instance no longer lie dead (template feign-death aura removed), two stop sitting, patrol as TDB |
+| `2026_12_26_35_dalaran_inn_mobs_mage_imp.sql` | Dalaran: two hostile dump mobs removed from A Hero's Welcome, a guardian mage lifted out of the floor, Summoner Nolric's dump imp script removed |
+| `2026_12_26_36_minigob_hourly.sql` | Dalaran: Minigob Manabonk respawns hourly instead of every 5 minutes (solo realm: fewer polymorphs and mails) |
+| `2026_12_26_37_dalaran_visitors_fly_in.sql` | Dalaran: Dalaran Visitors fly in to Krasus' Landing, land, walk into the city and despawn on a loop (AzerothCore spawns, paths and script); last two hovering dump visitors removed |
+| `2026_12_26_38_dalaran_visitor_mount.sql` | Dalaran: blood elf Dalaran Visitor 32601 rides in on AzerothCore's mount instead of lying flat in the air |
+| `2026_12_26_39_dalaran_visitor_routes.sql` | Dalaran: all six Dalaran Visitors fly one of the two routes Four approved (four of them on copies shifted sideways) |
+| `2026_12_26_40_dalaran_visitors_landing_pose.sql` | Dalaran: Dalaran Visitors stop swimming after landing (script controls their flight flags) and arrive at staggered times |
 | `2026_12_17_32_vendor_gossip_options.sql` | 57 vendor-bag gossip options that only closed the window now open the shop (OptionType 3 / OptionNpcFlag 128), e.g. Spirit Sage Zran in Terokkar |
 | `2026_11_26_32_tower_skirmish_all_classes.sql` | Tower skirmishes: every class for `tower-skirmish-all-classes.patch` (Crusader, Confessor, Runeblade, Windwalker, Grovewarden, Felblade and an elite of every class for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100137-9100208); bigger kits for the first seven classes |
 | `2026_11_26_31_tower_skirmish_class_pool.sql` | Tower skirmishes: the class pool for `tower-skirmish-class-pool.patch` (Pyromancer, Tracker + pet, Earthcaller, Shadowcaller + imp, Cutthroat for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100113-9100136) |

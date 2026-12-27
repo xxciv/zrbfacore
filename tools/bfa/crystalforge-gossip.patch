@@ -1,0 +1,176 @@
+diff --git a/src/server/scripts/World/go_scripts.cpp b/src/server/scripts/World/go_scripts.cpp
+index 738c46c..3ef22e9 100644
+--- a/src/server/scripts/World/go_scripts.cpp
++++ b/src/server/scripts/World/go_scripts.cpp
+@@ -438,21 +438,49 @@ public:
+ };
+ 
+ /*######
+-## go_fel_crystalforge
++## go_fel_crystalforge, go_bashir_crystalforge
+ ######*/
+ 
+-#define GOSSIP_FEL_CRYSTALFORGE_TEXT 31000
+-#define GOSSIP_FEL_CRYSTALFORGE_ITEM_TEXT_RETURN 31001
++// zrbfacore: the old script sent npc_text 31000/31001/31100/31101, which neither our world
++// database nor TDB 8.3.7 has. The 8.3.7 client never shows a gossip window whose text it cannot
++// load, so right-clicking a crystalforge did nothing (Four, 2026-12-22). Use the forges' own texts
++// from gossip_menu 8672/8677 and the TDB conditions: the purchase text and options need 10 Apexis
++// Shards (the 5 flask option needs 50), otherwise the forge says there aren't enough shards.
++
+ #define GOSSIP_FEL_CRYSTALFORGE_ITEM_1 "Purchase 1 Unstable Flask of the Beast for the cost of 10 Apexis Shards"
+-#define GOSSIP_FEL_CRYSTALFORGE_ITEM_5 "Purchase 5 Unstable Flask of the Beast for the cost of 50 Apexis Shards"
+-#define GOSSIP_FEL_CRYSTALFORGE_ITEM_RETURN "Use the fel crystalforge to make another purchase."
++#define GOSSIP_FEL_CRYSTALFORGE_ITEM_5 "Purchase 5 Unstable Flasks of the Beast for the cost of 50 Apexis Shards"
++#define GOSSIP_BASHIR_CRYSTALFORGE_ITEM_1 "Purchase 1 Unstable Flask of the Sorcerer for the cost of 10 Apexis Shards"
++#define GOSSIP_BASHIR_CRYSTALFORGE_ITEM_5 "Purchase 5 Unstable Flasks of the Sorcerer for the cost of 50 Apexis Shards"
+ 
+-enum FelCrystalforge
++enum Crystalforges
+ {
+-    SPELL_CREATE_1_FLASK_OF_BEAST   = 40964,
+-    SPELL_CREATE_5_FLASK_OF_BEAST   = 40965,
++    ITEM_APEXIS_SHARD                   = 32569,
++
++    NPC_TEXT_FEL_CRYSTALFORGE           = 10910, // "...Make your choice, below."
++    NPC_TEXT_FEL_CRYSTALFORGE_NO_SHARDS = 10922, // "...you do not have the ten shards necessary..."
++    NPC_TEXT_BASHIR_CRYSTALFORGE        = 10913,
++    NPC_TEXT_BASHIR_CRYSTALFORGE_NO_SHARDS = 10921,
++
++    SPELL_CREATE_1_FLASK_OF_BEAST       = 40964,
++    SPELL_CREATE_5_FLASK_OF_BEAST       = 40965,
++    SPELL_CREATE_1_FLASK_OF_SORCERER    = 40968,
++    SPELL_CREATE_5_FLASK_OF_SORCERER    = 40970,
+ };
+ 
++static void SendCrystalforgeMenu(Player* player, GameObject* go, char const* option1, char const* option5, uint32 text, uint32 noShardsText)
++{
++    if (go->GetGoType() == GAMEOBJECT_TYPE_QUESTGIVER)
++        player->PrepareQuestMenu(go->GetGUID());
++
++    uint32 shards = player->GetItemCount(ITEM_APEXIS_SHARD);
++    if (shards >= 10)
++        AddGossipItemFor(player, GOSSIP_ICON_CHAT, option1, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF);
++    if (shards >= 50)
++        AddGossipItemFor(player, GOSSIP_ICON_CHAT, option5, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF + 1);
++
++    SendGossipMenuFor(player, shards >= 10 ? text : noShardsText, go->GetGUID());
++}
++
+ class go_fel_crystalforge : public GameObjectScript
+ {
+ public:
+@@ -460,58 +488,22 @@ public:
+ 
+     bool OnGossipHello(Player* player, GameObject* go) override
+     {
+-        if (go->GetGoType() == GAMEOBJECT_TYPE_QUESTGIVER) /* != GAMEOBJECT_TYPE_QUESTGIVER) */
+-            player->PrepareQuestMenu(go->GetGUID()); /* return true*/
+-
+-        AddGossipItemFor(player, GOSSIP_ICON_CHAT, GOSSIP_FEL_CRYSTALFORGE_ITEM_1, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF);
+-        AddGossipItemFor(player, GOSSIP_ICON_CHAT, GOSSIP_FEL_CRYSTALFORGE_ITEM_5, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF + 1);
+-
+-        SendGossipMenuFor(player, GOSSIP_FEL_CRYSTALFORGE_TEXT, go->GetGUID());
+-
++        SendCrystalforgeMenu(player, go, GOSSIP_FEL_CRYSTALFORGE_ITEM_1, GOSSIP_FEL_CRYSTALFORGE_ITEM_5,
++            NPC_TEXT_FEL_CRYSTALFORGE, NPC_TEXT_FEL_CRYSTALFORGE_NO_SHARDS);
+         return true;
+     }
+ 
+-    bool OnGossipSelect(Player* player, GameObject* go, uint32 /*sender*/, uint32 action) override
++    bool OnGossipSelect(Player* player, GameObject* /*go*/, uint32 /*sender*/, uint32 action) override
+     {
+-        ClearGossipMenuFor(player);
+-        switch (action)
+-        {
+-            case GOSSIP_ACTION_INFO_DEF:
+-                player->CastSpell(player, SPELL_CREATE_1_FLASK_OF_BEAST, false);
+-                AddGossipItemFor(player, GOSSIP_ICON_CHAT, GOSSIP_FEL_CRYSTALFORGE_ITEM_RETURN, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF+2);
+-                SendGossipMenuFor(player, GOSSIP_FEL_CRYSTALFORGE_ITEM_TEXT_RETURN, go->GetGUID());
+-                break;
+-            case GOSSIP_ACTION_INFO_DEF + 1:
+-                player->CastSpell(player, SPELL_CREATE_5_FLASK_OF_BEAST, false);
+-                AddGossipItemFor(player, GOSSIP_ICON_CHAT, GOSSIP_FEL_CRYSTALFORGE_ITEM_RETURN, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF+2);
+-                SendGossipMenuFor(player, GOSSIP_FEL_CRYSTALFORGE_ITEM_TEXT_RETURN, go->GetGUID());
+-                break;
+-            case GOSSIP_ACTION_INFO_DEF + 2:
+-                AddGossipItemFor(player, GOSSIP_ICON_CHAT, GOSSIP_FEL_CRYSTALFORGE_ITEM_1, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF);
+-                AddGossipItemFor(player, GOSSIP_ICON_CHAT, GOSSIP_FEL_CRYSTALFORGE_ITEM_5, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF + 1);
+-                SendGossipMenuFor(player, GOSSIP_FEL_CRYSTALFORGE_TEXT, go->GetGUID());
+-                break;
+-        }
++        CloseGossipMenuFor(player);
++        if (action == GOSSIP_ACTION_INFO_DEF)
++            player->CastSpell(player, SPELL_CREATE_1_FLASK_OF_BEAST, false);
++        else if (action == GOSSIP_ACTION_INFO_DEF + 1)
++            player->CastSpell(player, SPELL_CREATE_5_FLASK_OF_BEAST, false);
+         return true;
+     }
+ };
+ 
+-/*######
+-## go_bashir_crystalforge
+-######*/
+-
+-#define GOSSIP_BASHIR_CRYSTALFORGE_TEXT 31100
+-#define GOSSIP_BASHIR_CRYSTALFORGE_ITEM_TEXT_RETURN 31101
+-#define GOSSIP_BASHIR_CRYSTALFORGE_ITEM_1 "Purchase 1 Unstable Flask of the Sorcerer for the cost of 10 Apexis Shards"
+-#define GOSSIP_BASHIR_CRYSTALFORGE_ITEM_5 "Purchase 5 Unstable Flask of the Sorcerer for the cost of 50 Apexis Shards"
+-#define GOSSIP_BASHIR_CRYSTALFORGE_ITEM_RETURN "Use the bashir crystalforge to make another purchase."
+-
+-enum BashirCrystalforge
+-{
+-    SPELL_CREATE_1_FLASK_OF_SORCERER   = 40968,
+-    SPELL_CREATE_5_FLASK_OF_SORCERER   = 40970,
+-};
+-
+ class go_bashir_crystalforge : public GameObjectScript
+ {
+ public:
+@@ -519,38 +511,18 @@ public:
+ 
+     bool OnGossipHello(Player* player, GameObject* go) override
+     {
+-        if (go->GetGoType() == GAMEOBJECT_TYPE_QUESTGIVER) /* != GAMEOBJECT_TYPE_QUESTGIVER) */
+-            player->PrepareQuestMenu(go->GetGUID()); /* return true*/
+-
+-        AddGossipItemFor(player, GOSSIP_ICON_CHAT, GOSSIP_BASHIR_CRYSTALFORGE_ITEM_1, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF);
+-        AddGossipItemFor(player, GOSSIP_ICON_CHAT, GOSSIP_BASHIR_CRYSTALFORGE_ITEM_5, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF + 1);
+-
+-        SendGossipMenuFor(player, GOSSIP_BASHIR_CRYSTALFORGE_TEXT, go->GetGUID());
+-
++        SendCrystalforgeMenu(player, go, GOSSIP_BASHIR_CRYSTALFORGE_ITEM_1, GOSSIP_BASHIR_CRYSTALFORGE_ITEM_5,
++            NPC_TEXT_BASHIR_CRYSTALFORGE, NPC_TEXT_BASHIR_CRYSTALFORGE_NO_SHARDS);
+         return true;
+     }
+ 
+-    bool OnGossipSelect(Player* player, GameObject* go, uint32 /*sender*/, uint32 action) override
++    bool OnGossipSelect(Player* player, GameObject* /*go*/, uint32 /*sender*/, uint32 action) override
+     {
+-        ClearGossipMenuFor(player);
+-        switch (action)
+-        {
+-            case GOSSIP_ACTION_INFO_DEF:
+-                player->CastSpell(player, SPELL_CREATE_1_FLASK_OF_SORCERER, false);
+-                AddGossipItemFor(player, GOSSIP_ICON_CHAT, GOSSIP_BASHIR_CRYSTALFORGE_ITEM_RETURN, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF+2);
+-                SendGossipMenuFor(player, GOSSIP_BASHIR_CRYSTALFORGE_ITEM_TEXT_RETURN, go->GetGUID());
+-                break;
+-            case GOSSIP_ACTION_INFO_DEF + 1:
+-                player->CastSpell(player, SPELL_CREATE_5_FLASK_OF_SORCERER, false);
+-                AddGossipItemFor(player, GOSSIP_ICON_CHAT, GOSSIP_BASHIR_CRYSTALFORGE_ITEM_RETURN, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF+2);
+-                SendGossipMenuFor(player, GOSSIP_BASHIR_CRYSTALFORGE_ITEM_TEXT_RETURN, go->GetGUID());
+-                break;
+-            case GOSSIP_ACTION_INFO_DEF + 2:
+-                AddGossipItemFor(player, GOSSIP_ICON_CHAT, GOSSIP_BASHIR_CRYSTALFORGE_ITEM_1, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF);
+-                AddGossipItemFor(player, GOSSIP_ICON_CHAT, GOSSIP_BASHIR_CRYSTALFORGE_ITEM_5, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF + 1);
+-                SendGossipMenuFor(player, GOSSIP_BASHIR_CRYSTALFORGE_TEXT, go->GetGUID());
+-                break;
+-        }
++        CloseGossipMenuFor(player);
++        if (action == GOSSIP_ACTION_INFO_DEF)
++            player->CastSpell(player, SPELL_CREATE_1_FLASK_OF_SORCERER, false);
++        else if (action == GOSSIP_ACTION_INFO_DEF + 1)
++            player->CastSpell(player, SPELL_CREATE_5_FLASK_OF_SORCERER, false);
+         return true;
+     }
+ };

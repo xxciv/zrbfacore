@@ -1,0 +1,15 @@
+-- World fixes: Dalaran NPC templates set to TDB 8.3.7 (zone 4395), 2026-12-26
+-- Template-wide, so every spawn of these NPCs changes ("fix one fixes all"). Safe to run twice.
+-- 1. friendly NPCs players could attack: IMMUNE_TO_PC (0x100) as TDB has it (61 templates: Dalaran vendors, trainers, guards and city NPCs).
+UPDATE `creature_template` SET `unit_flags`=`unit_flags`|256 WHERE `entry` IN (28682,28685,28686,28705,29254,29325,29533,29568,29660,29778,30115,30659,31136,31579,31580,31619,31851,32169,32206,32329,32330,32332,32333,32335,32413,32416,32421,32424,32425,32426,32695,32702,32704,32706,32708,32715,32718,32719,32720,32721,32747,32748,32752,33964,34044,35471,35494,35507,35594,36506,37776,37942,38294,50155,50156,50157,50158,50160,50163,50171,50174);
+-- 2. invisible triggers, event bunnies and quest-credit markers that could be clicked: NOT_SELECTABLE as TDB has it (4 templates).
+UPDATE `creature_template` SET `unit_flags`=`unit_flags`|33554432 WHERE `entry` IN (21241,36944,36945,36947);
+-- 3. more city NPCs TDB 8.3.7 has immune to players that ours left attackable: Rhonin, Archmage Modera, Archmage Aethas Sunreaver, Archmage Lan'dalock, Arcanist Tybalin, Windle Sparkshine, Aimee, Zidormi, Badluck, Tabea and Apollo, Archmage Aranhir Starsinger.
+UPDATE `creature_template` SET `unit_flags`=`unit_flags`|256 WHERE `entry` IN (16128,30117,30116,20735,36669,29261,29548,31848,32450,32843,32844,47581);
+-- 4. dynamic flags TDB 8.3.7 does not have (0): TRACK_UNIT (0x8) on vendors and city NPCs (Kanika Goldwell, Ramik Slamwrench, Minzi the Minx, "Baroness" Llana, "Uncle Sal" Shearbolt, "Dapper" Danik Blackshaft, "Techs" Rickard Rustbolt, Sorn Proudmane, Chapman, Catrina, Cheerful Dalaran Spirit, Ghostly Dalaran Celebrant, Argent Peacekeeper, Horde Warbringer, the Argent Tournament herald bunny) and LOOTABLE (0x4) on the Frostwolf Envoy (the client offered loot instead of talk), Segacedi, the Silver Covenant Agent and the Sunreaver Agent.
+UPDATE `creature_template` SET `dynamicflags`=0 WHERE `entry` IN (32329,32332,32330,29534,29533,32333,29568,35471,34382,34383,35256,35254,35587,15350,35608,15106,32664,36774,36776);
+-- 5. holiday gossip TDB 8.3.7 has where ours had none: Human Commoner and Goblin Commoner menu 9148 (only where currently 0).
+UPDATE `creature_template` SET `gossip_menu_id`=9148 WHERE `entry` IN (18927,20102) AND `gossip_menu_id`=0;
+-- check
+SELECT COUNT(*) AS `attackable_friendlies` FROM `creature_template` WHERE `entry` IN (28682,28685,28686,28705,29254,29325,29533,29568,29660,29778,30115,30659,31136,31579,31580,31619,31851,32169,32206,32329,32330,32332,32333,32335,32413,32416,32421,32424,32425,32426,32695,32702,32704,32706,32708,32715,32718,32719,32720,32721,32747,32748,32752,33964,34044,35471,35494,35507,35594,36506,37776,37942,38294,50155,50156,50157,50158,50160,50163,50171,50174) AND (`unit_flags`&256)=0;
+SELECT COUNT(*) AS `selectable_bunnies` FROM `creature_template` WHERE `entry` IN (21241,36944,36945,36947) AND (`unit_flags`&33554432)=0;
