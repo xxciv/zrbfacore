@@ -5,6 +5,13 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
+### DB: Scrapped Fel Reaver corpse can be looted
+- **Found** (Four, 2026-12-27): It's a Fel Reaver, But with Heart 10309: after the kill the Scrapped Fel Reaver's body was gone (only the loot sparkles showed) and the Heart of the Fel Reaver could not be looted.
+- **Cause:** the reaver lies in the "dead" stand state its whole life so it looks like a scrap heap (template addon bytes1 7, as TDB). Once it dies, the model no longer shows, so there is nothing to click.
+- **Changed** (`sql/fixes/world/2026_12_27_75_scrapped_fel_reaver_corpse.sql`): on death it stands back up, so the normal corpse shows. The check prints sai_rows 10.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: Netherstorm findings of the newer checks
 - **Found** (Herald, 2026-12-27): checks 14-22 run on Netherstorm on top of the earlier Netherstorm files. The Into the Nether achievement walk, prerequisites, stacked duplicates, timed items (Flaming Torch, Phase Disruptor) and quest-taken conditions came out clean.
 - **Changed** (`sql/fixes/world/2026_12_27_74_netherstorm_newer_checks.sql`):
