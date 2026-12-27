@@ -3,7 +3,7 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
-## 2026-12-26 (Quests: Exorcising the Trees, Showdown, Trapping the Light Fantastic, Show Them Gnome Mercy!, Into the Soulgrinder)
+## 2026-12-26 (Quests: Exorcising the Trees, Showdown, Trapping the Light Fantastic, Show Them Gnome Mercy!, Into the Soulgrinder, Wrangle Some Aether Rays!)
 
 ### DB: Showdown signet works at the Altar of Goc
 - **Found** (Four, 2026-12-26): using Sablemane's Signet at the Altar of Goc failed with "Requires Altar of Goc and that Goc has not been summoned"; with GM mode on there was a "TEMP Altar of Goc..." object there.
@@ -22,6 +22,13 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Changed** (`sql/fixes/world/2026_12_26_75_spell_focus_names.sql`): plain names for Altar of Goc (300125), Equinex Monolith (300138) and Foulweald Totem Mound (300131). All 234 spell focus objects (type 8) with such placeholder names (many read like "TEMP you to be closer to ...") get `GO_FLAG_NOT_SELECTABLE` in `gameobject_template_addon`, so they show no name or highlight at all. Spell focus checks don't need them selectable, and `.gobject target` still finds them.
 - **Status:** CONFIRMED by Four 2026-12-26 (Altar of Goc).
 - **Pick up:** run the SQL, restart `worldserver`, delete the client's `Cache` folder.
+
+### DB: Wrangle Some Aether Rays!: wrangled rays give credit
+- **Found** (Four, 2026-12-26): a roped Aether Ray turns friendly, follows and vanishes at Skyguard Khatie, but the counter never goes up.
+- **Cause:** the dump script of the Wrangled Aether Ray (23343) has two rows with id 1 (the follow, and a 180 s despawn that leads on to the credit row). The spawn row's link reached the follow row, so the credit row never ran.
+- **Changed** (`sql/fixes/world/2026_12_26_81_wrangled_aether_ray_credit.sql`): TDB 8.3.7's script (rope channel, follow towards Khatie, credit when the ray is wrangled), plus a 180 s despawn and despawn on reaching Khatie. Prints `wrangled_ray_rows 5 5`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Into the Soulgrinder: the spirits really attack the Soulgrinder
 - **Found** (Four, 2026-12-26): after the ritual started, the Sundered Spirits only crowded the altar; nothing threatened the Soulgrinder.
