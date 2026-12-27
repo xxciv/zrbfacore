@@ -215,6 +215,7 @@ git apply ../tools-repo/tools/bfa/emote-criteria.patch
 git apply ../tools-repo/tools/bfa/toy-use-criteria.patch
 git apply ../tools-repo/tools/bfa/gossip-close-keep.patch
 git apply ../tools-repo/tools/bfa/chest-quest-activate.patch
+git apply ../tools-repo/tools/bfa/sai-summon-go-wild.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -971,10 +972,16 @@ In 8.3.7 Apexis Reprisal (40065) deals a percent of max health, and the script f
 as that percent, so the first wrong or late press killed. Each wrong or late press now takes 33%, 66%, 99% of max
 health, and the 4th kills, as the script intended. `zone_blades_edge_mountains.cpp` only.
 
-`chest-quest-activate.patch` (last in the chain, after `gossip-close-keep.patch`) makes a chest that belongs to a
+`chest-quest-activate.patch` (after `gossip-close-keep.patch`) makes a chest that belongs to a
 quest (gameobject_template Data8) clickable while that quest is in progress, also when its loot has no item marked
 as quest loot, as TrinityCore master does. Before, only GMs could use such chests (Grishnath Orb for Exorcising the
 Trees, and 41 other spawned chests). `GameObject.cpp` only.
+
+`sai-summon-go-wild.patch` (last in the chain, after `chest-quest-activate.patch`) adds a third parameter to SmartAI
+action 50 (summon gameobject): with `action_param3` 1 the object gets no owner, like an object a spell summons with
+"summon object wild". An object owned by a creature can't be opened by players, so Collection of Souls (185033),
+which Nexus-Prince Razaan drops for Show Them Gnome Mercy! through a summon spell that isn't in the 8.3.7 client,
+was clickable only for GMs. `SmartScript.cpp` and `SmartScriptMgr.h` only.
 
 `loot-currency.patch` (after `halaa-reset-timer.patch`) makes currency loot work. A negative item id in a loot table
 is a currency, but the loot window listed it as an item with the currency's id, and a reference row's conditions
@@ -1631,6 +1638,7 @@ git apply ../tools-repo/tools/bfa/emote-criteria.patch
 git apply ../tools-repo/tools/bfa/toy-use-criteria.patch
 git apply ../tools-repo/tools/bfa/gossip-close-keep.patch
 git apply ../tools-repo/tools/bfa/chest-quest-activate.patch
+git apply ../tools-repo/tools/bfa/sai-summon-go-wild.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 

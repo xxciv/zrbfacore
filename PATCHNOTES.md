@@ -3,7 +3,7 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
-## 2026-12-26 (Quests: Exorcising the Trees, Showdown, Trapping the Light Fantastic)
+## 2026-12-26 (Quests: Exorcising the Trees, Showdown, Trapping the Light Fantastic, Show Them Gnome Mercy!)
 
 ### DB: Showdown signet works at the Altar of Goc
 - **Found** (Four, 2026-12-26): using Sablemane's Signet at the Altar of Goc failed with "Requires Altar of Goc and that Goc has not been summoned"; with GM mode on there was a "TEMP Altar of Goc..." object there.
@@ -22,6 +22,14 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Changed** (`sql/fixes/world/2026_12_26_75_spell_focus_names.sql`): plain names for Altar of Goc (300125), Equinex Monolith (300138) and Foulweald Totem Mound (300131). All 234 spell focus objects (type 8) with such placeholder names (many read like "TEMP you to be closer to ...") get `GO_FLAG_NOT_SELECTABLE` in `gameobject_template_addon`, so they show no name or highlight at all. Spell focus checks don't need them selectable, and `.gobject target` still finds them.
 - **Status:** CONFIRMED by Four 2026-12-26 (Altar of Goc).
 - **Pick up:** run the SQL, restart `worldserver`, delete the client's `Cache` folder.
+
+### Core + DB: Show Them Gnome Mercy!: Collection of Souls can be opened
+- **Found** (Four, 2026-12-26): the Collection of Souls that Nexus-Prince Razaan drops can only be clicked with GM mode on.
+- **Cause:** TDB summons the chest (185033) with spell 37957, a "summon object wild" spell that leaves it without an owner. That spell isn't in the 8.3.7 client, so our script summons the chest directly through SmartAI action 50, which makes Razaan its owner. Players can't open an object a creature owns (GM mode lets you click anything).
+- **Changed** (`tools/bfa/sai-summon-go-wild.patch`, last in the docs chain after `chest-quest-activate.patch`; `SmartScript.cpp`, `SmartScriptMgr.h`): SmartAI action 50 takes a third parameter; `action_param3` 1 summons the object without an owner.
+- **Changed** (`sql/fixes/world/2026_12_26_78_gnome_mercy_soul_chest.sql`): Razaan's death row sets `action_param3` 1. Prints `razaan_chest_wild 1`. Harmless on a core without the patch.
+- **Status:** untested.
+- **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`.
 
 ### DB: Blade's Edge: stray beam of light removed
 - **Found** (Four, 2026-12-26): a lone yellow beam of light (Aura Trap Yellow Tall 185579, guid 69667) at 2426.9, 5374.9 in the middle of the zone. Is it part of a quest?
