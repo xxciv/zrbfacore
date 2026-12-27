@@ -5,6 +5,11 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
+### DB: Bloodgem Crystals credit
+- **Found** (Four, 2026-12-27): using the Bloodgem Shard near the crystals starts a cast that stops at once; no credit.
+- **Changed** (`sql/fixes/world/2026_12_27_79_bloodgem_crystals_credit.sql`): Netherstorm Crystal Target 19421 gives the Bloodgem Crystals 10204 credit when Siphon Bloodgem 34367 hits it (the spell's own credit only comes after a full 10 s channel; our data matches TDB, so the break is in the core). The dump's do-nothing Red Beam row on the target removed. TDB prerequisite Manaforge B'naar 10189 added.
+- **Status:** untested.
+
 ### DB: Bloodgem Shard drops
 - **Found** (Four, 2026-12-27): Bloodgem Crystals 10204: no Bloodgem Shard from Sunfury Magisters.
 - **Cause:** the shard's loot rows were QuestRequired 1, which only drops an item that is an objective or ItemDrop of a quest in the log; 10204 has neither (the shard's spell completes it). TDB has QuestRequired 0.
