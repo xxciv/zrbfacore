@@ -23,6 +23,13 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** CONFIRMED by Four 2026-12-26 (Altar of Goc).
 - **Pick up:** run the SQL, restart `worldserver`, delete the client's `Cache` folder.
 
+### DB: Into the Soulgrinder: the spirits really attack the Soulgrinder
+- **Found** (Four, 2026-12-26): after the ritual started, the Sundered Spirits only crowded the altar; nothing threatened the Soulgrinder.
+- **Cause:** the dump gives The Soulgrinder (23019) and the Sundered Spirits (22912) the hidden-helper flag (flags_extra 128) and the Soulgrinder the friendly faction 35, so the spirits (faction 14) can't attack it. Skulloc Soulgrinder (22910) had dump faction 62.
+- **Changed** (`sql/fixes/world/2026_12_26_80_soulgrinder_event_factions.sql`): as TDB 8.3.7: Soulgrinder faction 290 and no helper flag, spirits no helper flag, Skulloc faction 14. Prints the three entries with their faction and flags_extra 0.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: Into the Soulgrinder: the grimoire starts the ritual
 - **Found** (Four, 2026-12-26): reading Vim'gol's Grimoire at the TEMP Soulgrinder's Altar says "You have no target".
 - **Cause:** the grimoire's spell (Vim'gol's Cantation 40328) has two parts: one sends the event that summons The Soulgrinder (23019), the other must hit a Soulgrinder Ritual Bunny (23037) next to the altar. TDB has that bunny as a static spawn (guid 12481); our dump never had it, so the spell found no target. The bunny template also lacked TDB's trigger flags.
