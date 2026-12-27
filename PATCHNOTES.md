@@ -9,7 +9,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-12-26): using Sablemane's Signet at the Altar of Goc failed with "Requires Altar of Goc and that Goc has not been summoned"; with GM mode on there was a "TEMP Altar of Goc..." object there.
 - **Cause:** the signets (Call Sablemane 39224, Call Rexxar 39223 for the Horde version) need spell focus 1453, which is that object (300125, guid 49587). It was spawned with a negative respawn time (`spawntimesecs` -300 = stays despawned until a script respawns it) and nothing respawns it.
 - **Changed** (`sql/fixes/world/2026_12_26_73_showdown_altar_of_goc.sql`): `spawntimesecs` 300, so the focus is always there, and z -7.42 -> -8.121 (it is the altar model too and floated 0.7 yd up). The spells' own conditions still stop a second summon while Goc is up (no Goc within 100 yd).
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-26.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: eight more spell focus objects that never spawned
@@ -20,7 +20,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: spell focus spots no longer show "TEMP ..." names
 - **Found** (Four, 2026-12-26): hovering the Altar of Goc showed "TEMP Altar of Goc and that Goc has not been summoned".
 - **Changed** (`sql/fixes/world/2026_12_26_75_spell_focus_names.sql`): plain names for Altar of Goc (300125), Equinex Monolith (300138) and Foulweald Totem Mound (300131). All 234 spell focus objects (type 8) with such placeholder names (many read like "TEMP you to be closer to ...") get `GO_FLAG_NOT_SELECTABLE` in `gameobject_template_addon`, so they show no name or highlight at all. Spell focus checks don't need them selectable, and `.gobject target` still finds them.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-26 (Altar of Goc).
 - **Pick up:** run the SQL, restart `worldserver`, delete the client's `Cache` folder.
 
 ### Core: quest chests could only be clicked in GM mode (Grishnath Orbs)
