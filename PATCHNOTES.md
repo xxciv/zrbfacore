@@ -14,6 +14,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart worldserver.
 
+### World: Nether Rays back on their TDB spots
+- **Found** (Four, 2026-12-27, That Little Extra Kick): no Nether Rays where the quest map points (the river below Eco-Dome Midrealm), 7-10 bunched south of Area 52. TDB 8.3.7 and AzerothCore agree spot for spot on 19 rays spread over the zone, most on patrol paths; Wowhead's pins sit on the same spots. 17 of our 19 were the old dump's cluster on wander, kept by the zone review's quest-mob rule.
+- **Changed** (`sql/fixes/world/2026_12_27_32_netherstorm_nether_rays.sql`): the 17 dump rays are removed and TDB's 17 missing spots added (guids 735407032-735407048) with their paths (already in waypoint_data). Count stays 19. Prints `nether_rays 19`, `on_paths 15`, `path_points_missing 0`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart worldserver.
+
 ## 2026-12-15 (World fixes: Netherstorm zone review)
 
 ### World: Netherstorm spawns, paths, poses and scripts set to TDB
