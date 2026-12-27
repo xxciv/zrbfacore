@@ -23,6 +23,13 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** CONFIRMED by Four 2026-12-26 (Altar of Goc).
 - **Pick up:** run the SQL, restart `worldserver`, delete the client's `Cache` folder.
 
+### DB: Blade's Edge: stray beam of light removed
+- **Found** (Four, 2026-12-26): a lone yellow beam of light (Aura Trap Yellow Tall 185579, guid 69667) at 2426.9, 5374.9 in the middle of the zone. Is it part of a quest?
+- **Cause:** a dump-only spawn. TDB 8.3.7 has no spawn of 185579 anywhere (TDB 12.1 only on Quel'Danas), and no quest, script or event uses it.
+- **Changed** (`sql/fixes/world/2026_12_26_77_bem_stray_light_beam.sql`): guid 69667 removed. Prints `stray_beam_left 0`. The two purple beams at Vim'gol's circle (69787/69788) stay.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: Trapping the Light Fantastic: the light trap works
 - **Found** (Four, 2026-12-26): using the Multi-Spectrum Light Trap at Razaan's Landing played the cast animation but placed nothing, and nothing happened.
 - **Cause:** the item's spell (37899) summons the Multi-Spectrum Light Trap Bunny (21926), which had an empty SmartAI.
