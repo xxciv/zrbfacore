@@ -3,7 +3,7 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
-## 2026-12-26 (Quests: Exorcising the Trees, Showdown)
+## 2026-12-26 (Quests: Exorcising the Trees, Showdown, Trapping the Light Fantastic)
 
 ### DB: Showdown signet works at the Altar of Goc
 - **Found** (Four, 2026-12-26): using Sablemane's Signet at the Altar of Goc failed with "Requires Altar of Goc and that Goc has not been summoned"; with GM mode on there was a "TEMP Altar of Goc..." object there.
@@ -22,6 +22,13 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Changed** (`sql/fixes/world/2026_12_26_75_spell_focus_names.sql`): plain names for Altar of Goc (300125), Equinex Monolith (300138) and Foulweald Totem Mound (300131). All 234 spell focus objects (type 8) with such placeholder names (many read like "TEMP you to be closer to ...") get `GO_FLAG_NOT_SELECTABLE` in `gameobject_template_addon`, so they show no name or highlight at all. Spell focus checks don't need them selectable, and `.gobject target` still finds them.
 - **Status:** CONFIRMED by Four 2026-12-26 (Altar of Goc).
 - **Pick up:** run the SQL, restart `worldserver`, delete the client's `Cache` folder.
+
+### DB: Trapping the Light Fantastic: the light trap works
+- **Found** (Four, 2026-12-26): using the Multi-Spectrum Light Trap at Razaan's Landing played the cast animation but placed nothing, and nothing happened.
+- **Cause:** the item's spell (37899) summons the Multi-Spectrum Light Trap Bunny (21926), which had an empty SmartAI.
+- **Changed** (`sql/fixes/world/2026_12_26_76_trapping_the_light.sql`): TDB 8.3.7's script for the bunny. It places the trap object for 30 s, and 3 s later pulls the nearest Razaani Light Orb or Light Orb - Mini within 20 yd (Magnetic Pull). The orb flies in, pops and gives you the credit. TDB's credit spell is not in the 8.3.7 client, so the bunny gives the kill credit (21929) to the player who placed the trap. Razaani Light Orb 20635 also gets TDB's trigger flags (its body is invisible and the pink light is an aura).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
 
 ### Core: quest chests could only be clicked in GM mode (Grishnath Orbs)
 - **Found** (Four, 2026-12-26, screenshots with `.gm` off and on): the Grishnath Orbs around Grishnath (182941) for Exorcising the Trees (10830) showed no name and could not be clicked; with GM mode on they could.
