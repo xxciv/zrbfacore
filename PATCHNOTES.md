@@ -3,6 +3,15 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-27 (Quests: TDB scripts for NPCs and objects with empty scripts)
+
+### World: 550 NPCs and 96 objects get their TDB scripts
+- **Found** (Herald, 2026-12-27, after Trapping the Light Fantastic): the trap's helper bunny 21926 was set to use a database script but had no script rows, so it did nothing. A game-wide check found 595 NPCs and 143 objects like that where TDB 8.3.7 has a script.
+- **Cause:** the dump marks them SmartAI / SmartGameObjectAI without any smart_scripts rows.
+- **Changed** (`sql/fixes/world/2026_12_27_70_tdb_smartai_for_empty_scripts.sql`): TDB 8.3.7's rows for 550 creatures and 96 gameobjects, plus the 184 action lists they call, with the same checks as the zone passes: spells missing from the 8.3.7 client (mostly old class ranks), quests we don't have, guid targets without a spawn of ours within 20 yd and target type 13 are dropped (150 rows); guid targets point at our nearest spawn of the same entry; client-missing credit spells use the zone-pass substitutes. 96 of the creatures and 81 of the objects are spawned; the rest are summoned by spells, items or other scripts. Left out: everything an open PR already scripts (Blade's Edge, Netherstorm, Shadowmoon, Azuremyst, Shattrath, and the zone reviews), Karsius 21877 (our Teron event), Invisible Location Trigger 19656 (TDB's lists are missing) and the Netherstorm transponder, teleport pad and transporter panel 183877/184073/184383 (we keep their static Images). Prints `empty_smartai_imported 5`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-26 (World fixes: Dalaran zone review)
 
 ### World: Dalaran Visitors fly in to Krasus' Landing
