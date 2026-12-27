@@ -3,7 +3,14 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
-## 2026-12-26 (Quests: Exorcising the Trees, Showdown, Trapping the Light Fantastic, Show Them Gnome Mercy!, Into the Soulgrinder, Wrangle Some Aether Rays!, To Rule The Skies, From the Ashes, Felsworn Gas Mask)
+## 2026-12-26 (Quests: Exorcising the Trees, Showdown, Trapping the Light Fantastic, Show Them Gnome Mercy!, Into the Soulgrinder, Wrangle Some Aether Rays!, To Rule The Skies, From the Ashes, Felsworn Gas Mask, Fire At Will!)
+
+### DB: Fire At Will! no second cannon shooting at you
+- **Found** (Four, 2026-12-26): after Naturalized Ammunition took over a Death's Door Fel Cannon, a copy of the cannon stayed in place and kept attacking.
+- **Cause:** the dump had a second cannon (51612, guid 307788; TDB has no 51612 spawn) standing inside the south cannon 22443 (guid 92095). The ammunition (39219, charm) only works on 22443, so the copy stayed hostile.
+- **Changed** (`sql/fixes/world/2026_12_26_85_fire_at_will_stacked_cannon.sql`): the stacked copy removed. Nothing scripts or uses 51612. The check lists 22443 with 2 spawns and no 51612.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Felsworn Gas Mask can be replaced at Wildlord Antelarion
 - **Found** (Four, 2026-12-26): Felsworn Gas Mask in the quest log but no mask in the bags (it lasts 1 hour real time).
