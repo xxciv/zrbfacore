@@ -5,6 +5,13 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-26 (Quests: Exorcising the Trees, Showdown, Trapping the Light Fantastic, Show Them Gnome Mercy!, Into the Soulgrinder, Wrangle Some Aether Rays!, To Rule The Skies, From the Ashes, Felsworn Gas Mask, Fire At Will!)
 
+### DB: Fire At Will! the 7th shot counts
+- **Found** (Four, 2026-12-26): no gate credit after 7 Artillery shots.
+- **Cause:** Artillery on the Warp-Gate has a 15 s cooldown, so 7 shots take at least 90 s, and 2026_12_26_86 reset the hit count after 90 s.
+- **Changed** (`sql/fixes/world/2026_12_26_88_fire_at_will_timer.sql`): the reset timer is 5 minutes. The check lists both bunnies with 300000.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: Fire At Will! cannons face their warp-gate
 - **Found** (Four, 2026-12-26): the south cannon faced away from the gate it shells.
 - **Cause:** both cannon spawns (TDB has the same) face away; AzerothCore's cannon script turned them toward the target every update.
@@ -15,7 +22,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Fire At Will! Artillery on the Warp-Gate works
 - **Found** (Four, 2026-12-26): the charmed cannon's "Artillery on the Warp-Gate" could not be used, and the cannon walked after the player like a pet.
 - **Cause:** the spell (39221) was set to target Warp-Gate Shield 23116, which has no spawn near the gates (TDB 8.3.7 has none). AzerothCore targets Death's Door Fel Cannon Target Bunny 22495 and runs the gate event in C++; TDB has the bunnies but no script, and our north bunny was missing.
-- **Changed** (`sql/fixes/world/2026_12_26_86_fire_at_will_artillery.sql`), SmartAI after the AzerothCore script: Artillery targets the bunny; north bunny spawned at the TDB spot (guid 735499001); each bunny counts hits: the first starts Unstable Fel-Imp / Void Hound waves every 3 s that attack the cannon, fires appear at hits 3 and 5, and hit 7 gives the gate credit (North 22503 / South 22504, players within 80 yd), a big fire and the gate explosion, and the cannon despawns 5 s later. The count resets after 90 s if the gate is not finished. The cannon is rooted so it stays in place while you control it. The check prints `fire_at_will_rows 32 2 22495`.
+- **Changed** (`sql/fixes/world/2026_12_26_86_fire_at_will_artillery.sql`), SmartAI after the AzerothCore script: Artillery targets the bunny; north bunny spawned at the TDB spot (guid 735499001); each bunny counts hits: the first starts Unstable Fel-Imp / Void Hound waves every 3 s that attack the cannon, fires appear at hits 3 and 5, and hit 7 gives the gate credit (North 22503 / South 22504, players within 80 yd), a big fire and the gate explosion, and the cannon despawns 5 s later. The count resets after 90 s if the gate is not finished (5 minutes since 2026_12_26_88). The cannon is rooted so it stays in place while you control it. The check prints `fire_at_will_rows 32 2 22495`.
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
