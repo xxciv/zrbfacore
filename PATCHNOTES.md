@@ -3,6 +3,15 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-27 (Loot: quest-required drops that could never drop)
+
+### DB: 1,310 loot rows no longer wait for a quest that never asks for them
+- **Found** (Four, 2026-12-27, after the Bloodgem Shard): a loot row marked QuestRequired 1 only drops an item that is an objective or ItemDrop1-4 of a quest in the player's log. Rows on items that no quest lists that way never drop at all.
+- **Changed** (`sql/fixes/world/2026_12_27_78_quest_required_drops_sweep.sql`): QuestRequired 0 on 1,310 rows (1,290 creature, 3 object, 17 item containers; 84 items) where TDB 8.3.7 has 0, either on the same row or on every row of the item. Examples: Darkmoon cards (Blessings, Storms, Furies, Lunacy), Pristine Black Diamond and Black Diamond, Un'Goro Soil, Green Hills of Stranglethorn page 14, Winterspring E'kos, Desperate/Enduring Mojo, Bloodgem Shard, Security DELTA Data Access Card. Chances are not changed. The check prints rows_qr1_left 0 for each table.
+- **Not changed:** 910 more rows where TDB also has QuestRequired 1, and 4,000 dump-only rows with no TDB row to compare; those need a look item by item.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-27 (Quests: Meeting at the Blackwing Coven)
 
 ### DB: Kolphis Darkscale back to TDB
