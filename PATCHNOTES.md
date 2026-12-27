@@ -11,7 +11,7 @@ to do to pick it up (rebuild, restart, run SQL).
   - Kor'kron Wyvern Riders 21153 hung still in the sky over Shadowmoon Village: 6 on wander 5 in the air plus 2 on the ground. TDB and AzerothCore have one rider on the 26-point loop 742190, which sat unused in our waypoint_data.
 - **Changed** (`sql/fixes/world/2026_12_27_30_smv_wrathstalkers_wyvern_riders.sql`): the 4 Wrathstalkers and 7 riders are removed; rider 72998 starts at TDB's spot on path 742190. Prints `wrathstalkers 0`, `wyvern_riders 1`, `rider_path 742190`, `path_points 26`.
 - **Not changed:** the Mark of Sargeras drops from many other demons here; no quest needs the Wrathstalkers.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-27.
 - **Pick up:** run the SQL, restart worldserver.
 
 ## 2026-12-15 (World fixes: Shadowmoon Valley zone review)
