@@ -9,7 +9,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-12-27): the conversation with Kolphis Darkscale stopped at "Impressive. When do we attack?"; picking it did nothing.
 - **Cause:** the menus, texts and conditions match TDB 8.3.7. Kolphis differs in two places: the dump gave him dynamicflags 4 (LOOTABLE, TDB 0), which can block talking to a living NPC, and stacked a second set of SmartAI rows on his (duplicate ids). The server also silently ignores the pick if the Overseer Disguise (3 min, dropped by looting, attacking or casting helpful spells) has worn off, because Kolphis is then unfriendly.
 - **Changed** (`sql/fixes/world/2026_12_27_73_kolphis_darkscale.sql`): dynamicflags 0 and TDB's four SmartAI rows (credit on menu 8439). The check prints dynflags 0, sai_rows 4.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-27 (conversation finished).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ## 2026-12-26 (Quests: Exorcising the Trees, Showdown, Trapping the Light Fantastic, Show Them Gnome Mercy!, Into the Soulgrinder, Wrangle Some Aether Rays!, To Rule The Skies, From the Ashes, Felsworn Gas Mask, Fire At Will!, Ruuan Weald leftovers)
