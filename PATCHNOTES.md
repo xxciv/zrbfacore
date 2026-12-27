@@ -18,7 +18,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-12-27): On the Blade's Edge still missing its Ruuan Weald part. That part needs Whispers of the Raven God 10607 and Maxnar Must Die! 10748 (plus From the Ashes, You're Fired!, The Hound-Master, done).
 - **Cause:** (1) Creating the Pendant 10567, which Whispers of the Raven God needs, required Ruuan Weald 10615, the Horde breadcrumb from Dertrok at Thunderlord Stronghold. TDB 8.3.7 has no prerequisite. (2) Meeting Note 31120, which starts Did You Get The Note? 10719 (the chain to Maxnar), dropped 5-6% from the Wyrmcult; TDB has 100% on Wyrmcult Poacher 21809 and Wyrmcult Hewer 21810. (3) A dump-only static Harbinger of the Raven 21767 (guid 367203) floated friendly above the Oracle Circle; the real one is summoned by the claws (event 14029).
 - **Changed** (`sql/fixes/world/2026_12_26_90_bem_raven_god_and_meeting_note.sql`): 10567 PrevQuestID 0; Meeting Note 100% on 21809/21810/21811; static Harbinger removed. The check prints pendant_prev 0, three meeting_note rows at 100, static_harbinger 0.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-27 (Ruuan Weald done, On the Blade's Edge earned).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Fire At Will! fires burn at the gate
