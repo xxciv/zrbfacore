@@ -1,0 +1,45 @@
+diff --git a/src/server/game/AI/SmartScripts/SmartScript.cpp b/src/server/game/AI/SmartScripts/SmartScript.cpp
+index 6b71f66..604df86 100644
+--- a/src/server/game/AI/SmartScripts/SmartScript.cpp
++++ b/src/server/game/AI/SmartScripts/SmartScript.cpp
+@@ -1211,16 +1211,26 @@ void SmartScript::ProcessAction(SmartScriptHolder& e, Unit* unit, uint32 var0, u
+             if (!summoner)
+                 break;
+ 
++            // zrbfacore (sai-summon-go-wild.patch): with action_param3 1 the object gets no owner, like an object
++            // a spell summons with SUMMON_OBJECT_WILD. A chest owned by a creature cannot be opened by players
++            // (Collection of Souls 185033 from Nexus-Prince Razaan, whose summon spell 37957 is not in the client).
++            auto makeWild = [&](GameObject* go)
++            {
++                if (go && e.action.summonGO.summonType == 1)
++                    if (Unit* owner = summoner->ToUnit())
++                        owner->RemoveGameObject(go, false);
++            };
++
+             for (WorldObject* target : targets)
+             {
+                 Position pos = target->GetPositionWithOffset(Position(e.target.x, e.target.y, e.target.z, e.target.o));
+-                summoner->SummonGameObject(e.action.summonGO.entry, pos, QuaternionData::fromEulerAnglesZYX(pos.GetOrientation(), 0.f, 0.f), e.action.summonGO.despawnTime);
++                makeWild(summoner->SummonGameObject(e.action.summonGO.entry, pos, QuaternionData::fromEulerAnglesZYX(pos.GetOrientation(), 0.f, 0.f), e.action.summonGO.despawnTime));
+             }
+ 
+             if (e.GetTargetType() != SMART_TARGET_POSITION)
+                 break;
+ 
+-            summoner->SummonGameObject(e.action.summonGO.entry, Position(e.target.x, e.target.y, e.target.z, e.target.o), QuaternionData::fromEulerAnglesZYX(e.target.o, 0.f, 0.f), e.action.summonGO.despawnTime);
++            makeWild(summoner->SummonGameObject(e.action.summonGO.entry, Position(e.target.x, e.target.y, e.target.z, e.target.o), QuaternionData::fromEulerAnglesZYX(e.target.o, 0.f, 0.f), e.action.summonGO.despawnTime));
+             break;
+         }
+         case SMART_ACTION_KILL_UNIT:
+diff --git a/src/server/game/AI/SmartScripts/SmartScriptMgr.h b/src/server/game/AI/SmartScripts/SmartScriptMgr.h
+index 7030203..2880acf 100644
+--- a/src/server/game/AI/SmartScripts/SmartScriptMgr.h
++++ b/src/server/game/AI/SmartScripts/SmartScriptMgr.h
+@@ -879,6 +879,7 @@ struct SmartAction
+         {
+             uint32 entry;
+             uint32 despawnTime;
++            uint32 summonType; // zrbfacore (sai-summon-go-wild.patch): 1 = no owner (wild, as a spell's summon object wild)
+         } summonGO;
+ 
+         struct

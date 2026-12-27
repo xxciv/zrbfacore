@@ -1,0 +1,63 @@
+diff --git a/src/server/scripts/Kalimdor/CavernsOfTime/TheBlackMorass/instance_the_black_morass.cpp b/src/server/scripts/Kalimdor/CavernsOfTime/TheBlackMorass/instance_the_black_morass.cpp
+index a04cdb1..6bd34a0 100644
+--- a/src/server/scripts/Kalimdor/CavernsOfTime/TheBlackMorass/instance_the_black_morass.cpp
++++ b/src/server/scripts/Kalimdor/CavernsOfTime/TheBlackMorass/instance_the_black_morass.cpp
+@@ -24,6 +24,7 @@ Category: Caverns of Time, The Black Morass
+ 
+ #include "ScriptMgr.h"
+ #include "EventMap.h"
++#include "InstanceScenario.h"
+ #include "InstanceScript.h"
+ #include "Log.h"
+ #include "Map.h"
+@@ -69,6 +70,12 @@ enum EventIds
+     EVENT_NEXT_PORTAL = 1
+ };
+ 
++enum BMScenarioEvents
++{
++    SCENARIO_EVENT_DEJA_DEFEATED     = 13967,   // scenario 610/611 criteria 24869
++    SCENARIO_EVENT_TEMPORUS_DEFEATED = 13968    // scenario 610/611 criteria 24870
++};
++
+ class instance_the_black_morass : public InstanceMapScript
+ {
+ public:
+@@ -138,6 +145,37 @@ public:
+                 _medivhGUID = creature->GetGUID();
+         }
+ 
++        // Scenario 610/611 counts Chrono Lord Deja and Temporus by scenario events (Aeonus by his kill),
++        // which nothing sent.
++        void SendScenarioEvent(uint32 eventId)
++        {
++            InstanceMap* map = instance->ToInstanceMap();
++            InstanceScenario* scenario = map ? map->GetInstanceScenario() : nullptr;
++            if (!scenario)
++                return;
++
++            // once: the scenario's progress is shared by the whole group
++            Map::PlayerList const& players = instance->GetPlayers();
++            for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
++                if (Player* player = itr->GetSource())
++                {
++                    scenario->SendScenarioEvent(player, eventId);
++                    return;
++                }
++        }
++
++        void OnUnitDeath(Unit* unit) override
++        {
++            Creature* creature = unit->ToCreature();
++            if (!creature)
++                return;
++
++            if (creature->GetEntry() == NPC_CRONO_LORD_DEJA)
++                SendScenarioEvent(SCENARIO_EVENT_DEJA_DEFEATED);
++            else if (creature->GetEntry() == NPC_TEMPORUS)
++                SendScenarioEvent(SCENARIO_EVENT_TEMPORUS_DEFEATED);
++        }
++
+         //what other conditions to check?
+         bool CanProgressEvent()
+         {

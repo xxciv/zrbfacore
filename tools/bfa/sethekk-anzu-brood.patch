@@ -1,0 +1,61 @@
+diff --git a/src/server/scripts/Outland/Auchindoun/SethekkHalls/boss_anzu.cpp b/src/server/scripts/Outland/Auchindoun/SethekkHalls/boss_anzu.cpp
+index d659711..5624bc9 100644
+--- a/src/server/scripts/Outland/Auchindoun/SethekkHalls/boss_anzu.cpp
++++ b/src/server/scripts/Outland/Auchindoun/SethekkHalls/boss_anzu.cpp
+@@ -49,17 +49,6 @@ enum Events
+     EVENT_SUMMON                = 4
+ };
+ 
+-Position const PosSummonBrood[7] =
+-{
+-    { -118.1717f, 284.5299f, 121.2287f, 2.775074f },
+-    { -98.15528f, 293.4469f, 109.2385f, 0.174533f },
+-    { -99.70160f, 270.1699f, 98.27389f, 6.178465f },
+-    { -69.25543f, 303.0768f, 97.84479f, 5.532694f },
+-    { -87.59662f, 263.5181f, 92.70478f, 1.658063f },
+-    { -73.54323f, 276.6267f, 94.25807f, 2.802979f },
+-    { -81.70527f, 280.8776f, 44.58830f, 0.526849f }
+-};
+-
+ class boss_anzu : public CreatureScript
+ {
+     public:
+@@ -97,6 +86,19 @@ class boss_anzu : public CreatureScript
+                 _JustDied();
+             }
+ 
++            // Banish Self lasts 45 s; Anzu comes back as soon as the last bird of the wave is dead
++            // (AzerothCore).
++            void SummonedCreatureDies(Creature* summon, Unit* /*killer*/) override
++            {
++                if (summon->GetEntry() != NPC_BROOD_OF_ANZU)
++                    return;
++
++                summons.Despawn(summon);
++                summons.RemoveNotExisting();
++                if (!summons.HasEntry(NPC_BROOD_OF_ANZU))
++                    me->RemoveAurasDueToSpell(SPELL_BANISH_SELF);
++            }
++
+             void DamageTaken(Unit* /*killer*/, uint32 &damage) override
+             {
+                 if (me->HealthBelowPctDamaged(33, damage) && !_under33Percent)
+@@ -135,9 +137,15 @@ class boss_anzu : public CreatureScript
+                             events.ScheduleEvent(EVENT_CYCLONE_OF_FEATHERS, 21000);
+                             break;
+                         case EVENT_SUMMON:
+-                            // TODO: Add pathing for Brood of Anzu
+-                            for (uint8 i = 0; i < 7; i++)
+-                                me->SummonCreature(NPC_BROOD_OF_ANZU, PosSummonBrood[i], TEMPSUMMON_TIMED_DESPAWN_OUT_OF_COMBAT, 46000);
++                            // The fixed spots were 18-95 yards above the floor, so only the lowest bird
++                            // reached the fight. Five birds in a ring 20 yards out and 25 up instead
++                            // (AzerothCore); BossAI::JustSummoned sends them into the fight.
++                            for (uint8 i = 0; i < 5; ++i)
++                            {
++                                Position spawnPos = me->GetNearPosition(20.0f, float(i));
++                                spawnPos.m_positionZ += 25.0f;
++                                me->SummonCreature(NPC_BROOD_OF_ANZU, spawnPos, TEMPSUMMON_TIMED_DESPAWN_OUT_OF_COMBAT, 30000);
++                            }
+ 
+                             DoCast(me, SPELL_BANISH_SELF);
+                             events.ScheduleEvent(EVENT_SPELL_BOMB, 12000);
