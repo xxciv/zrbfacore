@@ -3,7 +3,14 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
-## 2026-12-26 (Quests: Exorcising the Trees)
+## 2026-12-26 (Quests: Exorcising the Trees, Showdown)
+
+### DB: Showdown signet works at the Altar of Goc
+- **Found** (Four, 2026-12-26): using Sablemane's Signet at the Altar of Goc failed with "Requires Altar of Goc and that Goc has not been summoned"; with GM mode on there was a "TEMP Altar of Goc..." object there.
+- **Cause:** the signets (Call Sablemane 39224, Call Rexxar 39223 for the Horde version) need spell focus 1453, which is that object (300125, guid 49587). It was spawned with a negative respawn time (`spawntimesecs` -300 = stays despawned until a script respawns it) and nothing respawns it.
+- **Changed** (`sql/fixes/world/2026_12_26_73_showdown_altar_of_goc.sql`): `spawntimesecs` 300, so the focus is always there. The spells' own conditions still stop a second summon while Goc is up (no Goc within 100 yd).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
 
 ### Core: quest chests could only be clicked in GM mode (Grishnath Orbs)
 - **Found** (Four, 2026-12-26, screenshots with `.gm` off and on): the Grishnath Orbs around Grishnath (182941) for Exorcising the Trees (10830) showed no name and could not be clicked; with GM mode on they could.
