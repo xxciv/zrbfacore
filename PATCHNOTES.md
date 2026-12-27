@@ -5,11 +5,17 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-26 (Quests: Exorcising the Trees, Showdown, Trapping the Light Fantastic, Show Them Gnome Mercy!, Into the Soulgrinder, Wrangle Some Aether Rays!, To Rule The Skies, From the Ashes, Felsworn Gas Mask, Fire At Will!)
 
+### DB: Fire At Will! fires burn at the gate
+- **Found** (Four, 2026-12-26): the fires from the Artillery hits burned on the ground well short of the warp-gate.
+- **Changed** (`sql/fixes/world/2026_12_26_89_fire_at_will_fires_on_gate.sql`): the fires are placed at the gate's Explosion Bunny 22502 (small fires 3 yd to either side, the big fire in the middle) instead of at the target bunny.
+- **Status:** untested. (The 7th-shot fix below: south gate credit CONFIRMED by Four 2026-12-26.)
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: Fire At Will! the 7th shot counts
 - **Found** (Four, 2026-12-26): no gate credit after 7 Artillery shots.
 - **Cause:** Artillery on the Warp-Gate has a 15 s cooldown, so 7 shots take at least 90 s, and 2026_12_26_86 reset the hit count after 90 s.
 - **Changed** (`sql/fixes/world/2026_12_26_88_fire_at_will_timer.sql`): the reset timer is 5 minutes. The check lists both bunnies with 300000.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-26 (South Warp-Gate credit after 7 shots).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Fire At Will! cannons face their warp-gate
