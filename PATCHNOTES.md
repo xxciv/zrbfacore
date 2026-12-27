@@ -34,7 +34,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-12-26): reading Vim'gol's Grimoire at the TEMP Soulgrinder's Altar says "You have no target".
 - **Cause:** the grimoire's spell (Vim'gol's Cantation 40328) has two parts: one sends the event that summons The Soulgrinder (23019), the other must hit a Soulgrinder Ritual Bunny (23037) next to the altar. TDB has that bunny as a static spawn (guid 12481); our dump never had it, so the spell found no target. The bunny template also lacked TDB's trigger flags.
 - **Changed** (`sql/fixes/world/2026_12_26_79_soulgrinder_ritual_bunny.sql`): bunny spawned at TDB's spot (guid 12481); template gets TDB's flags (trigger, not selectable, flying); the altar focus 300127 is renamed "Soulgrinder's Altar". Prints `soulgrinder_bunny 1`.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-26 (ritual ran, Skulloc killed, soul looted).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### Core + DB: Show Them Gnome Mercy!: Collection of Souls can be opened
