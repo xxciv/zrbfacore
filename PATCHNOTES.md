@@ -3,7 +3,14 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
-## 2026-12-26 (Quests: Exorcising the Trees, Showdown, Trapping the Light Fantastic, Show Them Gnome Mercy!, Into the Soulgrinder, Wrangle Some Aether Rays!, To Rule The Skies, From the Ashes)
+## 2026-12-26 (Quests: Exorcising the Trees, Showdown, Trapping the Light Fantastic, Show Them Gnome Mercy!, Into the Soulgrinder, Wrangle Some Aether Rays!, To Rule The Skies, From the Ashes, Felsworn Gas Mask)
+
+### DB: Felsworn Gas Mask can be replaced at Wildlord Antelarion
+- **Found** (Four, 2026-12-26): Felsworn Gas Mask in the quest log but no mask in the bags (it lasts 1 hour real time).
+- **Cause:** Antelarion's "The Felsworn Gas Mask was destroyed, do you have another one?" option (menu 8523, casts Create Felsworn Gas Mask 39101) needed condition 9 (quest incomplete). Quest 10819 has no objectives, so it is complete as soon as it is accepted, and the option never showed.
+- **Changed** (`sql/fixes/world/2026_12_26_84_felsworn_gas_mask_replacement.sql`): condition 47 with mask 10 (incomplete or complete). The other checks stay: no mask in the bags, or 10819 rewarded and You're Fired! not yet.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: From the Ashes soil mounds where the map shows them
 - **Found** (Four, 2026-12-26): no Fertile Volcanic Soil where the quest map points; the mounds were found elsewhere.
