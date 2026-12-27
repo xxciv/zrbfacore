@@ -8,7 +8,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Showdown signet works at the Altar of Goc
 - **Found** (Four, 2026-12-26): using Sablemane's Signet at the Altar of Goc failed with "Requires Altar of Goc and that Goc has not been summoned"; with GM mode on there was a "TEMP Altar of Goc..." object there.
 - **Cause:** the signets (Call Sablemane 39224, Call Rexxar 39223 for the Horde version) need spell focus 1453, which is that object (300125, guid 49587). It was spawned with a negative respawn time (`spawntimesecs` -300 = stays despawned until a script respawns it) and nothing respawns it.
-- **Changed** (`sql/fixes/world/2026_12_26_73_showdown_altar_of_goc.sql`): `spawntimesecs` 300, so the focus is always there. The spells' own conditions still stop a second summon while Goc is up (no Goc within 100 yd).
+- **Changed** (`sql/fixes/world/2026_12_26_73_showdown_altar_of_goc.sql`): `spawntimesecs` 300, so the focus is always there, and z -7.42 -> -8.121 (it is the altar model too and floated 0.7 yd up). The spells' own conditions still stop a second summon while Goc is up (no Goc within 100 yd).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
