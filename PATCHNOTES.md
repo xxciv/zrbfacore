@@ -3,6 +3,17 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-27 (World fixes: Netherstorm follow-up)
+
+### World: Warp Chasers show themselves in combat, Agent Araxes plays his scene
+- **Found** (Blade's Edge lessons re-run on Netherstorm, on top of the zone review and Herald's quest pass):
+  - Warp Chasers 18884 (67) cast Phasing Invisibility 32942 on respawn and never drop it, so they fight unseen (the Daggertail Lizard bug from Blade's Edge).
+  - Agent Araxes 20551 runs action list 2055100 at his projector, but the list was missing; the Images of Commander Ameer 20553 and Agent Ya-six 20564 stood there as static spawns (TDB spawns neither, the list summons them).
+- **Changed** (`sql/fixes/world/2026_12_27_31_netherstorm_warp_chasers_araxes.sql`): Warp Chasers remove 32942 on aggro (SAI row id 4); list 2055100 copied from TDB; statics 92020 and 77676 removed. Prints `warp_chaser_unhide 1`, `araxes_list 14`, `static_images 0`.
+- **Not changed:** template auras the dump has and TDB lacks (Shaleskin, Fiery Intellect, Thorns and the like) are TBC passives, none grants immunity; flying mobs on wander match TDB.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart worldserver.
+
 ## 2026-12-15 (World fixes: Netherstorm zone review)
 
 ### World: Netherstorm spawns, paths, poses and scripts set to TDB
