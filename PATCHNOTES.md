@@ -8,7 +8,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Teleport This! Detonate Teleporter on Cyber-Rage Forgelords
 - **Found** (Four, 2026-12-28): mind-controlled Cyber-Rage Forgelords had no Detonate Teleporter; only the three Ironspine Forgelords did.
 - **Changed** (`sql/fixes/world/2026_12_28_70_teleport_this_forgelord_spells.sql`): Cyber-Rage Forgelord 16943 spell list = TDB (adds 38920 Detonate Teleporter).
-- **Status:** untested.
+- **Status:** CONFIRMED (Four, 2026-12-28).
 
 ### DB: A Special Thank You at Friendly
 - **Found** (Four, 2026-12-27): A Special Thank You (Ogri'la) should open at Friendly; ours asked for 6000 rep (halfway through Friendly).
