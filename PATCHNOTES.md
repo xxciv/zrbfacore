@@ -3,6 +3,14 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-27 (Quests: SAI credit given to nobody)
+
+### DB: 17 quest credit rows that credited no one
+- **Found** (Four, 2026-12-27, from Surveying the Ruins): SAI kill-credit rows with target type 0 give the credit to nobody, so the step never counts.
+- **Changed** (`sql/fixes/world/2026_12_27_86_sai_credit_target_nobody.sql`): target 7 (the player, as TDB 8.3.7) on 17 rows: Echo Isles spy frog 40188, quests 9447 (16847), 9824 (18161/18162), 9910 (18305-18307), 11232 (23957/23972), the three buildings 26468-26470, 25882, and Destroying the Altars 13119 (30742/30744/30745/30950, which also listened for the wrong spell: now Destroy Altar 57852 as TDB). Check prints rows_left 0, altar_rows_on_destroy_altar 4.
+- **Not changed:** Gryshka 6929 and Eye of Dominion 193058 (a working TDB copy of the row is already there), 14 scripts with no TDB row. Surveying the Ruins is in `2026_12_27_85` (PR #161).
+- **Status:** untested.
+
 ## 2026-12-27 (Quests: Meeting at the Blackwing Coven)
 
 ### DB: Kolphis Darkscale back to TDB
