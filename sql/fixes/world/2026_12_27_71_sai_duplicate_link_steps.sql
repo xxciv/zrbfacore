@@ -7,6 +7,7 @@
 -- Left alone: 62 scripts where the skipped step only repeats something that already runs, and
 -- Gurgthock 18471 (Ring of Blood, confirmed working; both steps start the same fight script).
 -- Changes per script:
+--   Drijya 20281 left out: 2026_12_27_81 (PR #161) replaces his whole escort with TDB's.
 --   2206/0 id 2: Stop Melee Attack on Aggro -> new id 21
 --   2206/0: aggro row 0 relinked 1 -> 21
 --   3282/0 id 2: Stop Melee Attack on Aggro -> new id 21
@@ -25,9 +26,6 @@
 --   6190/0: aggro row 0 relinked 1 -> 18
 --   10378/0 id 1: dropped repeat of winner (Omusa Thunderhorn - On Aggro - Summon En)
 --   19456/0 id 3: Whitebark's Spirit - Between 0-30% Healt -> new id 10
---   20281/0 id 7: Drijya - WP 3 - emote state_work_mining -> new id 23
---   20281/0 id 11: Drijya - WP 9 - emote state_work_mining -> new id 24
---   20281/0 id 15: Drijya - WP 13 - emote state_work_mining -> new id 25
 --   22267/0 id 1: Magic Sucker Device Buttress - On Just S -> new id 7
 --   23678/0 id 2: Link - change faction -> new id 5
 --   24399/0 id 1: dropped repeat of winner (Steel Gate Chief Archaeologist - On Link)
@@ -344,42 +342,6 @@ INSERT INTO `smart_scripts` (`entryorguid`,`source_type`,`id`,`link`,`event_type
 (19456,0,7,0,0,0,100,0,2500,5500,12000,14500,0,'',11,31287,0,0,0,0,0,2,0,0,0,0,0,0,0,'Whitebark\'s Spirit - In Combat - Cast \'Entangling Roots\' (No Repeat)'),
 (19456,0,8,0,0,0,100,0,7500,7500,9500,16000,0,'',11,11442,0,0,0,0,0,2,0,0,0,0,0,0,0,'Whitebark\'s Spirit - In Combat - Cast \'Withered Touch\''),
 (19456,0,9,0,1,0,100,512,60000,60000,60000,60000,0,'',41,0,0,0,0,0,0,1,0,0,0,0,0,0,0,'Whitebark\'s Spirit - Out of Combat - Despawn Instant');
-DELETE FROM `smart_scripts` WHERE `entryorguid`=20281 AND `source_type`=0;
-INSERT INTO `smart_scripts` (`entryorguid`,`source_type`,`id`,`link`,`event_type`,`event_phase_mask`,`event_chance`,`event_flags`,`event_param1`,`event_param2`,`event_param3`,`event_param4`,`event_param5`,`event_param_string`,`action_type`,`action_param1`,`action_param2`,`action_param3`,`action_param4`,`action_param5`,`action_param6`,`target_type`,`target_param1`,`target_param2`,`target_param3`,`target_x`,`target_y`,`target_z`,`target_o`,`comment`) VALUES
-(20281,0,0,0,19,0,100,0,10310,0,0,0,0,'',80,2028100,2,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - On Quest Accept - Action list'),
-(20281,0,1,0,19,0,100,0,10310,0,0,0,0,'',1,1,7000,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - quest "Sabotage the Warp-Gate!" aceptada - decir texto 1'),
-(20281,0,1,2,40,0,100,0,5,0,0,0,0,'',54,7000,0,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - On WP Reached - WP Pause'),
-(20281,0,2,0,61,0,100,0,0,0,0,0,0,'',1,1,0,0,0,0,0,12,1,0,0,0,0,0,0,'Drijya - On WP Reached - Talk'),
-(20281,0,2,3,52,0,100,0,1,20281,0,0,0,'',1,2,0,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - text 1 over- decir texto 2'),
-(20281,0,3,4,40,0,100,0,6,0,0,0,0,'',54,40000,0,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - On WP Reached - WP Pause'),
-(20281,0,4,0,61,0,100,0,0,0,0,0,0,'',80,2028101,2,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - On WP Reached - Script9'),
-(20281,0,5,0,55,0,100,0,2,0,0,0,0,'',1,3,2,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - pausa en WP 2 - decir texto 3'),
-(20281,0,5,15,56,0,100,0,6,0,0,0,0,'',1,2,0,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - On WP Resume - Talk'),
-(20281,0,6,7,40,0,100,0,9,0,0,0,0,'',54,40000,0,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - On WP Reached - WP Pause'),
-(20281,0,7,23,61,0,100,0,0,0,0,0,0,'',80,2028102,2,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - On WP Reached - Script9'),
-(20281,0,23,8,61,0,100,0,0,0,0,0,0,'',17,233,0,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - WP 3 - emote state_work_mining'),
-(20281,0,8,0,61,0,100,0,0,0,0,0,0,'',80,2028100,0,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - WP 3 - summon Terror Imp script'),
-(20281,0,8,15,56,0,100,0,9,0,0,0,0,'',1,3,0,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - On WP Resume - Talk'),
-(20281,0,9,0,52,0,100,0,4,20281,0,0,0,'',17,30,0,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - text 4 over - emote state_none'),
-(20281,0,9,10,40,0,100,0,12,0,0,0,0,'',54,40000,0,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - On WP Reached - WP Pause'),
-(20281,0,10,11,61,0,100,0,0,0,0,0,0,'',45,1,4,0,0,0,0,19,20296,50,0,0,0,0,0,'Drijya - WP reached - Set data'),
-(20281,0,11,24,61,0,100,0,0,0,0,0,0,'',17,28,0,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - WP reached - Set Emote State'),
-(20281,0,24,12,61,0,100,0,0,0,0,0,0,'',17,233,0,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - WP 9 - emote state_work_mining'),
-(20281,0,12,0,61,0,100,0,0,0,0,0,0,'',80,2028101,0,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - WP 9 - summon Legion Shocktrooper script'),
-(20281,0,12,15,56,0,100,0,12,0,0,0,0,'',1,4,0,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - On WP Resume - Talk'),
-(20281,0,13,0,52,0,100,0,5,20281,0,0,0,'',17,30,0,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - text 5 over - emote state_none'),
-(20281,0,13,14,40,0,100,0,13,0,0,0,0,'',45,1,1,0,0,0,0,19,20296,100,0,0,0,0,0,'Drijya - On WP Reached - Set Data'),
-(20281,0,14,0,61,0,100,0,0,0,0,0,0,'',1,5,0,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - On WP Resume - Talk'),
-(20281,0,14,15,40,0,100,0,13,0,0,0,0,'',54,60000,0,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - WP 13 reach - pausa 60 seg'),
-(20281,0,15,25,61,0,100,0,0,0,0,0,0,'',17,0,0,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - Linked - Remove Emote State'),
-(20281,0,25,16,61,0,100,0,0,0,0,0,0,'',17,233,0,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - WP 13 - emote state_work_mining'),
-(20281,0,16,0,4,0,100,0,0,0,0,0,0,'',1,7,0,0,0,0,0,12,1,0,0,0,0,0,0,'Drijya - On Aggro - Talk'),
-(20281,0,17,0,40,0,100,0,16,0,0,0,0,'',80,2028103,2,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - On WP Reached - Action list'),
-(20281,0,18,19,40,0,100,0,14,0,0,0,0,'',54,27000,0,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - WP 14 reach - pausa 27 seg'),
-(20281,0,19,0,61,0,100,0,0,0,0,0,0,'',45,1,1,0,0,0,0,9,20296,0,100,0,0,0,0,'Drijya - WP 14 - Set Data Teleporter Explosion Trigger'),
-(20281,0,20,21,40,0,100,0,17,0,0,0,0,'',15,10310,0,0,0,0,0,16,0,0,0,0,0,0,0,'Drijya - WP 17 reach - quest credit'),
-(20281,0,21,22,61,0,100,0,0,0,0,0,0,'',66,0,0,0,0,0,0,8,0,0,0,0,0,0,0.174533,'Drijya - link con anterior - set home orientation'),
-(20281,0,22,0,61,0,100,0,0,0,0,0,0,'',1,8,0,0,0,0,0,1,0,0,0,0,0,0,0,'Drijya - link con anterior- say text 8');
 DELETE FROM `smart_scripts` WHERE `entryorguid`=22267 AND `source_type`=0;
 INSERT INTO `smart_scripts` (`entryorguid`,`source_type`,`id`,`link`,`event_type`,`event_phase_mask`,`event_chance`,`event_flags`,`event_param1`,`event_param2`,`event_param3`,`event_param4`,`event_param5`,`event_param_string`,`action_type`,`action_param1`,`action_param2`,`action_param3`,`action_param4`,`action_param5`,`action_param6`,`target_type`,`target_param1`,`target_param2`,`target_param3`,`target_x`,`target_y`,`target_z`,`target_o`,`comment`) VALUES
 (22267,0,0,1,11,0,100,0,0,0,0,0,0,'',11,38721,0,0,0,0,0,1,0,0,0,0,0,0,0,'Magic Sucker Device Buttress - On Respawn - Cast Magic Sucker Device Channel(dnd)'),
