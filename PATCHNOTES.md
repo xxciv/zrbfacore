@@ -10,7 +10,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Changed** (`sql/fixes/world/2026_12_28_82_delivering_the_message_escort.sql`): faction 14 -> TDB 1795; dump script (waited for waypoint 10 of an 8-point path) replaced by TDB's escort (lines, disruptor at point 7 with two Nexus-Stalkers, event credit to players within 40 yd at point 8, teleport out).
 - **Found** (Four, 2026-12-28): escort works, but no credit at the end. My credit row used target 18 (PLAYER_DISTANCE) with the range in param2; it reads param1, so the range was 0.
 - **Changed** (`sql/fixes/world/2026_12_28_83_delivering_the_message_credit.sql`, and `_82` corrected for fresh installs): target_param1 40.
-- **Status:** escort CONFIRMED; credit untested.
+- **Status:** CONFIRMED (Four, 2026-12-28: escort and credit, quest completed).
 
 ### DB: Ethereum Relays stop helping the Void Waste
 - **Found** (Four, 2026-12-28): fighting Void Waste pulled invisible Ethereum Relays, which players without Ethereum Essence can't see or hit.
