@@ -5,6 +5,11 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
+### DB: You, Robot (Negatron event)
+- **Found** (Four, 2026-12-27): the controller lets you steer the Scrap Reaver X6000 (pet-style, which is how the charm spell works), but nothing else happens.
+- **Changed** (`sql/fixes/world/2026_12_27_82_you_robot_negatron.sql`): AzerothCore's event. Charming the robot makes Doctor Vomisa summon Negatron 19851 south of the Proving Grounds; he teleports in, walks up the road (Vomisa: "Oh no! What's that?"), says "I AM DEATH!", then turns hostile and attacks the robot. TDB 8.3.7 combat spells kept. On his death the robot credits you and your party, falls to pieces and respawns after 2 minutes. Controller only works while the quest isn't done and Negatron isn't out. The dump's static Negatron (standing ~170 yd away with no event) removed. AC's "Negatron attacks Area 52" ending after a loss is left out.
+- **Status:** untested.
+
 ### DB: Sabotage the Warp-Gate! escort
 - **Found** (Four, 2026-12-27): Drijya says "That should do it, the teleporter should blow any second now" right after the quest starts and never walks.
 - **Changed** (`sql/fixes/world/2026_12_27_81_sabotage_the_warp_gate.sql`): the dump had mixed TDB's escort rows with its own action lists, and none of them started his path. Now TDB 8.3.7's whole escort for Drijya 20281 (lists 2028100-2028103), the Teleporter Explosion Trigger 20296 and the attackers. The trigger's three wave spells (35142/35145/35146) aren't in the 8.3.7 client, so it summons the waves directly: 9 Terror Imps, 3 Legion Shocktroopers, 1 Legion Destroyer. Four dump statics of those attackers in the gate removed. Replaces the Drijya part of `2026_12_27_71` (PR #186).
