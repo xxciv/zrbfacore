@@ -38,6 +38,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** CONFIRMED by Four 2026-12-27.
 - **Pick up:** run the SQL, restart worldserver.
 
+### World: Protectorate Advisor Rahim off the furniture
+- **Found** (Four, 2026-12-27): Protectorate Advisor Rahim 22899 (guid 126533) stood on furniture at the Stormspire; Four moved him forward in game.
+- **Changed** (`sql/fixes/world/2026_12_27_36_stormspire_advisor_rahim_spot.sql`): his spot is now 4099.77, 2943.55, 354.52 (Four's). Prints `rahim_z 354.52`.
+- **Status:** CONFIRMED by Four 2026-12-27 (moved in game).
+- **Pick up:** nothing to run if you moved him with `.npc move`; run the SQL on a fresh database.
+
 ## 2026-12-15 (World fixes: Netherstorm zone review)
 
 ### World: Netherstorm spawns, paths, poses and scripts set to TDB

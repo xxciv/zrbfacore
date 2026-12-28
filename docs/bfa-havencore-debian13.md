@@ -1751,6 +1751,7 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_27_33_netherstorm_tdb_layouts.sql` | Netherstorm: Voidshriekers, Sunfury Astromancers, Daughters of Destiny moved onto TDB/AC spots (Astromancers 8 -> 4) |
 | `2026_12_27_34_netherstorm_sunfury_technician_paths.sql` | Netherstorm: Sunfury Technician walk-path pairs per console fixed (Coruu technicians ran across the sky to B'naar) |
 | `2026_12_27_35_stormspire_sunfury_ambassador.sql` | Netherstorm: hostile Ambassador Solannas + 2 Honor Guards and a duplicate Nexus-Prince Haramad removed from the Stormspire (TDB/AC 0) |
+| `2026_12_27_36_stormspire_advisor_rahim_spot.sql` | Netherstorm: Protectorate Advisor Rahim moved off the furniture (Four's in-game spot) |
 | `2026_12_04_30_zangarmarsh_beacon_skirmishers.sql` | Zangarmarsh beacons: the wave soldiers for `zangarmarsh-beacon-skirmish.patch` (Zabra'jin / Telredor copies of the Terokkar pool, 9100209-9100260, level-scaled 60-83); removes static duplicate capture banners and Field Scouts; the battle standard option works for both factions |
 | `2026_12_04_31_spawning_glen_stalemate.sql` | Spawning Glen: sporelings vs starving giants and bog lords made a stalemate (flags_extra 0x400) so the Natural Enemies mobs live; dump-only aura 35360 removed; respawn times as TDB |
 | `2026_12_08_30_wrekt_slave_selectable.sql` | Zangarmarsh: Wrekt Slaves can be targeted and attacked again (dump's unselectable unit_flags and unit_flags3 back to TDB 8.3.7); their idle mining emote as TDB |
