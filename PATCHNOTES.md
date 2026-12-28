@@ -5,6 +5,11 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
+### DB: Finding the Keymaster image fades after a minute
+- **Found** (Four, 2026-12-28): several copies of the Sarannis image over the orb.
+- **Changed** (`sql/fixes/world/2026_12_28_76_sarannis_image_duration.sql`): event 12857 summon lasts 60 s instead of TDB's 50 min.
+- **Status:** untested.
+
 ### DB: Finding the Keymaster scrying emotes
 - **Found** (Four, 2026-12-28): scrying gave the credit but showed nothing that names Sarannis.
 - **Changed** (`sql/fixes/world/2026_12_28_75_sarannis_scrying_emotes.sql`): Image of Commander Sarannis 19938 gets AzerothCore's on-summon action list with its two emotes (broadcast 17529/17530); AIName SmartAI again.
