@@ -5,6 +5,11 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
+### DB: Surveying the Ruins credit
+- **Found** (Four, 2026-12-27): the Surveying Marker can be placed but gives no credit.
+- **Changed** (`sql/fixes/world/2026_12_27_85_surveying_the_ruins.sql`): the three survey-point bunnies (20473/20475/20476) gave the kill credit to SAI target type 0 (nobody); now the player (7, as TDB). TDB trigger flags on them too.
+- **Status:** untested.
+
 ### DB: You, Robot (Negatron event)
 - **Found** (Four, 2026-12-27): the controller lets you steer the Scrap Reaver X6000 (pet-style, which is how the charm spell works), but nothing else happens.
 - **Changed** (`sql/fixes/world/2026_12_27_82_you_robot_negatron.sql`): AzerothCore's event. Charming the robot makes Doctor Vomisa summon Negatron 19851 south of the Proving Grounds; he teleports in, walks up the road (Vomisa: "Oh no! What's that?"), says "I AM DEATH!", then turns hostile and attacks the robot. TDB 8.3.7 combat spells kept. On his death the robot credits you and your party, falls to pieces and respawns after 2 minutes. Controller only works while the quest isn't done and Negatron isn't out. The dump's static Negatron (standing ~170 yd away with no event) removed. AC's "Negatron attacks Area 52" ending after a loss is left out.
