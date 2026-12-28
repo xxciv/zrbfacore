@@ -18,6 +18,8 @@ Run this on every zone before Four quests through it, so that every quest in the
 
 ## Before you start: data and setup
 
+Order (Four, 2026-12-28): Wayfarer’s zone world pass runs first; this quest pass runs on top of its result, so position and drop checks see the zone as it will be played.
+
 Build a working copy of the world DB that includes every fix already on the zone’s branch; never scan the raw dump, or you will re-fix things.
 
 - **Overlay DB:** raw dump + all `sql/fixes/world` files on the branch, loaded into a local MariaDB (`ov`), plus an sqlite export for scripts.
@@ -89,6 +91,7 @@ The dump moved, stacked or froze many things a quest depends on; compare what th
 8. **Attackable or not.** Summoned quest bosses must be attackable (no unit\_flags 0x100); captives and civilians must not be (TDB 768 + civilian). Helper bunnies with a hostile dump faction start fights and despawn.
 9. **Facing.** Objects or vehicles the player aims or fires from face their target (the cannon faced away from the gate).
 10. **Quest-boss strength.** Quest-summoned bosses that are normal rank but hit like elites and aren’t caught by group-quest-scale go into GroupQuestScale.Entries (worldserver.conf).
+11. **Quest map areas.** The quest map areas (quest\_poi\_points) match TDB, which recorded them on retail, so they show where Blizzard puts each objective. For every objective (kill target, quest object, or the main mob or object that drops the quest item, ignoring tiny trace drops), count our spawns inside the area (plus 40 yd) against TDB’s. Where ours fall well short and TDB and AzerothCore agree, move ours to their spots with their movement and keep our counts; where they disagree, flag it to Four. Quest spawns only; general placement belongs to the world pass. Run it on data that includes the world pass’s open changes for the zone.
 
 ## Core/C++ checks
 
