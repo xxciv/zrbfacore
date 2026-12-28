@@ -5,6 +5,11 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
+### DB: Electro-Shock Goodness globules stay up
+- **Found** (Four, 2026-12-28): Void Waste globules vanished the moment they spawned.
+- **Changed** (`sql/fixes/world/2026_12_28_80_electro_shock_globules.sql`): Void Waste 20778 / Seeping Sludge 20501 death summons (4 globules each) now last 60 s out of combat at the corpse (were type 4 with a 0 ms timer); duplicate dump row ids gone; TDB combat rows and emotes. TDB's Electro-Shock summon spells are missing from the client, so the death trigger stays.
+- **Status:** untested.
+
 ### DB: Captured Protectorate Vanguard pauses while pacing
 - **Found** (Four, 2026-12-28): the Vanguard marched back and forth nonstop before his escort.
 - **Changed** (`sql/fixes/world/2026_12_28_79_vanguard_pacing_pauses.sql`): idle path 868330 end pauses 6/5 ms -> 6/5 s (Four's call; TDB/AC store 6/5).
