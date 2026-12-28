@@ -5,6 +5,11 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
+### DB: Daellis Dawnstrike patrols his quest area
+- **Found** (Four, 2026-12-28): Master Daellis Dawnstrike stood away from his Down With Daellis map marker.
+- **Changed** (`sql/fixes/world/2026_12_28_77_daellis_dawnstrike_patrol.sql`): guid 57679 to the TDB/AzerothCore start spot with their patrol path 702980 (reaches the marker), 5 min respawn, dump bow emote state dropped.
+- **Status:** untested.
+
 ### DB: Finding the Keymaster image fades after a minute
 - **Found** (Four, 2026-12-28): several copies of the Sarannis image over the orb.
 - **Changed** (`sql/fixes/world/2026_12_28_76_sarannis_image_duration.sql`): event 12857 summon lasts 60 s instead of TDB's 50 min.
