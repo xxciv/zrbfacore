@@ -5,6 +5,11 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
+### DB: Summoner Kanthin back in his quest area
+- **Found** (Four, 2026-12-28): Summoner Kanthin's Prize map area marks the camp north-west of Manaforge Duro; Kanthin stood ~150 yd away by the pipes.
+- **Changed** (`sql/fixes/world/2026_12_28_71_summoner_kanthin_spot.sql`): guid 57688 moved to the TDB/AzerothCore spot (3011.39, 2290.22), 5 min respawn.
+- **Status:** untested.
+
 ### DB: Teleport This! Detonate Teleporter on Cyber-Rage Forgelords
 - **Found** (Four, 2026-12-28): mind-controlled Cyber-Rage Forgelords had no Detonate Teleporter; only the three Ironspine Forgelords did.
 - **Changed** (`sql/fixes/world/2026_12_28_70_teleport_this_forgelord_spells.sql`): Cyber-Rage Forgelord 16943 spell list = TDB (adds 38920 Detonate Teleporter).
