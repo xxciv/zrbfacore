@@ -5,6 +5,11 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
+### DB: Fel Reavers, No Thanks! and Deathblow to the Legion event credit
+- **Found** (Four, 2026-12-27): Fel Reavers, No Thanks! shows the reaver destroyed but can't be turned in.
+- **Changed** (`sql/fixes/world/2026_12_27_87_netherstorm_event_credits.sql`): both quests have SpecialFlags 2 (need an "event happened" credit besides their objective). Our Netherstorm pass had swapped in TDB's Inactive Fel Reaver list, which only gives the kill credit; event credit added to it. Deathblow to the Legion 10409 had no event credit at all (TDB neither): Socrethar 20132 now gives it to the killer's group on death.
+- **Status:** untested.
+
 ### DB: Surveying the Ruins credit
 - **Found** (Four, 2026-12-27): the Surveying Marker can be placed but gives no credit.
 - **Changed** (`sql/fixes/world/2026_12_27_85_surveying_the_ruins.sql`): the three survey-point bunnies (20473/20475/20476) gave the kill credit to SAI target type 0 (nobody); now the player (7, as TDB). TDB trigger flags on them too.
