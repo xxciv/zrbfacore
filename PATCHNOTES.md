@@ -5,6 +5,11 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
+### DB: Finding the Keymaster scrying emotes
+- **Found** (Four, 2026-12-28): scrying gave the credit but showed nothing that names Sarannis.
+- **Changed** (`sql/fixes/world/2026_12_28_75_sarannis_scrying_emotes.sql`): Image of Commander Sarannis 19938 gets AzerothCore's on-summon action list with its two emotes (broadcast 17529/17530); AIName SmartAI again.
+- **Status:** untested.
+
 ### DB: Ekkorash only when summoned
 - **Found** (Herald, 2026-12-28, scan after the Sarannis image): Ekkorash the Inquisitor stood permanently at the Arklon brazier.
 - **Changed** (`sql/fixes/world/2026_12_28_74_ekkorash_static.sql`): dump static guid 314112 removed (TDB/AC have none; Conjuring Powder at the Arklon Brazier summons him, event 13008). Images of Ameer and Marid stay static on purpose (their TDB summon objects are not wired here).
