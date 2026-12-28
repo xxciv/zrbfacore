@@ -5,6 +5,11 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
+### DB: Netherstorm quest spawns moved into their map areas (check 23)
+- **Found** (Herald, 2026-12-28, new directive check 23 after Four's Summoner Kanthin report): quest objective spawns outside their quest map area where TDB and AzerothCore put them inside.
+- **Changed** (`sql/fixes/world/2026_12_28_72_netherstorm_quest_area_spawns.sql`): Eye of Culuthas (The Minions of Culuthas): 5 dump spawns to the 5 uncovered TDB spots with TDB movement and paths 723550/723610. Daughter of Destiny (A Dark Pact): the 4 dump spawns east of the area now stand 4 yd beside the 4 TDB spots. Counts unchanged. Builds on Wayfarer's PR #159.
+- **Status:** untested.
+
 ### DB: Summoner Kanthin back in his quest area
 - **Found** (Four, 2026-12-28): Summoner Kanthin's Prize map area marks the camp north-west of Manaforge Duro; Kanthin stood ~150 yd away by the pipes.
 - **Changed** (`sql/fixes/world/2026_12_28_71_summoner_kanthin_spot.sql`): guid 57688 moved to the TDB/AzerothCore spot (3011.39, 2290.22), 5 min respawn.
