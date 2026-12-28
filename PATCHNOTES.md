@@ -8,7 +8,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Fel Reavers, No Thanks! and Deathblow to the Legion event credit
 - **Found** (Four, 2026-12-27): Fel Reavers, No Thanks! shows the reaver destroyed but can't be turned in.
 - **Changed** (`sql/fixes/world/2026_12_27_87_netherstorm_event_credits.sql`): both quests have SpecialFlags 2 (need an "event happened" credit besides their objective). Our Netherstorm pass had swapped in TDB's Inactive Fel Reaver list, which only gives the kill credit; event credit added to it. Deathblow to the Legion 10409 had no event credit at all (TDB neither): Socrethar 20132 now gives it to the killer's group on death.
-- **Status:** untested.
+- **Status:** Fel Reavers, No Thanks! CONFIRMED (Four, 2026-12-27); Socrethar part untested.
 
 ### DB: Surveying the Ruins credit
 - **Found** (Four, 2026-12-27): the Surveying Marker can be placed but gives no credit.
