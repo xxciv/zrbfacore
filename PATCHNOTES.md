@@ -5,6 +5,11 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
+### DB: Netherstorm named quest mobs back on their spots
+- **Found** (Herald, 2026-12-28, check 23 single-spawn pass after Daellis): six named quest mobs stood 27-179 yd from the spot TDB and AzerothCore agree on.
+- **Changed** (`sql/fixes/world/2026_12_28_78_netherstorm_named_quest_mob_spots.sql`): Spellbinder Maryana, Doomclaw, Spellreaver Marathelle, Cragskaar (+ patrol 718060), Rhonsus (+ patrol 723800), Forgemaster Morug moved to the TDB/AC spots, 5 min respawn.
+- **Status:** untested.
+
 ### DB: Daellis Dawnstrike patrols his quest area
 - **Found** (Four, 2026-12-28): Master Daellis Dawnstrike stood away from his Down With Daellis map marker.
 - **Changed** (`sql/fixes/world/2026_12_28_77_daellis_dawnstrike_patrol.sql`): guid 57679 to the TDB/AzerothCore start spot with their patrol path 702980 (reaches the marker), 5 min respawn, dump bow emote state dropped.
