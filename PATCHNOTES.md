@@ -8,7 +8,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Invaluable Asset Zapping
 - **Found** (Four, 2026-12-27): the Ultra Deconsolodation Zapper casts on the Dredging Claw, Terrain Analyzer and the others, then fails with "You have no target".
 - **Changed** (`sql/fixes/world/2026_12_27_80_invaluable_asset_zapping.sql`): spell 36460 effect 2 (dummy on a nearby creature) had TDB conditions naming the four objects, so no creature qualified. Now targets Goblin Equipment Trigger 21262 (AzerothCore), with AC's teleport flash on hit. All four objects moved to their TDB spots on top of their triggers (Analyzer and Wagon were 13 and 6 yd off; Dig-A-Matic and Claw repeat _74). Check prints trigger_condition 1, objects_on_triggers 4.
-- **Status:** untested.
+- **Status:** CONFIRMED (Four, 2026-12-27: quest completed).
 
 ### DB: Bloodgem Crystals credit
 - **Found** (Four, 2026-12-27): using the Bloodgem Shard near the crystals starts a cast that stops at once; no credit.
