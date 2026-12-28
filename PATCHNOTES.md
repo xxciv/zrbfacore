@@ -5,6 +5,11 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
+### DB: Invaluable Asset Zapping
+- **Found** (Four, 2026-12-27): the Ultra Deconsolodation Zapper casts on the Dredging Claw, Terrain Analyzer and the others, then fails with "You have no target".
+- **Changed** (`sql/fixes/world/2026_12_27_80_invaluable_asset_zapping.sql`): spell 36460 effect 2 (dummy on a nearby creature) had TDB conditions naming the four objects, so no creature qualified. Now targets Goblin Equipment Trigger 21262 (AzerothCore), with AC's teleport flash on hit. All four objects moved to their TDB spots on top of their triggers (Analyzer and Wagon were 13 and 6 yd off; Dig-A-Matic and Claw repeat _74). Check prints trigger_condition 1, objects_on_triggers 4.
+- **Status:** untested.
+
 ### DB: Bloodgem Crystals credit
 - **Found** (Four, 2026-12-27): using the Bloodgem Shard near the crystals starts a cast that stops at once; no credit.
 - **Changed** (`sql/fixes/world/2026_12_27_79_bloodgem_crystals_credit.sql`): Netherstorm Crystal Target 19421 gives the Bloodgem Crystals 10204 credit when Siphon Bloodgem 34367 hits it (the spell's own credit only comes after a full 10 s channel; our data matches TDB, so the break is in the core). The dump's do-nothing Red Beam row on the target removed. TDB prerequisite Manaforge B'naar 10189 added.
