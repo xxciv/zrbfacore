@@ -5,6 +5,11 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
+### DB: Delivering the Message escort
+- **Found** (Four, 2026-12-28): the Protectorate Demolitionist was attackable and stopped at the end of his path with nothing happening.
+- **Changed** (`sql/fixes/world/2026_12_28_82_delivering_the_message_escort.sql`): faction 14 -> TDB 1795; dump script (waited for waypoint 10 of an 8-point path) replaced by TDB's escort (lines, disruptor at point 7 with two Nexus-Stalkers, event credit to players within 40 yd at point 8, teleport out).
+- **Status:** untested.
+
 ### DB: Ethereum Relays stop helping the Void Waste
 - **Found** (Four, 2026-12-28): fighting Void Waste pulled invisible Ethereum Relays, which players without Ethereum Essence can't see or hit.
 - **Changed** (`sql/fixes/world/2026_12_28_81_ethereum_relay_faction.sql`): relay faction 7 (shared with Void Waste, so they assisted) -> TDB 1821 (neutral, own faction).
