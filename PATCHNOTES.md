@@ -10,7 +10,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Changed** (`sql/fixes/world/2026_12_27_82_you_robot_negatron.sql`): AzerothCore's event. Charming the robot makes Doctor Vomisa summon Negatron 19851 south of the Proving Grounds; he teleports in, walks up the road (Vomisa: "Oh no! What's that?"), says "I AM DEATH!", then turns hostile and attacks the robot. TDB 8.3.7 combat spells kept. On his death the robot credits you and your party, falls to pieces and respawns after 2 minutes. Controller only works while the quest isn't done and Negatron isn't out. The dump's static Negatron (standing ~170 yd away with no event) removed. AC's "Negatron attacks Area 52" ending after a loss is left out.
 - **Follow-up** (`sql/fixes/world/2026_12_27_83_negatron_stays.sql`): Four saw him yell, then run back to where he was summoned (still attackable). His arrival point now becomes his home when the walk ends, and he looks for the robot within 100 yd.
 - **Follow-up** (`sql/fixes/world/2026_12_27_84_you_robot_event_credit.sql`): kill objective showed complete but the quest stayed unfinished: it also needs an event credit (SpecialFlags 2), which TDB gives on Negatron's death and AC's list left out. Added for the stored party and the killer.
-- **Status:** untested.
+- **Status:** CONFIRMED (Four, 2026-12-27: full run worked, _82 + _83 + _84).
 
 ### DB: Sabotage the Warp-Gate! escort
 - **Found** (Four, 2026-12-27): Drijya says "That should do it, the teleporter should blow any second now" right after the quest starts and never walks.
