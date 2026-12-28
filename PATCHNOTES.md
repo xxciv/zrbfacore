@@ -29,7 +29,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### World: Coruu Sunfury Technicians no longer run across the sky to B'naar
 - **Found** (Four, 2026-12-27): a pack of Sunfury Technicians 20218 from Manaforge Coruu ran through the air west-northwest. The consoles set data 1/2/3 (B'naar/Coruu/Duro) and each value picks one of two walk paths; TDB 8.3.7's pairs were shifted by one, so data 2 could pick B'naar's 2021801 and data 3 Coruu's 2021803.
 - **Changed** (`sql/fixes/world/2026_12_27_34_netherstorm_sunfury_technician_paths.sql`): pairs B'naar 2021800/01, Coruu 2021802/03, Duro 2021804/05 (action list 2021805 added from TDB). Prints `coruu_pair 2021802-2021803`, `duro_pair 2021804-2021805`, `list_2021805 1`.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-27.
 - **Pick up:** run the SQL, restart worldserver.
 
 ## 2026-12-15 (World fixes: Netherstorm zone review)
