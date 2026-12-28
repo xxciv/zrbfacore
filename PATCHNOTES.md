@@ -32,6 +32,12 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** CONFIRMED by Four 2026-12-27.
 - **Pick up:** run the SQL, restart worldserver.
 
+### World: hostile Sunfury ambassador party removed from the Stormspire
+- **Found** (Four, 2026-12-27): Ambassador Solannas and two Ambassador's Honor Guards (faction 1789) attacked players on the Stormspire's top floor, next to a second Nexus-Prince Haramad 19675 beside the real quest NPC (Image of Nexus-Prince Haramad 20084). TDB 8.3.7 and AzerothCore spawn none of them; nothing summons them; no quest uses them.
+- **Changed** (`sql/fixes/world/2026_12_27_35_stormspire_sunfury_ambassador.sql`): guids 314903-314906 removed. Prints `ambassador_party 0`, `haramad_image 1`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart worldserver.
+
 ## 2026-12-15 (World fixes: Netherstorm zone review)
 
 ### World: Netherstorm spawns, paths, poses and scripts set to TDB
