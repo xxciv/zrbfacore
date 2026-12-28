@@ -5,6 +5,11 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
+### DB: Captured Protectorate Vanguard pauses while pacing
+- **Found** (Four, 2026-12-28): the Vanguard marched back and forth nonstop before his escort.
+- **Changed** (`sql/fixes/world/2026_12_28_79_vanguard_pacing_pauses.sql`): idle path 868330 end pauses 6/5 ms -> 6/5 s (Four's call; TDB/AC store 6/5).
+- **Status:** untested.
+
 ### DB: Netherstorm named quest mobs back on their spots
 - **Found** (Herald, 2026-12-28, check 23 single-spawn pass after Daellis): six named quest mobs stood 27-179 yd from the spot TDB and AzerothCore agree on.
 - **Changed** (`sql/fixes/world/2026_12_28_78_netherstorm_named_quest_mob_spots.sql`): Spellbinder Maryana, Doomclaw, Spellreaver Marathelle, Cragskaar (+ patrol 718060), Rhonsus (+ patrol 723800), Forgemaster Morug moved to the TDB/AC spots, 5 min respawn.
