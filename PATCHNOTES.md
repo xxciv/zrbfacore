@@ -8,7 +8,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Finding the Keymaster image fades after a minute
 - **Found** (Four, 2026-12-28): several copies of the Sarannis image over the orb.
 - **Changed** (`sql/fixes/world/2026_12_28_76_sarannis_image_duration.sql`): event 12857 summon lasts 60 s instead of TDB's 50 min.
-- **Status:** untested.
+- **Status:** CONFIRMED (Four, 2026-12-28).
 
 ### DB: Finding the Keymaster scrying emotes
 - **Found** (Four, 2026-12-28): scrying gave the credit but showed nothing that names Sarannis.
