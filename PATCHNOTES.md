@@ -5,6 +5,11 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
+### DB: Sabotage the Warp-Gate! escort
+- **Found** (Four, 2026-12-27): Drijya says "That should do it, the teleporter should blow any second now" right after the quest starts and never walks.
+- **Changed** (`sql/fixes/world/2026_12_27_81_sabotage_the_warp_gate.sql`): the dump had mixed TDB's escort rows with its own action lists, and none of them started his path. Now TDB 8.3.7's whole escort for Drijya 20281 (lists 2028100-2028103), the Teleporter Explosion Trigger 20296 and the attackers. The trigger's three wave spells (35142/35145/35146) aren't in the 8.3.7 client, so it summons the waves directly: 9 Terror Imps, 3 Legion Shocktroopers, 1 Legion Destroyer. Four dump statics of those attackers in the gate removed. Replaces the Drijya part of `2026_12_27_71` (PR #186).
+- **Status:** untested.
+
 ### DB: Invaluable Asset Zapping
 - **Found** (Four, 2026-12-27): the Ultra Deconsolodation Zapper casts on the Dredging Claw, Terrain Analyzer and the others, then fails with "You have no target".
 - **Changed** (`sql/fixes/world/2026_12_27_80_invaluable_asset_zapping.sql`): spell 36460 effect 2 (dummy on a nearby creature) had TDB conditions naming the four objects, so no creature qualified. Now targets Goblin Equipment Trigger 21262 (AzerothCore), with AC's teleport flash on hit. All four objects moved to their TDB spots on top of their triggers (Analyzer and Wagon were 13 and 6 yd off; Dig-A-Matic and Claw repeat _74). Check prints trigger_condition 1, objects_on_triggers 4.
