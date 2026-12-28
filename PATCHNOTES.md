@@ -5,6 +5,11 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
+### DB: Ethereum Relays stop helping the Void Waste
+- **Found** (Four, 2026-12-28): fighting Void Waste pulled invisible Ethereum Relays, which players without Ethereum Essence can't see or hit.
+- **Changed** (`sql/fixes/world/2026_12_28_81_ethereum_relay_faction.sql`): relay faction 7 (shared with Void Waste, so they assisted) -> TDB 1821 (neutral, own faction).
+- **Status:** untested.
+
 ### DB: Electro-Shock Goodness globules stay up
 - **Found** (Four, 2026-12-28): Void Waste globules vanished the moment they spawned.
 - **Changed** (`sql/fixes/world/2026_12_28_80_electro_shock_globules.sql`): Void Waste 20778 / Seeping Sludge 20501 death summons (4 globules each) now last 60 s out of combat at the corpse (were type 4 with a 0 ms timer); duplicate dump row ids gone; TDB combat rows and emotes. TDB's Electro-Shock summon spells are missing from the client, so the death trigger stays.
