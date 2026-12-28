@@ -5,6 +5,11 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
+### DB: A Special Thank You at Friendly
+- **Found** (Four, 2026-12-27): A Special Thank You (Ogri'la) should open at Friendly; ours asked for 6000 rep (halfway through Friendly).
+- **Changed** (`sql/fixes/world/2026_12_27_88_a_special_thank_you.sql`): RequiredMinRepValue 3000 (AzerothCore, wiki), dump-only prerequisite 11009 removed (TDB and AC have none).
+- **Status:** untested.
+
 ### DB: Fel Reavers, No Thanks! and Deathblow to the Legion event credit
 - **Found** (Four, 2026-12-27): Fel Reavers, No Thanks! shows the reaver destroyed but can't be turned in.
 - **Changed** (`sql/fixes/world/2026_12_27_87_netherstorm_event_credits.sql`): both quests have SpecialFlags 2 (need an "event happened" credit besides their objective). Our Netherstorm pass had swapped in TDB's Inactive Fel Reaver list, which only gives the kill credit; event credit added to it. Deathblow to the Legion 10409 had no event credit at all (TDB neither): Socrethar 20132 now gives it to the killer's group on death.
