@@ -5,6 +5,11 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
+### DB: Finding the Keymaster image only when scrying
+- **Found** (Four, 2026-12-28): Image of Commander Sarannis stood at the foot of the Violet Tower before the quest.
+- **Changed** (`sql/fixes/world/2026_12_28_73_sarannis_image_static.sql`): dump static guid 123583 removed (TDB/AC have none; Apex's Crystal Focus event 12857 summons her by the orb and gives the credit); template civilian, no AI, as TDB.
+- **Status:** untested.
+
 ### DB: Netherstorm quest spawns moved into their map areas (check 23)
 - **Found** (Herald, 2026-12-28, new directive check 23 after Four's Summoner Kanthin report): quest objective spawns outside their quest map area where TDB and AzerothCore put them inside.
 - **Changed** (`sql/fixes/world/2026_12_28_72_netherstorm_quest_area_spawns.sql`): Eye of Culuthas (The Minions of Culuthas): 5 dump spawns to the 5 uncovered TDB spots with TDB movement and paths 723550/723610. Daughter of Destiny (A Dark Pact): the 4 dump spawns east of the area now stand 4 yd beside the 4 TDB spots. Counts unchanged. Builds on Wayfarer's PR #159.
