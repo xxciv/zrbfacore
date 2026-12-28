@@ -2,7 +2,7 @@
 -- summons had faction 14 (hostile, players could attack the man they escort) and a dump script that waited for
 -- waypoint 10 on an 8-point path, so he stopped at the conduits and nothing more happened. TDB's escort imported:
 -- pauses and lines along the way, plants the disruptor at point 7 while two Nexus-Stalkers attack, runs to point 8,
--- completes the event for players within 40 yd (TDB: closest player within 15 yd) and teleports away.
+-- completes the event for players within 40 yd (TDB: closest player within 15 yd); target 18 = all players within param1 yd and teleports away.
 -- Faction 1795 (Protectorate) as TDB. Our waypoints 20802 already equal TDB's.
 UPDATE `creature_template` SET `faction`=1795 WHERE `entry`=20802;
 DELETE FROM `smart_scripts` WHERE `entryorguid`=20802 AND `source_type`=0;
@@ -17,7 +17,7 @@ INSERT INTO `smart_scripts` (`entryorguid`,`source_type`,`id`,`link`,`event_type
 (20802,0,7,0,61,0,100,512,0,0,0,0,0,'',80,2080200,0,0,0,0,0,1,0,0,0,0,0,0,0,'Protectorate Demolitionist - Link - Start Script'),
 (20802,0,8,9,40,0,100,512,8,20802,0,0,0,'',54,10000,0,0,0,0,0,1,0,0,0,0,0,0,0,'Protectorate Demolitionist - Reached WP 8 - Pause Wp'),
 (20802,0,9,10,61,0,100,512,0,0,0,0,0,'',1,5,6000,0,0,0,0,1,0,0,0,0,0,0,0,'Protectorate Demolitionist - Link - Say 5'),
-(20802,0,10,0,61,0,100,512,0,0,0,0,0,'',15,10406,0,0,0,0,0,18,0,40,0,0,0,0,0,'Protectorate Demolitionist - Link - Complete Quest'),
+(20802,0,10,0,61,0,100,512,0,0,0,0,0,'',15,10406,0,0,0,0,0,18,40,0,0,0,0,0,0,'Protectorate Demolitionist - Link - Complete Quest'),
 (20802,0,11,12,52,0,100,0,5,20802,0,0,0,'',11,35517,0,0,0,0,0,1,0,0,0,0,0,0,0,'Protectorate Demolitionist - Text Over - cast teleportaion visual'),
 (20802,0,12,0,61,0,100,512,0,0,0,0,0,'',41,2000,0,0,0,0,0,1,0,0,0,0,0,0,0,'Protectorate Demolitionist - Text Over - despawn'),
 (20802,0,13,0,4,0,100,0,0,0,0,0,0,'',1,6,0,0,0,0,0,1,0,0,0,0,0,0,0,'Protectorate Demolitionist - On aggro - talk');
