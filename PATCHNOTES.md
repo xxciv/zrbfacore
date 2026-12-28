@@ -8,7 +8,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Finding the Keymaster scrying emotes
 - **Found** (Four, 2026-12-28): scrying gave the credit but showed nothing that names Sarannis.
 - **Changed** (`sql/fixes/world/2026_12_28_75_sarannis_scrying_emotes.sql`): Image of Commander Sarannis 19938 gets AzerothCore's on-summon action list with its two emotes (broadcast 17529/17530); AIName SmartAI again.
-- **Status:** untested.
+- **Status:** CONFIRMED (Four, 2026-12-28).
 
 ### DB: Ekkorash only when summoned
 - **Found** (Herald, 2026-12-28, scan after the Sarannis image): Ekkorash the Inquisitor stood permanently at the Arklon brazier.
@@ -18,7 +18,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Finding the Keymaster image only when scrying
 - **Found** (Four, 2026-12-28): Image of Commander Sarannis stood at the foot of the Violet Tower before the quest.
 - **Changed** (`sql/fixes/world/2026_12_28_73_sarannis_image_static.sql`): dump static guid 123583 removed (TDB/AC have none; Apex's Crystal Focus event 12857 summons her by the orb and gives the credit); template civilian, no AI, as TDB.
-- **Status:** untested.
+- **Status:** CONFIRMED (Four, 2026-12-28).
 
 ### DB: Netherstorm quest spawns moved into their map areas (check 23)
 - **Found** (Herald, 2026-12-28, new directive check 23 after Four's Summoner Kanthin report): quest objective spawns outside their quest map area where TDB and AzerothCore put them inside.
