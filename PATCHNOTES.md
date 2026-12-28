@@ -5,6 +5,11 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
+### DB: Ekkorash only when summoned
+- **Found** (Herald, 2026-12-28, scan after the Sarannis image): Ekkorash the Inquisitor stood permanently at the Arklon brazier.
+- **Changed** (`sql/fixes/world/2026_12_28_74_ekkorash_static.sql`): dump static guid 314112 removed (TDB/AC have none; Conjuring Powder at the Arklon Brazier summons him, event 13008). Images of Ameer and Marid stay static on purpose (their TDB summon objects are not wired here).
+- **Status:** untested (test with `.quest add 10173` near the brazier).
+
 ### DB: Finding the Keymaster image only when scrying
 - **Found** (Four, 2026-12-28): Image of Commander Sarannis stood at the foot of the Violet Tower before the quest.
 - **Changed** (`sql/fixes/world/2026_12_28_73_sarannis_image_static.sql`): dump static guid 123583 removed (TDB/AC have none; Apex's Crystal Focus event 12857 summons her by the orb and gives the credit); template civilian, no AI, as TDB.
