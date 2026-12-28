@@ -5,6 +5,11 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
+### DB: Nexus-King Salhadaar wakes up
+- **Found** (Four, 2026-12-28): after the three Protectorate Disruptors, Salhadaar stayed friendly and could not be attacked.
+- **Changed** (`sql/fixes/world/2026_12_28_84_nexus_king_salhadaar.sql`): template unit_flags were garbage (0x1FFFF40, incl. immune to players) -> TDB 0x2000040. TDB's wake-up never fires (phase rows fed by a set-data to a TDB guid), so AC's trigger is used: once no Energy Ball is alive within 60 yd he speaks, casts Overspark, turns hostile and attacks; TDB combat kept. Disruptor sets data on the closest ball (20 yd), ball despawns; balls cast the Tesla beam on him again. Respawns 300 s as TDB.
+- **Status:** untested.
+
 ### DB: Delivering the Message escort
 - **Found** (Four, 2026-12-28): the Protectorate Demolitionist was attackable and stopped at the end of his path with nothing happening.
 - **Changed** (`sql/fixes/world/2026_12_28_82_delivering_the_message_escort.sql`): faction 14 -> TDB 1795; dump script (waited for waypoint 10 of an 8-point path) replaced by TDB's escort (lines, disruptor at point 7 with two Nexus-Stalkers, event credit to players within 40 yd at point 8, teleport out).
