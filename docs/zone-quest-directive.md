@@ -76,6 +76,7 @@ Follow every quest item, quest object and scripted quest NPC through each link o
 11. **Single-use quest objects.** Type-10 objects a quest uses to summon, hatch or give credit need Data5 = 1 (consumable); otherwise they are reusable forever. Leave starters, enders, doors, books, chairs and multi-player objects reusable.
 12. **Timers vs cooldowns.** Any timer in a quest event must allow for the player’s spell cooldown times the number of uses (7 shots at 15 s is at least 90 s).
 13. **Spells that changed meaning.** Old spell ids in TDB or C++ can be different spells in 8.3.7 (a triggered bite, a percent-of-health effect). When a mob hits with something unexpected, check the 8.3.7 spell effects.
+14. **Event completeness.** For every NPC and object a quest event touches (objective and credit targets, spell-hit receivers, ritual or channel NPCs, summoners and what they summon), compare our script with TDB's SAI and with AzerothCore's SAI and C++ (scripts/Outland and friends). Where either has steps ours lacks (death or respawn set-data, phase gates, objects summoned on the way, follow-up casts, despawns, credit to the group, aura scripts), port the fuller one, keeping TDB where both agree. Warning signs: a credit row and nothing after it; a static focus, object or boss TDB summons mid-event; NPCs that only idle or cast a stand-in aura. Shadowmoon misses: Thwart the Dark Conclave (ritualist gate, summoning site, Old God wrath), Teron Gorefiend, To Legion Hold, Besieged!.
 
 ## Spawns, objects and helper bunnies
 
