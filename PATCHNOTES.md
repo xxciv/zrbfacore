@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
 
+### DB: Teron Gorefiend, I am... gets its possession event
+- **Found** (Four, 2026-12-29): a Teron Gorefiend stood beside the Ancient Shadowmoon Spirit after Lore and Legend. TDB 8.3.7 and AzerothCore spawn neither Teron nor Karsius: the event of Teron Gorefiend, I am... (10639 / 10645) creates both. Ours had static copies of both and a stub event (Alliance only, summoned a hostile Karsius to kill).
+- **Changed** (`sql/fixes/world/2026_12_29_85_teron_gorefiend_event.sql`): statics 315443/315433 removed; AzerothCore's event: the spirit becomes Teron and you possess him (37748; AC's server-side 37769/37782 are not in 8.3.7), Chains of Shadows and Karsius appear, Teron has Unholy Armor / Touch of Darkness / Death and Decay / Haste (TDB template), killing Karsius ends the possession and Teron rides off; if Teron dies or Karsius resets, everything despawns and you retake the quest (spirit back in 2 min). Teron/Karsius templates as TDB.
+- **Status:** untested. Prints `statics_0 0`, `rows_50 50`, `teron_spell1_37729 37729`.
+- **Pick up:** run the SQL, restart `worldserver`, clear the client Cache (template flags changed).
+
 ### DB: Invasion Point: Cataclysm return teleporter
 - **Found** (Four, 2026-12-29): the teleporter at Invasion Point: Cataclysm did nothing. Its areatriggers 4561/4562 have no teleport row in our data or TDB 8.3.7.
 - **Changed** (`sql/fixes/world/2026_12_29_83_invasion_point_return.sql`): both triggers send you to Legion Hold at AzerothCore's spot (-3278.63, 2831.31, 123.01), just north of the outgoing pad, via SmartAI.
