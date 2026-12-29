@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
 
+### DB: Invasion Point: Cataclysm return teleporter
+- **Found** (Four, 2026-12-29): the teleporter at Invasion Point: Cataclysm did nothing. Its areatriggers 4561/4562 have no teleport row in our data or TDB 8.3.7.
+- **Changed** (`sql/fixes/world/2026_12_29_83_invasion_point_return.sql`): both triggers send you to Legion Hold at AzerothCore's spot (-3278.63, 2831.31, 123.01), just north of the outgoing pad, via SmartAI.
+- **Status:** untested. Prints `triggers_2 2`, `rows_2 2`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: Legion Hold teleporter to Invasion Point: Cataclysm works
 - **Found** (Four, 2026-12-29): stepping into the Legion Hold teleporter gave "Requires Legion Hold Teleporter", or "Can't do that while moving" from the middle. Areatrigger 4560's C++ script makes you cast Use Legion Teleporter (37387 Alliance / 37389 Horde) as a normal spell. In 8.3.7 the Alliance one has a 3 s cast and needs the teleporter focus within 3 yd, and the trigger fires only once as you walk in, so it always failed.
 - **Changed** (`sql/fixes/world/2026_12_29_81_legion_hold_teleporter.sql`): trigger 4560 now uses a SmartAI script with the same checks (alive, Gaining Access 10589 / 10604 rewarded, your faction) that casts the spell triggered (no cast time, no focus check). Destinations unchanged (TDB and AC agree).
