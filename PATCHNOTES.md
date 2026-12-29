@@ -10,7 +10,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Changed** (`sql/fixes/world/2026_12_29_73_withered_corpse_dead_look.sql`): template 20561 dynamicflags 0 -> TDB 32 (shown dead, no attack). Faction and unit flags already match TDB.
 - **Found** (Four, 2026-12-28): still attackable; the dead flag only changes the look.
 - **Changed** (`sql/fixes/world/2026_12_29_74_withered_corpse_immune.sql`): IMMUNE_TO_PC added as AzerothCore has it (TDB lacks it). The Igniter is a dummy nearby-entry spell, so The Flesh Lies... still works.
-- **Status:** untested.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
 
 ### DB: Dimensius the All-Devouring event (Captain Saeed)
 - **Found** (Four, 2026-12-28): telling Captain Saeed "Let's go" did nothing but the optional credit; Dimensius stayed unattackable.
@@ -20,7 +20,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Netherstorm quest drops back up to TDB
 - **Found** (Four, 2026-12-28): Fragment of Dimensius (Recipe for Destruction) felt under 50%. It was exactly 50%: the 2026-12-15 pass floored drops at 50%, but TDB has it at 80%.
 - **Changed** (`sql/fixes/world/2026_12_29_71_netherstorm_quest_drops_tdb.sql`): 63 creature drops of Netherstorm quest items raised to TDB (raise only): Fragment 80%, Sunfury disguise/briefings and S-A-B-O-T-A-G-E parts 100%, Damning Evidence / Rebuilding the Staff / Essence for the Engines 80%, rare quest-starter drops to TDB's 3-8%.
-- **Status:** untested.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
 
 ### DB: Nexus-King Salhadaar wakes up
 - **Found** (Four, 2026-12-28): after the three Protectorate Disruptors, Salhadaar stayed friendly and could not be attacked.
@@ -39,27 +39,27 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Ethereum Relays stop helping the Void Waste
 - **Found** (Four, 2026-12-28): fighting Void Waste pulled invisible Ethereum Relays, which players without Ethereum Essence can't see or hit.
 - **Changed** (`sql/fixes/world/2026_12_28_81_ethereum_relay_faction.sql`): relay faction 7 (shared with Void Waste, so they assisted) -> TDB 1821 (neutral, own faction).
-- **Status:** untested.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
 
 ### DB: Electro-Shock Goodness globules stay up
 - **Found** (Four, 2026-12-28): Void Waste globules vanished the moment they spawned.
 - **Changed** (`sql/fixes/world/2026_12_28_80_electro_shock_globules.sql`): Void Waste 20778 / Seeping Sludge 20501 death summons (4 globules each) now last 60 s out of combat at the corpse (were type 4 with a 0 ms timer); duplicate dump row ids gone; TDB combat rows and emotes. TDB's Electro-Shock summon spells are missing from the client, so the death trigger stays.
-- **Status:** untested.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
 
 ### DB: Captured Protectorate Vanguard pauses while pacing
 - **Found** (Four, 2026-12-28): the Vanguard marched back and forth nonstop before his escort.
 - **Changed** (`sql/fixes/world/2026_12_28_79_vanguard_pacing_pauses.sql`): idle path 868330 end pauses 6/5 ms -> 6/5 s (Four's call; TDB/AC store 6/5).
-- **Status:** untested.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
 
 ### DB: Netherstorm named quest mobs back on their spots
 - **Found** (Herald, 2026-12-28, check 23 single-spawn pass after Daellis): six named quest mobs stood 27-179 yd from the spot TDB and AzerothCore agree on.
 - **Changed** (`sql/fixes/world/2026_12_28_78_netherstorm_named_quest_mob_spots.sql`): Spellbinder Maryana, Doomclaw, Spellreaver Marathelle, Cragskaar (+ patrol 718060), Rhonsus (+ patrol 723800), Forgemaster Morug moved to the TDB/AC spots, 5 min respawn.
-- **Status:** untested.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
 
 ### DB: Daellis Dawnstrike patrols his quest area
 - **Found** (Four, 2026-12-28): Master Daellis Dawnstrike stood away from his Down With Daellis map marker.
 - **Changed** (`sql/fixes/world/2026_12_28_77_daellis_dawnstrike_patrol.sql`): guid 57679 to the TDB/AzerothCore start spot with their patrol path 702980 (reaches the marker), 5 min respawn, dump bow emote state dropped.
-- **Status:** untested.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
 
 ### DB: Finding the Keymaster image fades after a minute
 - **Found** (Four, 2026-12-28): several copies of the Sarannis image over the orb.
@@ -84,12 +84,12 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Netherstorm quest spawns moved into their map areas (check 23)
 - **Found** (Herald, 2026-12-28, new directive check 23 after Four's Summoner Kanthin report): quest objective spawns outside their quest map area where TDB and AzerothCore put them inside.
 - **Changed** (`sql/fixes/world/2026_12_28_72_netherstorm_quest_area_spawns.sql`): Eye of Culuthas (The Minions of Culuthas): 5 dump spawns to the 5 uncovered TDB spots with TDB movement and paths 723550/723610. Daughter of Destiny (A Dark Pact): the 4 dump spawns east of the area now stand 4 yd beside the 4 TDB spots. Counts unchanged. Builds on Wayfarer's PR #159.
-- **Status:** untested.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
 
 ### DB: Summoner Kanthin back in his quest area
 - **Found** (Four, 2026-12-28): Summoner Kanthin's Prize map area marks the camp north-west of Manaforge Duro; Kanthin stood ~150 yd away by the pipes.
 - **Changed** (`sql/fixes/world/2026_12_28_71_summoner_kanthin_spot.sql`): guid 57688 moved to the TDB/AzerothCore spot (3011.39, 2290.22), 5 min respawn.
-- **Status:** untested.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
 
 ### DB: Teleport This! Detonate Teleporter on Cyber-Rage Forgelords
 - **Found** (Four, 2026-12-28): mind-controlled Cyber-Rage Forgelords had no Detonate Teleporter; only the three Ironspine Forgelords did.
@@ -99,7 +99,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: A Special Thank You at Friendly
 - **Found** (Four, 2026-12-27): A Special Thank You (Ogri'la) should open at Friendly; ours asked for 6000 rep (halfway through Friendly).
 - **Changed** (`sql/fixes/world/2026_12_27_88_a_special_thank_you.sql`): RequiredMinRepValue 3000 (AzerothCore, wiki), dump-only prerequisite 11009 removed (TDB and AC have none).
-- **Status:** untested.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
 
 ### DB: Fel Reavers, No Thanks! and Deathblow to the Legion event credit
 - **Found** (Four, 2026-12-27): Fel Reavers, No Thanks! shows the reaver destroyed but can't be turned in.
@@ -109,7 +109,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Surveying the Ruins credit
 - **Found** (Four, 2026-12-27): the Surveying Marker can be placed but gives no credit.
 - **Changed** (`sql/fixes/world/2026_12_27_85_surveying_the_ruins.sql`): the three survey-point bunnies (20473/20475/20476) gave the kill credit to SAI target type 0 (nobody); now the player (7, as TDB). TDB trigger flags on them too.
-- **Status:** untested.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
 
 ### DB: You, Robot (Negatron event)
 - **Found** (Four, 2026-12-27): the controller lets you steer the Scrap Reaver X6000 (pet-style, which is how the charm spell works), but nothing else happens.
@@ -131,19 +131,19 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Bloodgem Crystals credit
 - **Found** (Four, 2026-12-27): using the Bloodgem Shard near the crystals starts a cast that stops at once; no credit.
 - **Changed** (`sql/fixes/world/2026_12_27_79_bloodgem_crystals_credit.sql`): Netherstorm Crystal Target 19421 gives the Bloodgem Crystals 10204 credit when Siphon Bloodgem 34367 hits it (the spell's own credit only comes after a full 10 s channel; our data matches TDB, so the break is in the core). The dump's do-nothing Red Beam row on the target removed. TDB prerequisite Manaforge B'naar 10189 added.
-- **Status:** untested.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
 
 ### DB: Bloodgem Shard drops
 - **Found** (Four, 2026-12-27): Bloodgem Crystals 10204: no Bloodgem Shard from Sunfury Magisters.
 - **Cause:** the shard's loot rows were QuestRequired 1, which only drops an item that is an objective or ItemDrop of a quest in the log; 10204 has neither (the shard's spell completes it). TDB has QuestRequired 0.
 - **Changed** (`sql/fixes/world/2026_12_27_77_bloodgem_shard_drops.sql`): QuestRequired 0 on all shard rows; Sunfury Magister stays at 50%. The check prints qr1_left 0, magister_chance 50.
-- **Status:** untested.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Annihilator Servo 100%
 - **Asked** (Four, 2026-12-27): the Annihilator Servo (quest 10261) dropped 55% from the few Arcane Annihilators 18856; TDB has 100%.
 - **Changed** (`sql/fixes/world/2026_12_27_76_annihilator_servo_drop.sql`): 100%. The check prints chance 100.
-- **Status:** untested.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Scrapped Fel Reaver visible
@@ -161,7 +161,7 @@ to do to pick it up (rebuild, restart, run SQL).
   - Invaluable Asset Zapping 10203: the Hyper Rotational Dig-A-Matic and Servo-Pneumatic Dredging Claw moved about 25 yd to TDB's spots.
   - The check prints starter_drops_100 5, tyralius 1, asset_objects_moved 2.
 - **Also needed:** Sabotage the Warp-Gate! (Drijya's escort) has linked script steps sharing ids; that is fixed by the game-wide `2026_12_27_71_sai_duplicate_link_steps.sql` on PR #186.
-- **Status:** untested.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ## 2026-12-27 (Quests: Meeting at the Blackwing Coven)
@@ -182,7 +182,7 @@ to do to pick it up (rebuild, restart, run SQL).
   - Kaylaan the Lost stood hostile: friendly civilian. Ethereum Gladiator (dummy sparring) attacked players with a dump-only script: TDB faction, immune to players, no script.
   - Scrapped Fel Reaver: immune to players until the Fel Zapper hits it (it could be pulled any time); TDB script (dump had a duplicate row).
   - Other checks clean: no empty object scripts blocking a quest, no misplaced script partners, no missing gossip texts, no normal-rank quest bosses with elite damage.
-- **Status:** untested.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
 - **Pick up:** run the SQL, restart `worldserver`, delete the client's `Cache` folder.
 
 ## 2026-12-18 (Quests: Netherstorm event-wiring check)
@@ -193,7 +193,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Changed** (`sql/fixes/world/2026_12_18_82_farahlon_lasher_modulator.sql`): the Energy Field Modulator did nothing when used on a Farahlon Lasher. The quest only worked through 6 Mutated Farahlon Lashers that always stand in the field (TDB has none). Now the modulator turns the Lasher into a Mutated Farahlon Lasher, as in TDB.
 - **Step 2** (`sql/fixes/world/2026_12_18_83_mutated_lashers_static_removed.sql`, only after `_82` is confirmed): removes the 6 standing Mutated Lashers.
 - **Left alone:** Drijya's escort keeps its own working script. Ekkorash and the Image of Commander Sarannis stay as standing NPCs; TDB summons them, but no quest is affected. The Images of Ameer and Marid were already kept on purpose.
-- **Status:** untested.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ## 2026-12-15 (Quests: Netherstorm pass)
@@ -209,7 +209,7 @@ to do to pick it up (rebuild, restart, run SQL).
   - Gossip: Wind Trader Marid's partner option and Professor Dabiri's option only while their quests are taken (TDB).
   - Removed static copies of NPCs the scripts now summon: the four console NPCs, Manaforge Ara's technicians and Chief Engineer Gork'lonn, a Parasitic Fleshbeast, a Nether-Stalker.
 - **Not changed:** Image of Commander Ameer (Ethereum Transponder Zeta) and Image of Wind Trader Marid (Ethereal Teleport Pad) stay as static spawns; TDB summons them from the objects, but the static ones keep the quests safe.
-- **Status:** untested.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ## 2026-12-26 (World fixes: Blade's Edge Mountains)
