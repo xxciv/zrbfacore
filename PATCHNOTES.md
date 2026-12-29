@@ -3,6 +3,16 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-29 (World fixes: Shadowmoon Valley follow-up)
+
+### World: standing NPCs sunk into the floor raised
+- **Found** (Four, 2026-12-29): Earthmender Sophurus 21937 stood half under the Wildhammer Stronghold floor.
+- **Cause:** the zone review took TDB 8.3.7's height for spawns it matched, and TDB has some of them 0.4-1 yd lower than the raw dump and AzerothCore. Scan of every still Shadowmoon spawn against AzerothCore found 10 more where AzerothCore is higher.
+- **Changed** (`sql/fixes/world/2026_12_29_30_smv_sunken_spawns.sql`): Sophurus to Four's in-game spot (z 111.94); a Shadowmoon Peon, a Shadowmoon Chosen, 2 Eclipsion Soldiers, a Shadowmoon Slayer and 5 Dragonmaw Peons to AzerothCore's height. Prints `raised 11`.
+- **Not changed:** wanderers and flyers (they settle on the ground themselves), and spawns AzerothCore doesn't have (36).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-27 (World fixes: Shadowmoon Valley follow-up)
 
 ### World: Wrathstalker stack on the road removed, one Kor'kron Wyvern Rider flies the village loop
