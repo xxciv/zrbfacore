@@ -10,7 +10,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Cause:** the dump flags Newly Crafted Infernal 19759 as an invisible trigger (flags_extra 0x80; TDB 8.3.7 has 0). Triggers show the blank model and can't be selected, but these still cast Immolation on anyone close. Same dump-only flag on Karabor Infernal 23044 and the Netherwing Mines Mine Cars 23289.
 - **Changed** (`sql/fixes/world/2026_12_29_33_smv_hidden_infernals.sql`): the trigger flag is cleared on those three templates, as TDB. They also had InhabitType 4 (fly only), so the first version left them floating once visible (Four, 2026-12-29); InhabitType is now TDB's 3. Prints `hidden_triggers 0`, `ground_walkers 3`.
 - **Not changed:** Felmist and the Dragonmaw race, portal and Midsummer bunnies (real helpers).
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-29.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: Enraged Earth Spirits and 22 more mobs moved onto TDB/AC spots
