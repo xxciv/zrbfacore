@@ -8,7 +8,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### World: invisible infernals in The Deathforge visible again
 - **Found** (Four, 2026-12-29): in The Deathforge something invisible hurt Four and kept them in combat: Newly Crafted Infernals 735405028/735405029, only visible with `.gm on`.
 - **Cause:** the dump flags Newly Crafted Infernal 19759 as an invisible trigger (flags_extra 0x80; TDB 8.3.7 has 0). Triggers show the blank model and can't be selected, but these still cast Immolation on anyone close. Same dump-only flag on Karabor Infernal 23044 and the Netherwing Mines Mine Cars 23289.
-- **Changed** (`sql/fixes/world/2026_12_29_33_smv_hidden_infernals.sql`): the trigger flag is cleared on those three templates, as TDB. Prints `hidden_triggers 0`.
+- **Changed** (`sql/fixes/world/2026_12_29_33_smv_hidden_infernals.sql`): the trigger flag is cleared on those three templates, as TDB. They also had InhabitType 4 (fly only), so the first version left them floating once visible (Four, 2026-12-29); InhabitType is now TDB's 3. Prints `hidden_triggers 0`, `ground_walkers 3`.
 - **Not changed:** Felmist and the Dragonmaw race, portal and Midsummer bunnies (real helpers).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
