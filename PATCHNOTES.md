@@ -5,6 +5,14 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (World fixes: Shadowmoon Valley follow-up)
 
+### World: "Shadowmoon Valley Wildlife" felboars removed
+- **Found** (Four, 2026-12-29): felboars named "Shadowmoon Valley Wildlife" (21978) stood among the Felboars by Legion Hold, a separate mob from them.
+- **Cause:** 21978 is only the kill-credit entry for A Grunt's Work... 10702 and Put On Yer Kneepads... 10703. Felboars, Scorchshell Pincers, Vilewing Chimaeras and Shadow Serpents give that credit when killed. The dump spawned the credit entry itself 13 times. TDB 8.3.7 and AzerothCore spawn none.
+- **Changed** (`sql/fixes/world/2026_12_29_31_smv_wildlife_credit_spawns.sql`): the 13 spawns (guids 77986-77998) are removed. Prints `wildlife_spawns 0`, `credit_givers 4`.
+- **Not changed:** the 117 real Felboars, Pincers, Chimaeras and Serpents, which still count for both quests.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### World: standing NPCs sunk into the floor raised
 - **Found** (Four, 2026-12-29): Earthmender Sophurus 21937 stood half under the Wildhammer Stronghold floor.
 - **Cause:** the zone review took TDB 8.3.7's height for spawns it matched, and TDB has some of them 0.4-1 yd lower than the raw dump and AzerothCore. Scan of every still Shadowmoon spawn against AzerothCore found 10 more where AzerothCore is higher.
