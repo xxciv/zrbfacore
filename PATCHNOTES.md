@@ -48,7 +48,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-12-28): the void creatures drifting between Manaforge Ultris's pipes slid and dropped through the air. Unending Voidwraith 19568 had InhabitType 3 (ground + water) where TDB 8.3.7 has 4 (flying) and civilian flags_extra 2, so gravity pulled them down between path points. Two (57526, 57557) wandered in mid-air instead of TDB's two paths.
 - **Changed** (`sql/fixes/world/2026_12_28_30_ultris_unending_voidwraiths.sql`): template InhabitType 4, flags_extra |2; 57526/57557 moved to TDB spots on paths 699870/699880. Prints `voidwraith_inhabit 4`, `on_paths 11`.
 - **Not changed:** they stay unselectable (scenery, as in TDB).
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-28 (movement smooth; they fly in the model's flat flying pose, Four's call: keep).
 - **Pick up:** run the SQL, restart worldserver.
 
 ## 2026-12-15 (World fixes: Netherstorm zone review)
