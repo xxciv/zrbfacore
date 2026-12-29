@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
 
+### DB: Shadowmoon summon groups no longer doubled
+- **Found** (Wayfarer, 2026-12-29): Xi'ri's army for A Distraction for Akama (10985) came out twice. Our creature_summon_groups holds every TDB row twice for Xi'ri 18528, Akama 21700, the Shadowmoon Valley Invisible Trigger (Tiny) 21310 and Earthmender Torlok 21024.
+- **Changed** (`sql/fixes/world/2026_12_29_86_shadowmoon_summon_group_doubles.sql`): those 5 groups replaced by TDB 8.3.7's rows, once each (34 rows).
+- **Status:** untested. Prints `xiri_19 19`, `all_34 34`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: Teron Gorefiend, I am... gets its possession event
 - **Found** (Four, 2026-12-29): a Teron Gorefiend stood beside the Ancient Shadowmoon Spirit after Lore and Legend. TDB 8.3.7 and AzerothCore spawn neither Teron nor Karsius: the event of Teron Gorefiend, I am... (10639 / 10645) creates both. Ours had static copies of both and a stub event (Alliance only, summoned a hostile Karsius to kill).
 - **Changed** (`sql/fixes/world/2026_12_29_85_teron_gorefiend_event.sql`): statics 315443/315433 removed; AzerothCore's event: the spirit becomes Teron and you possess him (37748; AC's server-side 37769/37782 are not in 8.3.7), Chains of Shadows and Karsius appear, Teron has Unholy Armor / Touch of Darkness / Death and Decay / Haste (TDB template), killing Karsius ends the possession and Teron rides off; if Teron dies or Karsius resets, everything despawns and you retake the quest (spirit back in 2 min). Teron/Karsius templates as TDB.
