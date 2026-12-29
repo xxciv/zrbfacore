@@ -10,7 +10,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Changed:**
   - `tools/bfa/to-legion-hold-disguise.patch` (last in the docs chain; `zone_shadowmoon_valley.cpp`): AzerothCore's aura script. While disguised you can't move (1 min); Jovaan teleports in, walks to the device and talks with the image of Warbringer Razuun; credit for "Discover Legion's Plans" when the disguise ends.
   - `sql/fixes/world/2026_12_29_80_to_legion_hold.sql`: script bound to 37097; Jovaan faction 954 and Razuun 35 (TDB); Jovaan's SmartAI as TDB (also lights the device's infernal hologram), his turn-to target set to our device (guid 68784).
-- **Status:** untested. Compiles (syntax check). Prints `script_1 1`, `jovaan_faction_954 954`, `jovaan_rows_5 5`.
+- **Status:** CONFIRMED by Four 2026-12-29 (meeting plays, credit given). Prints `script_1 1`, `jovaan_faction_954 954`, `jovaan_rows_5 5`.
 - **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`.
 
 ### Core + DB: Besieged! infernals no longer invisible and attackable
@@ -18,7 +18,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Changed:**
   - `sql/fixes/world/2026_12_29_79_besieged_infernal_attackers.sql`: the 72 static Infernal Attackers removed; 21 casters that stood off the TDB spots (12 about 1000 yd south, 9 copies stacked on another caster) moved to the 21 TDB spots that had none, all 91 respawn in 3 min as TDB; the template's unused SmartAI cleared (as TDB).
   - `tools/bfa/besieged-infernal-attackers.patch` (after `fel-reaver-destroy-infernal.patch`; `zone_shadowmoon_valley.cpp`): a hidden attacker is immune to players and NPCs, pacified and unselectable until it lands; the caster's summon stays until killed (AzerothCore).
-- **Status:** untested. Compiles (syntax check). Prints `static_attackers_0 0`, `casters_91 91`, `moved_21 21`.
+- **Status:** CONFIRMED by Four 2026-12-29. Prints `static_attackers_0 0`, `casters_91 91`, `moved_21 21`.
 - **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`.
 
 ### Core + DB: The Fel and the Furious works
