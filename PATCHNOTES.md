@@ -9,7 +9,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Found** (Four, 2026-12-29): felboars named "Shadowmoon Valley Wildlife" (21978) stood among the Felboars by Legion Hold as a separate mob. They should all be Felboars.
 - **Cause:** 21978 is only the kill-credit entry for A Grunt's Work... 10702 and Put On Yer Kneepads... 10703. Felboars, Scorchshell Pincers, Vilewing Chimaeras and Shadow Serpents give that credit when killed. The dump spawned the credit entry itself on 13 spots where TDB 8.3.7 has a Felboar.
 - **Changed** (`sql/fixes/world/2026_12_29_31_smv_wildlife_credit_spawns.sql`): the 13 spawns (guids 77986-77998) become Felboars 21878 with TDB's wander 5. Prints `wildlife_spawns 0`, `converted_felboars 13`.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-29.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: standing NPCs sunk into the floor raised
