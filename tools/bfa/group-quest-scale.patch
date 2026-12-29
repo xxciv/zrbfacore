@@ -1,0 +1,674 @@
+diff --git a/src/server/scripts/Custom/solocraft.cpp b/src/server/scripts/Custom/solocraft.cpp
+index 2f79726..b1baf40 100644
+--- a/src/server/scripts/Custom/solocraft.cpp
++++ b/src/server/scripts/Custom/solocraft.cpp
+@@ -218,6 +218,7 @@ void AddSC_solocraft()
+ #include "AchievementMgr.h"
+ #include "CriteriaHandler.h"
+ #include "Creature.h"
++#include "DatabaseEnv.h"
+ #include "DB2Stores.h"
+ #include "ObjectMgr.h"
+ #include "RBAC.h"
+@@ -1094,6 +1095,519 @@ public:
+     }
+ };
+ 
++/*
++* GroupQuestScale: open-world bosses of group quests (quest_template.SuggestedGroupNum 2-5) are scaled to the
++* players fighting them, like DungeonScale does inside instances. A solo player meets a boss with a share of its
++* health and damage; every extra party member nearby moves it towards the full fight, which a full suggested
++* group gets unchanged. Which creatures count is read from the world database at startup:
++*  - kill objectives of group quests (and creatures whose KillCredit points at one),
++*  - creatures whose own death gives a group quest's event credit (SAI death -> action 15/26, the Ring of Blood),
++*  - summons of those (adds the boss calls in fight the same way),
++* only elite and better unless listed in GroupQuestScale.Entries. Settings: GroupQuestScale.* in worldserver.conf.
++*/
++
++namespace GroupQuestScale
++{
++    struct Config
++    {
++        bool enable = true;
++        bool autoDetect = true;
++        float healthSolo = 0.40f;
++        float damageSolo = 0.35f;
++        float hitCapPct = 35.0f;
++        float range = 100.0f;
++        uint32 maxGroupSize = 5;
++        std::unordered_map<uint32, uint32> listed;      // GroupQuestScale.Entries: entry -> group size
++        std::unordered_set<uint32> ignored;             // GroupQuestScale.IgnoreEntries
++        std::unordered_map<uint32, uint32> entries;     // final list: entry -> group size
++    };
++
++    // What one creature is scaled for right now. Only touched by the thread updating the creature's map.
++    struct CreatureState
++    {
++        uint32 groupSize = 0;
++        uint32 players = 0;             // players the creature is scaled for
++        uint32 lastFight = 0;           // getMSTime() of the last damage between it and a player
++        uint32 lastCount = 0;           // getMSTime() of the last party count
++        std::unordered_set<ObjectGuid> fighters;    // players seen in this fight
++    };
++
++    namespace
++    {
++        // No damage between the creature and players for this long = the next hit starts a new fight.
++        uint32 const FIGHT_GAP_MS = 15000;
++        // How often a fight re-counts the party (someone joining in).
++        uint32 const RECOUNT_MS = 2000;
++
++        float ReadMultiplier(char const* key, float fallback)
++        {
++            float value = sConfigMgr->GetFloatDefault(key, fallback);
++            if (value <= 0.0f || value > 1.0f)
++            {
++                TC_LOG_ERROR("scripts", "[GroupQuestScale] %s = %.2f is not in (0, 1]; using %.2f.", key, value, fallback);
++                value = fallback;
++            }
++            return value;
++        }
++
++        std::vector<std::string> SplitList(std::string const& value, char separator)
++        {
++            std::vector<std::string> parts;
++            std::stringstream stream(value);
++            std::string part;
++            while (std::getline(stream, part, separator))
++            {
++                std::size_t first = part.find_first_not_of(" \t\"");
++                std::size_t last = part.find_last_not_of(" \t\"");
++                if (first != std::string::npos)
++                    parts.push_back(part.substr(first, last - first + 1));
++            }
++            return parts;
++        }
++    }
++
++    class Manager
++    {
++    public:
++        static Manager* instance()
++        {
++            static Manager instance;
++            return &instance;
++        }
++
++        Config const& GetConfig() const { return *_config.load(std::memory_order_acquire); }
++
++        void LoadConfig(bool reload)
++        {
++            std::lock_guard<std::mutex> guard(_buildLock);
++            std::unique_ptr<Config> cfg = std::make_unique<Config>();
++
++            cfg->enable = sConfigMgr->GetBoolDefault("GroupQuestScale.Enable", true);
++            cfg->autoDetect = sConfigMgr->GetBoolDefault("GroupQuestScale.AutoDetect", true);
++            cfg->healthSolo = ReadMultiplier("GroupQuestScale.Health", 0.40f);
++            cfg->damageSolo = ReadMultiplier("GroupQuestScale.Damage", 0.35f);
++            cfg->hitCapPct = std::min(100.0f, std::max(0.0f, sConfigMgr->GetFloatDefault("GroupQuestScale.HitCap.Pct", 35.0f)));
++            cfg->range = std::max(10.0f, sConfigMgr->GetFloatDefault("GroupQuestScale.Range", 100.0f));
++            cfg->maxGroupSize = uint32(std::min(40, std::max(2, sConfigMgr->GetIntDefault("GroupQuestScale.MaxGroupSize", 5))));
++
++            // GroupQuestScale.Entries = "entry:size, entry:size" (size 2-40; just "entry" = 5)
++            for (std::string const& pair : SplitList(sConfigMgr->GetStringDefault("GroupQuestScale.Entries", ""), ','))
++            {
++                std::vector<std::string> const fields = SplitList(pair, ':');
++                uint32 const entry = fields.empty() ? 0 : uint32(std::strtoul(fields[0].c_str(), nullptr, 10));
++                uint32 const size = fields.size() > 1 ? uint32(std::strtoul(fields[1].c_str(), nullptr, 10)) : 5;
++                if (!entry || fields.size() > 2 || size < 2 || size > 40)
++                {
++                    TC_LOG_ERROR("scripts", "[GroupQuestScale] Ignoring malformed Entries item '%s' (expected entry or entry:size, size 2-40).", pair.c_str());
++                    continue;
++                }
++                cfg->listed[entry] = size;
++            }
++
++            for (std::string const& entry : SplitList(sConfigMgr->GetStringDefault("GroupQuestScale.IgnoreEntries", ""), ','))
++                if (uint32 id = uint32(std::strtoul(entry.c_str(), nullptr, 10)))
++                    cfg->ignored.insert(id);
++
++            Publish(std::move(cfg), reload ? "Reloaded" : "Loaded");
++        }
++
++        // Reads the group-quest bosses from the world database. Runs once the world is loaded.
++        void LoadDatabase()
++        {
++            std::lock_guard<std::mutex> guard(_buildLock);
++            uint32 const oldMSTime = getMSTime();
++            _detected.clear();
++
++            auto collect = [this](QueryResult result)
++            {
++                if (!result)
++                    return;
++                do
++                {
++                    Field* fields = result->Fetch();
++                    uint32 const entry = fields[0].GetUInt32();
++                    uint32 const size = fields[1].GetUInt32();
++                    uint32& known = _detected[entry];
++                    known = std::max(known, size);
++                } while (result->NextRow());
++            };
++
++            // Kill objectives of group quests that are still offered (QUEST_FLAGS_UNAVAILABLE 0x4000 = retired).
++            collect(WorldDatabase.Query(
++                "SELECT o.ObjectID, MAX(q.SuggestedGroupNum) FROM quest_objectives o JOIN quest_template q ON q.ID = o.QuestID "
++                "WHERE o.Type = 0 AND q.SuggestedGroupNum >= 2 AND (q.Flags & 0x4000) = 0 GROUP BY o.ObjectID"));
++            // Creatures whose death gives a group quest's event credit (SMART_EVENT_DEATH -> CALL_AREAEXPLOREDOREVENTHAPPENS / CALL_GROUPEVENTHAPPENS).
++            collect(WorldDatabase.Query(
++                "SELECT s.entryorguid, MAX(q.SuggestedGroupNum) FROM smart_scripts s JOIN quest_template q ON q.ID = s.action_param1 "
++                "WHERE s.source_type = 0 AND s.entryorguid > 0 AND s.event_type = 6 AND s.action_type IN (15, 26) "
++                "AND q.SuggestedGroupNum >= 2 AND (q.Flags & 0x4000) = 0 GROUP BY s.entryorguid"));
++
++            // Creatures that give kill credit for one of those count as that creature.
++            std::unordered_map<uint32, uint32> viaCredit;
++            for (auto const& itr : *sObjectMgr->GetCreatureTemplates())
++                for (uint32 credit : itr.second.KillCredit)
++                    if (credit)
++                    {
++                        auto found = _detected.find(credit);
++                        if (found != _detected.end())
++                            viaCredit[itr.first] = std::max(viaCredit[itr.first], found->second);
++                    }
++            for (auto const& itr : viaCredit)
++                _detected[itr.first] = std::max(_detected[itr.first], itr.second);
++
++            _databaseLoaded = true;
++            TC_LOG_INFO("server.loading", ">> [GroupQuestScale] Found %u group-quest creature(s) in %u ms.", uint32(_detected.size()), GetMSTimeDiffToNow(oldMSTime));
++
++            std::unique_ptr<Config> cfg = std::make_unique<Config>(GetConfig());
++            Publish(std::move(cfg), "Built");
++        }
++
++        // Suggested group size the creature is scaled against, 0 = not scaled.
++        uint32 GetGroupSize(Creature const* creature) const
++        {
++            Config const& cfg = GetConfig();
++            if (!cfg.enable || !creature || cfg.entries.empty())
++                return 0;
++
++            Map const* map = creature->GetMap();
++            if (!map || map->Instanceable())
++                return 0;                                       // instances are DungeonScale's
++            if (creature->IsPet() || creature->IsTotem() || creature->IsControlledByPlayer() || creature->GetCharmerOrOwnerPlayerOrPlayerItself())
++                return 0;
++
++            auto itr = cfg.entries.find(creature->GetEntry());
++            if (itr != cfg.entries.end())
++                return itr->second;
++
++            // Adds a group-quest boss summons fight the same party.
++            if (creature->IsSummon())
++                if (Unit* summoner = creature->ToTempSummon()->GetSummoner())
++                    if (Creature* boss = summoner->ToCreature())
++                        if (boss != creature && !boss->IsControlledByPlayer() && !cfg.ignored.count(creature->GetEntry()))
++                        {
++                            auto bossItr = cfg.entries.find(boss->GetEntry());
++                            if (bossItr != cfg.entries.end())
++                                return bossItr->second;
++                        }
++
++            return 0;
++        }
++
++        float GetMultiplier(bool health, uint32 players, uint32 groupSize) const
++        {
++            Config const& cfg = GetConfig();
++            if (!groupSize || players >= groupSize)
++                return 1.0f;
++
++            float const solo = health ? cfg.healthSolo : cfg.damageSolo;
++            float const progress = float(std::max(players, 1u) - 1) / float(groupSize - 1);
++            return solo + (1.0f - solo) * progress;
++        }
++
++        // Party members of the player that are near the creature (the player included).
++        uint32 CountParty(Creature const* creature, Player* player) const
++        {
++            float const range = GetConfig().range;
++            Group* group = player->GetGroup();
++            if (!group)
++                return 1;
++
++            uint32 count = 0;
++            for (GroupReference* itr = group->GetFirstMember(); itr != nullptr; itr = itr->next())
++            {
++                Player* member = itr->GetSource();
++                if (!member || !member->IsInWorld() || member->GetMap() != creature->GetMap() || member->IsGameMaster())
++                    continue;
++                if (member == player || member->IsWithinDistInMap(creature, range))
++                    ++count;
++            }
++            return std::max(count, 1u);
++        }
++
++        // Called whenever the creature and a player (or their pet) deal damage to each other. A new fight is
++        // counted from scratch; during a fight the count only goes up (someone joins), never down.
++        uint32 OnFight(Creature* creature, Unit* other)
++        {
++            uint32 const groupSize = GetGroupSize(creature);
++            if (!groupSize)
++                return 0;
++
++            Player* player = other ? other->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
++            if (!player || player->IsGameMaster())
++                return Current(creature);
++
++            uint32 const now = getMSTime();
++            uint32 players = 0;
++            bool rescale = false;
++            {
++                std::lock_guard<std::mutex> guard(_stateLock);
++                CreatureState& state = _states[creature];
++                bool const newFight = !state.lastFight || getMSTimeDiff(state.lastFight, now) > FIGHT_GAP_MS;
++                state.lastFight = now;
++                if (newFight)
++                    state.fighters.clear();
++
++                bool const newFighter = state.fighters.insert(player->GetGUID()).second;
++                if (newFight || newFighter || state.groupSize != groupSize || getMSTimeDiff(state.lastCount, now) >= RECOUNT_MS)
++                {
++                    state.lastCount = now;
++                    uint32 counted = std::max(uint32(state.fighters.size()), CountParty(creature, player));
++                    if (!newFight)
++                        counted = std::max(counted, state.players);
++                    counted = std::min(std::max(counted, 1u), groupSize);
++                    if (counted != state.players || state.groupSize != groupSize)
++                    {
++                        state.players = counted;
++                        state.groupSize = groupSize;
++                        rescale = true;
++                    }
++                }
++                players = state.players;
++            }
++
++            if (rescale)
++                ApplyHealth(creature, players, groupSize);
++            return players;
++        }
++
++        // Players the creature is scaled for now (0 = not tracked yet).
++        uint32 Current(Creature const* creature)
++        {
++            std::lock_guard<std::mutex> guard(_stateLock);
++            auto itr = _states.find(const_cast<Creature*>(creature));
++            return itr == _states.end() ? 0 : itr->second.players;
++        }
++
++        // A creature entering the world (spawn, summon, respawn) is scaled for the party of the nearest player,
++        // so its health bar is right before the pull. Out of combat this costs nothing: it heals to full anyway.
++        void OnSpawn(Creature* creature)
++        {
++            uint32 const groupSize = GetGroupSize(creature);
++            if (!groupSize)
++                return;
++
++            Player* player = creature->SelectNearestPlayer(GetConfig().range);
++            uint32 const players = std::min(player ? CountParty(creature, player) : 1u, groupSize);
++            {
++                std::lock_guard<std::mutex> guard(_stateLock);
++                CreatureState& state = _states[creature];
++                state = CreatureState();
++                state.groupSize = groupSize;
++                state.players = players;
++            }
++            ApplyHealth(creature, players, groupSize);
++        }
++
++        void OnRemove(Creature* creature)
++        {
++            std::lock_guard<std::mutex> guard(_stateLock);
++            _states.erase(creature);
++        }
++
++        uint32 ScaleDamage(Unit* attacker, Unit* victim, uint32 damage)
++        {
++            if (!damage || !attacker || !victim || attacker->GetTypeId() != TYPEID_UNIT || !victim->GetCharmerOrOwnerPlayerOrPlayerItself())
++                return damage;
++
++            Creature* creature = attacker->ToCreature();
++            uint32 const players = OnFight(creature, victim);
++            if (!players)
++                return damage;
++
++            return uint32(float(damage) * GetMultiplier(false, players, GetGroupSize(creature)));
++        }
++
++        // The player side hitting a group-quest creature: count the party before the hit lands.
++        void NoteAttack(Unit* attacker, Unit* victim)
++        {
++            if (attacker && victim && victim->GetTypeId() == TYPEID_UNIT && attacker->GetCharmerOrOwnerPlayerOrPlayerItself())
++                OnFight(victim->ToCreature(), attacker);
++        }
++
++        uint32 ScaleHeal(Unit* healer, Unit* receiver, uint32 heal)
++        {
++            // Only NPC healing on a scaled creature, so it cannot out-heal the scaling.
++            if (!heal || !healer || !receiver || receiver->GetTypeId() != TYPEID_UNIT || healer->GetCharmerOrOwnerPlayerOrPlayerItself())
++                return heal;
++
++            Creature* creature = receiver->ToCreature();
++            uint32 const groupSize = GetGroupSize(creature);
++            if (!groupSize)
++                return heal;
++            uint32 const players = Current(creature);
++            return players ? uint32(float(heal) * GetMultiplier(true, players, groupSize)) : heal;
++        }
++
++        uint32 CapHit(Unit* attacker, Unit* victim, uint32 damage)
++        {
++            float const capPct = GetConfig().hitCapPct;
++            if (!damage || capPct <= 0.0f || !attacker || !victim || attacker == victim || attacker->GetTypeId() != TYPEID_UNIT
++                || !victim->GetCharmerOrOwnerPlayerOrPlayerItself())
++                return damage;
++
++            Creature* creature = attacker->ToCreature();
++            uint32 const groupSize = GetGroupSize(creature);
++            uint32 const players = groupSize ? OnFight(creature, victim) : 0;
++            if (!players || players >= groupSize)
++                return damage;                                  // a full party gets the stock fight
++
++            uint32 const cap = std::max(1u, uint32(float(victim->GetMaxHealth()) * capPct / 100.0f));
++            return std::min(damage, cap);
++        }
++
++        bool IsDatabaseLoaded() const { return _databaseLoaded; }
++        uint32 DetectedCount() const { return uint32(GetConfig().entries.size()); }
++
++    private:
++        Manager()
++        {
++            _configs.push_back(std::make_unique<Config>());
++            _configs.back()->enable = false;                // nothing is scaled until the config is loaded
++            _config.store(_configs.back().get(), std::memory_order_release);
++        }
++
++        // Builds the final list from what the database found and the config, then makes it live.
++        void Publish(std::unique_ptr<Config> cfg, char const* what)
++        {
++            cfg->entries.clear();
++            if (cfg->autoDetect)
++            {
++                for (auto const& itr : _detected)
++                {
++                    CreatureTemplate const* cinfo = sObjectMgr->GetCreatureTemplate(itr.first);
++                    if (!cinfo || cinfo->rank == CREATURE_ELITE_NORMAL || cinfo->rank == CREATURE_WEAK || itr.second > cfg->maxGroupSize)
++                        continue;                               // normal mobs and raid quests stay as they are
++                    cfg->entries[itr.first] = itr.second;
++                }
++            }
++            for (auto const& itr : cfg->listed)
++                cfg->entries[itr.first] = itr.second;
++            for (uint32 entry : cfg->ignored)
++                cfg->entries.erase(entry);
++
++            TC_LOG_INFO("server.loading", "[GroupQuestScale] %s: %s, %u creature(s) scaled (%s), solo health x%.2f damage x%.2f, hit cap %.0f%%.",
++                what, cfg->enable ? "ENABLED" : "disabled", uint32(cfg->entries.size()),
++                _databaseLoaded ? "database read" : "database not read yet", cfg->healthSolo, cfg->damageSolo, cfg->hitCapPct);
++
++            _configs.push_back(std::move(cfg));
++            _config.store(_configs.back().get(), std::memory_order_release);
++        }
++
++        void ApplyHealth(Creature* creature, uint32 players, uint32 groupSize) const
++        {
++            float const base = float(creature->GetCreateHealth());
++            if (base <= 0.0f)
++                return;
++
++            float const wanted = std::max(1.0f, std::floor(base * GetMultiplier(true, players, groupSize)));
++            if (std::fabs(creature->GetModifierValue(UNIT_MOD_HEALTH, BASE_VALUE) - wanted) < 0.5f)
++                return;
++
++            float const pct = creature->GetMaxHealth() ? creature->GetHealthPct() : 100.0f;
++            creature->SetModifierValue(UNIT_MOD_HEALTH, BASE_VALUE, wanted);
++            creature->UpdateMaxHealth();
++            if (creature->IsAlive())
++            {
++                uint32 const maxHealth = creature->GetMaxHealth();
++                uint32 const health = uint32(std::ceil(float(maxHealth) * pct / 100.0f));
++                creature->SetHealth(std::max(1u, std::min(health, maxHealth)));
++            }
++            // Loot and quest credit need players to deal half the creature's health: match the scaled health.
++            creature->ResetPlayerDamageReq();
++
++            TC_LOG_DEBUG("scripts", "[GroupQuestScale] %s (entry %u) scaled for %u/%u player(s): health %u.",
++                creature->GetName().c_str(), creature->GetEntry(), players, groupSize, uint32(creature->GetMaxHealth()));
++        }
++
++        std::atomic<Config const*> _config;
++        std::vector<std::unique_ptr<Config>> _configs;          // old snapshots stay alive: readers never lock
++        std::mutex _buildLock;
++        std::unordered_map<uint32, uint32> _detected;           // from the database: entry -> group size
++        std::atomic<bool> _databaseLoaded{ false };
++
++        std::mutex _stateLock;
++        std::unordered_map<Creature*, CreatureState> _states;
++    };
++}
++
++#define sGroupQuestScale GroupQuestScale::Manager::instance()
++
++class GroupQuestScale_WorldScript : public WorldScript
++{
++public:
++    GroupQuestScale_WorldScript() : WorldScript("GroupQuestScale_WorldScript") { }
++
++    void OnConfigLoad(bool reload) override
++    {
++        sGroupQuestScale->LoadConfig(reload);
++    }
++
++    void OnStartup() override
++    {
++        sGroupQuestScale->LoadDatabase();
++    }
++};
++
++class GroupQuestScale_AllCreatureScript : public AllCreatureScript
++{
++public:
++    GroupQuestScale_AllCreatureScript() : AllCreatureScript("GroupQuestScale_AllCreatureScript") { }
++
++    void OnCreatureAddWorld(Creature* creature) override
++    {
++        sGroupQuestScale->OnSpawn(creature);
++    }
++
++    void OnCreatureRemoveWorld(Creature* creature) override
++    {
++        sGroupQuestScale->OnRemove(creature);
++    }
++
++    // Respawns and entry changes reset the creature's health: scale it again.
++    void OnCreatureSelectLevel(Creature* creature) override
++    {
++        if (creature->IsInWorld())
++            sGroupQuestScale->OnSpawn(creature);
++    }
++};
++
++class GroupQuestScale_UnitScript : public UnitScript
++{
++public:
++    GroupQuestScale_UnitScript() : UnitScript("GroupQuestScale_UnitScript") { }
++
++    void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
++    {
++        sGroupQuestScale->NoteAttack(attacker, target);
++        damage = sGroupQuestScale->ScaleDamage(attacker, target, damage);
++    }
++
++    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* /*spellInfo*/) override
++    {
++        sGroupQuestScale->NoteAttack(attacker, target);
++        if (damage > 0)
++            damage = int32(sGroupQuestScale->ScaleDamage(attacker, target, uint32(damage)));
++    }
++
++    // Also runs for heal-over-time ticks, which OnHeal handles: only damage on the player side is scaled here.
++    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage) override
++    {
++        if (target && target->GetCharmerOrOwnerPlayerOrPlayerItself())
++            damage = sGroupQuestScale->ScaleDamage(attacker, target, damage);
++    }
++
++    void OnHeal(Unit* healer, Unit* receiver, uint32& gain) override
++    {
++        gain = sGroupQuestScale->ScaleHeal(healer, receiver, gain);
++    }
++
++    void OnDamage(Unit* attacker, Unit* victim, uint32& damage, SpellInfo const* /*spellProto*/) override
++    {
++        sGroupQuestScale->NoteAttack(attacker, victim);
++        damage = sGroupQuestScale->CapHit(attacker, victim, damage);
++    }
++};
++
+ class DungeonScale_CommandScript : public CommandScript
+ {
+ public:
+@@ -1105,6 +1619,7 @@ public:
+         {
+             { "info",     rbac::RBAC_PERM_COMMAND_NPC_INFO, false, &HandleInfoCommand,     "" },
+             { "creature", rbac::RBAC_PERM_COMMAND_NPC_INFO, false, &HandleCreatureCommand, "" },
++            { "quest",    rbac::RBAC_PERM_COMMAND_NPC_INFO, false, &HandleQuestCommand,    "" },
+         };
+         static std::vector<ChatCommand> commandTable =
+         {
+@@ -1196,6 +1711,36 @@ public:
+         handler->PSendSysMessage("Damage x%.3f", sDungeonScale->GetMultiplier(creature, DungeonScale::Stat::Damage));
+         return true;
+     }
++
++    // .dungeonscale quest - how the selected open-world creature is scaled for group quests
++    static bool HandleQuestCommand(ChatHandler* handler, char const* /*args*/)
++    {
++        GroupQuestScale::Config const& cfg = sGroupQuestScale->GetConfig();
++        handler->PSendSysMessage("[GroupQuestScale] %s, %u creature(s) on the list%s, solo health x%.2f damage x%.2f, hit cap %.0f%%",
++            cfg.enable ? "ENABLED" : "disabled", sGroupQuestScale->DetectedCount(), sGroupQuestScale->IsDatabaseLoaded() ? "" : " (database not read)",
++            cfg.healthSolo, cfg.damageSolo, cfg.hitCapPct);
++
++        Creature* creature = handler->getSelectedCreature();
++        if (!creature)
++        {
++            handler->SendSysMessage("Select a creature to see how it is scaled.");
++            return true;
++        }
++
++        uint32 const groupSize = sGroupQuestScale->GetGroupSize(creature);
++        handler->PSendSysMessage("%s (entry %u, template rank %u)", creature->GetName().c_str(), creature->GetEntry(), creature->GetCreatureTemplate()->rank);
++        if (!groupSize)
++        {
++            handler->SendSysMessage("Not scaled (not a group-quest creature, in an instance, player-owned, or ignored).");
++            return true;
++        }
++
++        uint32 const players = sGroupQuestScale->Current(creature);
++        handler->PSendSysMessage("Group quest for %u: scaled for %u player(s)%s", groupSize, players, creature->IsInCombat() ? ", in combat" : "");
++        handler->PSendSysMessage("Health x%.3f: %u / %u (unscaled base %u), damage x%.3f", sGroupQuestScale->GetMultiplier(true, players, groupSize),
++            uint32(creature->GetHealth()), uint32(creature->GetMaxHealth()), creature->GetCreateHealth(), sGroupQuestScale->GetMultiplier(false, players, groupSize));
++        return true;
++    }
+ };
+ 
+ void AddSC_dungeon_scale()
+@@ -1205,4 +1750,7 @@ void AddSC_dungeon_scale()
+     new DungeonScale_UnitScript();
+     new DungeonScale_PlayerScript();
+     new DungeonScale_CommandScript();
++    new GroupQuestScale_WorldScript();
++    new GroupQuestScale_AllCreatureScript();
++    new GroupQuestScale_UnitScript();
+ }
+diff --git a/src/server/worldserver/worldserver.conf.dist b/src/server/worldserver/worldserver.conf.dist
+index e9e72ff..d686aae 100644
+--- a/src/server/worldserver/worldserver.conf.dist
++++ b/src/server/worldserver/worldserver.conf.dist
+@@ -4730,6 +4730,84 @@ DungeonScale.XP.Enable = 1
+ 
+ DungeonScale.XP.StopAfterCompletion = 1
+ 
++#
++#    GroupQuestScale.Enable
++#        Description: Open-world bosses of group quests (quests with a suggested
++#                     group of 2-5, like The Ring of Blood or Terokk's Downfall)
++#                     are scaled to the party fighting them: solo gets the
++#                     GroupQuestScale.Health / .Damage share, each extra party
++#                     member nearby moves the boss towards the stock fight, and a
++#                     full suggested group gets the stock fight. Counted when the
++#                     boss spawns and again when the fight starts; during a fight
++#                     the count only goes up. Instances are left to DungeonScale.
++#                     `.dungeonscale quest` (creature selected) shows the scaling.
++#        Default:     1 - enabled (also when the key is missing)
++#                     0 - disabled
++
++GroupQuestScale.Enable = 1
++
++#
++#    GroupQuestScale.AutoDetect
++#        Description: Read the group-quest creatures from the world database at
++#                     startup: elite (or rare) kill objectives of group quests,
++#                     creatures whose KillCredit points at one, and creatures whose
++#                     death gives a group quest's event credit (SmartAI death ->
++#                     action 15/26). Adds those creatures summon are scaled too.
++#        Default:     1 - detect them
++#                     0 - only GroupQuestScale.Entries
++
++GroupQuestScale.AutoDetect = 1
++
++#
++#    GroupQuestScale.Health
++#    GroupQuestScale.Damage
++#        Description: Share of health and of damage dealt a group-quest boss keeps
++#                     against one player. Straight line to 1.0 at the quest's
++#                     suggested group size.
++#        Default:     0.40 (health), 0.35 (damage) - same as a dungeon end boss
++
++GroupQuestScale.Health = 0.40
++GroupQuestScale.Damage = 0.35
++
++#
++#    GroupQuestScale.HitCap.Pct
++#        Description: No single hit from a scaled boss takes more than this percent
++#                     of the victim's max health while the party is not full.
++#        Default:     35 - 0 disables the cap
++
++GroupQuestScale.HitCap.Pct = 35
++
++#
++#    GroupQuestScale.Range
++#        Description: How far (yards) from the boss party members still count.
++#        Default:     100
++
++GroupQuestScale.Range = 100
++
++#
++#    GroupQuestScale.MaxGroupSize
++#        Description: Quests suggesting a bigger group than this (raid quests) are
++#                     not detected. GroupQuestScale.Entries can still list them.
++#        Default:     5
++
++GroupQuestScale.MaxGroupSize = 5
++
++#
++#    GroupQuestScale.Entries
++#        Description: Extra creatures to scale, with the group size they are made
++#                     for: "entry:size, entry:size" ("entry" alone = 5). Any rank.
++#        Example:     "18398:5, 21838:5"
++#        Default:     ""
++
++GroupQuestScale.Entries = ""
++
++#
++#    GroupQuestScale.IgnoreEntries
++#        Description: Creatures never scaled for group quests: "entry, entry".
++#        Default:     ""
++
++GroupQuestScale.IgnoreEntries = ""
++
+ #
+ ###################################################################################################
+ 
