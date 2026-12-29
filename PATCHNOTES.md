@@ -5,6 +5,11 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
+### DB: Withered Corpses look dead
+- **Found** (Four, 2026-12-28): the Withered Corpses in Access Shaft Zeon could be attacked.
+- **Changed** (`sql/fixes/world/2026_12_29_73_withered_corpse_dead_look.sql`): template 20561 dynamicflags 0 -> TDB 32 (shown dead, no attack). Faction and unit flags already match TDB.
+- **Status:** untested.
+
 ### DB: Dimensius the All-Devouring event (Captain Saeed)
 - **Found** (Four, 2026-12-28): telling Captain Saeed "Let's go" did nothing but the optional credit; Dimensius stayed unattackable.
 - **Changed** (`sql/fixes/world/2026_12_29_72_dimensius_saeed_event.sql`): TDB has no script; AC's C++ event rebuilt in SAI. Saeed runs AC's 19-point path to Manaforge Ultris with his 7 soldiers following, waits at the entrance for option 1 ("I am ready. Let's make history!"), then the army attacks and Dimensius becomes attackable (yells, Shadow Spiral/Vault, four Spawns of Dimensius at 75%, victory line, soldiers despawn after). Gossip options and texts switch by distance to Dimensius. Saeed respawn 300 s.
