@@ -3,6 +3,43 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
+
+### Core + DB: The Fel and the Furious works
+- **Found** (Herald, 2026-12-29, achievement walk for Shadow of the Betrayer): News of Victory needs The Fel and the Furious (10612 Alliance / 10613 Horde), and that quest could not be done. Clicking a Fel Reaver Control Console cast a client dummy that does nothing here, the possessed Fel Reaver's "Destroy Deathforged Infernal" (38055) had no script, and the Horde site had none of the Deathforged Infernals to smash.
+- **Changed:**
+  - `sql/fixes/world/2026_12_29_78_fel_and_the_furious.sql`: the 6 consoles make you possess the nearest Fel Reaver Sentinel (TDB possess spells 38003/38121/38123/38126/38128/38130); 157 Deathforged Infernal objects added at TDB 8.3.7's spots along the Deathforge road and the north (Horde) site (ours had 53, TDB 210; guids 735409100-735409256); spell script bound to 38055.
+  - `tools/bfa/fel-reaver-destroy-infernal.patch` (last in the docs chain; `zone_shadowmoon_valley.cpp`): port of AzerothCore's script. Destroy blows up every infernal within 30 yd (up to 10, rocket visual), each one despawns for 3 min and gives the possessing player one credit (60 needed).
+- **Status:** untested. Compiles (syntax check with the script headers). Prints `infernals_210 210`, `consoles_6 6`, `script_1 1`.
+- **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`.
+
+### DB: The Deadliest Trap Ever Laid has its battle
+- **Found** (Herald, 2026-12-29): the Netherwing quest (11101 Aldor from Commander Arcus, 11097 Scryer from Commander Hobb) completes on an event that nothing sent, here or in TDB 8.3.7. Accepting it did nothing.
+- **Changed** (`sql/fixes/world/2026_12_29_77_deadliest_trap_ever_laid.sql`), AzerothCore's event ported to our SmartAI:
+  - Accepting the quest: the commander runs to the Altar of Sha'tar / the Sanctum ledge, 10 defenders appear, then 9 Dragonmaw Skybreakers on nether drakes that fly in at the defenders and come back 5 s after dying. 20 Skybreaker deaths complete the quest for your party; the commander cheers, everything vanishes and he is back at his post 30 s later.
+  - Two spawn groups per side (5300-5303, manual spawn), new spawns 735409000-735409028. The dump's 18 Skybreakers hovering over the Sanctum (TDB and AC have none, two per spot) became the Sanctum group: 9 on AC's spots, 9 removed.
+  - Different from AC: the commander stays out of the fight (our SmartAI forgets its kill count every time a creature leaves combat), and a 15 min timeout fails the quest and resets the event if you leave.
+  - Templates as TDB/AC: Skybreaker 23441 faction 14 to 1877, Altar Defender 23453 1743 to 1875, Skybreakers can fly, defenders hold their bows ready. Commander Hobb moved to the TDB/AC spot (19 yd off).
+- **Status:** untested. Prints `group_members_38 38`, `sanctum_skybreakers_9 9`, `quest_starts_2 2`, `skybreaker_faction_1877 1877`.
+- **Pick up:** run the SQL, restart `worldserver` (spawn groups load at startup).
+
+### DB: Shadowmoon quest mobs back in their quest areas
+- **Checked** (directive check 23 and the single-spawn pass, on top of Wayfarer's Shadowmoon world branch): every quest's kill targets, quest objects and main loot sources against the quest map areas and TDB 8.3.7 / AzerothCore.
+- **Changed** (`sql/fixes/world/2026_12_29_76_shadowmoon_quest_area_spawns.sql`):
+  - 19 named quest mobs and quest NPCs moved to the spot TDB and AC agree on, with TDB movement and patrol paths (respawn at most 5 min): Ruul the Darkener (625 yd off), Ronag the Slave Driver (outside the Netherwing Mines, now inside), Barash the Den Mother, Arvoar the Rapacious, Makazradon, Val'zareq the Conqueror and his 4 Blood Knights, Corok the Mighty, Chancellor Bloodleaf, Tyrantus, Vhel'kur (flies his TDB path), Zandras, Uylaru, Asghar, Reth'hedron, Agadai, Commander Arcus, the Air credit marker and Azaloth's credit marker.
+  - 6 Crazed Murkblood Miners and both Foremen moved from outside into the mine (Crazed and Confused), 2 Deathforge Tinkerers back to the Deathforge.
+  - Fel Reaver Power Core (Setting Up the Bomb) and The Doctor's Strongbox moved to their TDB spots.
+  - Removed: 6 extra copies of Alandien (Varedis Must Be Stopped; TDB/AC have 1), a Cataclysm-era Wildhammer Guard standing inside Ordinn Thunderfist. Dragonmaw Foreman (starts Dragons are the Least of Our Problems) stood inside Illidari Lord Balthas; moved to its TDB spot.
+  - Left alone: Shadowlord Deathwail. TDB flies him high above the terrace with no script; ours stands where he can be killed.
+- **Status:** untested. Prints `moved_of_33 33`, `alandien_1 1`, `paths_9 9`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Shadowmoon quest drops back up to TDB
+- **Changed** (`sql/fixes/world/2026_12_29_75_shadowmoon_quest_drops_tdb.sql`), Four's rule from Netherstorm (raise to TDB, never lower): 38 drops, e.g. Shadowmoon Shuffle and Tabards of the Illidari 50 to 80%, Summoning Chamber and Rod of Lianthe parts 50 to 100%, Ata'mal Armaments 50 to 70%, Illidari-Bane Shard, Val'zareq's journal and the Partially Digested Hand (single named sources) to 100%, Rocknail parts 88 to 100%. Murkblood Escape Plans (starts The Great Murkblood Revolt) never dropped at all; now 15% from Crazed Murkblood Miners and Black Blood of Draenor (TDB). Marks of Sargeras, Sunfury Signets, Arcane Tomes and Fel Armaments unchanged.
+- **Checked, no change:** quest chains (ours only add prerequisites; no faction lockouts), Shadow of the Betrayer criteria reachable for both factions (the Wildhammer Gryphon Rider is called with the flare gun, as in TDB), objects' loot.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-24 (Quests: Shadowmoon Valley, new directive checks)
 
 ### DB: hostile helper NPCs kept out of fights, stray Enraged Souls removed (TDB values)
@@ -53,7 +90,6 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
 
-## 2026-12-13 (Core + world: Northrend starts at 68)
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
 ### DB: Withered Corpses look dead

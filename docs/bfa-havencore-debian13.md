@@ -216,6 +216,7 @@ git apply ../tools-repo/tools/bfa/toy-use-criteria.patch
 git apply ../tools-repo/tools/bfa/gossip-close-keep.patch
 git apply ../tools-repo/tools/bfa/chest-quest-activate.patch
 git apply ../tools-repo/tools/bfa/sai-summon-go-wild.patch
+git apply ../tools-repo/tools/bfa/fel-reaver-destroy-infernal.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -977,11 +978,17 @@ quest (gameobject_template Data8) clickable while that quest is in progress, als
 as quest loot, as TrinityCore master does. Before, only GMs could use such chests (Grishnath Orb for Exorcising the
 Trees, and 41 other spawned chests). `GameObject.cpp` only.
 
-`sai-summon-go-wild.patch` (last in the chain, after `chest-quest-activate.patch`) adds a third parameter to SmartAI
+`sai-summon-go-wild.patch` (after `chest-quest-activate.patch`) adds a third parameter to SmartAI
 action 50 (summon gameobject): with `action_param3` 1 the object gets no owner, like an object a spell summons with
 "summon object wild". An object owned by a creature can't be opened by players, so Collection of Souls (185033),
 which Nexus-Prince Razaan drops for Show Them Gnome Mercy! through a summon spell that isn't in the 8.3.7 client,
 was clickable only for GMs. `SmartScript.cpp` and `SmartScriptMgr.h` only.
+
+`fel-reaver-destroy-infernal.patch` (last in the chain, after `sai-summon-go-wild.patch`) gives The Fel and the
+Furious (10612 / 10613, Shadowmoon Valley) its credit. The possessed Fel Reaver Sentinel's "Destroy Deathforged
+Infernal" (38055) is a script effect with no handler here. The new spell script, a port of AzerothCore's, blows up
+every Deathforged Infernal object (184979) within 30 yd, up to 10, and credits the possessing player for each.
+`zone_shadowmoon_valley.cpp` only. Goes with `sql/fixes/world/2026_12_29_78_fel_and_the_furious.sql`.
 
 `loot-currency.patch` (after `halaa-reset-timer.patch`) makes currency loot work. A negative item id in a loot table
 is a currency, but the loot window listed it as an item with the currency's id, and a reference row's conditions
@@ -1639,6 +1646,7 @@ git apply ../tools-repo/tools/bfa/toy-use-criteria.patch
 git apply ../tools-repo/tools/bfa/gossip-close-keep.patch
 git apply ../tools-repo/tools/bfa/chest-quest-activate.patch
 git apply ../tools-repo/tools/bfa/sai-summon-go-wild.patch
+git apply ../tools-repo/tools/bfa/fel-reaver-destroy-infernal.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
