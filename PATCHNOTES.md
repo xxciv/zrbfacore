@@ -18,7 +18,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Cause:** we have the same number as TDB 8.3.7 (52), but 24 of ours sat in dump clusters away from TDB's spots. TDB has 2 there. AzerothCore matches TDB spot for spot. The zone review kept them because the count was right (directive W9, which came after the Shadowmoon pass). A scan of the whole zone found the same pattern on 22 more entries.
 - **Changed** (`sql/fixes/world/2026_12_29_32_smv_wrong_place_right_count.sql`): 213 spawns move to the TDB/AC spots ours didn't cover, with TDB's movement, addon and patrol path (46 walk paths already in our waypoint_data). Counts unchanged. Entries: Enraged Earth/Air/Fire Spirits, Illidari Shocktroopers, Felfire and Greater Felfire Diemetradons, Wrathwalkers, Coilskar Cobras, Demon Hunter Initiates, Illidari Shadowstalkers, Skethyl Owls, Rocknail Flayers and Rippers, Mature Netherwing Drakes, Illidari Satyrs and Overseers, Cataclysm Overseers, Eclipsion Cavaliers, Dragonmaw Ascendants, Nethermine Flayers and Bursters, Overmine Flayers. Prints `moved 213`, `on_paths 46`.
 - **Not changed:** Crazed Murkblood Miners (Herald's `2026_12_29_76` places them), Wildhammer Guards (TDB puts 3 of them at Invasion Point: Cataclysm; ours stay in the Stronghold), entries where AzerothCore disagrees with TDB (Domesticated Felboar, Terrormaster, Elekk Demolisher), entries whose count differs from TDB (Dragonmaw camps, Vilewing Chimaera, Crazed Colossus, Enraged Water Spirit), triggers.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-29 (Enraged Earth Spirits; the other entries move the same way).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### World: "Shadowmoon Valley Wildlife" felboars are Felboars
