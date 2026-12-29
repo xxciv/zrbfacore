@@ -5,6 +5,14 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (World fixes: Shadowmoon Valley follow-up)
 
+### World: heap of Illidari attackers in the Black Temple camp removed
+- **Found** (Four, 2026-12-29): 14 Illidari Ravagers 22857, 12 Shadowhoof Assassins 22858 and 4 Illidari Succubi 22860 stood piled up in the Sha'tar camp below the Black Temple (guids 306407-306438).
+- **Cause:** dump statics. TDB 8.3.7 and AzerothCore spawn none of them there; they have no script. Xi'ri's army for A Distraction for Akama summons its own Ravagers.
+- **Changed** (`sql/fixes/world/2026_12_29_34_smv_black_temple_camp_illidari.sql`): the 30 statics are removed. Prints `camp_illidari 0`.
+- **Not changed:** the camp (Anchorite Caalen, Fyra Dawnstar, Vindicators, Magisters). Xi'ri's summon group is listed twice in our data (summons double); left to Herald's quest pass.
+- **Status:** waiting on Four's call (decision card).
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### World: invisible infernals in The Deathforge visible again
 - **Found** (Four, 2026-12-29): in The Deathforge something invisible hurt Four and kept them in combat: Newly Crafted Infernals 735405028/735405029, only visible with `.gm on`.
 - **Cause:** the dump flags Newly Crafted Infernal 19759 as an invisible trigger (flags_extra 0x80; TDB 8.3.7 has 0). Triggers show the blank model and can't be selected, but these still cast Immolation on anyone close. Same dump-only flag on Karabor Infernal 23044 and the Netherwing Mines Mine Cars 23289.
