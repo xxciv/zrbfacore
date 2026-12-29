@@ -218,6 +218,7 @@ git apply ../tools-repo/tools/bfa/chest-quest-activate.patch
 git apply ../tools-repo/tools/bfa/sai-summon-go-wild.patch
 git apply ../tools-repo/tools/bfa/fel-reaver-destroy-infernal.patch
 git apply ../tools-repo/tools/bfa/besieged-infernal-attackers.patch
+git apply ../tools-repo/tools/bfa/to-legion-hold-disguise.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -991,12 +992,18 @@ Infernal" (38055) is a script effect with no handler here. The new spell script,
 every Deathforged Infernal object (184979) within 30 yd, up to 10, and credits the possessing player for each.
 `zone_shadowmoon_valley.cpp` only. Goes with `sql/fixes/world/2026_12_29_78_fel_and_the_furious.sql`.
 
-`besieged-infernal-attackers.patch` (last in the chain, after `fel-reaver-destroy-infernal.patch`) fixes the
+`besieged-infernal-attackers.patch` (after `fel-reaver-destroy-infernal.patch`) fixes the
 Infernal Attackers of Besieged! (10562 / 10595, Shadowmoon Valley). An attacker waits invisible until its caster's
 Summon Infernal (37277) drops it from the sky; it now also can't be targeted or fought by players or NPCs until then
 (the template had none of the flags the script removes on landing). The caster's summon no longer despawns after
 60 s out of combat, which left that caster empty for good (AzerothCore: despawn on death only).
 `zone_shadowmoon_valley.cpp` only. Goes with `sql/fixes/world/2026_12_29_79_besieged_infernal_attackers.sql`.
+
+`to-legion-hold-disguise.patch` (last in the chain, after `besieged-infernal-attackers.patch`) makes To Legion Hold
+(10563 / 10596, Shadowmoon Valley) work. Crate Disguise (37097) triggers a server-side spell the 8.3.7 client data
+lacks, so Deathbringer Jovaan never came. Port of AzerothCore's aura script: while disguised you can't move, Jovaan
+teleports in and holds his talk with Warbringer Razuun, and the disguise ending gives the credit.
+`zone_shadowmoon_valley.cpp` only. Goes with `sql/fixes/world/2026_12_29_80_to_legion_hold.sql`.
 
 `loot-currency.patch` (after `halaa-reset-timer.patch`) makes currency loot work. A negative item id in a loot table
 is a currency, but the loot window listed it as an item with the currency's id, and a reference row's conditions
@@ -1656,6 +1663,7 @@ git apply ../tools-repo/tools/bfa/chest-quest-activate.patch
 git apply ../tools-repo/tools/bfa/sai-summon-go-wild.patch
 git apply ../tools-repo/tools/bfa/fel-reaver-destroy-infernal.patch
 git apply ../tools-repo/tools/bfa/besieged-infernal-attackers.patch
+git apply ../tools-repo/tools/bfa/to-legion-hold-disguise.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 

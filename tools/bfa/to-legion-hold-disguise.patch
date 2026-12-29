@@ -1,0 +1,66 @@
+--- a/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
++++ b/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
+@@ -1655,6 +1655,57 @@
+         }
+ };
+ 
++// zrbfacore: To Legion Hold (10563 / 10596). Crate Disguise (37097) triggers 37492, a server-side spell the 8.3.7
++// client data doesn't have, so Deathbringer Jovaan never came and the meeting never happened. Port of AzerothCore's
++// spell_q10563_q10596_to_legion_hold_aura: while disguised you can't move, Jovaan teleports in and walks to the
++// communication device (his SmartAI runs the talk with Warbringer Razuun); the quest credit comes when the
++// disguise ends (Jovaan's SmartAI also gives it near the end of the talk).
++enum ToLegionHold
++{
++    NPC_DEATHBRINGER_JOVAAN             = 21633,
++    NPC_IMAGE_OF_WARBRINGER_RAZUUN      = 21502
++};
++
++class spell_q10563_q10596_to_legion_hold_aura : public SpellScriptLoader
++{
++    public:
++        spell_q10563_q10596_to_legion_hold_aura() : SpellScriptLoader("spell_q10563_q10596_to_legion_hold_aura") { }
++
++        class spell_q10563_q10596_to_legion_hold_aura_AuraScript : public AuraScript
++        {
++            PrepareAuraScript(spell_q10563_q10596_to_legion_hold_aura_AuraScript);
++
++            void HandleEffectApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
++            {
++                if (Player* player = GetTarget()->ToPlayer())
++                {
++                    player->SetControlled(true, UNIT_STATE_STUNNED);
++                    player->SummonCreature(NPC_DEATHBRINGER_JOVAAN, -3311.13f, 2946.15f, 171.1f, 4.86f, TEMPSUMMON_TIMED_DESPAWN, 64000);
++                }
++            }
++
++            void HandleEffectRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
++            {
++                if (Player* player = GetTarget()->ToPlayer())
++                {
++                    player->KilledMonsterCredit(NPC_IMAGE_OF_WARBRINGER_RAZUUN);
++                    player->SetControlled(false, UNIT_STATE_STUNNED);
++                }
++            }
++
++            void Register() override
++            {
++                OnEffectApply += AuraEffectApplyFn(spell_q10563_q10596_to_legion_hold_aura_AuraScript::HandleEffectApply, EFFECT_0, SPELL_AURA_TRANSFORM, AURA_EFFECT_HANDLE_REAL);
++                OnEffectRemove += AuraEffectRemoveFn(spell_q10563_q10596_to_legion_hold_aura_AuraScript::HandleEffectRemove, EFFECT_0, SPELL_AURA_TRANSFORM, AURA_EFFECT_HANDLE_REAL);
++            }
++        };
++
++        AuraScript* GetAuraScript() const override
++        {
++            return new spell_q10563_q10596_to_legion_hold_aura_AuraScript();
++        }
++};
++
+ void AddSC_shadowmoon_valley()
+ {
+     new npc_invis_infernal_caster();
+@@ -1671,4 +1722,5 @@
+     new spell_unlocking_zuluheds_chains();
+     new npc_shadowmoon_tuber_node();
+     new spell_q10612_10613_the_fel_and_the_furious();
++    new spell_q10563_q10596_to_legion_hold_aura();
+ }
