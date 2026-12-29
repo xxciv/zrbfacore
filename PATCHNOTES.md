@@ -8,6 +8,8 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Nexus-King Salhadaar wakes up
 - **Found** (Four, 2026-12-28): after the three Protectorate Disruptors, Salhadaar stayed friendly and could not be attacked.
 - **Changed** (`sql/fixes/world/2026_12_28_84_nexus_king_salhadaar.sql`): template unit_flags were garbage (0x1FFFF40, incl. immune to players) -> TDB 0x2000040. TDB's wake-up never fires (phase rows fed by a set-data to a TDB guid), so AC's trigger is used: once no Energy Ball is alive within 60 yd he speaks, casts Overspark, turns hostile and attacks; TDB combat kept. Disruptor sets data on the closest ball (20 yd), ball despawns; balls cast the Tesla beam on him again. Respawns 300 s as TDB.
+- **Found** (Four, 2026-12-28): all three force fields down, nothing happened. The wake condition checked ConditionTarget 0 (the invoker), which an out-of-combat timer doesn't have, so it always failed.
+- **Changed** (`sql/fixes/world/2026_12_29_70_nexus_king_salhadaar_condition.sql`, and `_28_84` corrected for fresh installs): ConditionTarget 1 (Salhadaar himself), as AC.
 - **Status:** untested.
 
 ### DB: Delivering the Message escort
