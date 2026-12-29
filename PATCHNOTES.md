@@ -5,6 +5,14 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (World fixes: Shadowmoon Valley follow-up)
 
+### World: invisible infernals in The Deathforge visible again
+- **Found** (Four, 2026-12-29): in The Deathforge something invisible hurt Four and kept them in combat: Newly Crafted Infernals 735405028/735405029, only visible with `.gm on`.
+- **Cause:** the dump flags Newly Crafted Infernal 19759 as an invisible trigger (flags_extra 0x80; TDB 8.3.7 has 0). Triggers show the blank model and can't be selected, but these still cast Immolation on anyone close. Same dump-only flag on Karabor Infernal 23044 and the Netherwing Mines Mine Cars 23289.
+- **Changed** (`sql/fixes/world/2026_12_29_33_smv_hidden_infernals.sql`): the trigger flag is cleared on those three templates, as TDB. Prints `hidden_triggers 0`.
+- **Not changed:** Felmist and the Dragonmaw race, portal and Midsummer bunnies (real helpers).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### World: Enraged Earth Spirits and 22 more mobs moved onto TDB/AC spots
 - **Found** (Four, 2026-12-29): about 10 Enraged Earth Spirits stood piled up in two heaps west of Wildhammer Stronghold.
 - **Cause:** we have the same number as TDB 8.3.7 (52), but 24 of ours sat in dump clusters away from TDB's spots. TDB has 2 there. AzerothCore matches TDB spot for spot. The zone review kept them because the count was right (directive W9, which came after the Shadowmoon pass). A scan of the whole zone found the same pattern on 22 more entries.
