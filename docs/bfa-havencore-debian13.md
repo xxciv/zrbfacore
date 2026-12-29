@@ -1974,6 +1974,16 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_24_31_nest_dragons_land_on_ground.sql` | Blade's Edge: Obsidia, Rivendark, Furywing and Insidion summoned at TDB's landing spot by their nest (Obsidia was underground) |
 | `2026_12_24_32_nest_dragons_attackable.sql` | Blade's Edge: the four nest dragons lose the dump's aura 39991 and sniffed flags (attacks showed Immune); template as TDB |
 | `2026_12_26_41_grishna_falconwing_fatal_bite.sql` | Blade's Edge: Grishna Falconwing casts Bestial Wrath on her raven instead of Wild Wrath, which in 8.3.7 force-casts a 2.5k Fatal Bite on the player |
+| `2026_12_15_35_netherstorm_zone_review.sql` | Netherstorm zone review against TDB 8.3.7: 672 missing spawns, 48 extras and 31 summon statics removed, beam trigger scripts, 42 patrol links, wander, heights, poses, rare pools |
+| `2026_12_15_36_netherstorm_mining_spots.sql` | Netherstorm: 107 mining spots with 3 stacked ores pooled to one node each (Khorium 5%) |
+| `2026_12_15_37_netherstorm_templates.sql` | Netherstorm NPC templates as TDB: friendly NPCs immune to players, unselectable consoles and markers, idle emotes, Nuramoc flag, Kaylaan friendly |
+| `2026_12_27_31_netherstorm_warp_chasers_araxes.sql` | Netherstorm: Warp Chasers drop Phasing Invisibility on aggro; Agent Araxes's missing action list 2055100 from TDB (Ameer/Ya-six images summoned, statics removed) |
+| `2026_12_27_32_netherstorm_nether_rays.sql` | Netherstorm: Nether Rays moved from the dump's cluster south of Area 52 to TDB/AC's 19 spots with patrol paths (That Little Extra Kick) |
+| `2026_12_27_33_netherstorm_tdb_layouts.sql` | Netherstorm: Voidshriekers, Sunfury Astromancers, Daughters of Destiny moved onto TDB/AC spots (Astromancers 8 -> 4) |
+| `2026_12_27_34_netherstorm_sunfury_technician_paths.sql` | Netherstorm: Sunfury Technician walk-path pairs per console fixed (Coruu technicians ran across the sky to B'naar) |
+| `2026_12_27_35_stormspire_sunfury_ambassador.sql` | Netherstorm: hostile Ambassador Solannas + 2 Honor Guards and a duplicate Nexus-Prince Haramad removed from the Stormspire (TDB/AC 0) |
+| `2026_12_27_36_stormspire_advisor_rahim_spot.sql` | Netherstorm: Protectorate Advisor Rahim moved off the furniture (Four's in-game spot) |
+| `2026_12_28_30_ultris_unending_voidwraiths.sql` | Netherstorm: Unending Voidwraiths fly as TDB (InhabitType 4) instead of sliding/dropping between Ultris pipes; 2 wanderers on TDB paths |
 | `2026_12_04_30_zangarmarsh_beacon_skirmishers.sql` | Zangarmarsh beacons: the wave soldiers for `zangarmarsh-beacon-skirmish.patch` (Zabra'jin / Telredor copies of the Terokkar pool, 9100209-9100260, level-scaled 60-83); removes static duplicate capture banners and Field Scouts; the battle standard option works for both factions |
 | `2026_12_04_31_spawning_glen_stalemate.sql` | Spawning Glen: sporelings vs starving giants and bog lords made a stalemate (flags_extra 0x400) so the Natural Enemies mobs live; dump-only aura 35360 removed; respawn times as TDB |
 | `2026_12_08_30_wrekt_slave_selectable.sql` | Zangarmarsh: Wrekt Slaves can be targeted and attacked again (dump's unselectable unit_flags and unit_flags3 back to TDB 8.3.7); their idle mining emote as TDB |
