@@ -5,11 +5,19 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
 
+### Core + DB: Besieged! infernals no longer invisible and attackable
+- **Found** (Four, 2026-12-29): at the Besieged! camps (10562 Alliance / 10595 Horde) the Wildhammer defenders and the player fought invisible Infernal Attackers. TDB 8.3.7 and AzerothCore spawn no Infernal Attackers: 91 hidden casters each summon one and drop it from the sky. The dump also had 72 static attackers. Our script hides every attacker until the drop spell hits it, and only a caster's own summon ever gets that spell, so the 72 wandered invisible forever. The template also lacked the "can't be targeted" flags the script removes on landing, and a caster's summon despawned after 60 s out of combat, leaving that caster empty until a restart.
+- **Changed:**
+  - `sql/fixes/world/2026_12_29_79_besieged_infernal_attackers.sql`: the 72 static Infernal Attackers removed; 21 casters that stood off the TDB spots (12 about 1000 yd south, 9 copies stacked on another caster) moved to the 21 TDB spots that had none, all 91 respawn in 3 min as TDB; the template's unused SmartAI cleared (as TDB).
+  - `tools/bfa/besieged-infernal-attackers.patch` (last in the docs chain; `zone_shadowmoon_valley.cpp`): a hidden attacker is immune to players and NPCs, pacified and unselectable until it lands; the caster's summon stays until killed (AzerothCore).
+- **Status:** untested. Compiles (syntax check). Prints `static_attackers_0 0`, `casters_91 91`, `moved_21 21`.
+- **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`.
+
 ### Core + DB: The Fel and the Furious works
 - **Found** (Herald, 2026-12-29, achievement walk for Shadow of the Betrayer): News of Victory needs The Fel and the Furious (10612 Alliance / 10613 Horde), and that quest could not be done. Clicking a Fel Reaver Control Console cast a client dummy that does nothing here, the possessed Fel Reaver's "Destroy Deathforged Infernal" (38055) had no script, and the Horde site had none of the Deathforged Infernals to smash.
 - **Changed:**
   - `sql/fixes/world/2026_12_29_78_fel_and_the_furious.sql`: the 6 consoles make you possess the nearest Fel Reaver Sentinel (TDB possess spells 38003/38121/38123/38126/38128/38130); 157 Deathforged Infernal objects added at TDB 8.3.7's spots along the Deathforge road and the north (Horde) site (ours had 53, TDB 210; guids 735409100-735409256); spell script bound to 38055.
-  - `tools/bfa/fel-reaver-destroy-infernal.patch` (last in the docs chain; `zone_shadowmoon_valley.cpp`): port of AzerothCore's script. Destroy blows up every infernal within 30 yd (up to 10, rocket visual), each one despawns for 3 min and gives the possessing player one credit (60 needed).
+  - `tools/bfa/fel-reaver-destroy-infernal.patch` (after `sai-summon-go-wild.patch`; `zone_shadowmoon_valley.cpp`): port of AzerothCore's script. Destroy blows up every infernal within 30 yd (up to 10, rocket visual), each one despawns for 3 min and gives the possessing player one credit (60 needed).
 - **Status:** untested. Compiles (syntax check with the script headers). Prints `infernals_210 210`, `consoles_6 6`, `script_1 1`.
 - **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`.
 

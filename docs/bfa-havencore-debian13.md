@@ -217,6 +217,7 @@ git apply ../tools-repo/tools/bfa/gossip-close-keep.patch
 git apply ../tools-repo/tools/bfa/chest-quest-activate.patch
 git apply ../tools-repo/tools/bfa/sai-summon-go-wild.patch
 git apply ../tools-repo/tools/bfa/fel-reaver-destroy-infernal.patch
+git apply ../tools-repo/tools/bfa/besieged-infernal-attackers.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -984,11 +985,18 @@ action 50 (summon gameobject): with `action_param3` 1 the object gets no owner, 
 which Nexus-Prince Razaan drops for Show Them Gnome Mercy! through a summon spell that isn't in the 8.3.7 client,
 was clickable only for GMs. `SmartScript.cpp` and `SmartScriptMgr.h` only.
 
-`fel-reaver-destroy-infernal.patch` (last in the chain, after `sai-summon-go-wild.patch`) gives The Fel and the
+`fel-reaver-destroy-infernal.patch` (after `sai-summon-go-wild.patch`) gives The Fel and the
 Furious (10612 / 10613, Shadowmoon Valley) its credit. The possessed Fel Reaver Sentinel's "Destroy Deathforged
 Infernal" (38055) is a script effect with no handler here. The new spell script, a port of AzerothCore's, blows up
 every Deathforged Infernal object (184979) within 30 yd, up to 10, and credits the possessing player for each.
 `zone_shadowmoon_valley.cpp` only. Goes with `sql/fixes/world/2026_12_29_78_fel_and_the_furious.sql`.
+
+`besieged-infernal-attackers.patch` (last in the chain, after `fel-reaver-destroy-infernal.patch`) fixes the
+Infernal Attackers of Besieged! (10562 / 10595, Shadowmoon Valley). An attacker waits invisible until its caster's
+Summon Infernal (37277) drops it from the sky; it now also can't be targeted or fought by players or NPCs until then
+(the template had none of the flags the script removes on landing). The caster's summon no longer despawns after
+60 s out of combat, which left that caster empty for good (AzerothCore: despawn on death only).
+`zone_shadowmoon_valley.cpp` only. Goes with `sql/fixes/world/2026_12_29_79_besieged_infernal_attackers.sql`.
 
 `loot-currency.patch` (after `halaa-reset-timer.patch`) makes currency loot work. A negative item id in a loot table
 is a currency, but the loot window listed it as an item with the currency's id, and a reference row's conditions
@@ -1647,6 +1655,7 @@ git apply ../tools-repo/tools/bfa/gossip-close-keep.patch
 git apply ../tools-repo/tools/bfa/chest-quest-activate.patch
 git apply ../tools-repo/tools/bfa/sai-summon-go-wild.patch
 git apply ../tools-repo/tools/bfa/fel-reaver-destroy-infernal.patch
+git apply ../tools-repo/tools/bfa/besieged-infernal-attackers.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
