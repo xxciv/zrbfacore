@@ -8,6 +8,8 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Withered Corpses look dead
 - **Found** (Four, 2026-12-28): the Withered Corpses in Access Shaft Zeon could be attacked.
 - **Changed** (`sql/fixes/world/2026_12_29_73_withered_corpse_dead_look.sql`): template 20561 dynamicflags 0 -> TDB 32 (shown dead, no attack). Faction and unit flags already match TDB.
+- **Found** (Four, 2026-12-28): still attackable; the dead flag only changes the look.
+- **Changed** (`sql/fixes/world/2026_12_29_74_withered_corpse_immune.sql`): IMMUNE_TO_PC added as AzerothCore has it (TDB lacks it). The Igniter is a dummy nearby-entry spell, so The Flesh Lies... still works.
 - **Status:** untested.
 
 ### DB: Dimensius the All-Devouring event (Captain Saeed)
