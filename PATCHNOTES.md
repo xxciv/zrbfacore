@@ -16,7 +16,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Changed** (`sql/fixes/world/2026_12_29_81_legion_hold_teleporter.sql`): trigger 4560 now uses a SmartAI script with the same checks (alive, Gaining Access 10589 / 10604 rewarded, your faction) that casts the spell triggered (no cast time, no focus check). Destinations unchanged (TDB and AC agree).
   - `sql/fixes/world/2026_12_29_82_legion_hold_teleporter_focus.sql` (after Four's test: only jumping in the middle worked): even the triggered spell needs the focus object within half its size (6 -> 3 yd), and the pad trigger is about 8 x 10 yd. Our focus object 300110 size 6 -> 18 (9 yd) so the whole pad counts.
   - `sql/fixes/world/2026_12_29_84_legion_hold_teleporter_direct.sql` (after Four's test: _82 changed nothing, still only jumping worked): even a triggered cast keeps the 3 s cast time here, and a cast-time spell fails at once on a moving player. The pad now teleports you straight to the spell's destination (TDB = AC), same conditions.
-- **Status:** _81 works when jumping in the middle (Four, 2026-12-29); _82 made no difference; _84 untested. Prints `teleport_rows_2 2`, `conditions_6 6` too. Prints `script_SmartTrigger SmartTrigger`, `rows_2 2`, `conditions_6 6`; `focus_size_18 18`.
+- **Status:** CONFIRMED by Four 2026-12-29 with _84 (walking onto the pad teleports); _82 made no difference. Prints `teleport_rows_2 2`, `conditions_6 6` too. Prints `script_SmartTrigger SmartTrigger`, `rows_2 2`, `conditions_6 6`; `focus_size_18 18`.
 - **Pick up:** run the SQL files, restart `worldserver`.
 
 ### Core + DB: To Legion Hold meeting happens
