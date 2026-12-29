@@ -8,7 +8,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Dimensius the All-Devouring event (Captain Saeed)
 - **Found** (Four, 2026-12-28): telling Captain Saeed "Let's go" did nothing but the optional credit; Dimensius stayed unattackable.
 - **Changed** (`sql/fixes/world/2026_12_29_72_dimensius_saeed_event.sql`): TDB has no script; AC's C++ event rebuilt in SAI. Saeed runs AC's 19-point path to Manaforge Ultris with his 7 soldiers following, waits at the entrance for option 1 ("I am ready. Let's make history!"), then the army attacks and Dimensius becomes attackable (yells, Shadow Spiral/Vault, four Spawns of Dimensius at 75%, victory line, soldiers despawn after). Gossip options and texts switch by distance to Dimensius. Saeed respawn 300 s.
-- **Status:** untested.
+- **Status:** CONFIRMED (Four, 2026-12-28: escort, fight and quest completed).
 
 ### DB: Netherstorm quest drops back up to TDB
 - **Found** (Four, 2026-12-28): Fragment of Dimensius (Recipe for Destruction) felt under 50%. It was exactly 50%: the 2026-12-15 pass floored drops at 50%, but TDB has it at 80%.
