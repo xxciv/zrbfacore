@@ -8,7 +8,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Gorefiend Divination quests offered together
 - **Found** (Four, 2026-12-29): after Divination: Gorefiend's Cloak no further quest came. My 2026_12_15_72 copied TDB's "all three" group (-10634) on top of the dump's chain links (Cloak -> Truncheon -> Armor); in this core a prerequisite inside an "all of them" group needs every other member rewarded, including the quest being offered, so Truncheon and Armor could never show. TDB alone is broken too (Armor needs the Horde Lore and Legend, Cloak the Alliance one).
 - **Changed** (`sql/fixes/world/2026_12_29_89_divination_gorefiend.sql`): no chain links between the three; each is offered once either Teron Gorefiend - Lore and Legend (10633 Horde / 10644 Alliance) is rewarded, as the wiki chain shows. Teron Gorefiend, I am... still needs all three.
-- **Status:** untested. Prints `quests_3 3`, `conds_6 6`.
+- **Status:** CONFIRMED 2026-12-29. Prints `quests_3 3`, `conds_6 6`.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Kindness calls the nearest hungry drake
