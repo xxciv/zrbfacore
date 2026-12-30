@@ -10,7 +10,7 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Cause:** his script (same as TDB 8.3.7) moves him to a map position with target Self. In HavenCore a Self target turns the coordinates into an offset from the NPC's own position, so he walked to roughly twice his own coordinates, and further every 4-minute repeat. 88 rows world-wide have the same pattern (Prospectors Gann/Torgan/Varana, Inquisitor Hallard, High Priest Talet-Kha, Attendant Tock, ...).
 - **Changed** (`sql/fixes/world/2026_12_30_31_sai_move_to_self_coordinates.sql`, world-wide): those rows target Position (8), which walks to the written coordinates. Prints `self_moves_with_map_coords 0`, `gromtor_move_target 8`.
 - **Not changed:** the one row with a real small offset.
-- **Status:** untested.
+- **Status:** CONFIRMED by Four 2026-12-30 (Grom'tor).
 - **Pick up:** run the SQL, restart `worldserver`. Grom'tor may need `.respawn` (or a restart) to come back from where he walked.
 
 ### World: Coilskar Cistern filled with its naga
