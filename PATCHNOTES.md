@@ -26,7 +26,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Altar of Damnation Remnants friendly, Gul'dan stays out of fights
 - **Found** (Four, 2026-12-29): the five Aspects of Gul'dan at the Altar of Damnation were aggressive, and fighting them pulled Gul'dan in. Dump faction 14 on the Remnants (TDB 1841, friendly) plus a stray invisibility script; Gul'dan lacked TDB's IMMUNE_TO_PC.
 - **Changed** (`sql/fixes/world/2026_12_29_94_altar_remnants_guldan.sql`): Remnants faction 1841 and no script (as TDB); Gul'dan unit_flags 33536 + civilian (as TDB).
-- **Status:** untested. Prints `friendly_remnants_5 5`, `remnant_rows_0 0`, `guldan_flags_33536 33536`.
+- **Status:** CONFIRMED 2026-12-30 (Four: Remnants stayed friendly).
 - **Pick up:** run the SQL, restart `worldserver`, delete the client Cache folder.
 
 ### DB: Cyrukh the Firelord waits for the Cipher ritual
