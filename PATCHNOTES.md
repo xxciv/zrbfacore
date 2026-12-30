@@ -8,19 +8,19 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Oronok's family waits on the ledge for Cyrukh (undo part of _95)
 - **Found** (Four's video, 2026-12-30): with `_95` + `_96`, the helpers attacked Cyrukh on arrival while he was still walking in and immune, the attack failed, they evaded and walked their TDB evade path back to the altar; Cyrukh then crossed the altar and killed Oronok alone, and the sons passed him going the other way.
 - **Changed** (`sql/fixes/world/2026_12_30_70_oronok_no_early_attack.sql`): the three attack-on-arrival rows from `_95` removed; the helpers wait on the ledge and Cyrukh (via `_96`) comes to them, attacks Oronok and calls the sons. The heal signal and strike targets from `_95` stay.
-- **Status:** untested. Prints `attack_rows_2 2`, `heal_on_4_1 1`.
+- **Status:** CONFIRMED 2026-12-30 (Four: The Cipher of Damnation completed, Oronok and sons fought Cyrukh).
 - **Pick up:** run the SQL (after `_95` and `_96`), restart `worldserver`, use the Cipher again.
 
 ### DB: Cyrukh walks up to Oronok's ledge to fight
 - **Found** (Four, 2026-12-29, after `_95`): still no fight. Cyrukh's path ends down in the lava (z 39.8) while Oronok and his sons stop on the ledge west of the altar (z 57), 35-43 yd away. Cyrukh finds no ground path up, is flagged "cannot reach target", and in HavenCore that flag makes him refuse every attack (`Creature::IsEvadingAttacks`), so the sons' attacks fail too; 5 s later he evades back. Same data in TDB and AzerothCore.
 - **Changed** (`sql/fixes/world/2026_12_29_96_cyrukh_fight_spot.sql`): Cyrukh walks on to a second point on the ledge (the dump's static Cyrukh spot, 27 yd from Oronok) and is released there; walk speed back to TDB's.
-- **Status:** untested. Prints `path_points_2 2`, `release_at_point_2 2`.
+- **Status:** CONFIRMED 2026-12-30 (Four: The Cipher of Damnation completed, Oronok and sons fought Cyrukh).
 - **Pick up:** run the SQL (after `_95`), restart `worldserver`, use the Cipher again.
 
 ### DB: Oronok and his sons fight Cyrukh
 - **Found** (Four, 2026-12-29): after the ritual, Oronok, Borak and Gromtor stood idle in the lava while Cyrukh fought the player; no taunts, no heals. The TDB/AzerothCore script only works by timing: Cyrukh orders the sons to attack while they are still walking in, immune to NPCs, so the order is lost; Oronok never attacks on his own. Gromtor asked for heals with data 4 4 while Oronok listened for 5 5; Borak's Eviscerate and Gromtor's Heroic Strike targeted themselves.
 - **Changed** (`sql/fixes/world/2026_12_29_95_oronok_sons_join_fight.sql`): each helper attacks Cyrukh on reaching his spot; Oronok heals Gromtor on 4 4; the two strikes hit their victim.
-- **Status:** untested. Prints `attack_rows_5 5`, `heal_on_4_1 1`.
+- **Status:** CONFIRMED 2026-12-30 for the heal signal and strike targets; its attack-on-arrival rows were removed by `2026_12_30_70`.
 - **Pick up:** run the SQL, restart `worldserver`, use the Cipher again.
 
 ### DB: Altar of Damnation Remnants friendly, Gul'dan stays out of fights
@@ -32,7 +32,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Cyrukh the Firelord waits for the Cipher ritual
 - **Found** (Four, 2026-12-29): The Cipher of Damnation says to summon Cyrukh, but he was already standing at the Altar of Damnation. TDB 8.3.7 and AzerothCore have no static Cyrukh, Borak, Gromtor or event Oronok; the Cipher (37236, event 13961) summons the ritual trigger whose script summons them. Our dump had static copies of all four.
 - **Changed** (`sql/fixes/world/2026_12_29_93_cipher_of_damnation_statics.sql`): the four static copies removed (guids 315320, 315321, 315322, 315269). The quest giver Oronok (21183) is untouched.
-- **Status:** untested. Prints `static_event_npcs_0 0`, `cyrukh_summon_1 1`, `ritual_event_1 1`.
+- **Status:** CONFIRMED 2026-12-30 (Four: The Cipher of Damnation completed, Oronok and sons fought Cyrukh).
 - **Pick up:** run the SQL, restart `worldserver`, use the Cipher at the altar.
 
 ### DB: Ruul the Darkener flies his patrol
