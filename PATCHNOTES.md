@@ -8,7 +8,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Netherwing nodes always visible with their glow (TDB type)
 - **Found** (Four, 2026-12-30): the 8.3.7 client fades our 8.x type 50 gathering nodes in and out for players without the profession, while their glow stays. Four's choice: node and glow always visible together.
 - **Changed** (`sql/fixes/world/2026_12_30_72_netherwing_nodes_tdb_type.sql`): Nethercite Deposit 185877 / Netherdust Bush 185881 now TDB's type 3 chest (consumable, restock 1/1, linked glow 185878); our 8.x locks and loot kept. Everyone sees them with "Requires Mining / Herbalism".
-- **Status:** untested. Prints `chest_nodes_2 2`.
+- **Status:** CONFIRMED 2026-12-30 (Four).
 - **Pick up:** run the SQL, restart `worldserver`, delete the client Cache folder.
 
 ### Core: gathering node glow follows the node
