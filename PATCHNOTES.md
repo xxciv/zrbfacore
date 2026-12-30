@@ -5,6 +5,13 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-30 (World fixes: Shadowmoon Valley follow-up)
 
+### World: Dragonmaw Skybreaker and other patrollers get their mounts back
+- **Found** (Four, 2026-12-30): a Dragonmaw Skybreaker (guid 77633) flew around Dragonmaw Base Camp with no drake under him.
+- **Cause:** a spawn's own addon row replaces the template's. When the zone reviews linked patrollers to TDB paths they wrote an addon row with mount 0, which dropped the template mount. TDB's addon for the same path has the mount. A check of every path we linked found 3 more: a Dragonmaw Transporter (Shadowmoon) and 2 Shattrath City Peacekeepers.
+- **Changed** (`sql/fixes/world/2026_12_30_32_patrol_mounts_restored.sql`): mount from TDB on those 4 rows (drake 20684, 16314, elekk 17063). Prints `patrollers_on_foot 0`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### World: NPCs that walk off on a scripted "move to" stay put (Grom'tor and 87 more rows)
 - **Found** (Four, 2026-12-29): Grom'tor, Son of Oronok 21291 wandered through the mountains and under the ground instead of talking with the Coilskar Commander next to him.
 - **Cause:** his script (same as TDB 8.3.7) moves him to a map position with target Self. In HavenCore a Self target turns the coordinates into an offset from the NPC's own position, so he walked to roughly twice his own coordinates, and further every 4-minute repeat. 88 rows world-wide have the same pattern (Prospectors Gann/Torgan/Varana, Inquisitor Hallard, High Priest Talet-Kha, Attendant Tock, ...).
