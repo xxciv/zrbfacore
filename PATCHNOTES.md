@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
 
+### DB: Earthmender Wilda escort as AzerothCore (Coilskar Cistern)
+- **Found** (Four, 2026-12-29): Captured Water Spirits stood in bubbles on the surface by Oronok. They belong to Escape from Coilskar Cistern (10451): our old C++ escort never touched them and TDB has no event.
+- **Changed** (`sql/fixes/world/2026_12_29_90_wilda_escort.sql`): AzerothCore's event. Wilda floats in a Watery Prison held by Earthmender Wilda Triggers inside the cistern; killing the Keeper of the Cistern frees her; she leads you to five imprisoned spirits, frees them ("Thank you, earthmender."), and walks out of the cistern, with naga assassins ambushing on the way. Wilda's C++ script dropped for SAI, Keeper/Wilda/spirits/triggers to AC spots (3 triggers added, 4 surface spirits removed), AC paths and texts. AC's serverside ambush spell is replaced by a direct Coilskar Assassin summon.
+- **Status:** untested. Prints empty `script_empty`, `spirits_5 5`, `triggers_6 6`, `wilda_rows_47 47`, `path_points_37 37`, `texts_12 12`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: Gorefiend Divination quests offered together
 - **Found** (Four, 2026-12-29): after Divination: Gorefiend's Cloak no further quest came. My 2026_12_15_72 copied TDB's "all three" group (-10634) on top of the dump's chain links (Cloak -> Truncheon -> Armor); in this core a prerequisite inside an "all of them" group needs every other member rewarded, including the quest being offered, so Truncheon and Armor could never show. TDB alone is broken too (Armor needs the Horde Lore and Legend, Cloak the Alliance one).
 - **Changed** (`sql/fixes/world/2026_12_29_89_divination_gorefiend.sql`): no chain links between the three; each is offered once either Teron Gorefiend - Lore and Legend (10633 Horde / 10644 Alliance) is rewarded, as the wiki chain shows. Teron Gorefiend, I am... still needs all three.
