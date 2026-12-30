@@ -8,7 +8,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Teron Gorefiend, I am... possession gets a second try
 - **Found** (Four, 2026-12-30): Teron and Karsius appeared, but you never took control of Teron, so Karsius stayed friendly (only the possession's forced reaction makes him hostile). Casting 37748 by hand a moment later (`.cast 37748` on Teron) worked. Also: a possessed Teron skipped the event phase and Teron Freed rows, and 9 static Chains of Shadows (TDB and AzerothCore 0) doubled the 9 that Teron Freed summons.
 - **Changed** (`sql/fixes/world/2026_12_30_73_teron_possession_retry.sql`): the spirit's script casts the possession again 3 s after Karsius appears if you don't have it yet; rows 7/8 run while possessed; static chains 315434-315442 removed.
-- **Status:** untested. Prints `rows_13 13`, `while_possessed_7 7`, `static_chains_0 0`.
+- **Status:** CONFIRMED 2026-12-30 (Four: possessed Teron on his own, killed Karsius, event finished). Prints `rows_13 13`, `while_possessed_7 7`, `static_chains_0 0`.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Netherwing nodes always visible with their glow (TDB type)
@@ -104,7 +104,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Teron Gorefiend, I am... gets its possession event
 - **Found** (Four, 2026-12-29): a Teron Gorefiend stood beside the Ancient Shadowmoon Spirit after Lore and Legend. TDB 8.3.7 and AzerothCore spawn neither Teron nor Karsius: the event of Teron Gorefiend, I am... (10639 / 10645) creates both. Ours had static copies of both and a stub event (Alliance only, summoned a hostile Karsius to kill).
 - **Changed** (`sql/fixes/world/2026_12_29_85_teron_gorefiend_event.sql`): statics 315443/315433 removed; AzerothCore's event: the spirit becomes Teron and you possess him (37748; AC's server-side 37769/37782 are not in 8.3.7), Chains of Shadows and Karsius appear, Teron has Unholy Armor / Touch of Darkness / Death and Decay / Haste (TDB template), killing Karsius ends the possession and Teron rides off; if Teron dies or Karsius resets, everything despawns and you retake the quest (spirit back in 2 min). Teron/Karsius templates as TDB.
-- **Status:** untested. Prints `statics_0 0`, `rows_50 50`, `teron_spell1_37729 37729`.
+- **Status:** CONFIRMED 2026-12-30 with the _30_73 retry (Four). Prints `statics_0 0`, `rows_50 50`, `teron_spell1_37729 37729`.
 - **Pick up:** run the SQL, restart `worldserver`, clear the client Cache (template flags changed).
 
 ### DB: Invasion Point: Cataclysm return teleporter
