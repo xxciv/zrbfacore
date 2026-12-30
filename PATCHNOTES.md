@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
 
+### DB: Oronok's family waits on the ledge for Cyrukh (undo part of _95)
+- **Found** (Four's video, 2026-12-30): with `_95` + `_96`, the helpers attacked Cyrukh on arrival while he was still walking in and immune, the attack failed, they evaded and walked their TDB evade path back to the altar; Cyrukh then crossed the altar and killed Oronok alone, and the sons passed him going the other way.
+- **Changed** (`sql/fixes/world/2026_12_30_70_oronok_no_early_attack.sql`): the three attack-on-arrival rows from `_95` removed; the helpers wait on the ledge and Cyrukh (via `_96`) comes to them, attacks Oronok and calls the sons. The heal signal and strike targets from `_95` stay.
+- **Status:** untested. Prints `attack_rows_2 2`, `heal_on_4_1 1`.
+- **Pick up:** run the SQL (after `_95` and `_96`), restart `worldserver`, use the Cipher again.
+
 ### DB: Cyrukh walks up to Oronok's ledge to fight
 - **Found** (Four, 2026-12-29, after `_95`): still no fight. Cyrukh's path ends down in the lava (z 39.8) while Oronok and his sons stop on the ledge west of the altar (z 57), 35-43 yd away. Cyrukh finds no ground path up, is flagged "cannot reach target", and in HavenCore that flag makes him refuse every attack (`Creature::IsEvadingAttacks`), so the sons' attacks fail too; 5 s later he evades back. Same data in TDB and AzerothCore.
 - **Changed** (`sql/fixes/world/2026_12_29_96_cyrukh_fight_spot.sql`): Cyrukh walks on to a second point on the ledge (the dump's static Cyrukh spot, 27 yd from Oronok) and is released there; walk speed back to TDB's.
