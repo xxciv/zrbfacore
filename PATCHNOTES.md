@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
 
+### DB: Teron Gorefiend health as TDB
+- **Found** (Four, 2026-12-30): Karsius died to a single spell from the possessed Teron. Karsius has 8169 health, which matches TDB (health modifier 2.5 at level 72). Teron's own health modifier was 3, TDB has 6, and the event fails if Teron dies.
+- **Changed** (`sql/fixes/world/2026_12_30_74_teron_health_tdb.sql`): Teron 21867 HealthModifier 6.
+- **Status:** untested. Prints `teron_health_mod_6 6`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: Teron Gorefiend, I am... possession gets a second try
 - **Found** (Four, 2026-12-30): Teron and Karsius appeared, but you never took control of Teron, so Karsius stayed friendly (only the possession's forced reaction makes him hostile). Casting 37748 by hand a moment later (`.cast 37748` on Teron) worked. Also: a possessed Teron skipped the event phase and Teron Freed rows, and 9 static Chains of Shadows (TDB and AzerothCore 0) doubled the 9 that Teron Freed summons.
 - **Changed** (`sql/fixes/world/2026_12_30_73_teron_possession_retry.sql`): the spirit's script casts the possession again 3 s after Karsius appears if you don't have it yet; rows 7/8 run while possessed; static chains 315434-315442 removed.
