@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
 
+### DB: Netherwing nodes always visible with their glow (TDB type)
+- **Found** (Four, 2026-12-30): the 8.3.7 client fades our 8.x type 50 gathering nodes in and out for players without the profession, while their glow stays. Four's choice: node and glow always visible together.
+- **Changed** (`sql/fixes/world/2026_12_30_72_netherwing_nodes_tdb_type.sql`): Nethercite Deposit 185877 / Netherdust Bush 185881 now TDB's type 3 chest (consumable, restock 1/1, linked glow 185878); our 8.x locks and loot kept. Everyone sees them with "Requires Mining / Herbalism".
+- **Status:** untested. Prints `chest_nodes_2 2`.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client Cache folder.
+
 ### Core: gathering node glow follows the node
 - **Found** (Four, 2026-12-30): after `2026_12_30_71`, each Nethercite Deposit / Netherdust Bush still left one glow for a player without Mining / Herbalism. That glow is the node's own linked trap (185878, 8.x retail data), spawned by the core with every node; the client hides the node from non-gatherers but not its glow. Four: no profession, no node, no glow (the dailies need Herbalism / Mining 350 anyway).
 - **Changed** (`tools/bfa/gathering-node-glow.patch`, last in the docs chain; `GameObject.cpp`): a trap that some gathering node uses as its linked trap is never visible to a player who lacks that node's gathering skill (any rank). GMs see it.
