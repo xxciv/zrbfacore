@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
 
+### DB: To Catch A Thistlehead brings one envoy
+- **Found** (Four, 2026-12-29): two Envoy Icarius and two Blood Lord Zaraths came. Planting the bundle already summons them through its event (13888); our dump's bundle object script summoned both again on spawn.
+- **Changed** (`sql/fixes/world/2026_12_29_91_thistlehead_single_envoy.sql`): bundle script replaced by TDB's (only reacts when Icarius picks it up).
+- **Status:** untested. Prints `bundle_rows_1 1`, `extra_summons_0 0`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: Earthmender Wilda escort as AzerothCore (Coilskar Cistern)
 - **Found** (Four, 2026-12-29): Captured Water Spirits stood in bubbles on the surface by Oronok. They belong to Escape from Coilskar Cistern (10451): our old C++ escort never touched them and TDB has no event.
 - **Changed** (`sql/fixes/world/2026_12_29_90_wilda_escort.sql`): AzerothCore's event. Wilda floats in a Watery Prison held by Earthmender Wilda Triggers inside the cistern; killing the Keeper of the Cistern frees her; she leads you to five imprisoned spirits, frees them ("Thank you, earthmender."), and walks out of the cistern, with naga assassins ambushing on the way. Wilda's C++ script dropped for SAI, Keeper/Wilda/spirits/triggers to AC spots (3 triggers added, 4 surface spirits removed), AC paths and texts. AC's serverside ambush spell is replaced by a direct Coilskar Assassin summon.
