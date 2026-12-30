@@ -8,7 +8,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Teron Gorefiend health as TDB
 - **Found** (Four, 2026-12-30): Karsius died to a single spell from the possessed Teron. Karsius has 8169 health, which matches TDB (health modifier 2.5 at level 72). Teron's own health modifier was 3, TDB has 6, and the event fails if Teron dies.
 - **Changed** (`sql/fixes/world/2026_12_30_74_teron_health_tdb.sql`): Teron 21867 HealthModifier 6.
-- **Status:** untested. Prints `teron_health_mod_6 6`.
+- **Status:** CONFIRMED 2026-12-30 (Four: Teron 21,645 health, Karsius 9,019 at level 75).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Teron Gorefiend, I am... possession gets a second try
