@@ -8,7 +8,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Ruul the Darkener flies his patrol
 - **Found** (Four, 2026-12-29): Ruul was nowhere to be found for Borak's Charge; only his Netherdrake stood on the ground away from the quest area. My 2026_12_29_76 had put Ruul on TDB's spawn spot 125 yd up, but our script had no flight or patrol, so he hung in the sky; the drake was a dump static (TDB/AC summon it when Ruul dies).
 - **Changed** (`sql/fixes/world/2026_12_29_92_ruul_the_darkener.sql`): TDB script (flies path 21315 down over the Netherwing Fields and back, aggro lines, summons the Netherdrake on death), TDB flight/flags, drake script as TDB, static drake removed.
-- **Status:** untested. Prints `rows_13 13`, `static_drakes_0 0`, `path_points_47 47`.
+- **Status:** CONFIRMED 2026-12-29 (Four: Ruul came down on his patrol, Borak's Charge completed).
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: To Catch A Thistlehead brings one envoy
