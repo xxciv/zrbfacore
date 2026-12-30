@@ -1,0 +1,79 @@
+diff --git a/src/server/game/Entities/GameObject/GameObject.cpp b/src/server/game/Entities/GameObject/GameObject.cpp
+index 99dd7c3..a63c4b8 100644
+--- a/src/server/game/Entities/GameObject/GameObject.cpp
++++ b/src/server/game/Entities/GameObject/GameObject.cpp
+@@ -23,6 +23,7 @@
+ #include "CellImpl.h"
+ #include "CreatureAISelector.h"
+ #include "DatabaseEnv.h"
++#include "DB2Stores.h"
+ #include "GameObjectAI.h"
+ #include "GameObjectModel.h"
+ #include "GameObjectPackets.h"
+@@ -1263,11 +1264,66 @@ void GameObject::SaveRespawnTime(uint32 forceDelay, bool savetodb)
+     }
+ }
+ 
++// zrbfacore: a gathering node (type 50) spawns its linked trap (a glow or smoke effect, e.g. Nethercite Smoke Effect
++// 185878 on Nethercite Deposits / Netherdust Bushes) as a separate object. The client hides the node itself from
++// players without the gathering profession, but showed its glow to everyone. Hide the glow from them too.
++// Map: linked trap entry -> lock of the gathering node(s) that spawn it (built once from the templates).
++static std::unordered_map<uint32, uint32> const& GatheringNodeTrapLocks()
++{
++    static std::unordered_map<uint32, uint32> const locks = []()
++    {
++        std::unordered_map<uint32, uint32> result;
++        for (auto const& itr : *sObjectMgr->GetGameObjectTemplates())
++            if (itr.second.type == GAMEOBJECT_TYPE_GATHERING_NODE && itr.second.gatheringNode.linkedTrap && itr.second.gatheringNode.open)
++                result.emplace(itr.second.gatheringNode.linkedTrap, itr.second.gatheringNode.open);
++        return result;
++    }();
++    return locks;
++}
++
++// True when the lock needs a gathering skill the player does not have (the profession itself, any rank).
++static bool LacksGatheringSkill(Player const* player, uint32 lockId)
++{
++    LockEntry const* lock = sLockStore.LookupEntry(lockId);
++    if (!lock)
++        return false;
++
++    bool needsSkill = false;
++    for (uint8 i = 0; i < MAX_LOCK_CASE; ++i)
++    {
++        if (lock->Type[i] != LOCK_KEY_SKILL)
++            continue;
++
++        SkillType const skill = SkillByLockType(LockType(lock->Index[i]));
++        if (skill == SKILL_NONE)
++            continue;
++
++        needsSkill = true;
++        uint32 parent = skill;
++        if (SkillLineEntry const* line = sSkillLineStore.LookupEntry(skill))
++            if (line->ParentSkillLineID)
++                parent = line->ParentSkillLineID;
++
++        if (player->HasSkill(skill) || player->HasSkill(parent))
++            return false;
++    }
++    return needsSkill;
++}
++
+ bool GameObject::IsNeverVisibleFor(WorldObject const* seer) const
+ {
+     if (WorldObject::IsNeverVisibleFor(seer))
+         return true;
+ 
++    // zrbfacore: the glow of a gathering node follows the node (see GatheringNodeTrapLocks).
++    if (seer->IsPlayer() && GetGoType() == GAMEOBJECT_TYPE_TRAP && !seer->ToPlayer()->IsGameMaster())
++    {
++        auto const& trapLocks = GatheringNodeTrapLocks();
++        auto itr = trapLocks.find(GetEntry());
++        if (itr != trapLocks.end() && LacksGatheringSkill(seer->ToPlayer(), itr->second))
++            return true;
++    }
++
+     if (GetGoType() == GAMEOBJECT_TYPE_SPELL_FOCUS && GetGOInfo()->spellFocus.serverOnly == 1)
+         return true;
+ 

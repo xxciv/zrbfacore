@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
 
+### Core: gathering node glow follows the node
+- **Found** (Four, 2026-12-30): after `2026_12_30_71`, each Nethercite Deposit / Netherdust Bush still left one glow for a player without Mining / Herbalism. That glow is the node's own linked trap (185878, 8.x retail data), spawned by the core with every node; the client hides the node from non-gatherers but not its glow. Four: no profession, no node, no glow (the dailies need Herbalism / Mining 350 anyway).
+- **Changed** (`tools/bfa/gathering-node-glow.patch`, last in the docs chain; `GameObject.cpp`): a trap that some gathering node uses as its linked trap is never visible to a player who lacks that node's gathering skill (any rank). GMs see it.
+- **Status:** untested. Compile-checked on the chain.
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
 ### DB: Netherwing node glows no longer doubled
 - **Found** (Four, 2026-12-30): glows left behind at Nethercite Deposits / Netherdust Bushes on Netherwing Ledge with GM off. The nodes (Netherwing dailies Nethercite Ore / Netherdust Pollen) are 8.x gathering nodes, shown only to players with Mining / Herbalism, and each spawns its own linked glow (185878). The dump also had 147 static copies of that glow (TDB and AzerothCore: none).
 - **Changed** (`sql/fixes/world/2026_12_30_71_nethercite_smoke_doubles.sql`): the 147 static glows removed; nodes untouched.
