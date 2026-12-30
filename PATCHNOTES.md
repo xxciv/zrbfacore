@@ -5,6 +5,14 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-30 (World fixes: Shadowmoon Valley follow-up)
 
+### World: NPCs that walk off on a scripted "move to" stay put (Grom'tor and 87 more rows)
+- **Found** (Four, 2026-12-29): Grom'tor, Son of Oronok 21291 wandered through the mountains and under the ground instead of talking with the Coilskar Commander next to him.
+- **Cause:** his script (same as TDB 8.3.7) moves him to a map position with target Self. In HavenCore a Self target turns the coordinates into an offset from the NPC's own position, so he walked to roughly twice his own coordinates, and further every 4-minute repeat. 88 rows world-wide have the same pattern (Prospectors Gann/Torgan/Varana, Inquisitor Hallard, High Priest Talet-Kha, Attendant Tock, ...).
+- **Changed** (`sql/fixes/world/2026_12_30_31_sai_move_to_self_coordinates.sql`, world-wide): those rows target Position (8), which walks to the written coordinates. Prints `self_moves_with_map_coords 0`, `gromtor_move_target 8`.
+- **Not changed:** the one row with a real small offset.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`. Grom'tor may need `.respawn` (or a restart) to come back from where he walked.
+
 ### World: Coilskar Cistern filled with its naga
 - **Found** (Four, 2026-12-29): Coilskar naga stood on top of Coilskar Cistern rather than inside it.
 - **Cause:** TDB 8.3.7 has almost nothing inside the cistern (16 Coilskar naga; its sniffs stayed on the surface), and our zone review matched TDB. AzerothCore has 58 inside. The surface ones Four saw are Coilskar Assassins: TDB (a retail sniff) has all 17 of them up top and AzerothCore has none at all, so they stay.
