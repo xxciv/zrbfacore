@@ -8,7 +8,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Thwart the Dark Conclave event as TDB
 - **Found** (Four, 2026-12-29): the Staff of Parshah only worked standing in the lava, and the Summoned Old God stayed after the credit. Ours had only the credit row and a static Unguarded Summoning Site (spell focus, 25 yd) floating over the pit; the ritualists had no event script.
 - **Changed** (`sql/fixes/world/2026_12_29_87_thwart_dark_conclave.sql`): TDB 8.3.7 event. Ritualists channel at the target and tell the Old God when they die; after all 4 die the Summoning Site appears on the ledge by the ritualists for 4 minutes; the staff gives group credit and the Old God's Infernal Oversoul's Wrath kills it and the Voidstorm. Static site removed, ritualists respawn in 5 minutes like the Old God.
-- **Status:** untested. Prints `static_site_0 0`, `rows_10 10`, `wrath_conds_4 4`.
+- **Status:** CONFIRMED 2026-12-29 (quest completed). Prints `static_site_0 0`, `rows_10 10`, `wrath_conds_4 4`.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Shadowmoon summon groups no longer doubled
