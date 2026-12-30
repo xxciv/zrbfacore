@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
 
+### DB: Altar of Damnation Remnants friendly, Gul'dan stays out of fights
+- **Found** (Four, 2026-12-29): the five Aspects of Gul'dan at the Altar of Damnation were aggressive, and fighting them pulled Gul'dan in. Dump faction 14 on the Remnants (TDB 1841, friendly) plus a stray invisibility script; Gul'dan lacked TDB's IMMUNE_TO_PC.
+- **Changed** (`sql/fixes/world/2026_12_29_94_altar_remnants_guldan.sql`): Remnants faction 1841 and no script (as TDB); Gul'dan unit_flags 33536 + civilian (as TDB).
+- **Status:** untested. Prints `friendly_remnants_5 5`, `remnant_rows_0 0`, `guldan_flags_33536 33536`.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client Cache folder.
+
 ### DB: Cyrukh the Firelord waits for the Cipher ritual
 - **Found** (Four, 2026-12-29): The Cipher of Damnation says to summon Cyrukh, but he was already standing at the Altar of Damnation. TDB 8.3.7 and AzerothCore have no static Cyrukh, Borak, Gromtor or event Oronok; the Cipher (37236, event 13961) summons the ritual trigger whose script summons them. Our dump had static copies of all four.
 - **Changed** (`sql/fixes/world/2026_12_29_93_cipher_of_damnation_statics.sql`): the four static copies removed (guids 315320, 315321, 315322, 315269). The quest giver Oronok (21183) is untouched.
