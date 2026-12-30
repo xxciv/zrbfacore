@@ -219,7 +219,6 @@ git apply ../tools-repo/tools/bfa/sai-summon-go-wild.patch
 git apply ../tools-repo/tools/bfa/fel-reaver-destroy-infernal.patch
 git apply ../tools-repo/tools/bfa/besieged-infernal-attackers.patch
 git apply ../tools-repo/tools/bfa/to-legion-hold-disguise.patch
-git apply ../tools-repo/tools/bfa/gathering-node-glow.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -1000,16 +999,11 @@ Summon Infernal (37277) drops it from the sky; it now also can't be targeted or 
 60 s out of combat, which left that caster empty for good (AzerothCore: despawn on death only).
 `zone_shadowmoon_valley.cpp` only. Goes with `sql/fixes/world/2026_12_29_79_besieged_infernal_attackers.sql`.
 
-`to-legion-hold-disguise.patch` (after `besieged-infernal-attackers.patch`) makes To Legion Hold
+`to-legion-hold-disguise.patch` (last in the chain, after `besieged-infernal-attackers.patch`) makes To Legion Hold
 (10563 / 10596, Shadowmoon Valley) work. Crate Disguise (37097) triggers a server-side spell the 8.3.7 client data
 lacks, so Deathbringer Jovaan never came. Port of AzerothCore's aura script: while disguised you can't move, Jovaan
 teleports in and holds his talk with Warbringer Razuun, and the disguise ending gives the credit.
 `zone_shadowmoon_valley.cpp` only. Goes with `sql/fixes/world/2026_12_29_80_to_legion_hold.sql`.
-
-`gathering-node-glow.patch` (last in the chain, after `to-legion-hold-disguise.patch`; `GameObject.cpp` only) hides the
-linked glow of an 8.x gathering node (type 50, e.g. Nethercite Smoke Effect 185878 on Nethercite Deposits and Netherdust
-Bushes) from players without the node's gathering profession, the same way the client already hides the node itself.
-GMs with `.gm on` still see it.
 
 `loot-currency.patch` (after `halaa-reset-timer.patch`) makes currency loot work. A negative item id in a loot table
 is a currency, but the loot window listed it as an item with the currency's id, and a reference row's conditions
@@ -1670,7 +1664,6 @@ git apply ../tools-repo/tools/bfa/sai-summon-go-wild.patch
 git apply ../tools-repo/tools/bfa/fel-reaver-destroy-infernal.patch
 git apply ../tools-repo/tools/bfa/besieged-infernal-attackers.patch
 git apply ../tools-repo/tools/bfa/to-legion-hold-disguise.patch
-git apply ../tools-repo/tools/bfa/gathering-node-glow.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
