@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
 
+### DB: Kindness calls the nearest hungry drake
+- **Found** (Four, 2026-12-29): after one feeding, new carcasses often drew no drake. The carcass spell always picks the nearest Mature Netherwing Drake, and the drake script (same in TDB and AzerothCore) ignores carcasses for 1 minute after eating (Has Eaten Recently), so the same full drake kept being picked.
+- **Changed** (`sql/fixes/world/2026_12_29_88_kindness_hungry_drake.sql`): the spell's target condition also requires the drake not to have Has Eaten Recently, so the nearest hungry drake answers. Small playability change on top of TDB/AC.
+- **Status:** untested. Prints `conds_2 2`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: Thwart the Dark Conclave event as TDB
 - **Found** (Four, 2026-12-29): the Staff of Parshah only worked standing in the lava, and the Summoned Old God stayed after the credit. Ours had only the credit row and a static Unguarded Summoning Site (spell focus, 25 yd) floating over the pit; the ritualists had no event script.
 - **Changed** (`sql/fixes/world/2026_12_29_87_thwart_dark_conclave.sql`): TDB 8.3.7 event. Ritualists channel at the target and tell the Old God when they die; after all 4 die the Summoning Site appears on the ledge by the ritualists for 4 minutes; the staff gives group credit and the Old God's Infernal Oversoul's Wrath kills it and the Voidstorm. Static site removed, ritualists respawn in 5 minutes like the Old God.
