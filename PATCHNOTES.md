@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
 
+### DB: Cyrukh walks up to Oronok's ledge to fight
+- **Found** (Four, 2026-12-29, after `_95`): still no fight. Cyrukh's path ends down in the lava (z 39.8) while Oronok and his sons stop on the ledge west of the altar (z 57), 35-43 yd away. Cyrukh finds no ground path up, is flagged "cannot reach target", and in HavenCore that flag makes him refuse every attack (`Creature::IsEvadingAttacks`), so the sons' attacks fail too; 5 s later he evades back. Same data in TDB and AzerothCore.
+- **Changed** (`sql/fixes/world/2026_12_29_96_cyrukh_fight_spot.sql`): Cyrukh walks on to a second point on the ledge (the dump's static Cyrukh spot, 27 yd from Oronok) and is released there; walk speed back to TDB's.
+- **Status:** untested. Prints `path_points_2 2`, `release_at_point_2 2`.
+- **Pick up:** run the SQL (after `_95`), restart `worldserver`, use the Cipher again.
+
 ### DB: Oronok and his sons fight Cyrukh
 - **Found** (Four, 2026-12-29): after the ritual, Oronok, Borak and Gromtor stood idle in the lava while Cyrukh fought the player; no taunts, no heals. The TDB/AzerothCore script only works by timing: Cyrukh orders the sons to attack while they are still walking in, immune to NPCs, so the order is lost; Oronok never attacks on his own. Gromtor asked for heals with data 4 4 while Oronok listened for 5 5; Borak's Eviscerate and Gromtor's Heroic Strike targeted themselves.
 - **Changed** (`sql/fixes/world/2026_12_29_95_oronok_sons_join_fight.sql`): each helper attacks Cyrukh on reaching his spot; Oronok heals Gromtor on 4 4; the two strikes hit their victim.
