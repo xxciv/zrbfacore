@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
 
+### DB: Ruul the Darkener flies his patrol
+- **Found** (Four, 2026-12-29): Ruul was nowhere to be found for Borak's Charge; only his Netherdrake stood on the ground away from the quest area. My 2026_12_29_76 had put Ruul on TDB's spawn spot 125 yd up, but our script had no flight or patrol, so he hung in the sky; the drake was a dump static (TDB/AC summon it when Ruul dies).
+- **Changed** (`sql/fixes/world/2026_12_29_92_ruul_the_darkener.sql`): TDB script (flies path 21315 down over the Netherwing Fields and back, aggro lines, summons the Netherdrake on death), TDB flight/flags, drake script as TDB, static drake removed.
+- **Status:** untested. Prints `rows_13 13`, `static_drakes_0 0`, `path_points_47 47`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: To Catch A Thistlehead brings one envoy
 - **Found** (Four, 2026-12-29): two Envoy Icarius and two Blood Lord Zaraths came. Planting the bundle already summons them through its event (13888); our dump's bundle object script summoned both again on spawn.
 - **Changed** (`sql/fixes/world/2026_12_29_91_thistlehead_single_envoy.sql`): bundle script replaced by TDB's (only reacts when Icarius picks it up).
