@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
 
+### DB: Netherwing node glows no longer doubled
+- **Found** (Four, 2026-12-30): glows left behind at Nethercite Deposits / Netherdust Bushes on Netherwing Ledge with GM off. The nodes (Netherwing dailies Nethercite Ore / Netherdust Pollen) are 8.x gathering nodes, shown only to players with Mining / Herbalism, and each spawns its own linked glow (185878). The dump also had 147 static copies of that glow (TDB and AzerothCore: none).
+- **Changed** (`sql/fixes/world/2026_12_30_71_nethercite_smoke_doubles.sql`): the 147 static glows removed; nodes untouched.
+- **Status:** untested. Prints `static_smoke_0 0`, `nodes_kept 147`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: Oronok's family waits on the ledge for Cyrukh (undo part of _95)
 - **Found** (Four's video, 2026-12-30): with `_95` + `_96`, the helpers attacked Cyrukh on arrival while he was still walking in and immune, the attack failed, they evaded and walked their TDB evade path back to the altar; Cyrukh then crossed the altar and killed Oronok alone, and the sons passed him going the other way.
 - **Changed** (`sql/fixes/world/2026_12_30_70_oronok_no_early_attack.sql`): the three attack-on-arrival rows from `_95` removed; the helpers wait on the ledge and Cyrukh (via `_96`) comes to them, attacks Oronok and calls the sons. The heal signal and strike targets from `_95` stay.
