@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
 
+### DB: Cyrukh the Firelord waits for the Cipher ritual
+- **Found** (Four, 2026-12-29): The Cipher of Damnation says to summon Cyrukh, but he was already standing at the Altar of Damnation. TDB 8.3.7 and AzerothCore have no static Cyrukh, Borak, Gromtor or event Oronok; the Cipher (37236, event 13961) summons the ritual trigger whose script summons them. Our dump had static copies of all four.
+- **Changed** (`sql/fixes/world/2026_12_29_93_cipher_of_damnation_statics.sql`): the four static copies removed (guids 315320, 315321, 315322, 315269). The quest giver Oronok (21183) is untouched.
+- **Status:** untested. Prints `static_event_npcs_0 0`, `cyrukh_summon_1 1`, `ritual_event_1 1`.
+- **Pick up:** run the SQL, restart `worldserver`, use the Cipher at the altar.
+
 ### DB: Ruul the Darkener flies his patrol
 - **Found** (Four, 2026-12-29): Ruul was nowhere to be found for Borak's Charge; only his Netherdrake stood on the ground away from the quest area. My 2026_12_29_76 had put Ruul on TDB's spawn spot 125 yd up, but our script had no flight or patrol, so he hung in the sky; the drake was a dump static (TDB/AC summon it when Ruul dies).
 - **Changed** (`sql/fixes/world/2026_12_29_92_ruul_the_darkener.sql`): TDB script (flies path 21315 down over the Netherwing Fields and back, aggro lines, summons the Netherdrake on death), TDB flight/flags, drake script as TDB, static drake removed.
