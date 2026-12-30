@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
 
+### DB: Oronok and his sons fight Cyrukh
+- **Found** (Four, 2026-12-29): after the ritual, Oronok, Borak and Gromtor stood idle in the lava while Cyrukh fought the player; no taunts, no heals. The TDB/AzerothCore script only works by timing: Cyrukh orders the sons to attack while they are still walking in, immune to NPCs, so the order is lost; Oronok never attacks on his own. Gromtor asked for heals with data 4 4 while Oronok listened for 5 5; Borak's Eviscerate and Gromtor's Heroic Strike targeted themselves.
+- **Changed** (`sql/fixes/world/2026_12_29_95_oronok_sons_join_fight.sql`): each helper attacks Cyrukh on reaching his spot; Oronok heals Gromtor on 4 4; the two strikes hit their victim.
+- **Status:** untested. Prints `attack_rows_5 5`, `heal_on_4_1 1`.
+- **Pick up:** run the SQL, restart `worldserver`, use the Cipher again.
+
 ### DB: Altar of Damnation Remnants friendly, Gul'dan stays out of fights
 - **Found** (Four, 2026-12-29): the five Aspects of Gul'dan at the Altar of Damnation were aggressive, and fighting them pulled Gul'dan in. Dump faction 14 on the Remnants (TDB 1841, friendly) plus a stray invisibility script; Gul'dan lacked TDB's IMMUNE_TO_PC.
 - **Changed** (`sql/fixes/world/2026_12_29_94_altar_remnants_guldan.sql`): Remnants faction 1841 and no script (as TDB); Gul'dan unit_flags 33536 + civilian (as TDB).
