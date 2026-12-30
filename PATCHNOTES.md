@@ -3,6 +3,16 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-30 (World fixes: Shadowmoon Valley follow-up)
+
+### World: Coilskar Cistern filled with its naga
+- **Found** (Four, 2026-12-29): Coilskar naga stood on top of Coilskar Cistern rather than inside it.
+- **Cause:** TDB 8.3.7 has almost nothing inside the cistern (16 Coilskar naga; its sniffs stayed on the surface), and our zone review matched TDB. AzerothCore has 58 inside. The surface ones Four saw are Coilskar Assassins: TDB (a retail sniff) has all 17 of them up top and AzerothCore has none at all, so they stay.
+- **Changed** (`sql/fixes/world/2026_12_30_30_smv_coilskar_cistern_naga.sql`): 45 of AzerothCore's cistern naga added (13 Myrmidons, 8 Sorceresses, 15 Cobras, 9 Muckwatchers; guids 735407064-735407108) with AzerothCore's wander and 13 patrol paths (path ids 98000000 + AC guid). Prints `cistern_naga_added 45`, `on_paths 13`.
+- **Not changed:** Earthmender Wilda, the Keeper of the Cistern, the Captured Water Spirits and Wilda's triggers (Herald's escort port, `2026_12_29_90`); the surface Coilskar Assassins.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-29 (World fixes: Shadowmoon Valley follow-up)
 
 ### World: heap of Illidari attackers in the Black Temple camp removed
