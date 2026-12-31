@@ -218,6 +218,9 @@ git apply ../tools-repo/tools/bfa/chest-quest-activate.patch
 git apply ../tools-repo/tools/bfa/sai-summon-go-wild.patch
 git apply ../tools-repo/tools/bfa/ahbot-market.patch
 git apply ../tools-repo/tools/bfa/hidden-combat-drop.patch
+git apply ../tools-repo/tools/bfa/fel-reaver-destroy-infernal.patch
+git apply ../tools-repo/tools/bfa/besieged-infernal-attackers.patch
+git apply ../tools-repo/tools/bfa/to-legion-hold-disguise.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -925,7 +928,9 @@ and the `GroupQuestScale.*` keys in `worldserver.conf.dist` (all optional; missi
 `.dungeonscale quest` with a creature selected shows how it is scaled. No SQL.
 Creatures it can't detect are listed in `worldserver.conf` (any rank). The Ogri'la demons summoned at the Fel
 Crystal Prisms for A Fel Whip For Gahk are normal rank but hit like group bosses, so list them:
-`GroupQuestScale.Entries = "22281, 23353, 23354, 23355"`.
+`GroupQuestScale.Entries = "22281, 23353, 23354, 23355"`. The Dragonmaw Skybreakers of The Deadliest Trap Ever Laid
+(Shadowmoon Valley, suggested group 3; nine at a time, 5 s respawn, normal rank) are listed with size 3:
+`GroupQuestScale.Entries = "22281, 23353, 23354, 23355, 23440:3, 23441:3"`.
 
 `halaa-skirmish.patch` (after `group-quest-scale.patch`) turns Halaa into a skirmish like the Zangarmarsh
 beacons: while players of one faction stand at the Halaa banner with no enemy players there, waves of the other
@@ -995,12 +1000,31 @@ auction price is per unit, but the bot priced it for the whole stack (a stack of
 the bot buyer now buys stackable goods players list and, with `BuyPrice.Seller = 0`, judges listings by the same
 vendor buy price the seller uses. `AuctionHouseBot*.cpp/.h` and `worldserver.conf.dist` only.
 
-`hidden-combat-drop.patch` (last in the chain, after `ahbot-market.patch`) ends combat that nothing else would end.
+`hidden-combat-drop.patch` (after `ahbot-market.patch`) ends combat that nothing else would end.
 When a creature's own aura or area spell hits a player while the creature is out of combat (the Eredar Deathbringer's
 Unholy Aura in the Arcatraz pulses on everyone nearby), both sides go into combat but the creature never gets the
 player on its threat list. If it can't see the player (a rogue sneaking past in stealth) it never attacks or evades,
 so the player stayed in combat for good. A creature in that state now drops combat with anyone it can't see.
 `Creature.cpp` only.
+
+`fel-reaver-destroy-infernal.patch` (after `hidden-combat-drop.patch`) gives The Fel and the
+Furious (10612 / 10613, Shadowmoon Valley) its credit. The possessed Fel Reaver Sentinel's "Destroy Deathforged
+Infernal" (38055) is a script effect with no handler here. The new spell script, a port of AzerothCore's, blows up
+every Deathforged Infernal object (184979) within 30 yd, up to 10, and credits the possessing player for each.
+`zone_shadowmoon_valley.cpp` only. Goes with `sql/fixes/world/2026_12_29_78_fel_and_the_furious.sql`.
+
+`besieged-infernal-attackers.patch` (after `fel-reaver-destroy-infernal.patch`) fixes the
+Infernal Attackers of Besieged! (10562 / 10595, Shadowmoon Valley). An attacker waits invisible until its caster's
+Summon Infernal (37277) drops it from the sky; it now also can't be targeted or fought by players or NPCs until then
+(the template had none of the flags the script removes on landing). The caster's summon no longer despawns after
+60 s out of combat, which left that caster empty for good (AzerothCore: despawn on death only).
+`zone_shadowmoon_valley.cpp` only. Goes with `sql/fixes/world/2026_12_29_79_besieged_infernal_attackers.sql`.
+
+`to-legion-hold-disguise.patch` (last in the chain, after `besieged-infernal-attackers.patch`) makes To Legion Hold
+(10563 / 10596, Shadowmoon Valley) work. Crate Disguise (37097) triggers a server-side spell the 8.3.7 client data
+lacks, so Deathbringer Jovaan never came. Port of AzerothCore's aura script: while disguised you can't move, Jovaan
+teleports in and holds his talk with Warbringer Razuun, and the disguise ending gives the credit.
+`zone_shadowmoon_valley.cpp` only. Goes with `sql/fixes/world/2026_12_29_80_to_legion_hold.sql`.
 
 `loot-currency.patch` (after `halaa-reset-timer.patch`) makes currency loot work. A negative item id in a loot table
 is a currency, but the loot window listed it as an item with the currency's id, and a reference row's conditions
@@ -1660,6 +1684,9 @@ git apply ../tools-repo/tools/bfa/chest-quest-activate.patch
 git apply ../tools-repo/tools/bfa/sai-summon-go-wild.patch
 git apply ../tools-repo/tools/bfa/ahbot-market.patch
 git apply ../tools-repo/tools/bfa/hidden-combat-drop.patch
+git apply ../tools-repo/tools/bfa/fel-reaver-destroy-infernal.patch
+git apply ../tools-repo/tools/bfa/besieged-infernal-attackers.patch
+git apply ../tools-repo/tools/bfa/to-legion-hold-disguise.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 

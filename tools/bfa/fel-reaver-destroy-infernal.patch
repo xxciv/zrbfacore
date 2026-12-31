@@ -1,0 +1,86 @@
+diff --git a/src/server/scripts/Outland/zone_shadowmoon_valley.cpp b/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
+index 0a2bd5d..53a7984 100644
+--- a/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
++++ b/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
+@@ -1583,6 +1583,75 @@ public:
+     }
+ };
+ 
++// zrbfacore: The Fel and the Furious (10612 / 10613). The possessed Fel Reaver Sentinel's "Destroy Deathforged
++// Infernal" (38055) is a script effect with no handler here, so smashing the infernals never gave credit.
++// Port of AzerothCore's spell_q10612_10613_the_fel_and_the_furious: up to 10 Deathforged Infernal objects within
++// 30 yd are blown up (rocket visual), despawn until their respawn, and each one credits the possessing player.
++enum TheFelAndTheFurious
++{
++    SPELL_ROCKET_LAUNCHER               = 38083,
++    GO_DEATHFORGED_INFERNAL             = 184979,
++    NPC_FEL_REAVER_SENTINEL_CREDIT      = 21959
++};
++
++class spell_q10612_10613_the_fel_and_the_furious : public SpellScriptLoader
++{
++    public:
++        spell_q10612_10613_the_fel_and_the_furious() : SpellScriptLoader("spell_q10612_10613_the_fel_and_the_furious") { }
++
++        class spell_q10612_10613_the_fel_and_the_furious_SpellScript : public SpellScript
++        {
++            PrepareSpellScript(spell_q10612_10613_the_fel_and_the_furious_SpellScript);
++
++            bool Validate(SpellInfo const* /*spellInfo*/) override
++            {
++                return ValidateSpellInfo({ SPELL_ROCKET_LAUNCHER });
++            }
++
++            void HandleScriptEffect(SpellEffIndex effIndex)
++            {
++                PreventHitDefaultEffect(effIndex);
++
++                Unit* caster = GetCaster();
++                Player* charmer = caster->GetCharmerOrOwnerPlayerOrPlayerItself();
++                if (!charmer)
++                    return;
++
++                std::list<GameObject*> infernals;
++                caster->GetGameObjectListWithEntryInGrid(infernals, GO_DEATHFORGED_INFERNAL, 30.0f);
++                uint8 count = 0;
++                for (GameObject* infernal : infernals)
++                {
++                    if (count >= 10)
++                        break;
++                    if (!infernal->isSpawned())
++                        continue;
++                    ++count;
++
++                    if (Creature* trigger = infernal->SummonTrigger(infernal->GetPositionX(), infernal->GetPositionY(), infernal->GetPositionZ() + 2.0f, 0.0f, 100))
++                    {
++                        trigger->SetFaction(14);
++                        trigger->SetUnitFlags(UnitFlags(0));
++                        caster->CastSpell(trigger, SPELL_ROCKET_LAUNCHER, true);
++                    }
++
++                    infernal->SetLootState(GO_JUST_DEACTIVATED);
++                    charmer->KilledMonsterCredit(NPC_FEL_REAVER_SENTINEL_CREDIT);
++                }
++            }
++
++            void Register() override
++            {
++                OnEffectHitTarget += SpellEffectFn(spell_q10612_10613_the_fel_and_the_furious_SpellScript::HandleScriptEffect, EFFECT_0, SPELL_EFFECT_SCRIPT_EFFECT);
++            }
++        };
++
++        SpellScript* GetSpellScript() const override
++        {
++            return new spell_q10612_10613_the_fel_and_the_furious_SpellScript();
++        }
++};
++
+ void AddSC_shadowmoon_valley()
+ {
+     new npc_invis_infernal_caster();
+@@ -1598,4 +1667,5 @@ void AddSC_shadowmoon_valley()
+     new npc_enraged_spirit();
+     new spell_unlocking_zuluheds_chains();
+     new npc_shadowmoon_tuber_node();
++    new spell_q10612_10613_the_fel_and_the_furious();
+ }
