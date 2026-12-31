@@ -217,6 +217,7 @@ git apply ../tools-repo/tools/bfa/gossip-close-keep.patch
 git apply ../tools-repo/tools/bfa/chest-quest-activate.patch
 git apply ../tools-repo/tools/bfa/sai-summon-go-wild.patch
 git apply ../tools-repo/tools/bfa/ahbot-market.patch
+git apply ../tools-repo/tools/bfa/hidden-combat-drop.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -984,7 +985,7 @@ action 50 (summon gameobject): with `action_param3` 1 the object gets no owner, 
 which Nexus-Prince Razaan drops for Show Them Gnome Mercy! through a summon spell that isn't in the 8.3.7 client,
 was clickable only for GMs. `SmartScript.cpp` and `SmartScriptMgr.h` only.
 
-`ahbot-market.patch` (last in the chain, after `sai-summon-go-wild.patch`) makes the auction house bot stock what
+`ahbot-market.patch` (after `sai-summon-go-wild.patch`) makes the auction house bot stock what
 players would normally craft for each other and lets prices move. Four new `worldserver.conf` keys, all off by default:
 `AuctionHouseBot.Market.Staples = 1` keeps every tradable item a profession recipe creates, and every material those
 recipes use, listed in each house (`Market.Staples.Count` auctions each, on top of `Items.Amount.*`);
@@ -993,6 +994,13 @@ recipes use, listed in each house (`Market.Staples.Count` auctions each, on top 
 auction price is per unit, but the bot priced it for the whole stack (a stack of 20 cost 20 times too much each), and
 the bot buyer now buys stackable goods players list and, with `BuyPrice.Seller = 0`, judges listings by the same
 vendor buy price the seller uses. `AuctionHouseBot*.cpp/.h` and `worldserver.conf.dist` only.
+
+`hidden-combat-drop.patch` (last in the chain, after `ahbot-market.patch`) ends combat that nothing else would end.
+When a creature's own aura or area spell hits a player while the creature is out of combat (the Eredar Deathbringer's
+Unholy Aura in the Arcatraz pulses on everyone nearby), both sides go into combat but the creature never gets the
+player on its threat list. If it can't see the player (a rogue sneaking past in stealth) it never attacks or evades,
+so the player stayed in combat for good. A creature in that state now drops combat with anyone it can't see.
+`Creature.cpp` only.
 
 `loot-currency.patch` (after `halaa-reset-timer.patch`) makes currency loot work. A negative item id in a loot table
 is a currency, but the loot window listed it as an item with the currency's id, and a reference row's conditions
@@ -1651,6 +1659,7 @@ git apply ../tools-repo/tools/bfa/gossip-close-keep.patch
 git apply ../tools-repo/tools/bfa/chest-quest-activate.patch
 git apply ../tools-repo/tools/bfa/sai-summon-go-wild.patch
 git apply ../tools-repo/tools/bfa/ahbot-market.patch
+git apply ../tools-repo/tools/bfa/hidden-combat-drop.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
