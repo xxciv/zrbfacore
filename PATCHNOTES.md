@@ -39,7 +39,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Commander Hobb invisible (other-gender model links to invisible models)
 - **Found** (Four, 2026-12-31): Commander Hobb showed only his axe; `.npc info` gave display 21342 instead of 21505. creature_model_info (ours and TDB 8.3.7) lists the invisible stalker 21342 as the "other gender" of 21505, and the core swaps to the other-gender display 50% of the time on spawn. Game-wide 11 displays link to an invisible model like this (also Thrall 19556's 19015; the rest are trigger bunnies and cannons).
 - **Changed** (`sql/fixes/world/2026_12_31_71_invisible_other_gender_models.sql`): those 11 DisplayID_Other_Gender links set to 0.
-- **Status:** untested. Prints `links_left_0 0`, `hobb_other_gender_0 0`.
+- **Status:** CONFIRMED 2026-12-31 (Commander Hobb visible on every respawn since). Prints `links_left_0 0`, `hobb_other_gender_0 0`.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Zuluhed the Whacked, one Zuluhed per pickup
