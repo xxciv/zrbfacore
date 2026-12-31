@@ -7,8 +7,8 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ### DB: The Deadliest Trap Ever Laid, credit on victory, Skybreakers spread out
 - **Found** (Four, 2026-12-31, after _74): Commander Hobb yelled victory twice but nobody got credit; the whole fight bunched up on one spot. The victory list used "group event happens" (action 26), which only credits the player who triggered the script, and the counter that starts it has none. _73 sent every Skybreaker to the same point.
-- **Changed** (`sql/fixes/world/2026_12_31_75_deadliest_trap_credit_spread.sql`): credit via "area explored or event happens" (action 15) on the party stored at quest accept; Skybreakers fly 18 yd above a random defender of their squad and make that their home (old squad point only when no defender is alive, by conditions).
-- **Status:** untested. Prints `credit_rows_2 2`, `spread_rows_4 4`, `conditions_8 8`.
+- **Changed** (`sql/fixes/world/2026_12_31_75_deadliest_trap_credit_spread.sql`): credit via "area explored or event happens" (action 15) on the party stored at quest accept; Skybreakers fly 18 yd above a random defender of their squad and make that their home (old squad point only when no defender is alive, by conditions); Four's video showed them piling into one ball of drakes on their target, so every 5-8 s in combat each picks one of six sides (60 degrees apart) to fight from (lists 2344000-005, action 79).
+- **Status:** untested. Prints `credit_rows_2 2`, `spread_rows_4 4`, `conditions_8 8`, `side_lists_6 6`.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### Config: The Deadliest Trap Ever Laid, Skybreakers scaled for a solo player (optional)
