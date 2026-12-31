@@ -8,7 +8,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: Zuluhed the Whacked, one Zuluhed per pickup
 - **Found** (Four, 2026-12-31): several Zuluheds in the Dragonmaw Fortress arena. TDB 8.3.7 and AzerothCore spawn none: Karynaku summons him for 5 minutes when you take Zuluhed the Whacked (10866), which ours already did. Ours also had a permanent custom copy (guid 30000015), and our Zuluhed script summoned 8 Dragonmaw Elites each time he appeared.
 - **Changed** (`sql/fixes/world/2026_12_31_70_zuluhed_single.sql`): static Zuluhed removed; Zuluhed 11980 (lists 1198000/1198001) and Dragonmaw Elite 22331 SAI as TDB (= AzerothCore).
-- **Status:** untested. Prints `static_zuluhed_0 0`, `rows_29 29`, `karynaku_summon_1 1`.
+- **Status:** CONFIRMED 2026-12-31 (Four, quest completed). Prints `static_zuluhed_0 0`, `rows_29 29`, `karynaku_summon_1 1`.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Teron Gorefiend health as TDB
