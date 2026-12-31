@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
 
+### DB: Zuluhed the Whacked, one Zuluhed per pickup
+- **Found** (Four, 2026-12-31): several Zuluheds in the Dragonmaw Fortress arena. TDB 8.3.7 and AzerothCore spawn none: Karynaku summons him for 5 minutes when you take Zuluhed the Whacked (10866), which ours already did. Ours also had a permanent custom copy (guid 30000015), and our Zuluhed script summoned 8 Dragonmaw Elites each time he appeared.
+- **Changed** (`sql/fixes/world/2026_12_31_70_zuluhed_single.sql`): static Zuluhed removed; Zuluhed 11980 (lists 1198000/1198001) and Dragonmaw Elite 22331 SAI as TDB (= AzerothCore).
+- **Status:** untested. Prints `static_zuluhed_0 0`, `rows_29 29`, `karynaku_summon_1 1`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: Teron Gorefiend health as TDB
 - **Found** (Four, 2026-12-30): Karsius died to a single spell from the possessed Teron. Karsius has 8169 health, which matches TDB (health modifier 2.5 at level 72). Teron's own health modifier was 3, TDB has 6, and the event fails if Teron dies.
 - **Changed** (`sql/fixes/world/2026_12_30_74_teron_health_tdb.sql`): Teron 21867 HealthModifier 6.
