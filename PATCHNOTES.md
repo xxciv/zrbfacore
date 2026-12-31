@@ -5,8 +5,15 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
 
-### Config: The Deadliest Trap Ever Laid, Skybreakers scaled for a solo player
-- **Found** (Four, 2026-12-31, after _74): the attacking now works, but the Skybreakers swamp a solo player. The quest is for a group of 3; nine Skybreakers fly at once and each respawns 5 s after dying (as AzerothCore). They are normal rank and their deaths give no quest credit directly, so `group-quest-scale.patch` doesn't detect them.
+### DB: The Deadliest Trap Ever Laid, credit on victory, Skybreakers spread out
+- **Found** (Four, 2026-12-31, after _74): Commander Hobb yelled victory twice but nobody got credit; the whole fight bunched up on one spot. The victory list used "group event happens" (action 26), which only credits the player who triggered the script, and the counter that starts it has none. _73 sent every Skybreaker to the same point.
+- **Changed** (`sql/fixes/world/2026_12_31_75_deadliest_trap_credit_spread.sql`): credit via "area explored or event happens" (action 15) on the party stored at quest accept; Skybreakers fly 18 yd above a random defender of their squad and make that their home (old squad point only when no defender is alive, by conditions).
+- **Status:** untested. Prints `credit_rows_2 2`, `spread_rows_4 4`, `conditions_8 8`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Config: The Deadliest Trap Ever Laid, Skybreakers scaled for a solo player (optional)
+- **Note:** Four clarified the fight itself is fine solo; the real issue was the bunching (fixed in _75). This config line is optional.
+- **Found** (2026-12-31, my misreading of Four's report): the attacking now works, but the Skybreakers swamp a solo player. The quest is for a group of 3; nine Skybreakers fly at once and each respawns 5 s after dying (as AzerothCore). They are normal rank and their deaths give no quest credit directly, so `group-quest-scale.patch` doesn't detect them.
 - **Changed** (docs, `worldserver.conf` only): `GroupQuestScale.Entries = "22281, 23353, 23354, 23355, 23440:3, 23441:3"`. Solo they get 40% health, 35% damage and no hit over 35% of your health; each extra party member nearby moves them back towards full strength.
 - **Status:** untested.
 - **Pick up:** edit `worldserver.conf`, restart `worldserver`. No SQL, no rebuild.
