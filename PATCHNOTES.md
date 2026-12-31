@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
 
+### DB: The Deadliest Trap Ever Laid, Skybreakers keep fighting and come down
+- **Found** (Four, 2026-12-31): the Dragonmaw Skybreakers killed a few Sanctum defenders, then pulled back and hung in the air out of melee reach. Their spawn spots are 95-170 yd from the defender squads, and a creature only fights within ~66 yd of its home unless recently hit; their Shoot also carried the "no combat movement" cast flag, so they stayed at bow range in the air.
+- **Changed** (`sql/fixes/world/2026_12_31_72_deadliest_trap_skybreakers_engage.sql`): 23440/23441 set their home above their defender squad on aggro; Shoot no longer stops movement, so they close in on their target between shots.
+- **Status:** untested. Prints `home_rows_2 2`, `shoot_moves_2 2`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: Commander Hobb invisible (other-gender model links to invisible models)
 - **Found** (Four, 2026-12-31): Commander Hobb showed only his axe; `.npc info` gave display 21342 instead of 21505. creature_model_info (ours and TDB 8.3.7) lists the invisible stalker 21342 as the "other gender" of 21505, and the core swaps to the other-gender display 50% of the time on spawn. Game-wide 11 displays link to an invisible model like this (also Thrall 19556's 19015; the rest are trigger bunnies and cannons).
 - **Changed** (`sql/fixes/world/2026_12_31_71_invisible_other_gender_models.sql`): those 11 DisplayID_Other_Gender links set to 0.
