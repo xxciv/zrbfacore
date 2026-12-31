@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-31 (Quests: Borean Tundra, full directive pass)
 
+### DB: Borean Tundra quest objects where the quest map shows them
+- **Found** (Herald, Borean pass on top of Wayfarer's PR #194): Crystallized Mana for Bait and Switch had 19 dump nodes, most 50-260 yd outside the quest area (TDB and AC have the same 36); the Coldarra Geological Monitors for Reading the Meters sat 15-74 yd off; the Wine Crate for In Wine, Truth 31 yd off; a second Warsong Banner for Plan B stood 140 yd away; a dump Shake-n-Quake 5000 (none in TDB or AC) stood at the sinkhole with a made-up talk-for-credit row.
+- **Changed** (`sql/fixes/world/2026_12_31_78_borean_quest_spawns.sql`): Crystallized Mana = TDB's 36 (GO guids 735409257-292); monitors and Wine Crate moved to TDB's spots, two of each of the last three monitors as TDB (735409293-295); stray banner 44374 and the Shake-n-Quake copy 117306 removed; the summoned Shake-n-Quake gets AzerothCore's walk-in script (credit still comes from the control unit's event).
+- **Status:** untested. Prints `mana_36 36`, `monitors_7 7`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: Borean Tundra quest chains, drop rates and the Gearmaster's Manual
 - **Found** (Herald, Borean pass): 14 quests lacked TDB 8.3.7's prerequisite (Winterfin Commerce, Seek Out Karuk!, Hellscream's Vigil and Enlistment Day breadcrumbs, the Mobu tank pair, Defeat the Gearmaster, Take No Chances, Finding Pilot Tailspin, Merciful Freedom, Fallen Necropolis, Let Bixie Know, Back to the Airstrip; Nedar pointed at the wrong quest). 35 quest drops were below 50% (or below TDB, or below 100% for a single named source) and three quest-starter items dropped far below TDB (Vial of Fresh Blood 29%, Scintillating Fragment 20%, Ultrasonic Screwdriver 1-3%). The Gearmaster's Manual stayed usable, so each read summoned another Gearmaster Mechazod.
 - **Changed** (`sql/fixes/world/2026_12_31_76_borean_chains_drops.sql`): PrevQuestID as TDB on those 14 (Karuk's Oath and Harold Lane kept as ours, where TDB is wrong); drop chances raised to max(50 or 100, TDB), e.g. Gnomish Grenade 90, Winterfin Clam 50, Kaganishu's Fetish 100; starter items to TDB (100/100/38); manuals 190334/190335 single use (Data5 1).
