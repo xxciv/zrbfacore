@@ -3,6 +3,131 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-30 (World fixes: Shadowmoon Valley follow-up)
+
+### World: Dragonmaw Skybreaker and other patrollers get their mounts back
+- **Found** (Four, 2026-12-30): a Dragonmaw Skybreaker (guid 77633) flew around Dragonmaw Base Camp with no drake under him.
+- **Cause:** a spawn's own addon row replaces the template's. When the zone reviews linked patrollers to TDB paths they wrote an addon row with mount 0, which dropped the template mount. TDB's addon for the same path has the mount. A check of every path we linked found 3 more: a Dragonmaw Transporter (Shadowmoon) and 2 Shattrath City Peacekeepers.
+- **Changed** (`sql/fixes/world/2026_12_30_32_patrol_mounts_restored.sql`): mount from TDB on those 4 rows (drake 20684, 16314, elekk 17063). Prints `patrollers_on_foot 0`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: NPCs that walk off on a scripted "move to" stay put (Grom'tor and 87 more rows)
+- **Found** (Four, 2026-12-29): Grom'tor, Son of Oronok 21291 wandered through the mountains and under the ground instead of talking with the Coilskar Commander next to him.
+- **Cause:** his script (same as TDB 8.3.7) moves him to a map position with target Self. In HavenCore a Self target turns the coordinates into an offset from the NPC's own position, so he walked to roughly twice his own coordinates, and further every 4-minute repeat. 88 rows world-wide have the same pattern (Prospectors Gann/Torgan/Varana, Inquisitor Hallard, High Priest Talet-Kha, Attendant Tock, ...).
+- **Changed** (`sql/fixes/world/2026_12_30_31_sai_move_to_self_coordinates.sql`, world-wide): those rows target Position (8), which walks to the written coordinates. Prints `self_moves_with_map_coords 0`, `gromtor_move_target 8`.
+- **Not changed:** the one row with a real small offset.
+- **Status:** CONFIRMED by Four 2026-12-30 (Grom'tor).
+- **Pick up:** run the SQL, restart `worldserver`. Grom'tor may need `.respawn` (or a restart) to come back from where he walked.
+
+### World: Coilskar Cistern filled with its naga
+- **Found** (Four, 2026-12-29): Coilskar naga stood on top of Coilskar Cistern rather than inside it.
+- **Cause:** TDB 8.3.7 has almost nothing inside the cistern (16 Coilskar naga; its sniffs stayed on the surface), and our zone review matched TDB. AzerothCore has 58 inside. The surface ones Four saw are Coilskar Assassins: TDB (a retail sniff) has all 17 of them up top and AzerothCore has none at all, so they stay.
+- **Changed** (`sql/fixes/world/2026_12_30_30_smv_coilskar_cistern_naga.sql`): 45 of AzerothCore's cistern naga added (13 Myrmidons, 8 Sorceresses, 15 Cobras, 9 Muckwatchers; guids 735407064-735407108) with AzerothCore's wander and 13 patrol paths (path ids 98000000 + AC guid). Prints `cistern_naga_added 45`, `on_paths 13`.
+- **Not changed:** Earthmender Wilda, the Keeper of the Cistern, the Captured Water Spirits and Wilda's triggers (Herald's escort port, `2026_12_29_90`); the surface Coilskar Assassins.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-12-29 (World fixes: Shadowmoon Valley follow-up)
+
+### World: heap of Illidari attackers in the Black Temple camp removed
+- **Found** (Four, 2026-12-29): 14 Illidari Ravagers 22857, 12 Shadowhoof Assassins 22858 and 4 Illidari Succubi 22860 stood piled up in the Sha'tar camp below the Black Temple (guids 306407-306438).
+- **Cause:** dump statics. TDB 8.3.7 and AzerothCore spawn none of them there; they have no script. Xi'ri's army for A Distraction for Akama summons its own Ravagers.
+- **Changed** (`sql/fixes/world/2026_12_29_34_smv_black_temple_camp_illidari.sql`): the 30 statics are removed. Prints `camp_illidari 0`.
+- **Not changed:** the camp (Anchorite Caalen, Fyra Dawnstar, Vindicators, Magisters). Xi'ri's summon group is listed twice in our data (summons double); left to Herald's quest pass.
+- **Status:** untested (Four chose "Remove them" 2026-12-29).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: invisible infernals in The Deathforge visible again
+- **Found** (Four, 2026-12-29): in The Deathforge something invisible hurt Four and kept them in combat: Newly Crafted Infernals 735405028/735405029, only visible with `.gm on`.
+- **Cause:** the dump flags Newly Crafted Infernal 19759 as an invisible trigger (flags_extra 0x80; TDB 8.3.7 has 0). Triggers show the blank model and can't be selected, but these still cast Immolation on anyone close. Same dump-only flag on Karabor Infernal 23044 and the Netherwing Mines Mine Cars 23289.
+- **Changed** (`sql/fixes/world/2026_12_29_33_smv_hidden_infernals.sql`): the trigger flag is cleared on those three templates, as TDB. They also had InhabitType 4 (fly only), so the first version left them floating once visible (Four, 2026-12-29); InhabitType is now TDB's 3. Prints `hidden_triggers 0`, `ground_walkers 3`.
+- **Not changed:** Felmist and the Dragonmaw race, portal and Midsummer bunnies (real helpers).
+- **Status:** CONFIRMED by Four 2026-12-29.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Enraged Earth Spirits and 22 more mobs moved onto TDB/AC spots
+- **Found** (Four, 2026-12-29): about 10 Enraged Earth Spirits stood piled up in two heaps west of Wildhammer Stronghold.
+- **Cause:** we have the same number as TDB 8.3.7 (52), but 24 of ours sat in dump clusters away from TDB's spots. TDB has 2 there. AzerothCore matches TDB spot for spot. The zone review kept them because the count was right (directive W9, which came after the Shadowmoon pass). A scan of the whole zone found the same pattern on 22 more entries.
+- **Changed** (`sql/fixes/world/2026_12_29_32_smv_wrong_place_right_count.sql`): 213 spawns move to the TDB/AC spots ours didn't cover, with TDB's movement, addon and patrol path (46 walk paths already in our waypoint_data). Counts unchanged. Entries: Enraged Earth/Air/Fire Spirits, Illidari Shocktroopers, Felfire and Greater Felfire Diemetradons, Wrathwalkers, Coilskar Cobras, Demon Hunter Initiates, Illidari Shadowstalkers, Skethyl Owls, Rocknail Flayers and Rippers, Mature Netherwing Drakes, Illidari Satyrs and Overseers, Cataclysm Overseers, Eclipsion Cavaliers, Dragonmaw Ascendants, Nethermine Flayers and Bursters, Overmine Flayers. Prints `moved 213`, `on_paths 46`.
+- **Not changed:** Crazed Murkblood Miners (Herald's `2026_12_29_76` places them), Wildhammer Guards (TDB puts 3 of them at Invasion Point: Cataclysm; ours stay in the Stronghold), entries where AzerothCore disagrees with TDB (Domesticated Felboar, Terrormaster, Elekk Demolisher), entries whose count differs from TDB (Dragonmaw camps, Vilewing Chimaera, Crazed Colossus, Enraged Water Spirit), triggers.
+- **Status:** CONFIRMED by Four 2026-12-29 (Enraged Earth Spirits; the other entries move the same way).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: "Shadowmoon Valley Wildlife" felboars are Felboars
+- **Found** (Four, 2026-12-29): felboars named "Shadowmoon Valley Wildlife" (21978) stood among the Felboars by Legion Hold as a separate mob. They should all be Felboars.
+- **Cause:** 21978 is only the kill-credit entry for A Grunt's Work... 10702 and Put On Yer Kneepads... 10703. Felboars, Scorchshell Pincers, Vilewing Chimaeras and Shadow Serpents give that credit when killed. The dump spawned the credit entry itself on 13 spots where TDB 8.3.7 has a Felboar.
+- **Changed** (`sql/fixes/world/2026_12_29_31_smv_wildlife_credit_spawns.sql`): the 13 spawns (guids 77986-77998) become Felboars 21878 with TDB's wander 5. Prints `wildlife_spawns 0`, `converted_felboars 13`.
+- **Status:** CONFIRMED by Four 2026-12-29.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: standing NPCs sunk into the floor raised
+- **Found** (Four, 2026-12-29): Earthmender Sophurus 21937 stood half under the Wildhammer Stronghold floor.
+- **Cause:** the zone review took TDB 8.3.7's height for spawns it matched, and TDB has some of them 0.4-1 yd lower than the raw dump and AzerothCore. Scan of every still Shadowmoon spawn against AzerothCore found 10 more where AzerothCore is higher.
+- **Changed** (`sql/fixes/world/2026_12_29_30_smv_sunken_spawns.sql`): Sophurus to Four's in-game spot (z 111.94); a Shadowmoon Peon, a Shadowmoon Chosen, 2 Eclipsion Soldiers, a Shadowmoon Slayer and 5 Dragonmaw Peons to AzerothCore's height. Prints `raised 11`.
+- **Not changed:** wanderers and flyers (they settle on the ground themselves), and spawns AzerothCore doesn't have (36).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-12-27 (World fixes: Shadowmoon Valley follow-up)
+
+### World: Wrathstalker stack on the road removed, one Kor'kron Wyvern Rider flies the village loop
+- **Found** (Four, 2026-12-27, Shadowmoon Valley run):
+  - Four Wrathstalkers 21249 stood stacked on one spot on the road near the zone entrance (guids 314892-314895). TDB 8.3.7 and AzerothCore spawn none, and nothing summons them.
+  - Kor'kron Wyvern Riders 21153 hung still in the sky over Shadowmoon Village: 6 on wander 5 in the air plus 2 on the ground. TDB and AzerothCore have one rider on the 26-point loop 742190, which sat unused in our waypoint_data.
+- **Changed** (`sql/fixes/world/2026_12_27_30_smv_wrathstalkers_wyvern_riders.sql`): the 4 Wrathstalkers and 7 riders are removed; rider 72998 starts at TDB's spot on path 742190. Prints `wrathstalkers 0`, `wyvern_riders 1`, `rider_path 742190`, `path_points 26`.
+- **Not changed:** the Mark of Sargeras drops from many other demons here; no quest needs the Wrathstalkers.
+- **Status:** CONFIRMED by Four 2026-12-27.
+- **Pick up:** run the SQL, restart worldserver.
+
+## 2026-12-15 (World fixes: Shadowmoon Valley zone review)
+
+### World: Shadowmoon Valley spawns, paths and poses set to TDB
+- **Asked** (Four, 2026-12-15): continue the zone directive with Shadowmoon Valley, one PR per zone.
+- **Found** (against TDB 8.3.7, every Shadowmoon Valley spawn matched within 40 yards; ours 4583, TDB 3430):
+  - Netherwing Mines and Ledge nearly empty: Murkblood Miners 2 (TDB 109), Dragonmaw Peons 74 (TDB 185), Disobedient Peons, Nethermine Flayers and Ravagers, Black Blood of Draenor.
+  - The Wildhammer Stronghold / Shadowmoon Village front lines thin: Wildhammer Defenders 40 (TDB 126), Shadowmoon Scouts 22 (TDB 129), Shadowmoon Slayers 22 (TDB 84), Shadowmoon Harbingers; Eclipse Point short of Eclipsion Soldiers, Spellbinders, Cavaliers and Dragonhawks. 1004 TDB spawns missing in all, plus the Air Force bots and guard posts of Wildhammer Stronghold and Shadowmoon Village.
+  - 480 extras: Greater Felfire Diemetradon 113 (TDB 44), Felboar 118 (TDB 41), Dark Conclave Ravenguards 36 (TDB 2), Talonites, Ashtongue Workers, Mutant Horrors, Coilskar naga, Illidari Agonizers, Kraator 5 (TDB 1) and others.
+  - Static copies of script summons TDB never spawns: the Illidari army and Torloth the Magnificent from Lord Illidan's Battle of the Crimson Watch, Veneratus the Many, 6 Blood Lord Zaraths.
+  - 109 patrols (Shadow Council Zealots, Mature Netherwing Drakes, Shadowmoon Chosen, Deathforge Summoners and more) stood still: their TDB paths were in waypoint_data, but nothing pointed to them.
+  - 111 spawns floated or sat sunk on the TDB spot; 252 missed TDB's poses (the battle lines standing ready, workers working).
+  - Coilskar Defenders lay dead and couldn't be targeted; Coilskar Cobras lay dead too.
+  - Ambassador Jerrikar had all 5 spawn points up at once.
+  - 8 formation followers had "leaders" that are creatures elsewhere.
+  - Mining: 93 spots had Adamantite, Rich Adamantite and a Khorium Vein stacked, unpooled (93 Khorium Veins; TDB 3).
+- **Changed** (`sql/fixes/world/2026_12_15_40_shadowmoon_valley_zone_review.sql`):
+  - The 480 extras and 24 statics are removed.
+  - The missing spawns are added (guids 735405000-735406003, with TDB's creature_addon). 11 Shadowmoon Zealots TDB puts inside Shadowmoon Village next to the Kor'kron and vendors are left out (ours are neutral and would stand in the town).
+  - The 109 patrols are linked to their paths and start at the TDB spot.
+  - Wander is set to TDB on 674 spawns, height on 111, stand state/emote/mount on 252.
+  - Ambassador Jerrikar is pooled (5101600), one spot up at a time.
+  - The broken formations are re-linked or dropped.
+  - Wildhammer Scouts and small triggers get TDB's per-spawn scripts (10 spawns).
+  - Prints `zone_creatures 5083`.
+- **Quest rule:** quest mobs only lose spawns down to 3x their quest count or the TDB count, whichever is higher; every quest giver stays.
+- **Not changed:**
+  - Critters, wild pets, and Bloodknight Antari's battle pets.
+  - The 906 Dragonmaw race target bunnies on Netherwing Ledge (TDB has none; the Netherwing races may rely on them), Infernal Attackers and Shadowmoon Valley Wildlife (quest targets), Zuluhed, Cyrukh, Karsius and the Altar of Shadows chains, Teron Gorefiend, Lady Sinestra, the Black Temple courtyard Illidari, the Netherwing Ledge spirits.
+  - Template factions that differ from TDB (Teron Gorefiend, Karsius, the Remnants, Dragonmaw Orcs, Shadowmoon Zealots): event NPCs, left for a quest pass.
+  - Herbs.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Shadowmoon Valley mining spots show one node at a time
+- **Changed** (`sql/fixes/world/2026_12_15_41_shadowmoon_valley_mining_spots.sql`): the 93 stacked spots are pools showing one node (pools 5101610-5101702): Adamantite 70%, Rich Adamantite 25%, Khorium 5%. Nothing is deleted. Prints `mining_spots 93`, `pooled_nodes 279`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Shadowmoon Valley NPC templates set to TDB
+- **Changed** (`sql/fixes/world/2026_12_15_42_shadowmoon_valley_templates.sql`, template-wide):
+  - 12 friendly NPCs get IMMUNE_TO_PC as in TDB: Xi'ri, Ar'tor, Kagrosh, Flanis Swiftwing, the Earthmenders, Marcus Auralion, the flame keepers, the Altar of Shadows chains and blade targets.
+  - 8 triggers and Air Force bots become unselectable.
+  - Coilskar Defenders and Cobras stand up; Defenders can be targeted (TDB).
+  - Idle work, ready and talk emotes from TDB on 10 templates (peons, Ashtongue Workers, Dragonmaw Wranglers, the Wildhammer / Shadowmoon battle lines, Wrathwalkers, Gnomus, Gug).
+  - Prints `attackable_friendlies 0`, `selectable_bunnies 0`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client `Cache` folder.
+
 ## 2026-12-31 (Core: stuck in combat after sneaking past an aura mob)
 
 ### Core: no more endless combat from a mob that never saw you
