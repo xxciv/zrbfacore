@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
 
+### Config: The Deadliest Trap Ever Laid, Skybreakers scaled for a solo player
+- **Found** (Four, 2026-12-31, after _74): the attacking now works, but the Skybreakers swamp a solo player. The quest is for a group of 3; nine Skybreakers fly at once and each respawns 5 s after dying (as AzerothCore). They are normal rank and their deaths give no quest credit directly, so `group-quest-scale.patch` doesn't detect them.
+- **Changed** (docs, `worldserver.conf` only): `GroupQuestScale.Entries = "22281, 23353, 23354, 23355, 23440:3, 23441:3"`. Solo they get 40% health, 35% damage and no hit over 35% of your health; each extra party member nearby moves them back towards full strength.
+- **Status:** untested.
+- **Pick up:** edit `worldserver.conf`, restart `worldserver`. No SQL, no rebuild.
+
 ### DB: The Deadliest Trap Ever Laid, sane Aimed Shot, commanders keep picking targets
 - **Found** (Four, 2026-12-31, after _73): a Skybreaker Aimed Shot hit for 4,221 (38370 adds 8333 in 8.3.7, 1500 in TBC); Commander Hobb helped briefly, then stood still (after his first target died he only aggroes what comes into his aggro range, and the Skybreakers fight in the air).
 - **Changed** (`sql/fixes/world/2026_12_31_74_deadliest_trap_hobb_targets.sql`): Skybreakers and commanders use Aimed Shot 27632 (same cast/cooldown, adds 1080); during the event (phase 1) the commanders attack the closest Skybreaker within 50 yd every 4 s; phase cleared on respawn.
