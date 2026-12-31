@@ -1,0 +1,55 @@
+diff --git a/src/server/game/Loot/Loot.cpp b/src/server/game/Loot/Loot.cpp
+index e478bd9..6d5b2d1 100644
+--- a/src/server/game/Loot/Loot.cpp
++++ b/src/server/game/Loot/Loot.cpp
+@@ -290,6 +290,7 @@ void Loot::AddItem(LootStoreItem const& item, Player const* player /*= nullptr*/
+         LootItem generatedLoot(item);
+         generatedLoot.count = urand(item.mincount, item.maxcount);
+         items[player->GetGUID()].push_back(generatedLoot);
++        ++unlootedCount; // StoreLootItem counts a looted currency down too
+         return;
+     }
+ 
+@@ -415,12 +416,13 @@ void Loot::BuildLootResponse(WorldPackets::Loot::LootResponse& packet, Player* v
+             }
+             else
+             {
+-                WorldPackets::Loot::LootItemData lootItem;
+-                lootItem.LootListID = lootIndex;
+-                lootItem.UIType = LOOT_SLOT_TYPE_OWNER;
+-                lootItem.Quantity = item.count;
+-                lootItem.Loot.Initialize(item);
+-                packet.Items.push_back(lootItem);
++                // currencies go in their own list, or the client shows the item with the currency's id
++                WorldPackets::Loot::LootCurrency lootCurrency;
++                lootCurrency.CurrencyID = item.itemid;
++                lootCurrency.Quantity = item.count;
++                lootCurrency.LootListID = lootIndex;
++                lootCurrency.UIType = LOOT_SLOT_TYPE_OWNER;
++                packet.Currencies.push_back(lootCurrency);
+             }
+         }
+     }
+diff --git a/src/server/game/Loot/LootMgr.cpp b/src/server/game/Loot/LootMgr.cpp
+index de4db5a..eff04bb 100644
+--- a/src/server/game/Loot/LootMgr.cpp
++++ b/src/server/game/Loot/LootMgr.cpp
+@@ -16,6 +16,7 @@
+  */
+ 
+ #include "LootMgr.h"
++#include "ConditionMgr.h"
+ #include "Containers.h"
+ #include "DatabaseEnv.h"
+ #include "DB2Stores.h"
+@@ -614,6 +615,10 @@ void LootTemplate::Process(Loot& loot, bool rate, uint16 lootMode, uint8 groupId
+             if (!Referenced)
+                 continue;                                       // Error message already printed at loading stage
+ 
++            // a reference row's own conditions (difficulty, skill) decide whether it is rolled at all
++            if (player && !item->conditions.empty() && !sConditionMgr->IsObjectMeetToConditions(const_cast<Player*>(player), item->conditions))
++                continue;
++
+             uint32 maxcount = uint32(float(item->maxcount) * sWorld->getRate(RATE_DROP_ITEM_REFERENCED_AMOUNT));
+             for (uint32 loop = 0; loop < maxcount; ++loop)      // Ref multiplicator
+                 Referenced->Process(loot, rate, lootMode, item->groupid, player, specOnly); // pass the looter on, or AddItem drops every referenced item

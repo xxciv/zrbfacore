@@ -1,0 +1,452 @@
+diff --git a/src/server/game/AuctionHouseBot/AuctionHouseBot.cpp b/src/server/game/AuctionHouseBot/AuctionHouseBot.cpp
+index 53ffee3..806d9fc 100644
+--- a/src/server/game/AuctionHouseBot/AuctionHouseBot.cpp
++++ b/src/server/game/AuctionHouseBot/AuctionHouseBot.cpp
+@@ -161,6 +161,10 @@ void AuctionBotConfig::GetConfigFromFile()
+ 
+     SetConfig(CONFIG_AHBOT_BUYPRICE_SELLER, "AuctionHouseBot.BuyPrice.Seller", true);
+ 
++    // zrbfacore: market staples, every tradable profession craft and crafting material always listed
++    SetConfig(CONFIG_AHBOT_MARKET_STAPLES, "AuctionHouseBot.Market.Staples", false);
++    SetConfig(CONFIG_AHBOT_MARKET_STAPLES_COUNT, "AuctionHouseBot.Market.Staples.Count", 1);
++
+     SetConfig(CONFIG_AHBOT_ITEMS_PER_CYCLE_BOOST, "AuctionHouseBot.ItemsPerCycle.Boost", 1000);
+     SetConfig(CONFIG_AHBOT_ITEMS_PER_CYCLE_NORMAL, "AuctionHouseBot.ItemsPerCycle.Normal", 20);
+ 
+@@ -291,6 +295,8 @@ void AuctionBotConfig::GetConfigFromFile()
+ 
+     SetConfig(CONFIG_AHBOT_BIDPRICE_MIN, "AuctionHouseBot.BidPrice.Min", 0.6f);
+     SetConfig(CONFIG_AHBOT_BIDPRICE_MAX, "AuctionHouseBot.BidPrice.Max", 0.9f);
++    SetConfig(CONFIG_AHBOT_MARKET_SWING, "AuctionHouseBot.Market.Swing", 0.0f);
++    SetConfig(CONFIG_AHBOT_MARKET_SWING_HOURS, "AuctionHouseBot.Market.Swing.Hours", 24);
+ }
+ 
+ uint32 AuctionBotConfig::GetAuctionHouseId(AuctionHouseType houseType) const
+diff --git a/src/server/game/AuctionHouseBot/AuctionHouseBot.h b/src/server/game/AuctionHouseBot/AuctionHouseBot.h
+index 56c403d..a0d702b 100644
+--- a/src/server/game/AuctionHouseBot/AuctionHouseBot.h
++++ b/src/server/game/AuctionHouseBot/AuctionHouseBot.h
+@@ -156,6 +156,8 @@ enum AuctionBotConfigUInt32Values
+     CONFIG_AHBOT_CLASS_RANDOMSTACKRATIO_MISC,
+     CONFIG_AHBOT_CLASS_RANDOMSTACKRATIO_GLYPH,
+     CONFIG_AHBOT_ACCOUNT_ID,
++    CONFIG_AHBOT_MARKET_STAPLES_COUNT,
++    CONFIG_AHBOT_MARKET_SWING_HOURS,
+     CONFIG_UINT32_AHBOT_UINT32_COUNT
+ };
+ 
+@@ -190,6 +192,7 @@ enum AuctionBotConfigBoolValues
+     CONFIG_AHBOT_CLASS_KEY_ALLOW_ZERO,
+     CONFIG_AHBOT_CLASS_MISC_ALLOW_ZERO,
+     CONFIG_AHBOT_CLASS_GLYPH_ALLOW_ZERO,
++    CONFIG_AHBOT_MARKET_STAPLES,
+     CONFIG_UINT32_AHBOT_BOOL_COUNT
+ };
+ 
+@@ -198,6 +201,7 @@ enum AuctionBotConfigFloatValues
+     CONFIG_AHBOT_BUYER_CHANCE_FACTOR,
+     CONFIG_AHBOT_BIDPRICE_MIN,
+     CONFIG_AHBOT_BIDPRICE_MAX,
++    CONFIG_AHBOT_MARKET_SWING,
+     CONFIG_AHBOT_FLOAT_COUNT
+ };
+ 
+diff --git a/src/server/game/AuctionHouseBot/AuctionHouseBotBuyer.cpp b/src/server/game/AuctionHouseBot/AuctionHouseBotBuyer.cpp
+index ddda70a..0cdd7d1 100644
+--- a/src/server/game/AuctionHouseBot/AuctionHouseBotBuyer.cpp
++++ b/src/server/game/AuctionHouseBot/AuctionHouseBotBuyer.cpp
+@@ -105,8 +105,7 @@ uint32 AuctionBotBuyer::GetItemInformation(BuyerConfiguration& config)
+     {
+         AuctionPosting* entry = &itr->second;
+ 
+-        if (entry->IsCommodity())
+-            continue; // skip commodities, there can be thousands of items in a single auction. TODO: partial buys?
++        // zrbfacore: commodities (stackable goods) are bought too, always the whole auction
+ 
+         if (entry->Owner.IsEmpty() || sAuctionBotConfig->IsBotChar(entry->Owner))
+             continue; // Skip auctions owned by AHBot
+@@ -173,6 +172,11 @@ bool AuctionBotBuyer::RollBuyChance(BuyerItemInfo const* ahInfo, AuctionPosting
+     else
+         itemPrice = float(GetVendorPrice(item->GetQuality()));
+ 
++    // zrbfacore: when the seller prices from the vendor buy price (BuyPrice.Seller = 0), judge player listings by
++    // that same market price, so an item listed near the bot's own price can sell
++    if (!sAuctionBotConfig->GetConfig(CONFIG_AHBOT_BUYPRICE_SELLER) && item->GetTemplate()->GetBuyPrice())
++        itemPrice = std::max(itemPrice, float(item->GetTemplate()->GetBuyPrice()) / float(std::max<uint32>(1, item->GetTemplate()->GetBuyCount())));
++
+     // The AH cut needs to be added to the price, but we dont want a 100% chance to buy if the price is exactly AH default
+     itemPrice *= 1.4f;
+ 
+@@ -410,6 +414,8 @@ void AuctionBotBuyer::BuyEntry(AuctionPosting* auction, AuctionHouseObject* auct
+     // Set bot as bidder and set new bid amount
+     auction->Bidder = newBidder;
+     auction->BidAmount = auction->BuyoutOrUnitPrice;
++    if (auction->IsCommodity()) // zrbfacore: commodity price is per unit, the bot buys the whole auction
++        auction->BidAmount = auction->BuyoutOrUnitPrice * auction->GetTotalItemCount();
+ 
+     // Mails must be under transaction control too to prevent data loss
+     auctionHouse->SendAuctionWon(auction, nullptr, trans);
+diff --git a/src/server/game/AuctionHouseBot/AuctionHouseBotSeller.cpp b/src/server/game/AuctionHouseBot/AuctionHouseBotSeller.cpp
+index 386b436..6eca57a 100644
+--- a/src/server/game/AuctionHouseBot/AuctionHouseBotSeller.cpp
++++ b/src/server/game/AuctionHouseBot/AuctionHouseBotSeller.cpp
+@@ -24,7 +24,11 @@
+ #include "Log.h"
+ #include "ObjectMgr.h"
+ #include "Random.h"
++#include "SpellMgr.h"
++#include "SpellInfo.h"
+ #include <sstream>
++#include <algorithm>
++#include <unordered_map>
+ 
+ AuctionBotSeller::AuctionBotSeller()
+ {
+@@ -347,7 +351,9 @@ bool AuctionBotSeller::Initialize()
+         ++itemsAdded;
+     }
+ 
+-    if (!itemsAdded)
++    LoadStaples(excludeItems);
++
++    if (!itemsAdded && _staples.empty())
+     {
+         TC_LOG_ERROR("ahbot", "AuctionHouseBot seller not have items, disabled.");
+         sAuctionBotConfig->SetConfig(CONFIG_AHBOT_ALLIANCE_ITEM_AMOUNT_RATIO, 0);
+@@ -612,7 +618,8 @@ uint32 AuctionBotSeller::SetStat(SellerConfiguration& config)
+     {
+         AuctionPosting const* auctionEntry = &itr->second;
+         if (auctionEntry->Owner.IsEmpty() || sAuctionBotConfig->IsBotChar(auctionEntry->Owner)) // Add only ahbot items
+-            ++itemsSaved[auctionEntry->Items[0]->GetQuality()][auctionEntry->Bucket->ItemClass];
++            if (!_stapleSet.count(auctionEntry->Items[0]->GetEntry())) // zrbfacore: staples have their own count
++                ++itemsSaved[auctionEntry->Items[0]->GetQuality()][auctionEntry->Bucket->ItemClass];
+     }
+ 
+     uint32 count = 0;
+@@ -696,7 +703,31 @@ void AuctionBotSeller::SetPricesOfItem(ItemTemplate const* itemProto, SellerConf
+     if (sAuctionBotConfig->GetConfig(CONFIG_AHBOT_BUYPRICE_SELLER))
+         buyPrice = sellPrice;
+ 
++    // zrbfacore: stackable items are commodities, whose auction price is per unit, not for the whole stack
++    if (itemProto->GetMaxStackSize() > 1)
++        stackCount = 1;
++
+     float basePriceFloat = (buyPrice * stackCount * priceRatio) / (itemProto->GetClass() == 6 ? 200.0f : static_cast<float>(itemProto->GetBuyCount())) / 100.0f;
++
++    // zrbfacore: market swing, each item's price drifts up or down by up to Market.Swing (0.3 = 30%), a new level every
++    // Market.Swing.Hours (default 24), per auction house; in between it slides from the old level to the new one.
++    // Only new listings get the new price, so this adds no extra auctions or database writes
++    if (float swing = sAuctionBotConfig->GetConfig(CONFIG_AHBOT_MARKET_SWING))
++    {
++        auto level = [&](uint32 step) -> float
++        {
++            uint32 h = itemProto->GetId() * 2654435761u ^ (step + 1) * 40503u ^ (uint32(config.GetHouseType()) + 1) * 2246822519u;
++            h ^= h >> 15; h *= 2246822519u; h ^= h >> 13; h *= 3266489917u; h ^= h >> 16;
++            return float(h % 2001) / 1000.0f - 1.0f; // -1 .. 1
++        };
++        time_t period = time_t(std::max<uint32>(1, sAuctionBotConfig->GetConfig(CONFIG_AHBOT_MARKET_SWING_HOURS))) * HOUR;
++        time_t now = GameTime::GetGameTime();
++        uint32 step = uint32(now / period);
++        float t = float(now % period) / float(period);
++        float drift = level(step) * (1.0f - t) + level(step + 1) * t;
++        basePriceFloat *= std::max(0.05f, 1.0f + std::min(swing, 0.95f) * drift);
++    }
++
+     float range = basePriceFloat * 0.04f;
+ 
+     buyout = (static_cast<uint32>(frand(basePriceFloat - range, basePriceFloat + range) + 0.5f) / SILVER) * SILVER;
+@@ -928,68 +959,165 @@ void AuctionBotSeller::AddNewAuctions(SellerConfiguration& config)
+             continue;
+         }
+ 
+-        ItemTemplate const* prototype = sObjectMgr->GetItemTemplate(itemId);
+-        if (!prototype)
+-        {
+-            TC_LOG_DEBUG("ahbot", "AHBot: Unknown item %u auction creating attempt.", itemId);
+-            continue;
+-        }
++        if (CreateBotAuction(config, auctionHouse, trans, itemId))
++            ++count;
++    }
++    CharacterDatabase.CommitTransaction(trans);
+ 
+-        uint32 stackCount = GetStackSizeForItem(prototype, config);
++    TC_LOG_DEBUG("ahbot", "AHBot: Added %u items to auction", count);
++}
+ 
+-        Item* item = Item::CreateItem(itemId, stackCount, ItemContext::NONE);
+-        if (!item)
+-        {
+-            TC_LOG_ERROR("ahbot", "AHBot: Item::CreateItem() returned NULL for item %u (stack: %u)", itemId, stackCount);
+-            return;
+-        }
++// zrbfacore: one bot auction for itemId (moved out of AddNewAuctions so market staples can use it too)
++bool AuctionBotSeller::CreateBotAuction(SellerConfiguration& config, AuctionHouseObject* auctionHouse, CharacterDatabaseTransaction trans, uint32 itemId)
++{
++    ItemTemplate const* prototype = sObjectMgr->GetItemTemplate(itemId);
++    if (!prototype)
++    {
++        TC_LOG_DEBUG("ahbot", "AHBot: Unknown item %u auction creating attempt.", itemId);
++        return false;
++    }
+ 
+-        // Update the just created item so that if it needs random properties it has them.
+-        // Ex:  Notched Shortsword of Stamina will only generate as a Notched Shortsword without this.
+-        item->SetItemRandomBonusList(GenerateItemRandomBonusListId(itemId));
++    uint32 stackCount = GetStackSizeForItem(prototype, config);
++
++    Item* item = Item::CreateItem(itemId, stackCount, ItemContext::NONE);
++    if (!item)
++    {
++        TC_LOG_ERROR("ahbot", "AHBot: Item::CreateItem() returned NULL for item %u (stack: %u)", itemId, stackCount);
++        return false;
++    }
+ 
+-        uint32 buyoutPrice;
+-        uint32 bidPrice = 0;
++    // Update the just created item so that if it needs random properties it has them.
++    // Ex:  Notched Shortsword of Stamina will only generate as a Notched Shortsword without this.
++    item->SetItemRandomBonusList(GenerateItemRandomBonusListId(itemId));
+ 
+-        // Price of items are set here
+-        SetPricesOfItem(prototype, config, buyoutPrice, bidPrice, stackCount);
++    uint32 buyoutPrice;
++    uint32 bidPrice = 0;
++
++    // Price of items are set here
++    SetPricesOfItem(prototype, config, buyoutPrice, bidPrice, stackCount);
++
++    AuctionPosting auction;
++    auction.Id = sObjectMgr->GenerateAuctionID();
++    auction.Items.push_back(item);
++    auction.Owner = sAuctionBotConfig->GetRandChar();
++    if (!auction.IsCommodity())
++        auction.MinBid = bidPrice;
++
++    auction.BuyoutOrUnitPrice = buyoutPrice;
++    auction.StartTime = GameTime::GetGameTimeSystemPoint();
++    auction.EndTime = auction.StartTime + Hours(urand(config.GetMinTime(), config.GetMaxTime()));
++
++    auctionHouse->AddAuction(trans, std::move(auction));
++    return true;
++}
++
++// zrbfacore: market staples. Every tradable item that a profession recipe creates, and every material such a recipe
++// uses, is kept listed (Market.Staples.Count auctions each) in every house the seller runs, so crafted goods that
++// would normally come from other players (Adamantite Frame, potions, bolts of cloth, ores, herbs) are always there.
++void AuctionBotSeller::LoadStaples(std::unordered_set<uint32> const& excludeItems)
++{
++    _staples.clear();
++    _stapleSet.clear();
++    if (!sAuctionBotConfig->GetConfig(CONFIG_AHBOT_MARKET_STAPLES))
++        return;
+ 
+-        // Deposit time
+-        uint32 etime = urand(1, 3);
+-        switch (etime)
++    auto isProfession = [](uint32 skillId) -> bool
++    {
++        SkillLineEntry const* skill = sSkillLineStore.LookupEntry(skillId);
++        if (skill && skill->ParentSkillLineID)
++            if (SkillLineEntry const* parent = sSkillLineStore.LookupEntry(skill->ParentSkillLineID))
++                skill = parent;
++        return skill && (skill->CategoryID == SKILL_CATEGORY_PROFESSION || skill->CategoryID == SKILL_CATEGORY_SECONDARY);
++    };
++
++    auto add = [&](int32 itemId)
++    {
++        if (itemId <= 0 || _stapleSet.count(itemId) || excludeItems.count(itemId))
++            return;
++        ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
++        if (!proto || proto->GetQuality() < ITEM_QUALITY_NORMAL || proto->GetQuality() >= MAX_AUCTION_QUALITY)
++            return;
++        switch (proto->GetBonding())
+         {
+-        case 1:
+-            etime = 43200;
+-            break;
+-        case 2:
+-            etime = 86400;
+-            break;
+-        case 3:
+-            etime = 172800;
+-            break;
+-        default:
+-            etime = 86400;
+-            break;
++            case BIND_NONE:
++            case BIND_ON_EQUIP:
++            case BIND_ON_USE:
++                break;
++            default:
++                return; // soulbound on pickup or quest items can't be traded
+         }
++        if (proto->GetClass() == ITEM_CLASS_QUEST || (proto->GetClass() == ITEM_CLASS_MISCELLANEOUS && proto->GetSubClass() == ITEM_SUBCLASS_BATTLE_PET))
++            return;
++        if (!proto->GetBuyPrice() && !proto->GetSellPrice())
++            return;
++        _stapleSet.insert(itemId);
++        _staples.push_back(itemId);
++    };
+ 
+-        AuctionPosting auction;
+-        auction.Id = sObjectMgr->GenerateAuctionID();
+-        auction.Items.push_back(item);
+-        auction.Owner = sAuctionBotConfig->GetRandChar();
+-        if (!auction.IsCommodity())
+-            auction.MinBid = bidPrice;
++    for (SkillLineAbilityEntry const* ability : sSkillLineAbilityStore)
++    {
++        if (!isProfession(ability->SkillLine))
++            continue;
++        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(ability->Spell);
++        if (!spellInfo)
++            continue;
++        bool crafts = false;
++        for (SpellEffectInfo const* effect : spellInfo->GetEffectsForDifficulty(DIFFICULTY_NONE))
++            if (effect && effect->Effect == SPELL_EFFECT_CREATE_ITEM && effect->ItemType)
++            {
++                add(effect->ItemType);
++                crafts = true;
++            }
++        if (crafts)
++            for (uint32 i = 0; i < MAX_SPELL_REAGENTS; ++i)
++                add(spellInfo->Reagent[i]);
++    }
+ 
+-        auction.BuyoutOrUnitPrice = buyoutPrice;
+-        auction.StartTime = GameTime::GetGameTimeSystemPoint();
+-        auction.EndTime = auction.StartTime + Hours(urand(config.GetMinTime(), config.GetMaxTime()));
++    // staples are listed on their own, so take them out of the random pool
++    for (uint32 q = 0; q < MAX_AUCTION_QUALITY; ++q)
++        for (uint32 c = 0; c < MAX_ITEM_CLASS; ++c)
++            _itemPool[q][c].erase(std::remove_if(_itemPool[q][c].begin(), _itemPool[q][c].end(), [this](uint32 id) { return _stapleSet.count(id) != 0; }), _itemPool[q][c].end());
+ 
+-        auctionHouse->AddAuction(trans, std::move(auction));
++    TC_LOG_INFO("server.loading", ">> AHBot: %u market staples (profession crafts and materials) will always be listed", uint32(_staples.size()));
++}
++
++void AuctionBotSeller::AddStapleAuctions(SellerConfiguration& config)
++{
++    if (_staples.empty())
++        return;
++
++    AuctionHouseObject* auctionHouse = sAuctionMgr->GetAuctionsById(sAuctionBotConfig->GetAuctionHouseId(config.GetHouseType()));
+ 
+-        ++count;
++    std::unordered_map<uint32, uint32> listed;
++    for (auto itr = auctionHouse->GetAuctionsBegin(); itr != auctionHouse->GetAuctionsEnd(); ++itr)
++    {
++        AuctionPosting const* auction = &itr->second;
++        if (auction->Owner.IsEmpty() || sAuctionBotConfig->IsBotChar(auction->Owner))
++            ++listed[auction->Items[0]->GetEntry()];
++    }
++
++    uint32 wanted = std::max<uint32>(1, sAuctionBotConfig->GetConfig(CONFIG_AHBOT_MARKET_STAPLES_COUNT));
++    uint32 budget = sAuctionBotConfig->GetItemPerCycleBoost();
++    uint32 count = 0;
++
++    CharacterDatabaseTransaction trans = CharacterDatabase.BeginTransaction();
++    for (uint32 itemId : _staples)
++    {
++        uint32 have = listed[itemId];
++        while (have < wanted && budget)
++        {
++            --budget;
++            ++have;
++            if (CreateBotAuction(config, auctionHouse, trans, itemId))
++                ++count;
++        }
++        if (!budget)
++            break;
+     }
+     CharacterDatabase.CommitTransaction(trans);
+ 
+-    TC_LOG_DEBUG("ahbot", "AHBot: Added %u items to auction", count);
++    if (count)
++        TC_LOG_DEBUG("ahbot", "AHBot: Added %u market staple auctions", count);
+ }
+ 
+ bool AuctionBotSeller::Update(AuctionHouseType houseType)
+@@ -999,6 +1127,7 @@ bool AuctionBotSeller::Update(AuctionHouseType houseType)
+         TC_LOG_DEBUG("ahbot", "AHBot: %s selling ...", AuctionBotConfig::GetHouseTypeName(houseType));
+         if (SetStat(_houseConfig[houseType]))
+             AddNewAuctions(_houseConfig[houseType]);
++        AddStapleAuctions(_houseConfig[houseType]);
+         return true;
+     }
+     else
+diff --git a/src/server/game/AuctionHouseBot/AuctionHouseBotSeller.h b/src/server/game/AuctionHouseBot/AuctionHouseBotSeller.h
+index f8c599e..50184b1 100644
+--- a/src/server/game/AuctionHouseBot/AuctionHouseBotSeller.h
++++ b/src/server/game/AuctionHouseBot/AuctionHouseBotSeller.h
+@@ -21,8 +21,12 @@
+ #include "Define.h"
+ #include "ItemTemplate.h"
+ #include "AuctionHouseBot.h"
++#include "DatabaseEnvFwd.h"
++#include <unordered_set>
+ #include <array>
+ 
++class AuctionHouseObject;
++
+ struct ItemToSell
+ {
+     uint32 Color;
+@@ -138,6 +142,12 @@ private:
+     SellerConfiguration _houseConfig[MAX_AUCTION_HOUSE_TYPE];
+ 
+     ItemPool _itemPool[MAX_AUCTION_QUALITY][MAX_ITEM_CLASS];
++    ItemPool _staples;                        // zrbfacore: profession crafts + materials, always listed
++    std::unordered_set<uint32> _stapleSet;
++
++    void LoadStaples(std::unordered_set<uint32> const& excludeItems);
++    void AddStapleAuctions(SellerConfiguration& config);
++    bool CreateBotAuction(SellerConfiguration& config, AuctionHouseObject* auctionHouse, CharacterDatabaseTransaction trans, uint32 itemId);
+ 
+     void LoadSellerValues(SellerConfiguration& config);
+     uint32 SetStat(SellerConfiguration& config);
+diff --git a/src/server/worldserver/worldserver.conf.dist b/src/server/worldserver/worldserver.conf.dist
+index 499d369..5500ee1 100644
+--- a/src/server/worldserver/worldserver.conf.dist
++++ b/src/server/worldserver/worldserver.conf.dist
+@@ -3724,6 +3724,39 @@ AuctionHouseBot.BuyPrice.Seller = 1
+ AuctionHouseBot.BidPrice.Min = 0.6
+ AuctionHouseBot.BidPrice.Max = 0.9
+ 
++#
++#    AuctionHouseBot.Market.Staples
++#       Description: zrbfacore. Always keep every tradable item that a profession recipe creates, and every
++#                    material those recipes use, listed in each house the seller runs (Adamantite Frame, potions,
++#                    cloth, ores, herbs...). These are listed on top of the Items.Amount.* counts.
++#       Default:     0 - (Disabled)
++#                    1 - (Enabled)
++
++AuctionHouseBot.Market.Staples = 0
++
++#
++#    AuctionHouseBot.Market.Staples.Count
++#       Description: zrbfacore. How many auctions of each staple the seller keeps up per house.
++#       Default:     1
++
++AuctionHouseBot.Market.Staples.Count = 1
++
++#
++#    AuctionHouseBot.Market.Swing
++#       Description: zrbfacore. How far each item's price drifts up or down from its normal price, as a fraction
++#                    (0.3 = up to 30% cheaper or dearer). Every item moves on its own, and each house has its own market.
++#       Default:     0 - (Off, prices only vary by 4%)
++
++AuctionHouseBot.Market.Swing = 0
++
++#
++#    AuctionHouseBot.Market.Swing.Hours
++#       Description: zrbfacore. Hours between new price levels; in between, prices slide from the old level
++#                    to the new one. Only new listings get the new price.
++#       Default:     24
++
++AuctionHouseBot.Market.Swing.Hours = 24
++
+ #
+ #    AuctionHouseBot.Alliance.Price.Ratio
+ #       Description: Percentage by which the price of items selled on Alliance Auction House is incremented / decreased

@@ -192,6 +192,35 @@ git apply ../tools-repo/tools/bfa/northrend-level-shift.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-faction-camps.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse-aggro.patch
+git apply ../tools-repo/tools/bfa/mechanar-pathaleon.patch
+git apply ../tools-repo/tools/bfa/steamvault-main-chambers-door.patch
+git apply ../tools-repo/tools/bfa/black-morass-scenario.patch
+git apply ../tools-repo/tools/bfa/black-morass-rift-pace.patch
+git apply ../tools-repo/tools/bfa/arcatraz-skyriss-domination.patch
+git apply ../tools-repo/tools/bfa/arcatraz-prison-wipe.patch
+git apply ../tools-repo/tools/bfa/group-quest-scale.patch
+git apply ../tools-repo/tools/bfa/halaa-skirmish.patch
+git apply ../tools-repo/tools/bfa/nagrand-corki-cages.patch
+git apply ../tools-repo/tools/bfa/sethekk-anzu-brood.patch
+git apply ../tools-repo/tools/bfa/halaa-reset-timer.patch
+git apply ../tools-repo/tools/bfa/crystalforge-gossip.patch
+git apply ../tools-repo/tools/bfa/gossip-object-distance.patch
+git apply ../tools-repo/tools/bfa/apexis-reprisal-damage.patch
+git apply ../tools-repo/tools/bfa/loot-currency.patch
+git apply ../tools-repo/tools/bfa/holiday-worldstates.patch
+git apply ../tools-repo/tools/bfa/winter-veil-solo.patch
+git apply ../tools-repo/tools/bfa/winter-veil-reindeer.patch
+git apply ../tools-repo/tools/bfa/winter-veil-flyers.patch
+git apply ../tools-repo/tools/bfa/emote-criteria.patch
+git apply ../tools-repo/tools/bfa/toy-use-criteria.patch
+git apply ../tools-repo/tools/bfa/gossip-close-keep.patch
+git apply ../tools-repo/tools/bfa/chest-quest-activate.patch
+git apply ../tools-repo/tools/bfa/sai-summon-go-wild.patch
+git apply ../tools-repo/tools/bfa/ahbot-market.patch
+git apply ../tools-repo/tools/bfa/hidden-combat-drop.patch
+git apply ../tools-repo/tools/bfa/fel-reaver-destroy-infernal.patch
+git apply ../tools-repo/tools/bfa/besieged-infernal-attackers.patch
+git apply ../tools-repo/tools/bfa/to-legion-hold-disguise.patch
 ```
 
 Upstream is built with MSVC, which accepts two things GCC 14 doesn't, and its CMake can't build the
@@ -857,6 +886,185 @@ his intro line (a player within 30 yd he can see), so Converts killed first left
 after the fight has opened: it set him back into the intro state, where he ignores attackers, until the
 90-second fallback. Only `boss_nethekurse.cpp`.
 
+`mechanar-pathaleon.patch` (after `shattered-halls-nethekurse-aggro.patch`) stops Pathaleon the Calculator from
+casting Domination unless two or more players are fighting him. Domination charms his target; alone, that left
+him with no one to fight and he reset to full health. His Arcane Explosion is heroic-only, as its comment says.
+Only `boss_pathaleon_the_calculator.cpp`.
+
+`steamvault-main-chambers-door.patch` (after `shattered-halls-nethekurse-aggro.patch`) makes The Steamvault's
+Main Chambers Door safe to spawn. Its two access panels kept their use as a SPECIAL boss state, which the core
+does not save, so a server restart mid run left the panels unusable and the door shut. The use is now instance
+data: the panels open up once their boss is dead (also after a restart) and the door opens when both are used.
+Only `steam_vault.h` and `instance_steam_vault.cpp`.
+
+`black-morass-scenario.patch` (after `shattered-halls-nethekurse-aggro.patch`) lets The Black Morass's dungeon
+scenario finish. It counts Chrono Lord Deja and Temporus by scenario events, "Chrono Lord Deja defeated" (13967)
+and "Temporus defeated" (13968), which nothing sent; the instance now sends them when they die (Aeonus counts by
+his kill). Only `instance_the_black_morass.cpp`.
+
+`black-morass-rift-pace.patch` (after `black-morass-scenario.patch`) keeps The Black Morass's rifts coming. Closing
+a rift opened the next one 5 seconds later only for the first 7 of 18; after that each waited out its full 2 minute
+timer. Now the next rift opens 15 seconds after one is done whenever no other rift is open, up to Aeonus, as
+AzerothCore does (it waits 1 second; 15 is our solo tuning). Only `instance_the_black_morass.cpp`.
+
+`arcatraz-skyriss-domination.patch` (after `shattered-halls-nethekurse-aggro.patch`) keeps Harbinger Skyriss
+from charming a lone player. Domination (a charm) went to a random player other than his tank, or to his tank
+when nobody else was there, which left him nobody to fight and reset him; now it only goes to a second player.
+Only `boss_harbinger_skyriss.cpp`.
+
+`arcatraz-prison-wipe.patch` (after `arcatraz-skyriss-domination.patch`) ends The Arcatraz's prison event when
+everyone is dead. The Skyriss encounter runs from Warden Mellichar's start, and the client keeps Release Spirit
+off while an encounter runs; nothing ended it on a wipe. Now Mellichar (before Skyriss's intro) or Skyriss (after
+it) fails the encounter, despawns the event's creatures and brings Mellichar back so the event can be run again.
+Only `arcatraz.cpp` and `boss_harbinger_skyriss.cpp`.
+
+`group-quest-scale.patch` (last, after `arcatraz-prison-wipe.patch`) scales open-world bosses of group quests
+(suggested group 2-5: The Ring of Blood, Terokk's Downfall, ...) to the party fighting them, like DungeonScale
+does in instances: solo they keep 40% health and 35% damage and no hit takes more than 35% of your health; each
+extra party member within 100 yards moves them towards the stock fight, which a full suggested group gets. The
+creatures are read from the world database at startup (elite kill objectives of group quests, their KillCredit
+creatures, creatures whose death gives a group quest's event credit, and adds those summon). Only `solocraft.cpp`
+and the `GroupQuestScale.*` keys in `worldserver.conf.dist` (all optional; missing keys use the defaults).
+`.dungeonscale quest` with a creature selected shows how it is scaled. No SQL.
+Creatures it can't detect are listed in `worldserver.conf` (any rank). The Ogri'la demons summoned at the Fel
+Crystal Prisms for A Fel Whip For Gahk are normal rank but hit like group bosses, so list them:
+`GroupQuestScale.Entries = "22281, 23353, 23354, 23355"`. The Dragonmaw Skybreakers of The Deadliest Trap Ever Laid
+(Shadowmoon Valley, suggested group 3; nine at a time, 5 s respawn, normal rank) are listed with size 3:
+`GroupQuestScale.Entries = "22281, 23353, 23354, 23355, 23440:3, 23441:3"`.
+
+`halaa-skirmish.patch` (after `group-quest-scale.patch`) turns Halaa into a skirmish like the Zangarmarsh
+beacons: while players of one faction stand at the Halaa banner with no enemy players there, waves of the other
+faction's soldiers attack (1-4 one soldier, 5-7 one or two, 8 an elite) and the bar holds just short of capture
+until the elite is dead. The banner gets an 80% neutral zone in the core (its data has 0, which took the town in a
+second) and a lone faction captures twice as fast. Soldier kills give a Halaa Battle Token and the enemy-kill quest
+credit. After 4 hours held with no guard killed, Halaa goes back to neutral, town and all. It also fixes `ObjectMgr::AddCreatureData`
+(script spawns now appear in any loaded grid, not only an active one; half of Halaa's town was missing).
+`OutdoorPvPNA.cpp/.h`, `ObjectMgr.cpp` and a `StopSkirmish()` helper in `OutdoorPvPSkirmish.h`; needs
+`sql/fixes/world/2026_12_13_38_halaa_skirmishers.sql`.
+
+`nagrand-corki-cages.patch` (after `halaa-skirmish.patch`) fixes `go_corkis_prison` in `zone_nagrand.cpp`: the
+first cage (HELP!) now looks for Corki 18369 and the third (Cho'war the Pillager) for Corki 18445, which is where
+the world data and their quests put them (TDB had those two spawns swapped, so the script never found Corki and gave
+no credit). The cage now opens when unlocked and closes again after 30 s, instead of being forced shut, and Corki
+thanks the player who opened it (his lines use `$r` / `$n`).
+Goes with `sql/fixes/world/2026_12_17_33_corki_first_cage.sql`.
+
+`sethekk-anzu-brood.patch` (after `nagrand-corki-cages.patch`) fixes Anzu's bird waves in heroic Sethekk Halls.
+At 66% and 33% he banishes himself for 45 s and calls the Brood of Anzu, but the seven birds spawned at fixed
+spots 18-95 yards above the floor, so only the lowest one reached the fight. Now five birds appear in a ring 20
+yards out and 25 up and join the fight, and the banish ends as soon as the last one dies (AzerothCore). Only
+`boss_anzu.cpp`. Goes with `sql/fixes/world/2026_12_19_00_sethekk_brood_of_anzu.sql`.
+
+`halaa-reset-timer.patch` (after `sethekk-anzu-brood.patch`) makes Halaa's reset work when nobody is in the town.
+The guards were counted only from creatures in loaded grids, so once everyone left and the grids unloaded the count
+read 0 (all guards killed): Halaa turned capturable and its hold clock started over every hour, so it never went back
+to neutral. Guards are now counted only while all of the town's grids are loaded. The hold time is set in minutes with
+`OutdoorPvP.Halaa.ResetMinutes` in `worldserver.conf` (default 60, read at startup), and the GM command `.halaa`
+(also in the console) shows who holds Halaa, its guards, the capture bar and the time left before it goes neutral.
+`OutdoorPvPNA.cpp/.h` only.
+
+`crystalforge-gossip.patch` (after `halaa-reset-timer.patch`) makes the Fel and Bash'ir Crystalforges open their
+purchase window. Their C++ scripts sent npc_text 31000/31001/31100/31101, which neither our world database nor
+TDB 8.3.7 has, and the 8.3.7 client shows no gossip window whose text it cannot load. They now use the forges' own
+texts from gossip_menu 8672/8677 (10910/10922, 10913/10921) with TDB's shard checks: 10 Apexis Shards for the
+purchase text and 1-flask option, 50 for the 5-flask option. `go_scripts.cpp` only.
+
+`gossip-object-distance.patch` (after `crystalforge-gossip.patch`) lets a gossip option on an object count from
+up to 10 yd instead of 5. The client opens an object's menu from a little farther than the server's interaction
+distance (the Apexis Relics float 2-3 yd above their base), so the option picked was silently dropped. The menu
+must still be the one the server sent for that object. `NPCHandler.cpp` only.
+
+`apexis-reprisal-damage.patch` (after `gossip-object-distance.patch`) fixes the Apexis Relic game's punishment.
+In 8.3.7 Apexis Reprisal (40065) deals a percent of max health, and the script fed it fails x 33% of max health
+as that percent, so the first wrong or late press killed. Each wrong or late press now takes 33%, 66%, 99% of max
+health, and the 4th kills, as the script intended. `zone_blades_edge_mountains.cpp` only.
+
+`chest-quest-activate.patch` (after `gossip-close-keep.patch`) makes a chest that belongs to a
+quest (gameobject_template Data8) clickable while that quest is in progress, also when its loot has no item marked
+as quest loot, as TrinityCore master does. Before, only GMs could use such chests (Grishnath Orb for Exorcising the
+Trees, and 41 other spawned chests). `GameObject.cpp` only.
+
+`sai-summon-go-wild.patch` (after `chest-quest-activate.patch`) adds a third parameter to SmartAI
+action 50 (summon gameobject): with `action_param3` 1 the object gets no owner, like an object a spell summons with
+"summon object wild". An object owned by a creature can't be opened by players, so Collection of Souls (185033),
+which Nexus-Prince Razaan drops for Show Them Gnome Mercy! through a summon spell that isn't in the 8.3.7 client,
+was clickable only for GMs. `SmartScript.cpp` and `SmartScriptMgr.h` only.
+
+`ahbot-market.patch` (after `sai-summon-go-wild.patch`) makes the auction house bot stock what
+players would normally craft for each other and lets prices move. Four new `worldserver.conf` keys, all off by default:
+`AuctionHouseBot.Market.Staples = 1` keeps every tradable item a profession recipe creates, and every material those
+recipes use, listed in each house (`Market.Staples.Count` auctions each, on top of `Items.Amount.*`);
+`AuctionHouseBot.Market.Swing = 0.3` lets each item's price drift up to 30% up or down, a new level every
+`Market.Swing.Hours` (24), each house on its own. It also fixes stack prices: a stackable item is a commodity whose
+auction price is per unit, but the bot priced it for the whole stack (a stack of 20 cost 20 times too much each), and
+the bot buyer now buys stackable goods players list and, with `BuyPrice.Seller = 0`, judges listings by the same
+vendor buy price the seller uses. `AuctionHouseBot*.cpp/.h` and `worldserver.conf.dist` only.
+
+`hidden-combat-drop.patch` (after `ahbot-market.patch`) ends combat that nothing else would end.
+When a creature's own aura or area spell hits a player while the creature is out of combat (the Eredar Deathbringer's
+Unholy Aura in the Arcatraz pulses on everyone nearby), both sides go into combat but the creature never gets the
+player on its threat list. If it can't see the player (a rogue sneaking past in stealth) it never attacks or evades,
+so the player stayed in combat for good. A creature in that state now drops combat with anyone it can't see.
+`Creature.cpp` only.
+
+`fel-reaver-destroy-infernal.patch` (after `hidden-combat-drop.patch`) gives The Fel and the
+Furious (10612 / 10613, Shadowmoon Valley) its credit. The possessed Fel Reaver Sentinel's "Destroy Deathforged
+Infernal" (38055) is a script effect with no handler here. The new spell script, a port of AzerothCore's, blows up
+every Deathforged Infernal object (184979) within 30 yd, up to 10, and credits the possessing player for each.
+`zone_shadowmoon_valley.cpp` only. Goes with `sql/fixes/world/2026_12_29_78_fel_and_the_furious.sql`.
+
+`besieged-infernal-attackers.patch` (after `fel-reaver-destroy-infernal.patch`) fixes the
+Infernal Attackers of Besieged! (10562 / 10595, Shadowmoon Valley). An attacker waits invisible until its caster's
+Summon Infernal (37277) drops it from the sky; it now also can't be targeted or fought by players or NPCs until then
+(the template had none of the flags the script removes on landing). The caster's summon no longer despawns after
+60 s out of combat, which left that caster empty for good (AzerothCore: despawn on death only).
+`zone_shadowmoon_valley.cpp` only. Goes with `sql/fixes/world/2026_12_29_79_besieged_infernal_attackers.sql`.
+
+`to-legion-hold-disguise.patch` (last in the chain, after `besieged-infernal-attackers.patch`) makes To Legion Hold
+(10563 / 10596, Shadowmoon Valley) work. Crate Disguise (37097) triggers a server-side spell the 8.3.7 client data
+lacks, so Deathbringer Jovaan never came. Port of AzerothCore's aura script: while disguised you can't move, Jovaan
+teleports in and holds his talk with Warbringer Razuun, and the disguise ending gives the credit.
+`zone_shadowmoon_valley.cpp` only. Goes with `sql/fixes/world/2026_12_29_80_to_legion_hold.sql`.
+
+`loot-currency.patch` (after `halaa-reset-timer.patch`) makes currency loot work. A negative item id in a loot table
+is a currency, but the loot window listed it as an item with the currency's id, and a reference row's conditions
+were never checked, so it was always rolled. Currencies now go in the loot window's currency list (looting one adds
+it to the currency tab), and a reference row is skipped when its conditions (difficulty, skill) fail for the looter.
+`Loot.cpp` and `LootMgr.cpp` only. Goes with `sql/fixes/world/2026_12_22_01_auchindoun_spirit_shards.sql`.
+
+`holiday-worldstates.patch` (after `loot-currency.patch`; needs `holiday-schedule.patch`)
+sets the "holiday is on" world states that holiday achievements check (criteria modifier 67, a
+WorldStateExpression): 841 Feast of Winter Veil, 4488 Love is in the Air, 1472 Children's Week. Nothing set
+them, so those criteria always failed ('Tis the Season, The Winter Veil Gourmet, Holiday Bromance, ...).
+They follow the holiday's game event. Only `GameEventMgr.cpp`.
+
+`winter-veil-solo.patch` (after `holiday-worldstates.patch`) makes the Winter Veil achievements that need
+other players doable alone, with the spawns in `sql/fixes/world/2026_12_15_23_winter_veil_solo.sql`: the ten
+Snowflake Volunteers (9510001-9510010) count as a player of their race and class for "target must be a player
+/ race / class" criteria (Let It Snow); Practice Racers (9510012) and other players' racers in a Crashin'
+Thrashin' slam's path crash and count for the slamming player; kills of non-grey enemy-faction NPCs as a
+Little Helper count as honorable kills for With a Little Helper from My Friends. Also adds the missing PX-238
+Winter Wondervolt script (26275). Only `CriteriaHandler.cpp` and `winter_veil.cpp`.
+
+`winter-veil-reindeer.patch` (after `winter-veil-solo.patch`) makes Preserved Holly work. In 8.3.7 it casts
+Festive Holiday Mount (62061, a one-hour dummy buff) and the core did nothing with it: now a mount summoned
+under that buff shows as the Flying Mounted Reindeer (24906) where it can fly, or the Mounted Reindeer (15665),
+and Fa-la-la-la-Ogri'la counts a flying festive mount as the old Flying Reindeer auras (44824/44825/44827) it
+asks for. Only `CriteriaHandler.cpp` and `SpellAuraEffects.cpp`.
+
+`winter-veil-flyers.patch` (after `winter-veil-reindeer.patch`) scripts the Crashin' Thrashin' Flyer's Rocket
+Attack (148581, a dummy cone): other flyers in the cone, another player's or a Practice Flyer (9510013, from
+`sql/fixes/world/2026_12_25_23_winter_veil_practice_flyers.sql`), are shot down and the kill goes to the
+controlling player (The Danger Zone). Only `winter_veil.cpp`.
+
+`emote-criteria.patch` (after `winter-veil-flyers.patch`) makes emote achievements count. The core passed the
+emote's sound variant index to "do an emote" criteria instead of the emote id the criteria ask for (34 = dance),
+so no emote criterion could ever match (A Frosty Shake and every other /emote achievement). Only `ChatHandler.cpp`.
+
+`toy-use-criteria.patch` (after `emote-criteria.patch`) counts a toy used from the Toy Box as using the item for
+"use item" criteria. A toy has no item in your bags, so the core never counted it (A Frosty Shake's "use the
+Winter Veil Disguise Kit" steps). Only `Spell.cpp`.
+
 `zulfarrak.patch` makes Zul'Farrak's dungeon scenario finishable and sizes the pyramid event for a
 solo player. The scenario's first step waits for two events, "Shadowpriest Sezz'ziz defeated" (23316)
 and "Nekrum Gutchewer defeated" (23315), which nothing sent; the instance now sends them when they
@@ -1450,6 +1658,35 @@ git apply ../tools-repo/tools/bfa/northrend-level-shift.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-faction-camps.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse.patch
 git apply ../tools-repo/tools/bfa/shattered-halls-nethekurse-aggro.patch
+git apply ../tools-repo/tools/bfa/mechanar-pathaleon.patch
+git apply ../tools-repo/tools/bfa/steamvault-main-chambers-door.patch
+git apply ../tools-repo/tools/bfa/black-morass-scenario.patch
+git apply ../tools-repo/tools/bfa/black-morass-rift-pace.patch
+git apply ../tools-repo/tools/bfa/arcatraz-skyriss-domination.patch
+git apply ../tools-repo/tools/bfa/arcatraz-prison-wipe.patch
+git apply ../tools-repo/tools/bfa/group-quest-scale.patch
+git apply ../tools-repo/tools/bfa/halaa-skirmish.patch
+git apply ../tools-repo/tools/bfa/nagrand-corki-cages.patch
+git apply ../tools-repo/tools/bfa/sethekk-anzu-brood.patch
+git apply ../tools-repo/tools/bfa/halaa-reset-timer.patch
+git apply ../tools-repo/tools/bfa/crystalforge-gossip.patch
+git apply ../tools-repo/tools/bfa/gossip-object-distance.patch
+git apply ../tools-repo/tools/bfa/apexis-reprisal-damage.patch
+git apply ../tools-repo/tools/bfa/loot-currency.patch
+git apply ../tools-repo/tools/bfa/holiday-worldstates.patch
+git apply ../tools-repo/tools/bfa/winter-veil-solo.patch
+git apply ../tools-repo/tools/bfa/winter-veil-reindeer.patch
+git apply ../tools-repo/tools/bfa/winter-veil-flyers.patch
+git apply ../tools-repo/tools/bfa/emote-criteria.patch
+git apply ../tools-repo/tools/bfa/toy-use-criteria.patch
+git apply ../tools-repo/tools/bfa/gossip-close-keep.patch
+git apply ../tools-repo/tools/bfa/chest-quest-activate.patch
+git apply ../tools-repo/tools/bfa/sai-summon-go-wild.patch
+git apply ../tools-repo/tools/bfa/ahbot-market.patch
+git apply ../tools-repo/tools/bfa/hidden-combat-drop.patch
+git apply ../tools-repo/tools/bfa/fel-reaver-destroy-infernal.patch
+git apply ../tools-repo/tools/bfa/besieged-infernal-attackers.patch
+git apply ../tools-repo/tools/bfa/to-legion-hold-disguise.patch
 cmake --build build -j"$(nproc)" && cmake --build build --target install
 ```
 
@@ -1532,6 +1769,23 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_09_21_darkmoon_wanderluster.sql` | Darkmoon races: Wanderluster button scripts (Jump To Hazard, Lasso Powerup, Danger Zone) |
 | `2026_12_09_22_darkmoon_race_rotating_powerups.sql` | Darkmoon races: rotating powerup pads cycle Blink/Rocket/Jump instead of showing empty |
 | `2026_12_09_23_darkmoon_powermonger.sql` | Darkmoon races: Powermonger button scripts (Jump To Powerup, Battery, Overwrite, Summon Aggrobots) |
+| `2026_12_15_20_winter_veil_greench.sql` | Winter Veil: Stolen Treats drop 100% from the Abominable Greench (was 1%); Greench tuned for one player |
+| `2026_12_15_21_winter_veil_schedule.sql` | Winter Veil runs every year on the calendar dates (Dec 16 to Jan 2); Dec 25 presents every year (both ended in 2020) |
+| `2026_12_15_22_winter_veil_scripts.sql` | Winter Veil: Crashin' Thrashin' Racer no longer invisible, Wondervolt makes Little Helpers, Disguise Kit mailed a day after A Smokywood Pastures' Thank You! |
+| `2026_12_15_23_winter_veil_solo.sql` | Winter Veil solo achievements: Snowflake Volunteers and Practice Racers in Ironforge, Dancing Snowman in Dalaran (needs `winter-veil-solo.patch`) |
+| `2026_12_15_24_winter_veil_greench_cc.sql` | Winter Veil: the Abominable Greench can be stunned, Gouged, Blinded, feared etc. (kept charm/grip/polymorph/banish/shackle/turn/sap immunity); damage 3.25 -> 2.75 |
+| `2026_12_15_25_winter_veil_snowflake_hunt.sql` | Winter Veil: Snowflake Volunteers scattered around Ironforge, a second set around Orgrimmar, plus Practice Racers in Orgrimmar (run after `_23`) |
+| `2026_12_15_26_winter_veil_smokywood_wagons.sql` | Winter Veil: Smokywood Pastures wagons in Stormwind, Ironforge and Orgrimmar back in Winter Veil (were on Brewfest) |
+| `2026_12_15_27_winter_veil_orgrimmar_floating_lights.sql` | Winter Veil: five floating Lights by the Pandaren tent in Orgrimmar's Valley of Wisdom removed |
+| `2026_12_15_28_winter_reveler_faction.sql` | Winter Veil: Winter Revelers in the inns friendly again (could be attacked) |
+| `2026_12_17_20_smokywood_thank_you_daily_prereq.sql` | Winter Veil: A Smokywood Pastures' Thank You! offered after the daily You're a Mean One... (the daily never counted as its prerequisite) |
+| `2026_12_17_21_copper_racers_race.sql` | Winter Veil: Trusty/Zippy/Heavy Copper Racers race 20 yards ahead instead of sitting still |
+| `2026_12_19_20_mean_one_daily_after_thank_you.sql` | Winter Veil: You're a Mean One... stays a daily after A Smokywood Pastures' Thank You! is done |
+| `2026_12_25_20_winter_veil_gifts.sql` | Winter Veil: every vintage gift (2007-2019) offered under the Dec 25 trees; empty gift boxes filled |
+| `2026_12_25_21_winter_veil_garb_vendors.sql` | Winter Veil (custom): Smokywood Pastures vendors sell the Winter Clothes and Winter Boots for 'Tis the Season |
+| `2026_12_25_22_winter_veil_gift_faction_toys.sql` | Winter Veil: 2017-2019 gifts always hold your faction's toy (could open empty) |
+| `2026_12_25_23_winter_veil_practice_flyers.sql` | Winter Veil (custom): Practice Flyers in Ironforge and Orgrimmar for The Danger Zone; Rocket Attack on the Flyer's bar (needs `winter-veil-flyers.patch`) |
+| `2026_12_25_24_winter_veil_bros_mistletoe.sql` | Winter Veil: Mistletoe can be used on the Brothers for Bros. Before Ho Ho Ho's (CAN_ASSIST type flag; was "Invalid target") |
 | `2026_11_07_05_darkmoon_token_vendors_one_pair.sql` | Darkmoon Faire: token vendors sell only the 60s pouch and the 1g 92s sack (after `_04`) |
 | `2026_11_07_06_darkmoon_carousel_empty.sql` | Darkmoon Faire: carousel rides removed, the platform spins empty |
 | `2026_11_07_30_darkmoon_island_rares.sql` | Darkmoon Island rares: Darkmoon Rabbit spawned (its pet always drops, no solo-lethal bite), Moonfang gets her fight and always drops one of her items, Death Metal Knight spawned in the Cauldron of Rock with his sword; all three are elites that scale with your level (verified in game 2026-11-07) |
@@ -1743,6 +1997,41 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_14_01_shattered_halls_fixes.sql` | Shattered Halls first pass: static Executioner and Reaver Guard parked, Porung heroic only, TDB trash scripts, O'mrogg's Warcloth and heroic quest drops, Alliance portal scout added, quest givers as TDB |
 | `2026_12_14_02_shattered_halls_corpses.sql` | Shattered Halls: the five feign-death set-dressing corpses (Zealots, Gladiators, a Warhound) not selectable and immune |
 | `2026_12_14_03_shattered_halls_savage_enrage.sql` | Shattered Halls: Shattered Hand Savage enrages once per fight (TDB's script repeated it every 60 ms) |
+| `2026_12_16_01_mechanar_fixes.sql` | The Mechanar first pass: static Raging Flames and Nether Wraiths parked, locked duplicate Cache of the Legion parked, TDB trash scripts, Lost Treasure and Pathaleon's Projector 100% while on the quest. Goes with `mechanar-pathaleon.patch` |
+| `2026_12_16_08_mechanar_align.sql` | The Mechanar: spawns aligned where TDB and AzerothCore agree (three extra Tinkerers parked, the two walkway packs before Sepethrea are Centurions and Astromages) |
+| `2026_12_16_00_botanica_fixes.sql` | The Botanica first pass: static Laj and Sarannis summons parked, borrowed feign-death/passive spawn scripts removed, TDB trash scripts, Laj's sample and Warp Splinter's clipping 100% while on the quest |
+| `2026_12_16_07_botanica_protector_faction.sql` | The Botanica: Bloodwarder Protectors hostile again (faction 16 as TDB, the dump had neutral 190) |
+| `2026_12_16_02_steamvault_fixes.sql` | The Steamvault first pass: TDB trash scripts (casters keep casting after the pull), Warlord's Treatise 100% while on the quest, Watcher Jhang no longer offers the Storming the Steamvault breadcrumb |
+| `2026_12_16_03_tbc_caster_mana_phase.sql` | Blood Furnace, Sethekk Halls, Auchenai Crypts, Shadow Labyrinth, Caverns of Time: nine TDB caster scripts no longer drop out of their casting phase right after the pull |
+| `2026_12_16_09_steamvault_align.sql` | The Steamvault: Dreghood Slaves and Coilfang Engineers as TDB and AzerothCore (15 and 12) |
+| `2026_12_16_12_steamvault_entrance_bunnies.sql` | The Steamvault: seven Generic Bunnies by the entrance quest givers parked (they played other maps' visuals: floating crescents) |
+| `2026_12_16_13_steamvault_main_chambers_door.sql` | The Steamvault: Main Chambers Door in front of Kalithresh, as TDB. Goes with `steamvault-main-chambers-door.patch` |
+| `2026_12_16_04_magisters_terrace_fixes.sql` | Magisters' Terrace first pass: Bruisers stacked in Husks parked, static Kalecgos parked (the Scrying Orb event works), Sisters of Torment back to 6, Sunwell vision fiends use the vision copy, heroic double casts, Kael'thas's signet and Vexallus's essence 100% while on the quest, Larethor's breadcrumb offer removed |
+| `2026_12_16_10_magisters_terrace_align.sql` | Magisters' Terrace: trash layout from TDB and AzerothCore (155 spawns of 15 entries), after `2026_12_16_04` |
+| `2026_12_16_05_black_morass_fixes.sql` | The Black Morass first pass: second crocolisk set and static rift mobs parked, Infinite Chronomancer casts again, Infinite Vanquisher on TDB's script, heroic double casts, Aeonus's Hourglass 100% while on the quest, Sa'at's breadcrumb offer removed. Goes with `black-morass-scenario.patch` |
+| `2026_12_16_06_arcatraz_fixes.sql` | The Arcatraz first pass: Warden Mellichar's prison event no longer stalls (every prisoner reports its death), Spiteful Temptress charms only a second player, corpses burst into Protean Spawns again (static spawns on them parked), heroic double casts, The Scroll of Skyriss 100% while on the quest. Goes with `arcatraz-skyriss-domination.patch` |
+| `2026_12_16_11_arcatraz_align.sql` | The Arcatraz: Defenders, Warders, Soul-Eaters, Death Watchers, Soul Devourers as TDB and AzerothCore; Destroyed Sentinels parked |
+| `2026_12_16_14_arcatraz_corpses_unselectable.sql` | The Arcatraz: Defender and Warder Corpses not selectable and immune (they burst into a Protean Horror when a player comes within 8 yards) |
+| `2026_12_15_30_blades_edge_zone_review.sql` | Blade's Edge Mountains zone review against TDB 8.3.7: stray guid scripts, 220 extras and summon statics removed, 372 missing spawns, 42 patrol links, wander, heights, poses, rare pools |
+| `2026_12_15_31_blades_edge_mining_spots.sql` | Blade's Edge: 109 mining spots with 3 stacked ores pooled to one node each (Khorium 5%) |
+| `2026_12_15_32_blades_edge_templates.sql` | Blade's Edge NPC templates as TDB: friendly NPCs immune to players, unselectable triggers, idle emotes |
+| `2026_12_18_30_visible_trigger_models.sql` | 24 invisible trigger spawns pinned to a visible fallback model (imps on Sylvanaar's Grove Seedlings, Blade's Edge ogre/cannon bunnies, an Arathi firecracker bunny) back to model 0, as TDB |
+| `2026_12_23_31_daggertail_lizard_visible_in_combat.sql` | Blade's Edge: Daggertail Lizards drop Phasing Invisibility when they aggro (they attacked while invisible) |
+| `2026_12_23_32_hemathion_second_spot_height.sql` | Blade's Edge: Hemathion's second spawn raised 1.16 yd out of the ground (he fought unseen) |
+| `2026_12_24_30_legion_flak_cannon_ignores_ground.sql` | Blade's Edge: Legion Flak Cannons immune to players as TDB (they chased players on foot) |
+| `2026_12_24_31_nest_dragons_land_on_ground.sql` | Blade's Edge: Obsidia, Rivendark, Furywing and Insidion summoned at TDB's landing spot by their nest (Obsidia was underground) |
+| `2026_12_24_32_nest_dragons_attackable.sql` | Blade's Edge: the four nest dragons lose the dump's aura 39991 and sniffed flags (attacks showed Immune); template as TDB |
+| `2026_12_26_41_grishna_falconwing_fatal_bite.sql` | Blade's Edge: Grishna Falconwing casts Bestial Wrath on her raven instead of Wild Wrath, which in 8.3.7 force-casts a 2.5k Fatal Bite on the player |
+| `2026_12_15_35_netherstorm_zone_review.sql` | Netherstorm zone review against TDB 8.3.7: 672 missing spawns, 48 extras and 31 summon statics removed, beam trigger scripts, 42 patrol links, wander, heights, poses, rare pools |
+| `2026_12_15_36_netherstorm_mining_spots.sql` | Netherstorm: 107 mining spots with 3 stacked ores pooled to one node each (Khorium 5%) |
+| `2026_12_15_37_netherstorm_templates.sql` | Netherstorm NPC templates as TDB: friendly NPCs immune to players, unselectable consoles and markers, idle emotes, Nuramoc flag, Kaylaan friendly |
+| `2026_12_27_31_netherstorm_warp_chasers_araxes.sql` | Netherstorm: Warp Chasers drop Phasing Invisibility on aggro; Agent Araxes's missing action list 2055100 from TDB (Ameer/Ya-six images summoned, statics removed) |
+| `2026_12_27_32_netherstorm_nether_rays.sql` | Netherstorm: Nether Rays moved from the dump's cluster south of Area 52 to TDB/AC's 19 spots with patrol paths (That Little Extra Kick) |
+| `2026_12_27_33_netherstorm_tdb_layouts.sql` | Netherstorm: Voidshriekers, Sunfury Astromancers, Daughters of Destiny moved onto TDB/AC spots (Astromancers 8 -> 4) |
+| `2026_12_27_34_netherstorm_sunfury_technician_paths.sql` | Netherstorm: Sunfury Technician walk-path pairs per console fixed (Coruu technicians ran across the sky to B'naar) |
+| `2026_12_27_35_stormspire_sunfury_ambassador.sql` | Netherstorm: hostile Ambassador Solannas + 2 Honor Guards and a duplicate Nexus-Prince Haramad removed from the Stormspire (TDB/AC 0) |
+| `2026_12_27_36_stormspire_advisor_rahim_spot.sql` | Netherstorm: Protectorate Advisor Rahim moved off the furniture (Four's in-game spot) |
+| `2026_12_28_30_ultris_unending_voidwraiths.sql` | Netherstorm: Unending Voidwraiths fly as TDB (InhabitType 4) instead of sliding/dropping between Ultris pipes; 2 wanderers on TDB paths |
 | `2026_12_15_40_shadowmoon_valley_zone_review.sql` | Shadowmoon Valley zone review against TDB 8.3.7: 1004 missing spawns (Netherwing Mines, front lines, Eclipse Point), 480 extras and 24 summon statics removed, 109 patrol links, wander, heights, poses, Jerrikar pool |
 | `2026_12_15_41_shadowmoon_valley_mining_spots.sql` | Shadowmoon Valley: 93 mining spots with 3 stacked ores pooled to one node each (Khorium 5%) |
 | `2026_12_15_42_shadowmoon_valley_templates.sql` | Shadowmoon Valley NPC templates as TDB: friendly NPCs immune to players, unselectable triggers, Coilskar Defenders/Cobras stand up, idle emotes |
@@ -1776,6 +2065,28 @@ mysql -u root -p bfa_world < ../tools-repo/sql/fixes/world/2026_10_10_00_bandage
 | `2026_12_13_32_outland_level_scaling.sql` | Outland: 162 hostile templates with a fixed level 70-72 get their zone's level scaling (own tuning; TDB 8.3.7 lacks these rows too) |
 | `2026_12_13_33_skettis_warp_chasers.sql` | Skettis: the 23 Blackwind Warp Chasers the Terokkar review removed come back (Hungry Nether Rays needs 10) |
 | `2026_12_13_90_northrend_level_window.sql` | Northrend starts at 68: quests' minimum level +10 (Borean Tundra and Howling Fjord 68 ... Icecrown 77), Northrend-only mobs scale from their zone's Wrath level instead of 58 (own tuning) |
+| `2026_12_13_34_nagrand_zone_review.sql` | Nagrand zone review against TDB 8.3.7: stray guid scripts, extras and summon statics removed, 372 missing spawns, 35 patrol links, wander, heights, poses, rare pools, broken formations |
+| `2026_12_13_35_halaa_outdoor_pvp.sql` | Halaa: both towns' static NPCs, roosts, wagons and the extra capture point removed; the outdoor PvP script spawns the controlling side's town |
+| `2026_12_13_36_nagrand_mining_spots.sql` | Nagrand: 192 mining spots with 2-3 stacked ores pooled to one node each (Khorium 5-8%) |
+| `2026_12_13_37_nagrand_templates.sql` | Nagrand NPC templates as TDB: friendly NPCs immune to players, Ravenous Windroc flag, unselectable triggers, Wilda Bearmane stable master, vendor menus, idle poses |
+| `2026_12_13_38_halaa_skirmishers.sql` | Halaa: the wave soldiers for `halaa-skirmish.patch` (Garadar / Telaar copies of the Zangarmarsh pool, 9100261-9100312, level-scaled 64-83, warriors as Halaani Guards) |
+| `2026_12_14_30_mogor_friendly.sql` | Mogor (18069) friendly until his Ring of Blood fight (faction 35 as TDB; the dump had hostile 1693) |
+| `2026_12_17_30_nagrand_aged_clefthoof_still.sql` | Aged Clefthoof (17133) near Oshu'gun stand still (dead-posed corpses no longer slide; the review had given them TDB's random movement) |
+| `2026_12_17_31_outland_thrash_auras.sql` | Gutripper, Greater Windroc, Fen Strider, Marticar: dump Thrash aura 3417 (extra attacks) removed, as TDB |
+| `2026_12_17_33_corki_first_cage.sql` | Corki's first cage (HELP!) spawns closed with a 300 s respawn (dump had it open); goes with `nagrand-corki-cages.patch` |
+| `2026_12_19_00_sethekk_brood_of_anzu.sql` | Sethekk Halls (heroic): Brood of Anzu cast Screech (AzerothCore). Goes with `sethekk-anzu-brood.patch` |
+| `2026_12_22_01_auchindoun_spirit_shards.sql` | Auchindoun: every boss drops Spirit Shards (currency 1704; the old item 28558 no longer exists): normal 1 in Mana-Tombs / Auchenai Crypts and 2 in Sethekk Halls / Shadow Labyrinth, heroic double (Yor 2, Anzu 4). Goes with `loot-currency.patch` |
+| `2026_12_26_30_dalaran_zone_review.sql` | Dalaran (Northrend) zone review against TDB 8.3.7 and AzerothCore: 90 statics neither has (faction adventurers and duelists that aggroed, hovering visitors, stacked boss images, orphans, toys, elemental-invasion NPCs), 6 Minigobs to 1, 26 TDB spawns, paths, wander |
+| `2026_12_26_32_dalaran_templates.sql` | Dalaran NPC templates as TDB: 73 friendly NPCs immune to players, 4 unselectable bunnies, dynamic flags 0 on 19, commoner holiday gossip |
+| `2026_12_26_33_dalaran_flyer_and_sholazar_portal.sql` | Dalaran: still Argent Peacekeeper over Krasus' Landing moved to its TDB spot (second copy removed); static Pentarus' Portal to Sholazar removed (Pentarus opens it during his flight) |
+| `2026_12_26_34_violet_hold_guards_standing.sql` | Dalaran: Violet Hold Guards outside the instance no longer lie dead (template feign-death aura removed), two stop sitting, patrol as TDB |
+| `2026_12_26_35_dalaran_inn_mobs_mage_imp.sql` | Dalaran: two hostile dump mobs removed from A Hero's Welcome, a guardian mage lifted out of the floor, Summoner Nolric's dump imp script removed |
+| `2026_12_26_36_minigob_hourly.sql` | Dalaran: Minigob Manabonk respawns hourly instead of every 5 minutes (solo realm: fewer polymorphs and mails) |
+| `2026_12_26_37_dalaran_visitors_fly_in.sql` | Dalaran: Dalaran Visitors fly in to Krasus' Landing, land, walk into the city and despawn on a loop (AzerothCore spawns, paths and script); last two hovering dump visitors removed |
+| `2026_12_26_38_dalaran_visitor_mount.sql` | Dalaran: blood elf Dalaran Visitor 32601 rides in on AzerothCore's mount instead of lying flat in the air |
+| `2026_12_26_39_dalaran_visitor_routes.sql` | Dalaran: all six Dalaran Visitors fly one of the two routes Four approved (four of them on copies shifted sideways) |
+| `2026_12_26_40_dalaran_visitors_landing_pose.sql` | Dalaran: Dalaran Visitors stop swimming after landing (script controls their flight flags) and arrive at staggered times |
+| `2026_12_17_32_vendor_gossip_options.sql` | 57 vendor-bag gossip options that only closed the window now open the shop (OptionType 3 / OptionNpcFlag 128), e.g. Spirit Sage Zran in Terokkar |
 | `2026_11_26_32_tower_skirmish_all_classes.sql` | Tower skirmishes: every class for `tower-skirmish-all-classes.patch` (Crusader, Confessor, Runeblade, Windwalker, Grovewarden, Felblade and an elite of every class for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100137-9100208); bigger kits for the first seven classes |
 | `2026_11_26_31_tower_skirmish_class_pool.sql` | Tower skirmishes: the class pool for `tower-skirmish-class-pool.patch` (Pyromancer, Tracker + pet, Earthcaller, Shadowcaller + imp, Cutthroat for Thrallmar, Honor Hold, Stonebreaker and Allerian; 9100113-9100136) |
 | `2026_11_26_30_terokkar_tower_skirmishers.sql` | Terokkar Spirit Towers: the six wave soldiers for `terokkar-tower-skirmish.patch` (Stonebreaker / Allerian Skirmisher, Battlemage and elite Warbringer / Vanguard, level-scaled 62-83, honor kill, no XP); removes five dead duplicate capture banners |

@@ -128,16 +128,1579 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`, delete the client `Cache` folder.
 
-## 2026-12-13 (Core + world: Northrend starts at 68)
+## 2026-12-31 (Core: stuck in combat after sneaking past an aura mob)
 
-### Northrend moves from 58-80 to 68-80
-- **Asked** (Four, 2026-12-13): Northrend shows as available from 58, the same as Outland. Push it closer to the original 70-80 window.
-- **Found:** in 8.3 Northrend shares Outland's window. Its quests scale to the player (`QuestLevel` -1) with `MinLevel` 58 (Borean Tundra, Howling Fjord), 61 (Dragonblight), 63 (Grizzly Hills), 64 (Zul'Drak), 66 (Sholazar Basin) and 67 (Storm Peaks, Icecrown and the rest). 2,836 Northrend mob templates scale from 58 to 100 (`creature_template_scaling`). The Wrath dungeons start at 58-63 in `LFGDungeons.db2`.
-- **Changed** (`sql/fixes/world/2026_12_13_90_northrend_level_window.sql`): every Northrend zone quest that scales gets `MinLevel` +10, which lands each zone on its Wrath starting level: Borean Tundra and Howling Fjord 68, Dragonblight 71, Grizzly Hills 73, Zul'Drak 74, Sholazar Basin 76, Storm Peaks, Icecrown, Crystalsong, Wintergrasp and Hrothgar's Landing 77 (1,509 quests in our dump). Mobs spawned only in Northrend that scaled from 58-67 now start at their zone's level from that list (lowest zone they are spawned in; Dalaran 68), still up to their old max (2,809 templates in our dump). A level 63 player sees level 68+ mobs there. Mobs shared with other continents are untouched. Prints both counts; running it twice changes nothing.
-- **Changed** (`tools/bfa/northrend-level-shift.patch`, after `shadow-labyrinth-scenario.patch`; only `LFGMgr.cpp`, `worldserver.conf.dist`): Wrath dungeons that start below 68 start 10 levels later in the dungeon finder (Utgarde Keep 68, The Nexus 69, Azjol-Nerub 70, Ahn'kahet 71, Drak'Tharon Keep 72, Violet Hold 73, likewise the others and the random Wrath dungeon). `DungeonFinder.NorthrendLevelShift` (default 10, 0 = blizzlike). You can still walk in earlier.
-- **Not changed:** the world map's zone label still says 58-80 (client data). Outland is unchanged. The expansion XP gate at 70 still opens with the first Northrend quest.
-- **Status:** dungeon finder confirmed by Four (2026-12-13: at 67 the Northrend dungeons are no longer listed). Northrend mobs confirmed by Four (2026-12-14: the first Crypt Crawlers at Borean Tundra are level 69, no longer 58+). Our own tuning.
-- **Pick up:** apply the patch, build (`LFGMgr.cpp` rebuilds), run the SQL, restart `worldserver`.
+### Core: no more endless combat from a mob that never saw you
+- **Found** (Four, 2026-12-31, the Arcatraz): after sneaking past an Eredar Deathbringer (20880) in stealth, Four stayed in combat with it (`.debug combat` listed it) and carried that combat into the next fight.
+- **Cause:** the Deathbringer always has Unholy Aura (27987; TDB 8.3.7 and AzerothCore have it too), which hits everyone within 15 yards with Shadow damage every 2 s, even out of combat. A hit puts both sides in combat, but the Deathbringer gets no threat on the player. It couldn't see the stealthed rogue, so it never attacked and never evaded, and nothing else ends that kind of combat.
+- **Changed:** `tools/bfa/hidden-combat-drop.patch` (after `ahbot-market.patch`; `Creature.cpp`): a creature that is in combat but has nobody on its threat list drops combat with every unit it can't see. A visible player still gets aggroed as before. Sneaking past now gives at most a moment of combat per aura tick, which ends once you're out of range. The Arcatraz Sentinels' Energy Discharge shocks on stealthed players are their normal dormant aura (TDB, AzerothCore) and stay.
+- **Status:** CONFIRMED by Four 2026-12-31.
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
+## 2026-12-31 (Core: auction house)
+
+### Core: the auction house bot stocks crafted goods and materials, prices drift daily
+- **Asked** (Four, 2026-12-30): an auction house that looks and plays like a live one, with lots of options to buy, including things another player would normally craft (Adamantite Frame for a quest); refresh daily is fine; price swings daily rather than hourly.
+- **Found** (reading `AuctionHouseBot*.cpp`):
+  - The seller picks random items from every item in the game that passes the filters, so any one crafted item (Adamantite Frame among thousands of white trade goods from every expansion) rarely shows up.
+  - Stackable items are commodities whose auction price is per unit, but the seller priced them for the whole stack: a stack of 20 cost 20 times too much each.
+  - Prices only vary by 4%.
+  - The bot buyer skipped every commodity, so stackable goods a player lists never sell to it, and it judged prices only by the vendor sell price.
+- **Changed** (`tools/bfa/ahbot-market.patch`, last in the docs chain after `sai-summon-go-wild.patch`; `AuctionHouseBot.cpp/.h`, `AuctionHouseBotSeller.cpp/.h`, `AuctionHouseBotBuyer.cpp`, `worldserver.conf.dist`):
+  - `AuctionHouseBot.Market.Staples` (default 0): with 1, every tradable (not bind-on-pickup, not quest, white or better, has a price) item that a primary or secondary profession recipe creates, plus every material those recipes use, is kept listed in every house the seller runs. `AuctionHouseBot.Market.Staples.Count` (default 1) auctions each. They are taken out of the random pool and don't count toward `Items.Amount.*`. The worldserver log prints `AHBot: N market staples` at startup.
+  - `AuctionHouseBot.Market.Swing` (default 0) and `AuctionHouseBot.Market.Swing.Hours` (default 24): each item's price drifts up to Swing (0.3 = 30%) up or down, a new level every Swing.Hours, sliding between levels, each house on its own. Only new listings get the new price.
+  - Stackable items are priced per unit.
+  - The buyer buys commodity auctions (whole auction), and with `BuyPrice.Seller = 0` it judges a listing by the vendor buy price, the same price the seller lists at.
+- **Status:** CONFIRMED by Four 2026-12-30 (auction house much more usable).
+- **Pick up:** rebuild with the patch, add the new keys to `worldserver.conf`, restart worldserver.
+
+## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
+
+### Hotfix: Shadow of the Betrayer counts Akama's Promise
+- **Found** (Four, 2026-12-31): turning in Akama's Promise gave no achievement credit, so Shadow of the Betrayer stopped at 9/10. Its "Akama's Promise" criteria (38706) asks for quest 11052, the removed item-started copy of the quest that nothing offers; the live quest from Akama is 10708.
+- **Changed** (`sql/fixes/hotfixes/2026_12_31_70_akamas_promise_criteria.sql`, bfa_hotfixes): criteria 38706 asks for 10708 (other fields as the client's), with its hotfix_data row. Characters who already turned it in get the credit at their next login.
+- **Status:** CONFIRMED 2026-12-31 (Shadow of the Betrayer and Loremaster of Outland earned at login). Prints `asset_10708 10708`, `hotfix_rows_1 1`.
+- **Pick up:** run the SQL against bfa_hotfixes, restart `worldserver`, delete the client Cache folder, log in.
+
+### DB: The Deadliest Trap Ever Laid, credit on victory, Skybreakers spread out
+- **Found** (Four, 2026-12-31, after _74): Commander Hobb yelled victory twice but nobody got credit; the whole fight bunched up on one spot. The victory list used "group event happens" (action 26), which only credits the player who triggered the script, and the counter that starts it has none. _73 sent every Skybreaker to the same point.
+- **Changed** (`sql/fixes/world/2026_12_31_75_deadliest_trap_credit_spread.sql`): credit via "area explored or event happens" (action 15) on the party stored at quest accept; Skybreakers fly 18 yd above a random defender of their squad and make that their home (old squad point only when no defender is alive, by conditions); Four's video showed them piling into one ball of drakes on their target, so every 5-8 s in combat each picks one of six sides (60 degrees apart) to fight from (lists 2344000-005, action 79).
+- **Status:** CONFIRMED 2026-12-31 (Four completed the Scryer side; Aldor side untested). Prints `credit_rows_2 2`, `spread_rows_4 4`, `conditions_8 8`, `side_lists_6 6`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Config: The Deadliest Trap Ever Laid, Skybreakers scaled for a solo player (optional)
+- **Note:** Four clarified the fight itself is fine solo; the real issue was the bunching (fixed in _75). This config line is optional.
+- **Found** (2026-12-31, my misreading of Four's report): the attacking now works, but the Skybreakers swamp a solo player. The quest is for a group of 3; nine Skybreakers fly at once and each respawns 5 s after dying (as AzerothCore). They are normal rank and their deaths give no quest credit directly, so `group-quest-scale.patch` doesn't detect them.
+- **Changed** (docs, `worldserver.conf` only): `GroupQuestScale.Entries = "22281, 23353, 23354, 23355, 23440:3, 23441:3"`. Solo they get 40% health, 35% damage and no hit over 35% of your health; each extra party member nearby moves them back towards full strength.
+- **Status:** untested.
+- **Pick up:** edit `worldserver.conf`, restart `worldserver`. No SQL, no rebuild.
+
+### DB: The Deadliest Trap Ever Laid, sane Aimed Shot, commanders keep picking targets
+- **Found** (Four, 2026-12-31, after _73): a Skybreaker Aimed Shot hit for 4,221 (38370 adds 8333 in 8.3.7, 1500 in TBC); Commander Hobb helped briefly, then stood still (after his first target died he only aggroes what comes into his aggro range, and the Skybreakers fight in the air).
+- **Changed** (`sql/fixes/world/2026_12_31_74_deadliest_trap_hobb_targets.sql`): Skybreakers and commanders use Aimed Shot 27632 (same cast/cooldown, adds 1080); during the event (phase 1) the commanders attack the closest Skybreaker within 50 yd every 4 s; phase cleared on respawn.
+- **Status:** CONFIRMED 2026-12-31 (Four completed the Scryer side; Aldor side untested). Prints `old_aimed_shot_0 0`, `commander_targeting_2 2`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: The Deadliest Trap Ever Laid, Skybreakers fight at the squad, commanders join in
+- **Found** (Four, 2026-12-31, after _72): a few waves, then the Skybreakers sat at their spawn spots in the air and the event stalled; Commander Hobb stood by. _72's "set home on aggro" rows never ran (our SmartAI moves a home only for a creature target, not a map position), and the commanders were passive and immune to NPCs by my port.
+- **Changed** (`sql/fixes/world/2026_12_31_73_deadliest_trap_fight_at_squad.sql`): Skybreakers fly to a point above their defender squad on (re)spawn and after each reset, make it their home and attack the closest defender; commanders fight (evade disabled during the event so the kill count survives, normal again on respawn); a commander's death fails and resets the event.
+- **Status:** CONFIRMED 2026-12-31 (Four completed the Scryer side; Aldor side untested). Prints `fly_home_rows_6 6`, `passive_immune_0 0`, `evade_rows_4 4`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: The Deadliest Trap Ever Laid, Skybreakers keep fighting and come down
+- **Found** (Four, 2026-12-31): the Dragonmaw Skybreakers killed a few Sanctum defenders, then pulled back and hung in the air out of melee reach. Their spawn spots are 95-170 yd from the defender squads, and a creature only fights within ~66 yd of its home unless recently hit; their Shoot also carried the "no combat movement" cast flag, so they stayed at bow range in the air.
+- **Changed** (`sql/fixes/world/2026_12_31_72_deadliest_trap_skybreakers_engage.sql`): 23440/23441 set their home above their defender squad on aggro; Shoot no longer stops movement, so they close in on their target between shots.
+- **Status:** Shoot part CONFIRMED 2026-12-31 (Four completed the Scryer side; Aldor side untested). The home rows did nothing and are replaced by _73. Prints `home_rows_2 2`, `shoot_moves_2 2`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Commander Hobb invisible (other-gender model links to invisible models)
+- **Found** (Four, 2026-12-31): Commander Hobb showed only his axe; `.npc info` gave display 21342 instead of 21505. creature_model_info (ours and TDB 8.3.7) lists the invisible stalker 21342 as the "other gender" of 21505, and the core swaps to the other-gender display 50% of the time on spawn. Game-wide 11 displays link to an invisible model like this (also Thrall 19556's 19015; the rest are trigger bunnies and cannons).
+- **Changed** (`sql/fixes/world/2026_12_31_71_invisible_other_gender_models.sql`): those 11 DisplayID_Other_Gender links set to 0.
+- **Status:** CONFIRMED 2026-12-31 (Commander Hobb visible on every respawn since). Prints `links_left_0 0`, `hobb_other_gender_0 0`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Zuluhed the Whacked, one Zuluhed per pickup
+- **Found** (Four, 2026-12-31): several Zuluheds in the Dragonmaw Fortress arena. TDB 8.3.7 and AzerothCore spawn none: Karynaku summons him for 5 minutes when you take Zuluhed the Whacked (10866), which ours already did. Ours also had a permanent custom copy (guid 30000015), and our Zuluhed script summoned 8 Dragonmaw Elites each time he appeared.
+- **Changed** (`sql/fixes/world/2026_12_31_70_zuluhed_single.sql`): static Zuluhed removed; Zuluhed 11980 (lists 1198000/1198001) and Dragonmaw Elite 22331 SAI as TDB (= AzerothCore).
+- **Status:** CONFIRMED 2026-12-31 (Four, quest completed). Prints `static_zuluhed_0 0`, `rows_29 29`, `karynaku_summon_1 1`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Teron Gorefiend health as TDB
+- **Found** (Four, 2026-12-30): Karsius died to a single spell from the possessed Teron. Karsius has 8169 health, which matches TDB (health modifier 2.5 at level 72). Teron's own health modifier was 3, TDB has 6, and the event fails if Teron dies.
+- **Changed** (`sql/fixes/world/2026_12_30_74_teron_health_tdb.sql`): Teron 21867 HealthModifier 6.
+- **Status:** CONFIRMED 2026-12-30 (Four: Teron 21,645 health, Karsius 9,019 at level 75).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Teron Gorefiend, I am... possession gets a second try
+- **Found** (Four, 2026-12-30): Teron and Karsius appeared, but you never took control of Teron, so Karsius stayed friendly (only the possession's forced reaction makes him hostile). Casting 37748 by hand a moment later (`.cast 37748` on Teron) worked. Also: a possessed Teron skipped the event phase and Teron Freed rows, and 9 static Chains of Shadows (TDB and AzerothCore 0) doubled the 9 that Teron Freed summons.
+- **Changed** (`sql/fixes/world/2026_12_30_73_teron_possession_retry.sql`): the spirit's script casts the possession again 3 s after Karsius appears if you don't have it yet; rows 7/8 run while possessed; static chains 315434-315442 removed.
+- **Status:** CONFIRMED 2026-12-30 (Four: possessed Teron on his own, killed Karsius, event finished). Prints `rows_13 13`, `while_possessed_7 7`, `static_chains_0 0`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Netherwing nodes always visible with their glow (TDB type)
+- **Found** (Four, 2026-12-30): the 8.3.7 client fades our 8.x type 50 gathering nodes in and out for players without the profession, while their glow stays. Four's choice: node and glow always visible together.
+- **Changed** (`sql/fixes/world/2026_12_30_72_netherwing_nodes_tdb_type.sql`): Nethercite Deposit 185877 / Netherdust Bush 185881 now TDB's type 3 chest (consumable, restock 1/1, linked glow 185878); our 8.x locks and loot kept. Everyone sees them with "Requires Mining / Herbalism".
+- **Status:** CONFIRMED 2026-12-30 (Four).
+- **Pick up:** run the SQL, restart `worldserver`, delete the client Cache folder.
+
+### Core: gathering node glow follows the node
+- **Found** (Four, 2026-12-30): after `2026_12_30_71`, each Nethercite Deposit / Netherdust Bush still left one glow for a player without Mining / Herbalism. That glow is the node's own linked trap (185878, 8.x retail data), spawned by the core with every node; the client hides the node from non-gatherers but not its glow. Four: no profession, no node, no glow (the dailies need Herbalism / Mining 350 anyway).
+- **Changed** (`tools/bfa/gathering-node-glow.patch`, last in the docs chain; `GameObject.cpp`): a trap that some gathering node uses as its linked trap is never visible to a player who lacks that node's gathering skill (any rank). GMs see it.
+- **Status:** WITHDRAWN 2026-12-30. It worked, but Four saw that the nodes are regular gathering nodes the 8.3.7 client fades in and out for non-gatherers by itself, and chose to keep each node's own glow for everyone. Patch removed from the docs chain; reverse it with `git apply -R`.
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
+### DB: Netherwing node glows no longer doubled
+- **Found** (Four, 2026-12-30): glows left behind at Nethercite Deposits / Netherdust Bushes on Netherwing Ledge with GM off. The nodes (Netherwing dailies Nethercite Ore / Netherdust Pollen) are 8.x gathering nodes, shown only to players with Mining / Herbalism, and each spawns its own linked glow (185878). The dump also had 147 static copies of that glow (TDB and AzerothCore: none).
+- **Changed** (`sql/fixes/world/2026_12_30_71_nethercite_smoke_doubles.sql`): the 147 static glows removed; nodes untouched.
+- **Status:** CONFIRMED 2026-12-30 (the copies are gone; each node keeps its own glow).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Oronok's family waits on the ledge for Cyrukh (undo part of _95)
+- **Found** (Four's video, 2026-12-30): with `_95` + `_96`, the helpers attacked Cyrukh on arrival while he was still walking in and immune, the attack failed, they evaded and walked their TDB evade path back to the altar; Cyrukh then crossed the altar and killed Oronok alone, and the sons passed him going the other way.
+- **Changed** (`sql/fixes/world/2026_12_30_70_oronok_no_early_attack.sql`): the three attack-on-arrival rows from `_95` removed; the helpers wait on the ledge and Cyrukh (via `_96`) comes to them, attacks Oronok and calls the sons. The heal signal and strike targets from `_95` stay.
+- **Status:** CONFIRMED 2026-12-30 (Four: The Cipher of Damnation completed, Oronok and sons fought Cyrukh).
+- **Pick up:** run the SQL (after `_95` and `_96`), restart `worldserver`, use the Cipher again.
+
+### DB: Cyrukh walks up to Oronok's ledge to fight
+- **Found** (Four, 2026-12-29, after `_95`): still no fight. Cyrukh's path ends down in the lava (z 39.8) while Oronok and his sons stop on the ledge west of the altar (z 57), 35-43 yd away. Cyrukh finds no ground path up, is flagged "cannot reach target", and in HavenCore that flag makes him refuse every attack (`Creature::IsEvadingAttacks`), so the sons' attacks fail too; 5 s later he evades back. Same data in TDB and AzerothCore.
+- **Changed** (`sql/fixes/world/2026_12_29_96_cyrukh_fight_spot.sql`): Cyrukh walks on to a second point on the ledge (the dump's static Cyrukh spot, 27 yd from Oronok) and is released there; walk speed back to TDB's.
+- **Status:** CONFIRMED 2026-12-30 (Four: The Cipher of Damnation completed, Oronok and sons fought Cyrukh).
+- **Pick up:** run the SQL (after `_95`), restart `worldserver`, use the Cipher again.
+
+### DB: Oronok and his sons fight Cyrukh
+- **Found** (Four, 2026-12-29): after the ritual, Oronok, Borak and Gromtor stood idle in the lava while Cyrukh fought the player; no taunts, no heals. The TDB/AzerothCore script only works by timing: Cyrukh orders the sons to attack while they are still walking in, immune to NPCs, so the order is lost; Oronok never attacks on his own. Gromtor asked for heals with data 4 4 while Oronok listened for 5 5; Borak's Eviscerate and Gromtor's Heroic Strike targeted themselves.
+- **Changed** (`sql/fixes/world/2026_12_29_95_oronok_sons_join_fight.sql`): each helper attacks Cyrukh on reaching his spot; Oronok heals Gromtor on 4 4; the two strikes hit their victim.
+- **Status:** CONFIRMED 2026-12-30 for the heal signal and strike targets; its attack-on-arrival rows were removed by `2026_12_30_70`.
+- **Pick up:** run the SQL, restart `worldserver`, use the Cipher again.
+
+### DB: Altar of Damnation Remnants friendly, Gul'dan stays out of fights
+- **Found** (Four, 2026-12-29): the five Aspects of Gul'dan at the Altar of Damnation were aggressive, and fighting them pulled Gul'dan in. Dump faction 14 on the Remnants (TDB 1841, friendly) plus a stray invisibility script; Gul'dan lacked TDB's IMMUNE_TO_PC.
+- **Changed** (`sql/fixes/world/2026_12_29_94_altar_remnants_guldan.sql`): Remnants faction 1841 and no script (as TDB); Gul'dan unit_flags 33536 + civilian (as TDB).
+- **Status:** CONFIRMED 2026-12-30 (Four: Remnants stayed friendly).
+- **Pick up:** run the SQL, restart `worldserver`, delete the client Cache folder.
+
+### DB: Cyrukh the Firelord waits for the Cipher ritual
+- **Found** (Four, 2026-12-29): The Cipher of Damnation says to summon Cyrukh, but he was already standing at the Altar of Damnation. TDB 8.3.7 and AzerothCore have no static Cyrukh, Borak, Gromtor or event Oronok; the Cipher (37236, event 13961) summons the ritual trigger whose script summons them. Our dump had static copies of all four.
+- **Changed** (`sql/fixes/world/2026_12_29_93_cipher_of_damnation_statics.sql`): the four static copies removed (guids 315320, 315321, 315322, 315269). The quest giver Oronok (21183) is untouched.
+- **Status:** CONFIRMED 2026-12-30 (Four: The Cipher of Damnation completed, Oronok and sons fought Cyrukh).
+- **Pick up:** run the SQL, restart `worldserver`, use the Cipher at the altar.
+
+### DB: Ruul the Darkener flies his patrol
+- **Found** (Four, 2026-12-29): Ruul was nowhere to be found for Borak's Charge; only his Netherdrake stood on the ground away from the quest area. My 2026_12_29_76 had put Ruul on TDB's spawn spot 125 yd up, but our script had no flight or patrol, so he hung in the sky; the drake was a dump static (TDB/AC summon it when Ruul dies).
+- **Changed** (`sql/fixes/world/2026_12_29_92_ruul_the_darkener.sql`): TDB script (flies path 21315 down over the Netherwing Fields and back, aggro lines, summons the Netherdrake on death), TDB flight/flags, drake script as TDB, static drake removed.
+- **Status:** CONFIRMED 2026-12-29 (Four: Ruul came down on his patrol, Borak's Charge completed).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: To Catch A Thistlehead brings one envoy
+- **Found** (Four, 2026-12-29): two Envoy Icarius and two Blood Lord Zaraths came. Planting the bundle already summons them through its event (13888); our dump's bundle object script summoned both again on spawn.
+- **Changed** (`sql/fixes/world/2026_12_29_91_thistlehead_single_envoy.sql`): bundle script replaced by TDB's (only reacts when Icarius picks it up).
+- **Status:** untested. Prints `bundle_rows_1 1`, `extra_summons_0 0`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Earthmender Wilda escort as AzerothCore (Coilskar Cistern)
+- **Found** (Four, 2026-12-29): Captured Water Spirits stood in bubbles on the surface by Oronok. They belong to Escape from Coilskar Cistern (10451): our old C++ escort never touched them and TDB has no event.
+- **Changed** (`sql/fixes/world/2026_12_29_90_wilda_escort.sql`): AzerothCore's event. Wilda floats in a Watery Prison held by Earthmender Wilda Triggers inside the cistern; killing the Keeper of the Cistern frees her; she leads you to five imprisoned spirits, frees them ("Thank you, earthmender."), and walks out of the cistern, with naga assassins ambushing on the way. Wilda's C++ script dropped for SAI, Keeper/Wilda/spirits/triggers to AC spots (3 triggers added, 4 surface spirits removed), AC paths and texts. AC's serverside ambush spell is replaced by a direct Coilskar Assassin summon.
+- **Status:** untested. Prints empty `script_empty`, `spirits_5 5`, `triggers_6 6`, `wilda_rows_47 47`, `path_points_37 37`, `texts_12 12`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Gorefiend Divination quests offered together
+- **Found** (Four, 2026-12-29): after Divination: Gorefiend's Cloak no further quest came. My 2026_12_15_72 copied TDB's "all three" group (-10634) on top of the dump's chain links (Cloak -> Truncheon -> Armor); in this core a prerequisite inside an "all of them" group needs every other member rewarded, including the quest being offered, so Truncheon and Armor could never show. TDB alone is broken too (Armor needs the Horde Lore and Legend, Cloak the Alliance one).
+- **Changed** (`sql/fixes/world/2026_12_29_89_divination_gorefiend.sql`): no chain links between the three; each is offered once either Teron Gorefiend - Lore and Legend (10633 Horde / 10644 Alliance) is rewarded, as the wiki chain shows. Teron Gorefiend, I am... still needs all three.
+- **Status:** CONFIRMED 2026-12-29. Prints `quests_3 3`, `conds_6 6`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Kindness calls the nearest hungry drake
+- **Found** (Four, 2026-12-29): after one feeding, new carcasses often drew no drake. The carcass spell always picks the nearest Mature Netherwing Drake, and the drake script (same in TDB and AzerothCore) ignores carcasses for 1 minute after eating (Has Eaten Recently), so the same full drake kept being picked.
+- **Changed** (`sql/fixes/world/2026_12_29_88_kindness_hungry_drake.sql`): the spell's target condition also requires the drake not to have Has Eaten Recently, so the nearest hungry drake answers. Small playability change on top of TDB/AC.
+- **Status:** CONFIRMED 2026-12-29. Prints `conds_2 2`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Thwart the Dark Conclave event as TDB
+- **Found** (Four, 2026-12-29): the Staff of Parshah only worked standing in the lava, and the Summoned Old God stayed after the credit. Ours had only the credit row and a static Unguarded Summoning Site (spell focus, 25 yd) floating over the pit; the ritualists had no event script.
+- **Changed** (`sql/fixes/world/2026_12_29_87_thwart_dark_conclave.sql`): TDB 8.3.7 event. Ritualists channel at the target and tell the Old God when they die; after all 4 die the Summoning Site appears on the ledge by the ritualists for 4 minutes; the staff gives group credit and the Old God's Infernal Oversoul's Wrath kills it and the Voidstorm. Static site removed, ritualists respawn in 5 minutes like the Old God.
+- **Status:** CONFIRMED 2026-12-29 (quest completed). Prints `static_site_0 0`, `rows_10 10`, `wrath_conds_4 4`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Shadowmoon summon groups no longer doubled
+- **Found** (Wayfarer, 2026-12-29): Xi'ri's army for A Distraction for Akama (10985) came out twice. Our creature_summon_groups holds every TDB row twice for Xi'ri 18528, Akama 21700, the Shadowmoon Valley Invisible Trigger (Tiny) 21310 and Earthmender Torlok 21024.
+- **Changed** (`sql/fixes/world/2026_12_29_86_shadowmoon_summon_group_doubles.sql`): those 5 groups replaced by TDB 8.3.7's rows, once each (34 rows).
+- **Status:** untested. Prints `xiri_19 19`, `all_34 34`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Teron Gorefiend, I am... gets its possession event
+- **Found** (Four, 2026-12-29): a Teron Gorefiend stood beside the Ancient Shadowmoon Spirit after Lore and Legend. TDB 8.3.7 and AzerothCore spawn neither Teron nor Karsius: the event of Teron Gorefiend, I am... (10639 / 10645) creates both. Ours had static copies of both and a stub event (Alliance only, summoned a hostile Karsius to kill).
+- **Changed** (`sql/fixes/world/2026_12_29_85_teron_gorefiend_event.sql`): statics 315443/315433 removed; AzerothCore's event: the spirit becomes Teron and you possess him (37748; AC's server-side 37769/37782 are not in 8.3.7), Chains of Shadows and Karsius appear, Teron has Unholy Armor / Touch of Darkness / Death and Decay / Haste (TDB template), killing Karsius ends the possession and Teron rides off; if Teron dies or Karsius resets, everything despawns and you retake the quest (spirit back in 2 min). Teron/Karsius templates as TDB.
+- **Status:** CONFIRMED 2026-12-30 with the _30_73 retry (Four). Prints `statics_0 0`, `rows_50 50`, `teron_spell1_37729 37729`.
+- **Pick up:** run the SQL, restart `worldserver`, clear the client Cache (template flags changed).
+
+### DB: Invasion Point: Cataclysm return teleporter
+- **Found** (Four, 2026-12-29): the teleporter at Invasion Point: Cataclysm did nothing. Its areatriggers 4561/4562 have no teleport row in our data or TDB 8.3.7.
+- **Changed** (`sql/fixes/world/2026_12_29_83_invasion_point_return.sql`): both triggers send you to Legion Hold at AzerothCore's spot (-3278.63, 2831.31, 123.01), just north of the outgoing pad, via SmartAI.
+- **Status:** untested. Prints `triggers_2 2`, `rows_2 2`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Legion Hold teleporter to Invasion Point: Cataclysm works
+- **Found** (Four, 2026-12-29): stepping into the Legion Hold teleporter gave "Requires Legion Hold Teleporter", or "Can't do that while moving" from the middle. Areatrigger 4560's C++ script makes you cast Use Legion Teleporter (37387 Alliance / 37389 Horde) as a normal spell. In 8.3.7 the Alliance one has a 3 s cast and needs the teleporter focus within 3 yd, and the trigger fires only once as you walk in, so it always failed.
+- **Changed** (`sql/fixes/world/2026_12_29_81_legion_hold_teleporter.sql`): trigger 4560 now uses a SmartAI script with the same checks (alive, Gaining Access 10589 / 10604 rewarded, your faction) that casts the spell triggered (no cast time, no focus check). Destinations unchanged (TDB and AC agree).
+  - `sql/fixes/world/2026_12_29_82_legion_hold_teleporter_focus.sql` (after Four's test: only jumping in the middle worked): even the triggered spell needs the focus object within half its size (6 -> 3 yd), and the pad trigger is about 8 x 10 yd. Our focus object 300110 size 6 -> 18 (9 yd) so the whole pad counts.
+  - `sql/fixes/world/2026_12_29_84_legion_hold_teleporter_direct.sql` (after Four's test: _82 changed nothing, still only jumping worked): even a triggered cast keeps the 3 s cast time here, and a cast-time spell fails at once on a moving player. The pad now teleports you straight to the spell's destination (TDB = AC), same conditions.
+- **Status:** CONFIRMED by Four 2026-12-29 with _84 (walking onto the pad teleports); _82 made no difference. Prints `teleport_rows_2 2`, `conditions_6 6` too. Prints `script_SmartTrigger SmartTrigger`, `rows_2 2`, `conditions_6 6`; `focus_size_18 18`.
+- **Pick up:** run the SQL files, restart `worldserver`.
+
+### Core + DB: To Legion Hold meeting happens
+- **Found** (Four, 2026-12-29): the crate disguise at the Legion Communicator worked, then nothing. The disguise (37097) triggers 37492, a server-side spell missing from the 8.3.7 client data, which is what summons Deathbringer Jovaan. Jovaan was also faction 14 (would attack the crate), Razuun faction 7, and Jovaan's script turned toward a Thorium Vein in our data.
+- **Changed:**
+  - `tools/bfa/to-legion-hold-disguise.patch` (last in the docs chain; `zone_shadowmoon_valley.cpp`): AzerothCore's aura script. While disguised you can't move (1 min); Jovaan teleports in, walks to the device and talks with the image of Warbringer Razuun; credit for "Discover Legion's Plans" when the disguise ends.
+  - `sql/fixes/world/2026_12_29_80_to_legion_hold.sql`: script bound to 37097; Jovaan faction 954 and Razuun 35 (TDB); Jovaan's SmartAI as TDB (also lights the device's infernal hologram), his turn-to target set to our device (guid 68784).
+- **Status:** CONFIRMED by Four 2026-12-29 (meeting plays, credit given). Prints `script_1 1`, `jovaan_faction_954 954`, `jovaan_rows_5 5`.
+- **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`.
+
+### Core + DB: Besieged! infernals no longer invisible and attackable
+- **Found** (Four, 2026-12-29): at the Besieged! camps (10562 Alliance / 10595 Horde) the Wildhammer defenders and the player fought invisible Infernal Attackers. TDB 8.3.7 and AzerothCore spawn no Infernal Attackers: 91 hidden casters each summon one and drop it from the sky. The dump also had 72 static attackers. Our script hides every attacker until the drop spell hits it, and only a caster's own summon ever gets that spell, so the 72 wandered invisible forever. The template also lacked the "can't be targeted" flags the script removes on landing, and a caster's summon despawned after 60 s out of combat, leaving that caster empty until a restart.
+- **Changed:**
+  - `sql/fixes/world/2026_12_29_79_besieged_infernal_attackers.sql`: the 72 static Infernal Attackers removed; 21 casters that stood off the TDB spots (12 about 1000 yd south, 9 copies stacked on another caster) moved to the 21 TDB spots that had none, all 91 respawn in 3 min as TDB; the template's unused SmartAI cleared (as TDB).
+  - `tools/bfa/besieged-infernal-attackers.patch` (after `fel-reaver-destroy-infernal.patch`; `zone_shadowmoon_valley.cpp`): a hidden attacker is immune to players and NPCs, pacified and unselectable until it lands; the caster's summon stays until killed (AzerothCore).
+- **Status:** CONFIRMED by Four 2026-12-29. Prints `static_attackers_0 0`, `casters_91 91`, `moved_21 21`.
+- **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`.
+
+### Core + DB: The Fel and the Furious works
+- **Found** (Herald, 2026-12-29, achievement walk for Shadow of the Betrayer): News of Victory needs The Fel and the Furious (10612 Alliance / 10613 Horde), and that quest could not be done. Clicking a Fel Reaver Control Console cast a client dummy that does nothing here, the possessed Fel Reaver's "Destroy Deathforged Infernal" (38055) had no script, and the Horde site had none of the Deathforged Infernals to smash.
+- **Changed:**
+  - `sql/fixes/world/2026_12_29_78_fel_and_the_furious.sql`: the 6 consoles make you possess the nearest Fel Reaver Sentinel (TDB possess spells 38003/38121/38123/38126/38128/38130); 157 Deathforged Infernal objects added at TDB 8.3.7's spots along the Deathforge road and the north (Horde) site (ours had 53, TDB 210; guids 735409100-735409256); spell script bound to 38055.
+  - `tools/bfa/fel-reaver-destroy-infernal.patch` (after `sai-summon-go-wild.patch`; `zone_shadowmoon_valley.cpp`): port of AzerothCore's script. Destroy blows up every infernal within 30 yd (up to 10, rocket visual), each one despawns for 3 min and gives the possessing player one credit (60 needed).
+- **Status:** untested. Compiles (syntax check with the script headers). Prints `infernals_210 210`, `consoles_6 6`, `script_1 1`.
+- **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`.
+
+### DB: The Deadliest Trap Ever Laid has its battle
+- **Found** (Herald, 2026-12-29): the Netherwing quest (11101 Aldor from Commander Arcus, 11097 Scryer from Commander Hobb) completes on an event that nothing sent, here or in TDB 8.3.7. Accepting it did nothing.
+- **Changed** (`sql/fixes/world/2026_12_29_77_deadliest_trap_ever_laid.sql`), AzerothCore's event ported to our SmartAI:
+  - Accepting the quest: the commander runs to the Altar of Sha'tar / the Sanctum ledge, 10 defenders appear, then 9 Dragonmaw Skybreakers on nether drakes that fly in at the defenders and come back 5 s after dying. 20 Skybreaker deaths complete the quest for your party; the commander cheers, everything vanishes and he is back at his post 30 s later.
+  - Two spawn groups per side (5300-5303, manual spawn), new spawns 735409000-735409028. The dump's 18 Skybreakers hovering over the Sanctum (TDB and AC have none, two per spot) became the Sanctum group: 9 on AC's spots, 9 removed.
+  - Different from AC: the commander stays out of the fight (our SmartAI forgets its kill count every time a creature leaves combat), and a 15 min timeout fails the quest and resets the event if you leave.
+  - Templates as TDB/AC: Skybreaker 23441 faction 14 to 1877, Altar Defender 23453 1743 to 1875, Skybreakers can fly, defenders hold their bows ready. Commander Hobb moved to the TDB/AC spot (19 yd off).
+- **Status:** CONFIRMED 2026-12-31 with _31_72 to _31_75 (Four completed the Scryer side; Aldor side untested). Prints `group_members_38 38`, `sanctum_skybreakers_9 9`, `quest_starts_2 2`, `skybreaker_faction_1877 1877`.
+- **Pick up:** run the SQL, restart `worldserver` (spawn groups load at startup).
+
+### DB: Shadowmoon quest mobs back in their quest areas
+- **Checked** (directive check 23 and the single-spawn pass, on top of Wayfarer's Shadowmoon world branch): every quest's kill targets, quest objects and main loot sources against the quest map areas and TDB 8.3.7 / AzerothCore.
+- **Changed** (`sql/fixes/world/2026_12_29_76_shadowmoon_quest_area_spawns.sql`):
+  - 19 named quest mobs and quest NPCs moved to the spot TDB and AC agree on, with TDB movement and patrol paths (respawn at most 5 min): Ruul the Darkener (625 yd off), Ronag the Slave Driver (outside the Netherwing Mines, now inside), Barash the Den Mother, Arvoar the Rapacious, Makazradon, Val'zareq the Conqueror and his 4 Blood Knights, Corok the Mighty, Chancellor Bloodleaf, Tyrantus, Vhel'kur (flies his TDB path), Zandras, Uylaru, Asghar, Reth'hedron, Agadai, Commander Arcus, the Air credit marker and Azaloth's credit marker.
+  - 6 Crazed Murkblood Miners and both Foremen moved from outside into the mine (Crazed and Confused), 2 Deathforge Tinkerers back to the Deathforge.
+  - Fel Reaver Power Core (Setting Up the Bomb) and The Doctor's Strongbox moved to their TDB spots.
+  - Removed: 6 extra copies of Alandien (Varedis Must Be Stopped; TDB/AC have 1), a Cataclysm-era Wildhammer Guard standing inside Ordinn Thunderfist. Dragonmaw Foreman (starts Dragons are the Least of Our Problems) stood inside Illidari Lord Balthas; moved to its TDB spot.
+  - Left alone: Shadowlord Deathwail. TDB flies him high above the terrace with no script; ours stands where he can be killed.
+- **Status:** untested. Prints `moved_of_33 33`, `alandien_1 1`, `paths_9 9`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Shadowmoon quest drops back up to TDB
+- **Changed** (`sql/fixes/world/2026_12_29_75_shadowmoon_quest_drops_tdb.sql`), Four's rule from Netherstorm (raise to TDB, never lower): 38 drops, e.g. Shadowmoon Shuffle and Tabards of the Illidari 50 to 80%, Summoning Chamber and Rod of Lianthe parts 50 to 100%, Ata'mal Armaments 50 to 70%, Illidari-Bane Shard, Val'zareq's journal and the Partially Digested Hand (single named sources) to 100%, Rocknail parts 88 to 100%. Murkblood Escape Plans (starts The Great Murkblood Revolt) never dropped at all; now 15% from Crazed Murkblood Miners and Black Blood of Draenor (TDB). Marks of Sargeras, Sunfury Signets, Arcane Tomes and Fel Armaments unchanged.
+- **Checked, no change:** quest chains (ours only add prerequisites; no faction lockouts), Shadow of the Betrayer criteria reachable for both factions (the Wildhammer Gryphon Rider is called with the flare gun, as in TDB), objects' loot.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-12-24 (Quests: Shadowmoon Valley, new directive checks)
+
+### DB: hostile helper NPCs kept out of fights, stray Enraged Souls removed (TDB values)
+- **Why:** after Ogri'la (invisible Blade's Legion Target and Simon Unit attacking), Four added checks to the zone quest directive; this is the Shadowmoon Valley run.
+- **Changed** (`sql/fixes/world/2026_12_24_75_shadowmoon_helper_flags.sql`), all values as TDB 8.3.7:
+  - Enraged Earthen / Watery / Airy Soul: one static of each stood hostile and attackable (TDB has none; the Enraged Spirits summon them on death and walk them to your Totem of Spirits). Statics removed, templates flagged as TDB.
+  - Trigger + civilian flags on invisible helpers: Deathforge Caster, Legion Hold Glyph, Legion Teleporter, Arcano-Scorp Credit, Illidari Blade Target / Bane Caster, Arakkoa Target, Altar of Shadows caster, Dragonmaw Raid Credit Markers, Voice of Gorefiend.
+  - Immune to players as TDB: Vagath and the 7 Fel Reaver Sentinels at Legion Hold, Neltharaku, Karynaku, Xi'ri.
+  - Left alone: Illidan Stormrage at the Crimson Watch (C++ event; TDB marks him a trigger, which would hide him), Karsius and his chains (our own Teron event).
+  - Other checks clean: no empty scripts blocking a quest, no misplaced script partners, no missing gossip texts, no normal-rank quest bosses with elite damage.
+- **Status:** untested. Prints `static_enraged_souls 0`.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client's `Cache` folder.
+
+## 2026-12-18 (Quests: Shadowmoon Valley follow-up)
+
+### Quests: Cyrukh waits for Oronok; Spirit of Ar'tor speaks
+- **Found** (Herald, 2026-12-18): a scan after the Bladespire Brute fix (Blade's Edge) for NPCs that another script calls but that have no handler for the call.
+- **Changed** (`sql/fixes/world/2026_12_18_73_shadowmoon_data_handlers.sql`): Cyrukh the Firelord 21181 (The Cipher of Damnation 10588) uses TDB 8.3.7's script. He is untouchable until Oronok's walk ends, then walks in, attacks and brings Oronok's sons into the fight. Before, he stood attackable on his own and ignored Oronok. Spirit of Ar'tor 21318 now says his line when Ar'tor's quest is turned in (TDB).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: the Illidari-Bane blade shows after quenching
+- **Changed** (`sql/fixes/world/2026_12_18_76_illidari_bane_blade_event.sql`): quenching the Illidari-Bane Blade (event 14143) is meant to show the forged blade at the altar. That step pointed at TDB's object number, which in our data is a crate in Eversong Woods. It now points at our forged blade at the same spot (37364). Found by the same scan as Planting the Banner (Blade's Edge).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: Shadowmoon event-wiring check (Illidan's arrivals)
+- **Asked** (Four, 2026-12-18): run the new event-wiring check on Shadowmoon Valley before Four gets there.
+- **Checked:** every quest item, quest object and summoned quest NPC in Shadowmoon, link by link. No quest was blocked. Earlier fixes already covered Cyrukh, Ar'tor, the Illidari-Bane blade, Flanis and Kagrosh. The Teron Gorefiend event keeps its own script, as decided in the first pass.
+- **Changed** (`sql/fixes/world/2026_12_18_84_shadowmoon_illidan_arrivals.sql`): Illidan's two scripted appearances had no script of their own. Illidan at Overlord Mor'ghor's ceremony (Netherwing) now arrives with a bolt of red lightning. Illidan's Presence in Akama's scene now takes his shadowy form and reacts to Akama's lines. These are visual only. TDB's fel fire at Illidan's feet is left out so it can't linger.
+- **Left alone:** Crazed Colossi give credit even without the Illidari tabard (TDB requires the tabard). That is more lenient, but it works. The Dragonmaw Transporters stand as fixed spawns instead of flying in; they still drop their loot.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-12-15 (Quests: Shadowmoon Valley pass)
+
+### Shadowmoon Valley quest pass
+- **Asked** (Four, 2026-12-15): run the zone quest directive on Shadowmoon Valley, own PR.
+- **Checked:** every Shadowmoon Valley quest (QuestSortID 3520) plus the quests started by Shadowmoon Valley NPCs (217), against TDB 8.3.7: drop rates, quest chains, starters, scripts, gossip, summoned bosses and sniff leftovers.
+- **Changed** (`sql/fixes/world/2026_12_15_72_shadowmoon_valley_quest_pass.sql`):
+  - Drops: 21 collect items to 50% (Elemental Displacer 7-14%, Overdeveloped Felfire Gizzard 2%, Lianthe's Key 4-6%, Illidari Tabard, Sketh'lon journal pages, Lohn'goron bow, Netherwing Fel Glands and Crystals, Ata'mal Armaments and others). 7 named single sources to 100% (medallion fragments, Razuun's Orders, Asghar's totem, Illidan's Command, Zuluhed's Key). Marks of Sargeras and Sunfury Signets unchanged.
+  - Chains (TDB): Ashtongue Aldor/Scryer versions grouped, Flanis/Kagrosh and Gorefiend divination groups, Hermit Smith and Lexicon/Loam/Tear chain, Hand of Gul'dan and Sketh'lon versions, Netherwing prerequisites (11012, 11041, 11053, 11084, 11092, 11097), Besieged!.
+  - Starters: 8 dump copies removed where the ender also offered the quest (TDB givers are spawned).
+  - Scripts: The Fate of Flanis / The Fate of Kagrosh (searching the corpse did nothing), Borak's replacement bloodthistle and disguise, Hildagard's and Zorus's replacement Spectrecles, Oronok's story credit (Truth and History), Ruusk's credit (What Illidan Wants...), Azaloth's unbanish credit, Dragonmaw Subjugator credit, Booterang peon credit, Murkblood Overseer completion, Infernal Oversoul.
+  - Gossip: Spirit of Ar'tor and Oronok Torn-heart (Cyrukh fight) had no menu, so their options never showed; TDB conditions for Flanis, Kagrosh, Borak, Hildagard, Zorus, Oronok and Drake Dealer Hurlunk.
+  - Templates (TDB): Coilskar Defenders were unselectable.
+- **Not changed (flagged):** the six Dragonmaw Races (Netherwing) have no script here or in TDB. The Teron Gorefiend event keeps our script (TDB's uses spells the 8.3.7 client lacks).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-12-27 (World fixes: Netherstorm follow-up)
+
+### World: Warp Chasers show themselves in combat, Agent Araxes plays his scene
+- **Found** (Blade's Edge lessons re-run on Netherstorm, on top of the zone review and Herald's quest pass):
+  - Warp Chasers 18884 (67) cast Phasing Invisibility 32942 on respawn and never drop it, so they fight unseen (the Daggertail Lizard bug from Blade's Edge).
+  - Agent Araxes 20551 runs action list 2055100 at his projector, but the list was missing; the Images of Commander Ameer 20553 and Agent Ya-six 20564 stood there as static spawns (TDB spawns neither, the list summons them).
+- **Changed** (`sql/fixes/world/2026_12_27_31_netherstorm_warp_chasers_araxes.sql`): Warp Chasers remove 32942 on aggro (SAI row id 4); list 2055100 copied from TDB; statics 92020 and 77676 removed. Prints `warp_chaser_unhide 1`, `araxes_list 14`, `static_images 0`.
+- **Not changed:** template auras the dump has and TDB lacks (Shaleskin, Fiery Intellect, Thorns and the like) are TBC passives, none grants immunity; flying mobs on wander match TDB.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart worldserver.
+
+### World: Nether Rays back on their TDB spots
+- **Found** (Four, 2026-12-27, That Little Extra Kick): no Nether Rays where the quest map points (the river below Eco-Dome Midrealm), 7-10 bunched south of Area 52. TDB 8.3.7 and AzerothCore agree spot for spot on 19 rays spread over the zone, most on patrol paths; Wowhead's pins sit on the same spots. 17 of our 19 were the old dump's cluster on wander, kept by the zone review's quest-mob rule.
+- **Changed** (`sql/fixes/world/2026_12_27_32_netherstorm_nether_rays.sql`): the 17 dump rays are removed and TDB's 17 missing spots added (guids 735407032-735407048) with their paths (already in waypoint_data). Count stays 19. Prints `nether_rays 19`, `on_paths 15`, `path_points_missing 0`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart worldserver.
+
+### World: Voidshriekers, Sunfury Astromancers and Daughters of Destiny on TDB spots (Four's call)
+- **Found** (new "wrong place, right count" check after the Nether Rays): three groups sat in the right area but 100-300 yd off the spots TDB 8.3.7 and AzerothCore agree on.
+- **Changed** (`sql/fixes/world/2026_12_27_33_netherstorm_tdb_layouts.sql`): Voidshriekers 7 swapped for TDB's 7 (2 on patrol paths); Sunfury Astromancers 8 -> TDB's 4; Daughters of Destiny keep 8 (quest kill), the 4 farthest east moved to TDB's 4 spots. Guids 735407049-735407063. Prints `voidshriekers 7`, `astromancers 4`, `daughters 8`.
+- **Status:** waiting on Four's call; untested.
+- **Pick up:** run the SQL, restart worldserver.
+
+### World: Coruu Sunfury Technicians no longer run across the sky to B'naar
+- **Found** (Four, 2026-12-27): a pack of Sunfury Technicians 20218 from Manaforge Coruu ran through the air west-northwest. The consoles set data 1/2/3 (B'naar/Coruu/Duro) and each value picks one of two walk paths; TDB 8.3.7's pairs were shifted by one, so data 2 could pick B'naar's 2021801 and data 3 Coruu's 2021803.
+- **Changed** (`sql/fixes/world/2026_12_27_34_netherstorm_sunfury_technician_paths.sql`): pairs B'naar 2021800/01, Coruu 2021802/03, Duro 2021804/05 (action list 2021805 added from TDB). Prints `coruu_pair 2021802-2021803`, `duro_pair 2021804-2021805`, `list_2021805 1`.
+- **Status:** CONFIRMED by Four 2026-12-27.
+- **Pick up:** run the SQL, restart worldserver.
+
+### World: hostile Sunfury ambassador party removed from the Stormspire
+- **Found** (Four, 2026-12-27): Ambassador Solannas and two Ambassador's Honor Guards (faction 1789) attacked players on the Stormspire's top floor, next to a second Nexus-Prince Haramad 19675 beside the real quest NPC (Image of Nexus-Prince Haramad 20084). TDB 8.3.7 and AzerothCore spawn none of them; nothing summons them; no quest uses them.
+- **Changed** (`sql/fixes/world/2026_12_27_35_stormspire_sunfury_ambassador.sql`): guids 314903-314906 removed. Prints `ambassador_party 0`, `haramad_image 1`.
+- **Status:** CONFIRMED by Four 2026-12-27.
+- **Pick up:** run the SQL, restart worldserver.
+
+### World: Protectorate Advisor Rahim off the furniture
+- **Found** (Four, 2026-12-27): Protectorate Advisor Rahim 22899 (guid 126533) stood on furniture at the Stormspire; Four moved him forward in game.
+- **Changed** (`sql/fixes/world/2026_12_27_36_stormspire_advisor_rahim_spot.sql`): his spot is now 4099.77, 2943.55, 354.52 (Four's). Prints `rahim_z 354.52`.
+- **Status:** CONFIRMED by Four 2026-12-27 (moved in game).
+- **Pick up:** nothing to run if you moved him with `.npc move`; run the SQL on a fresh database.
+
+### World: Unending Voidwraiths float between the Ultris pipes again
+- **Found** (Four, 2026-12-28): the void creatures drifting between Manaforge Ultris's pipes slid and dropped through the air. Unending Voidwraith 19568 had InhabitType 3 (ground + water) where TDB 8.3.7 has 4 (flying) and civilian flags_extra 2, so gravity pulled them down between path points. Two (57526, 57557) wandered in mid-air instead of TDB's two paths.
+- **Changed** (`sql/fixes/world/2026_12_28_30_ultris_unending_voidwraiths.sql`): template InhabitType 4, flags_extra |2; 57526/57557 moved to TDB spots on paths 699870/699880. Prints `voidwraith_inhabit 4`, `on_paths 11`.
+- **Not changed:** they stay unselectable (scenery, as in TDB).
+- **Status:** CONFIRMED by Four 2026-12-28 (movement smooth; they fly in the model's flat flying pose, Four's call: keep).
+- **Pick up:** run the SQL, restart worldserver.
+
+## 2026-12-15 (World fixes: Netherstorm zone review)
+
+### World: Netherstorm spawns, paths, poses and scripts set to TDB
+- **Asked** (Four, 2026-12-15): continue the zone directive with Netherstorm, one PR per zone.
+- **Found** (against TDB 8.3.7, every Netherstorm spawn matched within 40 yards; ours 2743, TDB 2958). Unlike Blade's Edge, Netherstorm is mostly short of mobs:
+  - 672 TDB spawns missing: Warp Chasers (ours 28, TDB 67), Mana Snappers (7 / 33), Shaleskin Flayers (24 / 52), Craghide Basilisks (12 / 33), Phase Hunters (51 / 66), Cyber-Rage Forgelords and Gan'arg Mekgineers at Manaforge Ultris' forge camp, Terrorguard Protectors (2 / 18), Nether Technicians, Artifact Seekers, Farahlon Giants, Captain Tyralius, plus 125 world triggers, 80 ambient Nether Beasts and the kneel / repair / shoot targets the workers and soldiers aim their emotes at.
+  - 48 extras: Farahlon Lasher 10, Sunfury Arcanist 6, Nether Drake 6, Talbuk Doe 5, Unending Voidwraith 5, Mana Wraith 5, Nuramoc 2 and singles.
+  - 31 static copies of script summons TDB never spawns: 14 Zaxxis Ambushers (the Scrapped Fel Reaver calls them), the Ara technicians, engineer and Chief Engineer Gork'lonn (the Ara control console calls them), the Invasion Point: Destroyer portal demons, Apex Crumblers, a Parasitic Fleshbeast, a Nether-Stalker.
+  - 3 spawns carried per-spawn scripts from unrelated creatures (a Spellbinder Maryana summoning Firjus the Soul Crusher, a Felblade Doomguard summon list, a Void Waste set up by Tock).
+  - 29 Invisible Location Triggers lacked TDB's per-spawn scripts that cast the green and blue beams.
+  - 42 patrols (Hounds of Culuthas, Farahlon Breakers, Fleshfiends, Felblade Doomguards, Sunfury Flamekeepers and others) stood still: their TDB paths were in waypoint_data, but nothing pointed to them.
+  - 568 spawns floated or sat sunk on the TDB spot (Sunfury camps, Gan'arg Engineers, Zaxxis Raiders, Nether Drakes and more).
+  - Poses: Sunfury Geologists, Researchers and Gan'arg Mekgineers didn't work, archers and Wrathbringers didn't stand ready.
+  - Chief Engineer Lorthander (3 spots) and Ever-Core the Punisher had every spawn point up at once.
+  - 9 formation followers had "leaders" that are creatures elsewhere.
+  - Mining: 107 spots had Adamantite, Rich Adamantite and a Khorium Vein stacked, unpooled (107 Khorium Veins; TDB 4).
+- **Changed** (`sql/fixes/world/2026_12_15_35_netherstorm_zone_review.sql`):
+  - The stray scripts, 48 extras and 31 statics are removed.
+  - The 672 missing spawns are added (guids 735404000-735404671, with TDB's creature_addon).
+  - The beam triggers get TDB's scripts.
+  - The 42 patrols are linked to their paths and start at the TDB spot.
+  - Wander is set to TDB on 814 spawns, height on 568, stand state/emote/mount on 177.
+  - The 2 rares are pooled (5101300-5101301; Ever-Core's 4th TDB spot added).
+  - The broken formations are dropped.
+  - Prints `zone_creatures 3336` and `stray_scripts 0`.
+- **Quest rule:** quest mobs only lose spawns down to 3x their quest count or the TDB count, whichever is higher; every quest giver stays.
+- **Not changed:**
+  - Critters and wild pets.
+  - Static quest pieces TDB summons instead: the manaforge control consoles, Drained Phase Hunters, Void Waste and Seeping Sludge Globules, Mutated Farahlon Lashers, Image of Commander Ameer, Image of Wind Trader Marid, Image of Archmage Vargoth. They give quests or count for one.
+  - Mobs we have and TDB doesn't (Furious Nether-wraiths 32, Shaleskin Rippers 23, Mana Invaders 18, Ethereum Avengers 15) and the current Area 52 arena vendors. TDB's arena-season vendors (events 57-60) are not added.
+  - Irradiated Worker and Engineering Crewmember per-spawn scripts (they start TDB waypoint events not checked here).
+  - Herbs.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Netherstorm mining spots show one node at a time
+- **Changed** (`sql/fixes/world/2026_12_15_36_netherstorm_mining_spots.sql`): the 107 stacked spots are pools showing one node (pools 5101310-5101416): Adamantite 70%, Rich Adamantite 25%, Khorium 5%. Nothing is deleted. Prints `mining_spots 107`, `pooled_nodes 321`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Netherstorm NPC templates set to TDB
+- **Changed** (`sql/fixes/world/2026_12_15_37_netherstorm_templates.sql`, template-wide):
+  - 38 friendly NPCs get IMMUNE_TO_PC as in TDB: Area 52 goblins, the Wheelers and their bots, Stormspire and Ethereum Staging Grounds traders, the Protectorate, Kirin'Var and Cosmowrench NPCs, the flame keepers.
+  - 12 consoles, markers, energy cells and Air Force bots become unselectable.
+  - Idle work, ready and talk emotes from TDB on 17 templates (Gan'arg and Sunfury workers, Irradiated Workers, Engineering Crewmembers, Kirin'Var Apprentices, Sunfury archers, Wrathbringers, Wrath Lords).
+  - Nuramoc loses PLAYER_CONTROLLED (the server treated him like a player's pet in PvP checks).
+  - Kaylaan the Lost is friendly (35) as in TDB; he stood hostile with no script.
+  - Prints `attackable_friendlies 0`, `selectable_bunnies 0`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client `Cache` folder.
+
+## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
+
+### DB: Withered Corpses look dead
+- **Found** (Four, 2026-12-28): the Withered Corpses in Access Shaft Zeon could be attacked.
+- **Changed** (`sql/fixes/world/2026_12_29_73_withered_corpse_dead_look.sql`): template 20561 dynamicflags 0 -> TDB 32 (shown dead, no attack). Faction and unit flags already match TDB.
+- **Found** (Four, 2026-12-28): still attackable; the dead flag only changes the look.
+- **Changed** (`sql/fixes/world/2026_12_29_74_withered_corpse_immune.sql`): IMMUNE_TO_PC added as AzerothCore has it (TDB lacks it). The Igniter is a dummy nearby-entry spell, so The Flesh Lies... still works.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
+
+### DB: Dimensius the All-Devouring event (Captain Saeed)
+- **Found** (Four, 2026-12-28): telling Captain Saeed "Let's go" did nothing but the optional credit; Dimensius stayed unattackable.
+- **Changed** (`sql/fixes/world/2026_12_29_72_dimensius_saeed_event.sql`): TDB has no script; AC's C++ event rebuilt in SAI. Saeed runs AC's 19-point path to Manaforge Ultris with his 7 soldiers following, waits at the entrance for option 1 ("I am ready. Let's make history!"), then the army attacks and Dimensius becomes attackable (yells, Shadow Spiral/Vault, four Spawns of Dimensius at 75%, victory line, soldiers despawn after). Gossip options and texts switch by distance to Dimensius. Saeed respawn 300 s.
+- **Status:** CONFIRMED (Four, 2026-12-28: escort, fight and quest completed).
+
+### DB: Netherstorm quest drops back up to TDB
+- **Found** (Four, 2026-12-28): Fragment of Dimensius (Recipe for Destruction) felt under 50%. It was exactly 50%: the 2026-12-15 pass floored drops at 50%, but TDB has it at 80%.
+- **Changed** (`sql/fixes/world/2026_12_29_71_netherstorm_quest_drops_tdb.sql`): 63 creature drops of Netherstorm quest items raised to TDB (raise only): Fragment 80%, Sunfury disguise/briefings and S-A-B-O-T-A-G-E parts 100%, Damning Evidence / Rebuilding the Staff / Essence for the Engines 80%, rare quest-starter drops to TDB's 3-8%.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
+
+### DB: Nexus-King Salhadaar wakes up
+- **Found** (Four, 2026-12-28): after the three Protectorate Disruptors, Salhadaar stayed friendly and could not be attacked.
+- **Changed** (`sql/fixes/world/2026_12_28_84_nexus_king_salhadaar.sql`): template unit_flags were garbage (0x1FFFF40, incl. immune to players) -> TDB 0x2000040. TDB's wake-up never fires (phase rows fed by a set-data to a TDB guid), so AC's trigger is used: once no Energy Ball is alive within 60 yd he speaks, casts Overspark, turns hostile and attacks; TDB combat kept. Disruptor sets data on the closest ball (20 yd), ball despawns; balls cast the Tesla beam on him again. Respawns 300 s as TDB.
+- **Found** (Four, 2026-12-28): all three force fields down, nothing happened. The wake condition checked ConditionTarget 0 (the invoker), which an out-of-combat timer doesn't have, so it always failed.
+- **Changed** (`sql/fixes/world/2026_12_29_70_nexus_king_salhadaar_condition.sql`, and `_28_84` corrected for fresh installs): ConditionTarget 1 (Salhadaar himself), as AC.
+- **Status:** CONFIRMED (Four, 2026-12-28: Salhadaar woke and was killed, quest completed).
+
+### DB: Delivering the Message escort
+- **Found** (Four, 2026-12-28): the Protectorate Demolitionist was attackable and stopped at the end of his path with nothing happening.
+- **Changed** (`sql/fixes/world/2026_12_28_82_delivering_the_message_escort.sql`): faction 14 -> TDB 1795; dump script (waited for waypoint 10 of an 8-point path) replaced by TDB's escort (lines, disruptor at point 7 with two Nexus-Stalkers, event credit to players within 40 yd at point 8, teleport out).
+- **Found** (Four, 2026-12-28): escort works, but no credit at the end. My credit row used target 18 (PLAYER_DISTANCE) with the range in param2; it reads param1, so the range was 0.
+- **Changed** (`sql/fixes/world/2026_12_28_83_delivering_the_message_credit.sql`, and `_82` corrected for fresh installs): target_param1 40.
+- **Status:** CONFIRMED (Four, 2026-12-28: escort and credit, quest completed).
+
+### DB: Ethereum Relays stop helping the Void Waste
+- **Found** (Four, 2026-12-28): fighting Void Waste pulled invisible Ethereum Relays, which players without Ethereum Essence can't see or hit.
+- **Changed** (`sql/fixes/world/2026_12_28_81_ethereum_relay_faction.sql`): relay faction 7 (shared with Void Waste, so they assisted) -> TDB 1821 (neutral, own faction).
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
+
+### DB: Electro-Shock Goodness globules stay up
+- **Found** (Four, 2026-12-28): Void Waste globules vanished the moment they spawned.
+- **Changed** (`sql/fixes/world/2026_12_28_80_electro_shock_globules.sql`): Void Waste 20778 / Seeping Sludge 20501 death summons (4 globules each) now last 60 s out of combat at the corpse (were type 4 with a 0 ms timer); duplicate dump row ids gone; TDB combat rows and emotes. TDB's Electro-Shock summon spells are missing from the client, so the death trigger stays.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
+
+### DB: Captured Protectorate Vanguard pauses while pacing
+- **Found** (Four, 2026-12-28): the Vanguard marched back and forth nonstop before his escort.
+- **Changed** (`sql/fixes/world/2026_12_28_79_vanguard_pacing_pauses.sql`): idle path 868330 end pauses 6/5 ms -> 6/5 s (Four's call; TDB/AC store 6/5).
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
+
+### DB: Netherstorm named quest mobs back on their spots
+- **Found** (Herald, 2026-12-28, check 23 single-spawn pass after Daellis): six named quest mobs stood 27-179 yd from the spot TDB and AzerothCore agree on.
+- **Changed** (`sql/fixes/world/2026_12_28_78_netherstorm_named_quest_mob_spots.sql`): Spellbinder Maryana, Doomclaw, Spellreaver Marathelle, Cragskaar (+ patrol 718060), Rhonsus (+ patrol 723800), Forgemaster Morug moved to the TDB/AC spots, 5 min respawn.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
+
+### DB: Daellis Dawnstrike patrols his quest area
+- **Found** (Four, 2026-12-28): Master Daellis Dawnstrike stood away from his Down With Daellis map marker.
+- **Changed** (`sql/fixes/world/2026_12_28_77_daellis_dawnstrike_patrol.sql`): guid 57679 to the TDB/AzerothCore start spot with their patrol path 702980 (reaches the marker), 5 min respawn, dump bow emote state dropped.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
+
+### DB: Finding the Keymaster image fades after a minute
+- **Found** (Four, 2026-12-28): several copies of the Sarannis image over the orb.
+- **Changed** (`sql/fixes/world/2026_12_28_76_sarannis_image_duration.sql`): event 12857 summon lasts 60 s instead of TDB's 50 min.
+- **Status:** CONFIRMED (Four, 2026-12-28).
+
+### DB: Finding the Keymaster scrying emotes
+- **Found** (Four, 2026-12-28): scrying gave the credit but showed nothing that names Sarannis.
+- **Changed** (`sql/fixes/world/2026_12_28_75_sarannis_scrying_emotes.sql`): Image of Commander Sarannis 19938 gets AzerothCore's on-summon action list with its two emotes (broadcast 17529/17530); AIName SmartAI again.
+- **Status:** CONFIRMED (Four, 2026-12-28).
+
+### DB: Ekkorash only when summoned
+- **Found** (Herald, 2026-12-28, scan after the Sarannis image): Ekkorash the Inquisitor stood permanently at the Arklon brazier.
+- **Changed** (`sql/fixes/world/2026_12_28_74_ekkorash_static.sql`): dump static guid 314112 removed (TDB/AC have none; Conjuring Powder at the Arklon Brazier summons him, event 13008). Images of Ameer and Marid stay static on purpose (their TDB summon objects are not wired here).
+- **Status:** untested (test with `.quest add 10173` near the brazier).
+
+### DB: Finding the Keymaster image only when scrying
+- **Found** (Four, 2026-12-28): Image of Commander Sarannis stood at the foot of the Violet Tower before the quest.
+- **Changed** (`sql/fixes/world/2026_12_28_73_sarannis_image_static.sql`): dump static guid 123583 removed (TDB/AC have none; Apex's Crystal Focus event 12857 summons her by the orb and gives the credit); template civilian, no AI, as TDB.
+- **Status:** CONFIRMED (Four, 2026-12-28).
+
+### DB: Netherstorm quest spawns moved into their map areas (check 23)
+- **Found** (Herald, 2026-12-28, new directive check 23 after Four's Summoner Kanthin report): quest objective spawns outside their quest map area where TDB and AzerothCore put them inside.
+- **Changed** (`sql/fixes/world/2026_12_28_72_netherstorm_quest_area_spawns.sql`): Eye of Culuthas (The Minions of Culuthas): 5 dump spawns to the 5 uncovered TDB spots with TDB movement and paths 723550/723610. Daughter of Destiny (A Dark Pact): the 4 dump spawns east of the area now stand 4 yd beside the 4 TDB spots. Counts unchanged. Builds on Wayfarer's PR #159.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
+
+### DB: Summoner Kanthin back in his quest area
+- **Found** (Four, 2026-12-28): Summoner Kanthin's Prize map area marks the camp north-west of Manaforge Duro; Kanthin stood ~150 yd away by the pipes.
+- **Changed** (`sql/fixes/world/2026_12_28_71_summoner_kanthin_spot.sql`): guid 57688 moved to the TDB/AzerothCore spot (3011.39, 2290.22), 5 min respawn.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
+
+### DB: Teleport This! Detonate Teleporter on Cyber-Rage Forgelords
+- **Found** (Four, 2026-12-28): mind-controlled Cyber-Rage Forgelords had no Detonate Teleporter; only the three Ironspine Forgelords did.
+- **Changed** (`sql/fixes/world/2026_12_28_70_teleport_this_forgelord_spells.sql`): Cyber-Rage Forgelord 16943 spell list = TDB (adds 38920 Detonate Teleporter).
+- **Status:** CONFIRMED (Four, 2026-12-28).
+
+### DB: A Special Thank You at Friendly
+- **Found** (Four, 2026-12-27): A Special Thank You (Ogri'la) should open at Friendly; ours asked for 6000 rep (halfway through Friendly).
+- **Changed** (`sql/fixes/world/2026_12_27_88_a_special_thank_you.sql`): RequiredMinRepValue 3000 (AzerothCore, wiki), dump-only prerequisite 11009 removed (TDB and AC have none).
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
+
+### DB: Fel Reavers, No Thanks! and Deathblow to the Legion event credit
+- **Found** (Four, 2026-12-27): Fel Reavers, No Thanks! shows the reaver destroyed but can't be turned in.
+- **Changed** (`sql/fixes/world/2026_12_27_87_netherstorm_event_credits.sql`): both quests have SpecialFlags 2 (need an "event happened" credit besides their objective). Our Netherstorm pass had swapped in TDB's Inactive Fel Reaver list, which only gives the kill credit; event credit added to it. Deathblow to the Legion 10409 had no event credit at all (TDB neither): Socrethar 20132 now gives it to the killer's group on death.
+- **Status:** Fel Reavers, No Thanks! CONFIRMED (Four, 2026-12-27); Socrethar part untested.
+
+### DB: Surveying the Ruins credit
+- **Found** (Four, 2026-12-27): the Surveying Marker can be placed but gives no credit.
+- **Changed** (`sql/fixes/world/2026_12_27_85_surveying_the_ruins.sql`): the three survey-point bunnies (20473/20475/20476) gave the kill credit to SAI target type 0 (nobody); now the player (7, as TDB). TDB trigger flags on them too.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
+
+### DB: You, Robot (Negatron event)
+- **Found** (Four, 2026-12-27): the controller lets you steer the Scrap Reaver X6000 (pet-style, which is how the charm spell works), but nothing else happens.
+- **Changed** (`sql/fixes/world/2026_12_27_82_you_robot_negatron.sql`): AzerothCore's event. Charming the robot makes Doctor Vomisa summon Negatron 19851 south of the Proving Grounds; he teleports in, walks up the road (Vomisa: "Oh no! What's that?"), says "I AM DEATH!", then turns hostile and attacks the robot. TDB 8.3.7 combat spells kept. On his death the robot credits you and your party, falls to pieces and respawns after 2 minutes. Controller only works while the quest isn't done and Negatron isn't out. The dump's static Negatron (standing ~170 yd away with no event) removed. AC's "Negatron attacks Area 52" ending after a loss is left out.
+- **Follow-up** (`sql/fixes/world/2026_12_27_83_negatron_stays.sql`): Four saw him yell, then run back to where he was summoned (still attackable). His arrival point now becomes his home when the walk ends, and he looks for the robot within 100 yd.
+- **Follow-up** (`sql/fixes/world/2026_12_27_84_you_robot_event_credit.sql`): kill objective showed complete but the quest stayed unfinished: it also needs an event credit (SpecialFlags 2), which TDB gives on Negatron's death and AC's list left out. Added for the stored party and the killer.
+- **Status:** CONFIRMED (Four, 2026-12-27: full run worked, _82 + _83 + _84).
+
+### DB: Sabotage the Warp-Gate! escort
+- **Found** (Four, 2026-12-27): Drijya says "That should do it, the teleporter should blow any second now" right after the quest starts and never walks.
+- **Changed** (`sql/fixes/world/2026_12_27_81_sabotage_the_warp_gate.sql`): the dump had mixed TDB's escort rows with its own action lists, and none of them started his path. Now TDB 8.3.7's whole escort for Drijya 20281 (lists 2028100-2028103), the Teleporter Explosion Trigger 20296 and the attackers. The trigger's three wave spells (35142/35145/35146) aren't in the 8.3.7 client, so it summons the waves directly: 9 Terror Imps, 3 Legion Shocktroopers, 1 Legion Destroyer. Four dump statics of those attackers in the gate removed. Replaces the Drijya part of `2026_12_27_71` (PR #186).
+- **Status:** CONFIRMED (Four, 2026-12-27: escort worked perfectly).
+
+### DB: Invaluable Asset Zapping
+- **Found** (Four, 2026-12-27): the Ultra Deconsolodation Zapper casts on the Dredging Claw, Terrain Analyzer and the others, then fails with "You have no target".
+- **Changed** (`sql/fixes/world/2026_12_27_80_invaluable_asset_zapping.sql`): spell 36460 effect 2 (dummy on a nearby creature) had TDB conditions naming the four objects, so no creature qualified. Now targets Goblin Equipment Trigger 21262 (AzerothCore), with AC's teleport flash on hit. All four objects moved to their TDB spots on top of their triggers (Analyzer and Wagon were 13 and 6 yd off; Dig-A-Matic and Claw repeat _74). Check prints trigger_condition 1, objects_on_triggers 4.
+- **Status:** CONFIRMED (Four, 2026-12-27: quest completed).
+
+### DB: Bloodgem Crystals credit
+- **Found** (Four, 2026-12-27): using the Bloodgem Shard near the crystals starts a cast that stops at once; no credit.
+- **Changed** (`sql/fixes/world/2026_12_27_79_bloodgem_crystals_credit.sql`): Netherstorm Crystal Target 19421 gives the Bloodgem Crystals 10204 credit when Siphon Bloodgem 34367 hits it (the spell's own credit only comes after a full 10 s channel; our data matches TDB, so the break is in the core). The dump's do-nothing Red Beam row on the target removed. TDB prerequisite Manaforge B'naar 10189 added.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
+
+### DB: Bloodgem Shard drops
+- **Found** (Four, 2026-12-27): Bloodgem Crystals 10204: no Bloodgem Shard from Sunfury Magisters.
+- **Cause:** the shard's loot rows were QuestRequired 1, which only drops an item that is an objective or ItemDrop of a quest in the log; 10204 has neither (the shard's spell completes it). TDB has QuestRequired 0.
+- **Changed** (`sql/fixes/world/2026_12_27_77_bloodgem_shard_drops.sql`): QuestRequired 0 on all shard rows; Sunfury Magister stays at 50%. The check prints qr1_left 0, magister_chance 50.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Annihilator Servo 100%
+- **Asked** (Four, 2026-12-27): the Annihilator Servo (quest 10261) dropped 55% from the few Arcane Annihilators 18856; TDB has 100%.
+- **Changed** (`sql/fixes/world/2026_12_27_76_annihilator_servo_drop.sql`): 100%. The check prints chance 100.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Scrapped Fel Reaver visible
+- **Found** (Four, 2026-12-27): It's a Fel Reaver, But with Heart 10309: the Scrapped Fel Reaver was not where its target circle was (only a wrecked-reaver doodad stood nearby), and its corpse could not be looted.
+- **Cause:** its template model is the invisible bunny 21072. TDB gives it the reaver look with the aura Scrapped Fel Reaver Transform 39311, a server-side spell that does not exist in the 8.3.7 client, so it stayed invisible and there was nothing to click.
+- **Changed** (`sql/fixes/world/2026_12_27_75_scrapped_fel_reaver_corpse.sql`): model 19501 (the Fel Reaver of Scrapped Fel Reaver Transform 22509), still lying in its "dead" pose until zapped. The first version of the file (a stand-up-on-death step) is taken back out. The check prints display 19501, sai_rows 9.
+- **Status:** CONFIRMED by Four 2026-12-27 (reaver visible, heart looted, quest done).
+- **Pick up:** run the SQL, restart `worldserver`. Delete the client's Cache folder if it still looks invisible.
+
+### DB: Netherstorm findings of the newer checks
+- **Found** (Herald, 2026-12-27): checks 14-22 run on Netherstorm on top of the earlier Netherstorm files. The Into the Nether achievement walk, prerequisites, stacked duplicates, timed items (Flaming Torch, Phase Disruptor) and quest-taken conditions came out clean.
+- **Changed** (`sql/fixes/world/2026_12_27_74_netherstorm_newer_checks.sql`):
+  - Quest-starting items from one named NPC each drop 100% (TDB 100%, ours 69-90%): Dathric's Blade, Belmara's Tome, Luminrath's Mantle, Cohlien's Cap, Vial of Void Horror Ooze.
+  - Captain Tyralius (Captain Tyralius 10422) was never spawned, and his prison only gives credit when he is inside it. He now stands in the prison at TDB's spot (guid 735499002), with TDB's faction 1797 and civilian flag.
+  - Invaluable Asset Zapping 10203: the Hyper Rotational Dig-A-Matic and Servo-Pneumatic Dredging Claw moved about 25 yd to TDB's spots.
+  - The check prints starter_drops_100 5, tyralius 1, asset_objects_moved 2.
+- **Also needed:** Sabotage the Warp-Gate! (Drijya's escort) has linked script steps sharing ids; that is fixed by the game-wide `2026_12_27_71_sai_duplicate_link_steps.sql` on PR #186.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-12-27 (Quests: Meeting at the Blackwing Coven)
+
+### DB: Kolphis Darkscale back to TDB
+- **Found** (Four, 2026-12-27): the conversation with Kolphis Darkscale stopped at "Impressive. When do we attack?"; picking it did nothing.
+- **Cause:** the menus, texts and conditions match TDB 8.3.7. Kolphis differs in two places: the dump gave him dynamicflags 4 (LOOTABLE, TDB 0), which can block talking to a living NPC, and stacked a second set of SmartAI rows on his (duplicate ids). The server also silently ignores the pick if the Overseer Disguise (3 min, dropped by looting, attacking or casting helpful spells) has worn off, because Kolphis is then unfriendly.
+- **Changed** (`sql/fixes/world/2026_12_27_73_kolphis_darkscale.sql`): dynamicflags 0 and TDB's four SmartAI rows (credit on menu 8439). The check prints dynflags 0, sai_rows 4.
+- **Status:** CONFIRMED by Four 2026-12-27 (conversation finished).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-12-24 (Quests: Netherstorm, new directive checks)
+
+### DB: hostile helper bunnies and static NPCs kept out of fights (TDB values)
+- **Why:** after Ogri'la (invisible Blade's Legion Target and Simon Unit attacking), Four added checks to the zone quest directive; this is the Netherstorm run.
+- **Changed** (`sql/fixes/world/2026_12_24_74_netherstorm_helper_flags.sql`), all values as TDB 8.3.7:
+  - Trigger + civilian flags on invisible helpers: Event Generator 001, Work Mining / Shoot / Netherstorm Targets, Arena Event Controller, Ethereum Prisoners in stasis, Ethereum Sparring Dummy, Surveying Markers One-Three (Two and Three were hostile).
+  - Kaylaan the Lost stood hostile: friendly civilian. Ethereum Gladiator (dummy sparring) attacked players with a dump-only script: TDB faction, immune to players, no script.
+  - Scrapped Fel Reaver: immune to players until the Fel Zapper hits it (it could be pulled any time); TDB script (dump had a duplicate row).
+  - Other checks clean: no empty object scripts blocking a quest, no misplaced script partners, no missing gossip texts, no normal-rank quest bosses with elite damage.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
+- **Pick up:** run the SQL, restart `worldserver`, delete the client's `Cache` folder.
+
+## 2026-12-18 (Quests: Netherstorm event-wiring check)
+
+### Quests: Energy Field Testing (Farahlon Lasher modulator)
+- **Asked** (Four, 2026-12-18): run the new event-wiring check on Netherstorm before Four gets there.
+- **Checked:** every quest item, quest object and summoned quest NPC in Netherstorm, link by link: spells missing from the 8.3.7 client, event-script and SmartAI summons with no script, TDB death/spell-hit/gossip/credit rows missing here, and statics that TDB creates. Only one quest was affected.
+- **Changed** (`sql/fixes/world/2026_12_18_82_farahlon_lasher_modulator.sql`): the Energy Field Modulator did nothing when used on a Farahlon Lasher. The quest only worked through 6 Mutated Farahlon Lashers that always stand in the field (TDB has none). Now the modulator turns the Lasher into a Mutated Farahlon Lasher, as in TDB.
+- **Step 2** (`sql/fixes/world/2026_12_18_83_mutated_lashers_static_removed.sql`, only after `_82` is confirmed): removes the 6 standing Mutated Lashers.
+- **Left alone:** Drijya's escort keeps its own working script. Ekkorash and the Image of Commander Sarannis stay as standing NPCs; TDB summons them, but no quest is affected. The Images of Ameer and Marid were already kept on purpose.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-12-15 (Quests: Netherstorm pass)
+
+### Netherstorm quest pass
+- **Asked** (Four, 2026-12-15): run the zone quest directive on Netherstorm, own PR.
+- **Checked:** every Netherstorm quest (QuestSortID 3523) plus the quests started by Netherstorm NPCs (164), against TDB 8.3.7: drop rates, quest chains, starters, scripts, gossip, summoned bosses and sniff leftovers.
+- **Changed** (`sql/fixes/world/2026_12_15_71_netherstorm_quest_pass.sql`):
+  - Drops: 15 collect items to 50% (Sunfury disguise pieces 4-7%, Ethereum Essence 2-11%, Sunfury Briefings, Prepared Ethereum Wrapping, Orders From Kael'thas, Fragment of Dimensius, Bloodgem Shard and others), two missing TDB sources added (Sunfury Arch Mage medallion, Salhadaar essence). 17 named single sources to 100% (the Manaforge access crystals, Socrethar's Stone halves, The Warden's Key, Vargoth's Staff and others).
+  - Chains (TDB): 10185, 10203, 10204, 10206, 10221, 10233, 10246, 10850, 10971 prerequisites; Assisting the Consortium versions exclusive; Parts for the Rocket-Chief group.
+  - Starters: 11 dump copies removed where a quest's ender also offered it (Rocket-Chief Fuselage, Mama Wheeler, Doctor Vomisa and others); the TDB givers (NPCs and the Area 52 wanted poster) are all spawned.
+  - Scripts from TDB: the four Manaforge control consoles (B'naar, Coruu, Duro, Ara) now run the emergency shutdown (before, the option did nothing); The Flesh Lies... gives credit for burning corpses; Escape from the Staging Grounds escort credit; Negatron credit (You, Robot); Ravandwyr replaces a lost Archmage Vargoth's Staff; Kirin'Var ghosts, Coppernickels, Wind Trader Marid, Salhadaar, Warp Chaser / Zeppit, Inactive Fel Reaver.
+  - Gossip: Wind Trader Marid's partner option and Professor Dabiri's option only while their quests are taken (TDB).
+  - Removed static copies of NPCs the scripts now summon: the four console NPCs, Manaforge Ara's technicians and Chief Engineer Gork'lonn, a Parasitic Fleshbeast, a Nether-Stalker.
+- **Not changed:** Image of Commander Ameer (Ethereum Transponder Zeta) and Image of Wind Trader Marid (Ethereal Teleport Pad) stay as static spawns; TDB summons them from the objects, but the static ones keep the quests safe.
+- **Status:** CONFIRMED by play-through (Four completed every Netherstorm storyline, Into the Nether, 2026-12-28).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-12-26 (World fixes: Blade's Edge Mountains)
+
+### World: Grishna Falconwing no longer bites for 2.5k
+- **Found** (Four, 2026-12-26): Grishna Falconwing at Grishnath hit for "Fatal Bite 2,517" every few seconds, far above her melee (about 150).
+- **Cause:** her script (TDB 8.3.7, imported by the Blade's Edge quest pass `2026_12_15_70`) casts Wild Wrath 37587 on her target every 10-11 seconds. In the 8.3.7 client Wild Wrath also force-casts Fatal Bite 16495 on the enemy target, so each cast turned into a big bite on the player. Her listed ability is Bestial Wrath on her pet raven.
+- **Changed** (`sql/fixes/world/2026_12_26_41_grishna_falconwing_fatal_bite.sql`): she casts the creature Bestial Wrath 38371 (pet +50% damage, immune to control, no Fatal Bite) on a nearby Grishna Raven 20327 every 30-35 seconds in combat, with a spell target condition like TDB's Coilfang Beast-Tamer. Prints `falconwing_wild_wrath 0` and `bestial_wrath_rows 1`.
+- **Not changed:** her on-death Understanding Ravenspeech for Whispers of the Raven God; three BfA rares that cast Wild Wrath on themselves.
+- **Status:** CONFIRMED by Four 2026-12-26.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-12-24 (World fixes: Blade's Edge Mountains)
+
+### DB: Legion Flak Cannons leave players on foot alone
+- **Found** (Four, 2026-12-24): a Legion Flak Cannon (guid 102207) aggroed Four on foot and chased them around. The cannons should only shoot at players flying overhead.
+- **Cause:** the dump's template (23076) had unit flags 0; TDB 8.3.7 has 256 (immune to players), so the cannons treated nearby players as targets. Their anti-air fire comes from their script, which doesn't need combat.
+- **Changed** (`sql/fixes/world/2026_12_24_30_legion_flak_cannon_ignores_ground.sql`): unit flag 256 added to the template (all 11 cannons). No quest kills them. Prints the new flags; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-24.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Ogri'la nest dragons land where players can hit them
+- **Found** (Four, 2026-12-24): Obsidia's Egg works, but Obsidia appeared slightly underground and every attack failed (needed `.die`).
+- **Cause:** the nest events (event_scripts 15002-15005) summon each dragon high above its nest. TDB 8.3.7 then flies them down by script (Rivendark, Furywing and Insidion move to the nest on spawn; Obsidia flies in once her whelp reaches the nest). Our dragon scripts have no such move, so they stayed where the summon put them.
+- **Changed** (`sql/fixes/world/2026_12_24_31_nest_dragons_land_on_ground.sql`): all four are summoned at TDB's landing spot instead: Obsidia 2428.08, 6980.77, 369.77; Rivendark, Furywing and Insidion on their nests. No fly-in. Prints the four spots; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-24 (Obsidia lands by the nest).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Ogri'la nest dragons can be hurt
+- **Found** (Four, 2026-12-24): after the landing fix Obsidia stood on the ground, but every attack still showed "Immune".
+- **Cause:** the dump gave all four dragons (Rivendark 23061, Furywing 23261, Insidion 23281, Obsidia 23282) a template aura 39991 that TDB 8.3.7 doesn't have and nothing else uses, plus sniffed values TDB doesn't have: unit_flags3 1, flags_extra 2 (Rivendark, Obsidia), dynamic flags 132 (Rivendark) and flying stand bytes.
+- **Changed** (`sql/fixes/world/2026_12_24_32_nest_dragons_attackable.sql`): aura removed and those fields set to TDB's values (also TDB's mechanic immunities). Prints the four templates; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-24 (Obsidia can be hurt).
+- **Pick up:** run the SQL, restart `worldserver`, delete the client Cache folder.
+
+## 2026-12-23 (World fixes: Blade's Edge Mountains)
+
+### DB: Daggertail Lizards show themselves when they attack
+- **Found** (2026-12-22, while checking Hemathion's second spot): the lizards there stayed invisible while fighting.
+- **Cause:** the 7 Daggertail Lizards (22255) around that spot cast Phasing Invisibility (32942) on themselves out of combat, and nothing removed it when they attacked. TDB 8.3.7 has no lizard spawns; the dump's 7 are tied to no quest.
+- **Changed** (`sql/fixes/world/2026_12_23_31_daggertail_lizard_visible_in_combat.sql`): the lizards drop the aura when they aggro, as the Warp Stalkers do in TDB. They are still hidden while idle and hide again after the fight. Prints a check line; safe to run twice.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Hemathion at his second spot is above the ground
+- **Found** (Four, 2026-12-22): Hemathion attacked from his second spot with his frame up but no body. Four's `.gps` there: ground 367.225, his spawn z 366.064 (TDB 8.3.7 has the same height).
+- **Changed** (`sql/fixes/world/2026_12_23_32_hemathion_second_spot_height.sql`): spawn 124627 raised to z 367.23. His first spot (124626) was fine. Prints the new height; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-22 (he stands on the ground at the second spot).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-12-26 (Quests: Exorcising the Trees, Showdown, Trapping the Light Fantastic, Show Them Gnome Mercy!, Into the Soulgrinder, Wrangle Some Aether Rays!, To Rule The Skies, From the Ashes, Felsworn Gas Mask, Fire At Will!, Ruuan Weald leftovers)
+
+### DB: Whispers of the Raven God and Maxnar Must Die! reachable for the Alliance
+- **Found** (Four, 2026-12-27): On the Blade's Edge still missing its Ruuan Weald part. That part needs Whispers of the Raven God 10607 and Maxnar Must Die! 10748 (plus From the Ashes, You're Fired!, The Hound-Master, done).
+- **Cause:** (1) Creating the Pendant 10567, which Whispers of the Raven God needs, required Ruuan Weald 10615, the Horde breadcrumb from Dertrok at Thunderlord Stronghold. TDB 8.3.7 has no prerequisite. (2) Meeting Note 31120, which starts Did You Get The Note? 10719 (the chain to Maxnar), dropped 5-6% from the Wyrmcult; TDB has 100% on Wyrmcult Poacher 21809 and Wyrmcult Hewer 21810. (3) A dump-only static Harbinger of the Raven 21767 (guid 367203) floated friendly above the Oracle Circle; the real one is summoned by the claws (event 14029).
+- **Changed** (`sql/fixes/world/2026_12_26_90_bem_raven_god_and_meeting_note.sql`): 10567 PrevQuestID 0; Meeting Note 100% on 21809/21810/21811; static Harbinger removed. The check prints pendant_prev 0, three meeting_note rows at 100, static_harbinger 0.
+- **Status:** CONFIRMED by Four 2026-12-27 (Ruuan Weald done, On the Blade's Edge earned).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Fire At Will! fires burn at the gate
+- **Found** (Four, 2026-12-26): the fires from the Artillery hits burned on the ground well short of the warp-gate.
+- **Changed** (`sql/fixes/world/2026_12_26_89_fire_at_will_fires_on_gate.sql`): the fires are placed at the gate's Explosion Bunny 22502 (small fires 3 yd to either side, the big fire in the middle) instead of at the target bunny.
+- **Status:** CONFIRMED by Four 2026-12-26 (both gates destroyed, quest done).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Fire At Will! the 7th shot counts
+- **Found** (Four, 2026-12-26): no gate credit after 7 Artillery shots.
+- **Cause:** Artillery on the Warp-Gate has a 15 s cooldown, so 7 shots take at least 90 s, and 2026_12_26_86 reset the hit count after 90 s.
+- **Changed** (`sql/fixes/world/2026_12_26_88_fire_at_will_timer.sql`): the reset timer is 5 minutes. The check lists both bunnies with 300000.
+- **Status:** CONFIRMED by Four 2026-12-26 (South Warp-Gate credit after 7 shots).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Fire At Will! cannons face their warp-gate
+- **Found** (Four, 2026-12-26): the south cannon faced away from the gate it shells.
+- **Cause:** both cannon spawns (TDB has the same) face away; AzerothCore's cannon script turned them toward the target every update.
+- **Changed** (`sql/fixes/world/2026_12_26_87_fire_at_will_cannon_facing.sql`): south cannon 92096 orientation 6.0027, north cannon 92095 3.3235 (toward their gates).
+- **Status:** CONFIRMED by Four 2026-12-26 (both gates destroyed, quest done).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Fire At Will! Artillery on the Warp-Gate works
+- **Found** (Four, 2026-12-26): the charmed cannon's "Artillery on the Warp-Gate" could not be used, and the cannon walked after the player like a pet.
+- **Cause:** the spell (39221) was set to target Warp-Gate Shield 23116, which has no spawn near the gates (TDB 8.3.7 has none). AzerothCore targets Death's Door Fel Cannon Target Bunny 22495 and runs the gate event in C++; TDB has the bunnies but no script, and our north bunny was missing.
+- **Changed** (`sql/fixes/world/2026_12_26_86_fire_at_will_artillery.sql`), SmartAI after the AzerothCore script: Artillery targets the bunny; north bunny spawned at the TDB spot (guid 735499001); each bunny counts hits: the first starts Unstable Fel-Imp / Void Hound waves every 3 s that attack the cannon, fires appear at hits 3 and 5, and hit 7 gives the gate credit (North 22503 / South 22504, players within 80 yd), a big fire and the gate explosion, and the cannon despawns 5 s later. The count resets after 90 s if the gate is not finished (5 minutes since 2026_12_26_88). The cannon is rooted so it stays in place while you control it. The check prints `fire_at_will_rows 32 2 22495`.
+- **Status:** CONFIRMED by Four 2026-12-26 (both gates destroyed, quest done).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Fire At Will! no second cannon shooting at you
+- **Found** (Four, 2026-12-26): after Naturalized Ammunition took over a Death's Door Fel Cannon, a copy of the cannon stayed in place and kept attacking.
+- **Cause:** the dump had a second cannon (51612, guid 307788; TDB has no 51612 spawn) standing inside the south cannon 22443 (guid 92095). The ammunition (39219, charm) only works on 22443, so the copy stayed hostile.
+- **Changed** (`sql/fixes/world/2026_12_26_85_fire_at_will_stacked_cannon.sql`): the stacked copy removed. Nothing scripts or uses 51612. The check lists 22443 with 2 spawns and no 51612.
+- **Status:** CONFIRMED by Four 2026-12-26 (both gates destroyed, quest done).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Felsworn Gas Mask can be replaced at Wildlord Antelarion
+- **Found** (Four, 2026-12-26): Felsworn Gas Mask in the quest log but no mask in the bags (it lasts 1 hour real time).
+- **Cause:** Antelarion's "The Felsworn Gas Mask was destroyed, do you have another one?" option (menu 8523, casts Create Felsworn Gas Mask 39101) needed condition 9 (quest incomplete). Quest 10819 has no objectives, so it is complete as soon as it is accepted, and the option never showed.
+- **Changed** (`sql/fixes/world/2026_12_26_84_felsworn_gas_mask_replacement.sql`): condition 47 with mask 10 (incomplete or complete). The other checks stay: no mask in the bags, or 10819 rewarded and You're Fired! not yet.
+- **Status:** CONFIRMED by Four 2026-12-26 (new mask from Antelarion, quest completed).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: From the Ashes soil mounds where the map shows them
+- **Found** (Four, 2026-12-26): no Fertile Volcanic Soil where the quest map points; the mounds were found elsewhere.
+- **Cause:** the dump has the three mounds (185124 / 185147 / 185148, guids 39505-39507) 30-40 yd north of the TDB 8.3.7 spots that the quest map uses.
+- **Changed** (`sql/fixes/world/2026_12_26_83_from_the_ashes_soil.sql`): TDB positions and rotations, respawn 181 s (TDB).
+- **Status:** CONFIRMED by Four 2026-12-26 (mounds on the map spots, credit given).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Showdown signet works at the Altar of Goc
+- **Found** (Four, 2026-12-26): using Sablemane's Signet at the Altar of Goc failed with "Requires Altar of Goc and that Goc has not been summoned"; with GM mode on there was a "TEMP Altar of Goc..." object there.
+- **Cause:** the signets (Call Sablemane 39224, Call Rexxar 39223 for the Horde version) need spell focus 1453, which is that object (300125, guid 49587). It was spawned with a negative respawn time (`spawntimesecs` -300 = stays despawned until a script respawns it) and nothing respawns it.
+- **Changed** (`sql/fixes/world/2026_12_26_73_showdown_altar_of_goc.sql`): `spawntimesecs` 300, so the focus is always there, and z -7.42 -> -8.121 (it is the altar model too and floated 0.7 yd up). The spells' own conditions still stop a second summon while Goc is up (no Goc within 100 yd).
+- **Status:** CONFIRMED by Four 2026-12-26.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: eight more spell focus objects that never spawned
+- **Changed** (`sql/fixes/world/2026_12_26_74_spell_focus_always_spawned.sql`, Four asked for it after the Altar of Goc): the same "negative respawn time, nothing respawns it" bug on 9 spawns of 7 spell focus objects, so the quest spell needing them always said "Requires ...". Respawn time made positive (same length): TEMP Equinex Monolith 49596, Bank 49591, TEMP Foulweald Totem Mound 49590, Preserved Threshadon Carcass 25265, Witherbark Village 39297/39280, Earthbinder's Circle 49549, First Burning Blade Pyre 1931/1932 (Nagrand; TDB has them positive). None is in a pool, game event or script.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: spell focus spots no longer show "TEMP ..." names
+- **Found** (Four, 2026-12-26): hovering the Altar of Goc showed "TEMP Altar of Goc and that Goc has not been summoned".
+- **Changed** (`sql/fixes/world/2026_12_26_75_spell_focus_names.sql`): plain names for Altar of Goc (300125), Equinex Monolith (300138) and Foulweald Totem Mound (300131). All 234 spell focus objects (type 8) with such placeholder names (many read like "TEMP you to be closer to ...") get `GO_FLAG_NOT_SELECTABLE` in `gameobject_template_addon`, so they show no name or highlight at all. Spell focus checks don't need them selectable, and `.gobject target` still finds them.
+- **Status:** CONFIRMED by Four 2026-12-26 (Altar of Goc).
+- **Pick up:** run the SQL, restart `worldserver`, delete the client's `Cache` folder.
+
+### DB: To Rule The Skies: Obsidia always drops her tooth
+- **Found** (Four, 2026-12-26): Obsidia didn't drop the quest item.
+- **Cause:** the dump gives Obsidia (23282) only a 55% chance at the item (32732); TDB 8.3.7 and the other three Ogri'la dragons have 100%.
+- **Changed** (`sql/fixes/world/2026_12_26_82_obsidia_teeth_drop.sql`): 100%, as a single named quest source. Prints the four dragons' rows, all at 100.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Wrangle Some Aether Rays!: wrangled rays give credit
+- **Found** (Four, 2026-12-26): a roped Aether Ray turns friendly, follows and vanishes at Skyguard Khatie, but the counter never goes up.
+- **Cause:** the dump script of the Wrangled Aether Ray (23343) has two rows with id 1 (the follow, and a 180 s despawn that leads on to the credit row). The spawn row's link reached the follow row, so the credit row never ran.
+- **Changed** (`sql/fixes/world/2026_12_26_81_wrangled_aether_ray_credit.sql`): TDB 8.3.7's script (rope channel, follow towards Khatie, credit when the ray is wrangled), plus a 180 s despawn and despawn on reaching Khatie. Prints `wrangled_ray_rows 5 5`. Follow-up (Four, 2026-12-26: credit works, but the ray stood still): TDB has the ray channel the rope, and a channeling creature can't move; the player casts it now (as the dump did). Same file, run it again.
+- **Status:** CONFIRMED by Four 2026-12-26 (quest completed).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Into the Soulgrinder: the spirits really attack the Soulgrinder
+- **Found** (Four, 2026-12-26): after the ritual started, the Sundered Spirits only crowded the altar; nothing threatened the Soulgrinder.
+- **Cause:** the dump gives The Soulgrinder (23019) and the Sundered Spirits (22912) the hidden-helper flag (flags_extra 128) and the Soulgrinder the friendly faction 35, so the spirits (faction 14) can't attack it. Skulloc Soulgrinder (22910) had dump faction 62.
+- **Changed** (`sql/fixes/world/2026_12_26_80_soulgrinder_event_factions.sql`): as TDB 8.3.7: Soulgrinder faction 290 and no helper flag, spirits no helper flag, Skulloc faction 14. Prints the three entries with their faction and flags_extra 0.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Into the Soulgrinder: the grimoire starts the ritual
+- **Found** (Four, 2026-12-26): reading Vim'gol's Grimoire at the TEMP Soulgrinder's Altar says "You have no target".
+- **Cause:** the grimoire's spell (Vim'gol's Cantation 40328) has two parts: one sends the event that summons The Soulgrinder (23019), the other must hit a Soulgrinder Ritual Bunny (23037) next to the altar. TDB has that bunny as a static spawn (guid 12481); our dump never had it, so the spell found no target. The bunny template also lacked TDB's trigger flags.
+- **Changed** (`sql/fixes/world/2026_12_26_79_soulgrinder_ritual_bunny.sql`): bunny spawned at TDB's spot (guid 12481); template gets TDB's flags (trigger, not selectable, flying); the altar focus 300127 is renamed "Soulgrinder's Altar". Prints `soulgrinder_bunny 1`.
+- **Status:** CONFIRMED by Four 2026-12-26 (ritual ran, Skulloc killed, soul looted).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Core + DB: Show Them Gnome Mercy!: Collection of Souls can be opened
+- **Found** (Four, 2026-12-26): the Collection of Souls that Nexus-Prince Razaan drops can only be clicked with GM mode on.
+- **Cause:** TDB summons the chest (185033) with spell 37957, a "summon object wild" spell that leaves it without an owner. That spell isn't in the 8.3.7 client, so our script summons the chest directly through SmartAI action 50, which makes Razaan its owner. Players can't open an object a creature owns (GM mode lets you click anything).
+- **Changed** (`tools/bfa/sai-summon-go-wild.patch`, after `chest-quest-activate.patch`; `SmartScript.cpp`, `SmartScriptMgr.h`): SmartAI action 50 takes a third parameter; `action_param3` 1 summons the object without an owner.
+- **Changed** (`sql/fixes/world/2026_12_26_78_gnome_mercy_soul_chest.sql`): Razaan's death row sets `action_param3` 1. Prints `razaan_chest_wild 1`. Harmless on a core without the patch.
+- **Status:** untested.
+- **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`.
+
+### DB: Blade's Edge: stray beam of light removed
+- **Found** (Four, 2026-12-26): a lone yellow beam of light (Aura Trap Yellow Tall 185579, guid 69667) at 2426.9, 5374.9 in the middle of the zone. Is it part of a quest?
+- **Cause:** a dump-only spawn. TDB 8.3.7 has no spawn of 185579 anywhere (TDB 12.1 only on Quel'Danas), and no quest, script or event uses it.
+- **Changed** (`sql/fixes/world/2026_12_26_77_bem_stray_light_beam.sql`): guid 69667 removed. Prints `stray_beam_left 0`. The two purple beams at Vim'gol's circle (69787/69788) stay.
+- **Status:** CONFIRMED by Four 2026-12-26.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Trapping the Light Fantastic: the light trap works
+- **Found** (Four, 2026-12-26): using the Multi-Spectrum Light Trap at Razaan's Landing played the cast animation but placed nothing, and nothing happened.
+- **Cause:** the item's spell (37899) summons the Multi-Spectrum Light Trap Bunny (21926), which had an empty SmartAI.
+- **Changed** (`sql/fixes/world/2026_12_26_76_trapping_the_light.sql`): TDB 8.3.7's script for the bunny. It places the trap object for 30 s, and 3 s later pulls the nearest Razaani Light Orb or Light Orb - Mini within 20 yd (Magnetic Pull). The orb flies in, pops and gives you the credit. TDB's credit spell is not in the 8.3.7 client, so the bunny gives the kill credit (21929) to the player who placed the trap. Razaani Light Orb 20635 also gets TDB's trigger flags (its body is invisible and the pink light is an aura).
+- **Status:** CONFIRMED by Four 2026-12-26 (quest completed).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Core: quest chests could only be clicked in GM mode (Grishnath Orbs)
+- **Found** (Four, 2026-12-26, screenshots with `.gm` off and on): the Grishnath Orbs around Grishnath (182941) for Exorcising the Trees (10830) showed no name and could not be clicked; with GM mode on they could.
+- **Cause:** the orb is a chest tied to the quest (`Data8` = 10830). Its loot (Grishnath Orb 31495, 100%) is not marked as quest loot, since the item is crafted into the Exorcism Feather and is not a quest objective. `GameObject::ActivateToQuest` only turned such chests on for players when their loot held a quest item, so the client got no "can interact" flag. GMs always get it. TDB 8.3.7 has the same data, and TrinityCore master also checks the chest's quest.
+- **Changed:** new `tools/bfa/chest-quest-activate.patch` (last in the chain, after `gossip-close-keep.patch`), `GameObject.cpp` only: a chest with a quest in `Data8` is usable (and sparkles) while that quest is in progress for you. This applies to 42 spawned chests game-wide that had the same problem, for example the Yellow Raptor Nests, the Flames of Byltan/Lahassa/Imbel/Samha, the Draenei Vessel, and several Pandaria quest objects. No DB change.
+- **Status:** CONFIRMED by Four 2026-12-26 (Grishnath Orbs).
+- **Pick up:** apply the patch, build, restart `worldserver`.
+
+## 2026-12-26 (Quests: The Truth Unorbed memory)
+
+### DB: Orb of the Grishna memory plays after the turn-in instead of standing at Evergrove
+- **Found** (Four, 2026-12-26): next to Tree Warden Chawn at Evergrove, Grishna Arakkoa and Evil Koi-Koi had red names and could be attacked, and Unsuspecting Leafbeard stood there all the time. On retail they are a memory shown after you turn in The Truth Unorbed (10825).
+- **Cause:** the dump has them as permanent spawns, without TDB's "immune to players" flag, and nothing plays the event. TDB 8.3.7 has no script for it either.
+- **Changed** (`sql/fixes/world/2026_12_26_72_truth_unorbed_memory.sql`): the three spawns (guids 367198-367200) are removed, and so are the two helper bunnies on the orb (Leafbeard Flavor Event Channel / Particle Bunny 22240 / 22246, guids 367201 / 367202; TDB has no spawns), which now come with the orb during the event and give it the same ghostly glow (players see only the glow; GMs see imp models); turning in the quest makes Chawn run the memory at the same spots, following the wiki's notes. The Grishna walks up and channels at the Leafbeard. Chawn: "Oh no!". The Evil Koi-Koi comes out and slowly walks to the Leafbeard and possesses it. Chawn: "I can watch no longer...". The Leafbeard creaks in pain, and the memory fades about 4 seconds later. The figures keep their ghostly Spirit Particles look. Texts are from the wiki. The channel visual (Arcane Channeling) is a guess. The "totem" is the Grishnath Orb (185185, guid 212460), which Four found sitting there all the time (TDB has no spawn): it is removed too and now appears when the Grishna starts channeling, and the koi-koi comes out of it. The whole memory (orb, bunnies, Grishna, Leafbeard) fades together 4 seconds after the possession (first version gave the orb a fixed 20 s and it outlasted the rest by 5-10 s).
+- **Status:** CONFIRMED by Four 2026-12-26 ("perfect").
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Blade's Edge NPCs that players could attack although TDB has them immune
+- **Changed** (`sql/fixes/world/2026_12_26_71_bem_immune_to_players.sql`): `unit_flags` gets 256 (IMMUNE_TO_PC, as TDB 8.3.7) on 23 templates spawned in the zone, among them the three memory figures, Leokk, the Blackwhelps, Garm Wolfbrother, the Thunderlord sub-chiefs, Lobo, the Skyguard NPCs and the Midsummer flame keeper/warden. Eight of them also lose an empty SmartAI. Not touched: Vim'gol the Vile (summoned boss), the Death's Door Fel Cannons (quest targets), the Legion Flak Cannon (Wayfarer), Enraged Hippogryph, Wisp.
+- **Status:** untested.
+- **Pick up:** run the SQL (before `_72`), restart `worldserver`.
+
+## 2026-12-26 (World fixes: Dalaran zone review)
+
+### World: Dalaran Visitors fly in to Krasus' Landing
+- **Found** (Four, 2026-12-26): after the zone review one Dalaran Visitor still hung still in the air south of Krasus' Landing (352284) and a troll on a drake circled there (87291). Are they meant to fly down to the landing and disappear?
+- **Cause:** TDB 8.3.7 has no visitor spawns or script, so the zone review removed the hovering ones it could match; these two were left. AzerothCore has the arrival scene: 6 visitors (32596-32598, 32600-32602) spawn over Crystalsong Forest, fly a path to Krasus' Landing, land, dismount, walk into the city and despawn, then come in again 1-3 minutes later.
+- **Changed** (`sql/fixes/world/2026_12_26_37_dalaran_visitors_fly_in.sql`): the two dump visitors removed; AzerothCore's 6 spawns (guids 735407026-735407031), their 45 flight points and the landing script added; the 6 templates can fly. Our core's "can fly" is SAI action 119; AzerothCore's action 213 has no equivalent and is left out. Prints `visitors 6`, `flight_points 45`, `script_rows 45`.
+- **Follow-up** (Four, 2026-12-26: one visitor dismounted and swam through the air): Dalaran Visitor 32601 had no mount and the dump's hover anim tier (bytes1 0x02000000), so she lay flat in flight and on the ground. `sql/fixes/world/2026_12_26_38_dalaran_visitor_mount.sql` gives her AzerothCore's mount 22471 and bytes1 0. Prints `32601 22471 0`.
+- **Follow-up** (Four, 2026-12-26: the routes of 32596 and 32598 are the good ones, all others should be variants): `sql/fixes/world/2026_12_26_39_dalaran_visitor_routes.sql` gives 32597 and 32602 copies of 32596's route and 32600 and 32601 copies of 32598's, shifted up to 6 yards sideways in the air and joining the original line for the last two points; each starts at its route's first point. Prints 8 points for each of the 6 visitors.
+- **Follow-up** (Four, 2026-12-26: routes good, but all six arrived together and all swam after dismounting): Creature::Update runs UpdateMovementFlags every tick and sets CAN_FLY again on a fly-capable template (InhabitType 7) standing on the ground, which the client draws as swimming. `sql/fixes/world/2026_12_26_40_dalaran_visitors_landing_pose.sql` adds flags_extra 0x200 (NO_MOVE_FLAGS_UPDATE) so their script controls flight, and each visitor now waits out of sight for a random 1-120 seconds after spawning before flying in. Prints `visitors_script_moved 6`, `visitor_script_rows 54`.
+- **Status:** CONFIRMED by Four 2026-12-26.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Dalaran inn mobs, a sunken guardian mage, Nolric's imp, Minigob's mail
+- **Found** (Four, 2026-12-26): a Frostbrood Whelp and a Magmoth Shaman aggroing inside A Hero's Welcome; a Silver Covenant Guardian Mage (95120) under the floor; Summoner Nolric's imp Fizzle running back and forth; Minigob Manabonk polymorphing the player and mailing The Mischief Maker every few minutes (two pages of mail).
+- **Cause:** the two inn mobs are dump statics (TDB 8.3.7 and AzerothCore have neither in Dalaran). The mage sat 0.3 yd low. Nolric has a dump-only spawn script that summons the imp (spell 44163) while he walks his patrol; TDB gives him no AI. Minigob respawns every 5 minutes (TDB and AzerothCore too) and his script picks a random player in Dalaran each time; on a solo realm that is always the same player.
+- **Changed** (`sql/fixes/world/2026_12_26_35_dalaran_inn_mobs_mage_imp.sql`): inn mobs 111385 and 97343 removed (the Magmoth Shaman's 39 Borean Tundra spawns for quest 11639 stay); 95120 moved to the spot Four set in game; Nolric's script removed. Prints `inn_mobs 0` and `nolric_imp_rows 0`.
+- **Changed** (`sql/fixes/world/2026_12_26_36_minigob_hourly.sql`): Minigob respawns every hour instead of every 5 minutes (Four's call). Prints his guid with `3600`.
+- **Not changed:** Minigob's script (polymorph, mail, blink away).
+- **Status:** CONFIRMED by Four 2026-12-26.
+- **Pick up:** run both SQL files, restart `worldserver`.
+
+### World: Violet Hold guards in Dalaran stand guard again
+- **Found** (Four, 2026-12-26): the Violet Hold Guards outside the Violet Hold lay dead; one sat on the ground in a weapon stance. None of them should be dead: they stand guard or patrol.
+- **Cause:** the dump's template addon for Violet Hold Guard 30659 carries Permanent Feign Death 29266 (TDB 8.3.7 has none). Two guards had stand state 1 (sitting) with the ready-stance emote; TDB has them standing. One guard walked TDB's patrol from the stance spot, and another stood still at the far end of that patrol.
+- **Changed** (`sql/fixes/world/2026_12_26_34_violet_hold_guards_standing.sql`): aura removed from the template; both guards stand; 98345 holds TDB's stance spot and 98348 walks TDB's patrol (path identical to TDB's). Prints `dalaran_guards_down 0` and `dalaran_guard_patrols 2`.
+- **Not changed:** the 5 guards in Legion's Violet Hold (map 1544) keep their per-spawn aura.
+- **Status:** CONFIRMED by Four 2026-12-26.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Dalaran static Argent Peacekeeper and Sholazar portal
+- **Found** (Four, 2026-12-26): an Argent Peacekeeper (35587, guid 77232) hanging still in the air over Krasus' Landing, and a portal floating above the landing.
+- **Cause:** the dump has two mounted Peacekeepers 40 yards above Krasus' Landing (77232, 136675); TDB 8.3.7 has its two over the city centre. The portal is Pentarus' Portal to Sholazar Basin (190488), which Archmage Pentarus opens in the air for 19 seconds when he sends a player on the Flight to Sholazar (action list 2816000, same in TDB and AzerothCore). TDB has no fixed spawn; the dump kept one there all the time.
+- **Changed** (`sql/fixes/world/2026_12_26_33_dalaran_flyer_and_sholazar_portal.sql`): 77232 moved to TDB's second Peacekeeper spot with TDB's 5-yard drift (the first was added by the zone review), 136675 removed; the static portal (guid 6659) removed. Prints `peacekeepers 2` and `static_sholazar_portals 0`.
+- **Not changed:** Pentarus's script; the portal still opens during his flight.
+- **Status:** CONFIRMED by Four 2026-12-26.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Dalaran (Northrend) spawns and interaction set to TDB
+- **Asked** (Four, 2026-12-26): zone pass of Dalaran over Crystalsong Forest. Seen: static flyers, random NPCs aggroing, what looked like quest NPCs running around.
+- **Found** (against TDB 8.3.7 and AzerothCore; ours 668 spawns, TDB 545):
+  - 90 static spawns neither TDB nor AzerothCore has: Alliance/Horde-faction "adventurers" (Danric the Bold x4, Drool, Tabitha, Juwanamana, Garl Grimgrizzle, Linzi Redgrin and others) and the Gold/Green duelists below the city, which attacked players of the other faction; Dalaran Visitors hovering mid-air over Krasus' Landing; the heroic-daily boss images (Ley-Guardian Eregos, Malygos, Sartharion, Lord Marrowgar and nine more) all standing in the Violet Hold square at once, where TDB's image bunnies summon one; Children's Week orphans; Brann Bronzebeard; the laundry "Wants" bunnies; firework guys; toys and pets (Crashin' Thrashin' Robot, Fetch Ball, Puzzle Box of Yogg-Saron, Hootie, a Mekgineer's Chopper); Cataclysm elemental-invasion NPCs and elementals wrongly tied to Midsummer, Brewfest, Love is in the Air and Wintergrasp; and 6 copies of Minigob Manabonk (TDB 1, his script moves him).
+  - 73 friendly templates could be attacked (no IMMUNE_TO_PC, which TDB has), among them Rhonin, Archmage Modera and Aethas Sunreaver, the Kirin Tor and Sunreaver/Silver Covenant guards, vendors and trainers.
+  - Dynamic flags TDB doesn't have: LOOTABLE on the Frostwolf Envoy, Segacedi and the two faction agents (the client offers loot instead of talk), TRACK_UNIT on 15 vendors and city NPCs.
+  - 26 TDB spawns missing (holiday commoners and emissaries, clockwork robots, Warmage Silva, a Sunreaver Guardian Mage, Nargle Lashcord, the battleground envoy).
+- **Changed** (`sql/fixes/world/2026_12_26_30_dalaran_zone_review.sql`):
+  - The 90 statics and 3 stacked extras (Dalaran Citizen 2, Vern 1) removed; one Minigob kept.
+  - 26 TDB spawns added (guids 735407000-735407025, with TDB's addon and event links).
+  - 13 patrols linked to their TDB paths (Apollo, Vinsun, Apprentice Nelphi, Dark Ranger Vorel, Archmage John Nicholas and others), wander as TDB on 15, height on 3, stand state/emote/mount on 13; a broken formation link dropped (Sebastian Bower).
+  - Prints `zone_creatures 601`.
+- **Changed** (`sql/fixes/world/2026_12_26_32_dalaran_templates.sql`): IMMUNE_TO_PC on the 73 friendly templates; NOT_SELECTABLE on 4 bunnies; dynamic flags 0 on 19 NPCs; holiday gossip 9148 on the Human and Goblin Commoners (only where 0). Prints `attackable_friendlies 0` and `selectable_bunnies 0`.
+- **Not changed:**
+  - Critters and wild pets (rabbits, rats, frogs); quest givers; event-linked NPCs.
+  - The Violet Hold guards (fixed afterwards by `2026_12_26_34`).
+  - The arena vendors in the Circle of Wills stay as ours (TDB has older copies tied to Arena Season 5-8 events); TDB's Nargle Lashcord is added next to them.
+  - TDB's 11 Algalon-event trigger bunnies (their scripts are per-guid TDB scripts we don't have).
+  - Gameobjects (ours 1,546, TDB 1,862), npcflag extras the dump has beyond TDB, and gossip menus that differ from TDB but exist.
+- **Status:** CONFIRMED by Four 2026-12-26 (zone walked).
+- **Pick up:** run both SQL files, restart `worldserver`, delete the client Cache folder.
+
+## 2026-12-26 (Quests: ride to Dalaran)
+
+### DB: Northrend flight masters fly you to Dalaran for Allies / Friends in Dalaran
+- **Found** (Four, 2026-12-26): Allies in Dalaran (29608) says "Accept a gryphon ride to Dalaran", but the flight master offered no ride and Dalaran wasn't on the flight map.
+- **Cause:** the patch 4.3 ride option isn't in TDB 8.3.7. The dump had a half-done Horde version (Turida Coldwind, Adeline Chambers) that swapped in an unrelated old menu with no quest check and used Warsong Hold's path at Vengeance Landing too.
+- **Changed** (`sql/fixes/world/2026_12_26_70_northrend_dalaran_ride.sql`): while the quest is in your log (it has no objectives, so it counts as complete as soon as you take it: the option checks "in progress or complete", first version checked "in progress" only and never showed), the arrival flight masters show "I need a ride to Dalaran."; it closes the window and flies you on the client's direct path to Dalaran, without needing the Dalaran flight point. Pricilla Winterwind (Valgarde) and Tomas Riverwell (Valiance Keep) for Allies in Dalaran; Adeline Chambers (Vengeance Landing) and Turida Coldwind (Warsong Hold) for Friends in Dalaran (29609). The path's normal fare applies (2g before reputation discount). You learn the Dalaran flight point by talking to its flight master after landing, as usual.
+- **Status:** CONFIRMED by Four 2026-12-26 (Tomas Riverwell). Right after accepting the quest, the menu the NPC shows again needed closing and reopening before the ride option worked: see the core entry below.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Core: gossip options dead on the menu shown again after accepting a quest that is done at once
+- **Found** (Four, 2026-12-26): after accepting Allies in Dalaran from Tomas Riverwell, the window goes back to his menu, but "I need a ride to Dalaran." only works after closing and reopening the window. The same symptom as Skorn Whitecloud's vendor option on 2026-11-16.
+- **Cause:** `quest-gossip-options.patch` keeps the new menu valid through ONE `CMSG_CLOSE_INTERACTION` from the client. Its options are then checked against the NPC the server thinks you are talking to, and dropped without a message when that was reset. Allies in Dalaran has no objectives and is complete the moment you take it; the most likely reading is that the client then closes the quest conversation more than once, so the second close reset it (no packet trace was taken).
+- **Changed:** new `tools/bfa/gossip-close-keep.patch` (last in the chain, after `toy-use-criteria.patch`), `MiscHandler.cpp` only: the menu shown again after Accept now stays valid through every close until the server sends the next menu or close itself. Options are still checked against that menu and the interaction distance. Only one source file, so the build is short. No DB change.
+- **Status:** CONFIRMED by Four 2026-12-26 (Tomas Riverwell, ride picked from the menu shown after Accept).
+- **Pick up:** apply the patch, build, restart `worldserver`.
+
+## 2026-12-26 (Feast of Winter Veil)
+
+### Core: /emote achievements count (A Frosty Shake)
+- **Found** (Four, 2026-12-26): in Dalaran as a snowman (Winter Veil Disguise Kit), `/dance` with the Dancing Snowman targeted gave no A Frosty Shake credit.
+- **Cause:** A Frosty Shake's criterion is "do emote 34 (dance)" with you and your target both under Snowman (21848), in Dalaran (4395), during Winter Veil. `WorldSession::HandleTextEmoteOpcode` passed the text emote's `SoundIndex` (a sound variant) to `UpdateCriteria(CRITERIA_TYPE_DO_EMOTE, ...)` instead of its `EmoteID`, so no emote criterion ever matched. TrinityCore passes `EmoteID`.
+- **Changed** (`tools/bfa/emote-criteria.patch`, after `winter-veil-flyers.patch`; only `ChatHandler.cpp`): passes `packet.EmoteID`. Fixes every "/emote at something" achievement, not only this one.
+- **Status:** CONFIRMED by Four 2026-12-26 (A Frosty Shake and Merrymaker earned).
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
+### Core: toys used from the Toy Box count as using the item (A Frosty Shake)
+- **Found** (Four, 2026-12-26, criteria log): after the emote fix the dance step of A Frosty Shake counted (criterion 6261), but the other two steps, "use the Winter Veil Disguise Kit" (6257) and "use it in Dalaran" (6258), are "use item 17712" criteria. The kit is a toy (Toy.db2), used from the Toy Box, and `Spell::_cast` only counted item use when the spell came from an item in the bags (`m_CastItem`), so a toy never counted.
+- **Changed** (`tools/bfa/toy-use-criteria.patch`, after `emote-criteria.patch`; only `Spell.cpp`): a cast flagged as a toy use (`CAST_FLAG_EX_USE_TOY_SPELL`, set by `HandleUseToy`) counts as using its item entry (also starts "use item" timed criteria).
+- **Status:** CONFIRMED by Four 2026-12-26 (A Frosty Shake and Merrymaker earned).
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
+## 2026-12-25 (Feast of Winter Veil)
+
+### Bros. Before Ho Ho Ho's: Mistletoe works on the Brothers
+- **Found** (Four, 2026-12-25): Mistletoe (21519, spell 26004) failed on Brother Kristoff ("Out of Range" from the item, "Invalid target" from `.cast 26004`), but worked on a Stormwind guard.
+- **Cause:** `Unit::_IsValidAssistTarget` lets a player assist a creature that is not PvP-flagged only if its `type_flags` have CAN_ASSIST (0x1000) or TREAT_AS_RAID_UNIT. Guards are PvP-flagged through their faction; the Brothers are not, and only Brother Keltan (31261) has CAN_ASSIST (same in TDB 8.3.7). The achievement criteria were fine.
+- **Changed** (`sql/fixes/world/2026_12_25_24_winter_veil_bros_mistletoe.sql`): `type_flags |= 0x1000` on 739 Nimetz, 927 Wilhelm, 1351 Cassius, 1444 Kristoff, 5484 Benjamin, 5489 Joshua, 8140 Karman, 12336 Crowley, 5661 Malach, 26044 Durkot Wolfbrother. Side effect: players can now heal and buff them, and they may help a player who is attacked right next to them.
+- **Status:** CONFIRMED by Four 2026-12-25 (Mistletoe works on Kristoff).
+- **Pick up:** run the SQL, restart `worldserver`, clear the client Cache folder.
+
+### The Danger Zone: Practice Flyers (custom)
+- **Asked** (Four, 2026-12-25): "The Danger Zone - yes, just like the racers in each city."
+- **Found:** The Danger Zone counts killing a Crashin' Thrashin' Flyer (73743) while you control your own (aura 148577). The flyer had no action bar spell at all (no creature spells in the dump or TDB 8.3.7), and its Rocket Attack (148581) is a dummy cone with no script, so nothing could ever be shot down.
+- **Changed** (`tools/bfa/winter-veil-flyers.patch`, after `winter-veil-reindeer.patch`; only `winter_veil.cpp`): new `spell_winter_veil_flyer_rocket_attack`: every other live flyer (73743 or 9510013) in the cone is shot down by the shooter, so the kill goes to the controlling player.
+- **Changed** (`sql/fixes/world/2026_12_25_23_winter_veil_practice_flyers.sql`, custom, Winter Veil only):
+  - 73743 `spell1` = 148581 (Rocket Attack on the flyer's bar), cone conditions for 73743 and 9510013, script name.
+  - Practice Flyer 9510013 (copy of the Practice Racer, level 1, Flyer model 51507, `KillCredit1` 73743), four next to the Practice Racers in Ironforge and four in Orgrimmar (guids 975100030-975100037), back 15 seconds after being shot down.
+- **Status:** patch syntax-checked with GCC; SQL runs twice cleanly on MariaDB; untested in game.
+- **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`, clear the client Cache folder (new creature, changed flyer template).
+
+### 2017-2019 Winter Veil Gifts opened empty
+- **Found** (Four, 2026-12-25): the Toy Weapon Set (2017), Toy Armor Set (2018) and Crashin' Splashin' (2019) gifts opened empty. Each box lists an Alliance and a Horde version of its toy as two independent rolls at sniffed shares (29/71, 53/47, 51/49), so a box could hold nothing (about 1 in 4) or both.
+- **Changed** (`sql/fixes/world/2026_12_25_22_winter_veil_gift_faction_toys.sql`): each faction always gets its own version (loot condition 6, team 469/67). Alliance 151349 (sword set), 162643, 172223 Battleship; Horde 151348 (axe set), 162642, 172222 Juggernaught (split from Toy.db2 order, Alliance entry first).
+- **Status:** SQL runs twice cleanly on MariaDB; untested in game.
+- **Pick up:** run the SQL, restart `worldserver`. Redo opened gifts after `.quest remove 47751`, `52965`, `57642`.
+
+### 'Tis the Season: Winter Garb pieces sold by Smokywood Pastures (custom)
+- **Asked** (Four, 2026-12-25): no tailor on the account, so make the winter clothes obtainable.
+- **Found:** 'Tis the Season counts eating Graccu's Mince Meat Fruitcake while you have Winter Garb (55000), the 3-piece bonus of item set 761: Red/Green Winter Clothes (151790/151792), Winter Boots (151791), Red/Green Winter Hat (21524/21525). Only hat + clothes + boots can be worn together. Clothes and boots come only from Tailoring 250 (patterns at the Smokywood vendors); hats drop from dungeon bosses (Lord Godfrey green 30%, High Priestess Azil red 30%, heroic Telestra/Jedoga/Urom 100%).
+- **Changed** (`sql/fixes/world/2026_12_25_21_winter_veil_garb_vendors.sql`, custom): the nine Smokywood Pastures vendors (13420, 13429, 13432, 13433, 13435, 23010, 23012, 23064, 96304) also sell 151790, 151792 and 151791 at their item price (36c, 37c, 12c). The vendors only stand during Winter Veil.
+- **Status:** SQL runs twice cleanly on MariaDB; untested in game.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Preserved Holly: no reindeer, no Fa-la-la-la-Ogri'la credit
+- **Found** (Four, 2026-12-25): Preserved Holly (21213) dismounted Four and left the buff Festive Holiday Mount (62061, one hour), but the next mount was still a gryphon, and Bomb Them Again! turned in under the buff gave no Fa-la-la-la-Ogri'la. In 8.3.7 the item casts 62061 (a dummy aura), not the old Reindeer Transformation (25860) that has a script; nothing in the core reacted to 62061. The achievement still asks for one of the old Flying Reindeer mount auras (44824, 44825, 44827).
+- **Changed** (`tools/bfa/winter-veil-reindeer.patch`, after `winter-veil-solo.patch`; only `CriteriaHandler.cpp`, `SpellAuraEffects.cpp`):
+  - A mount summoned while 62061 is up shows as the Flying Mounted Reindeer (24906, display 22724) when its current mount capability can fly, otherwise as the Mounted Reindeer (15665, display 15902). Speed stays the mount's own. Druid/self mounts are left alone.
+  - The criteria condition "has aura 44824/44825/44827" also passes while you have 62061 and sit on a mount whose capability can fly.
+  - The first version of this patch (commit 10f33d1, `spell_item.cpp`) changed the unused 25860 script and is replaced.
+- **Status:** syntax-checked with GCC (both files); untested in game.
+- **Pick up:** reverse the old version if applied, apply the patch, rebuild, restart `worldserver`. Use the Holly, then summon a flying mount and turn in Bomb Them Again! while riding it.
+
+### Presents under the tree: missing vintage gifts and empty boxes
+- **Found** (Four, 2026-12-25): no Crashin' Thrashin' Racer under the tree, and a couple of presents opened empty. The Winter Veil Gift tree (187236) could turn in the 2008 (Racer, 13203), 2009 (Red Rider Air Rifle, 13966) and 2016 (Endothermic Blaster, 43363) gifts but never offered them (TDB 8.3.7 has the same gap), and 2017-2019 had no tree link at all. The Gently Shaken Gift tree (180746) missed 2016-2019 the same way. The 2011, 2012 and 2013 Winter Veil Gift boxes and the 2015 Gently Shaken Gift had no contents.
+- **Changed** (`sql/fixes/world/2026_12_25_20_winter_veil_gifts.sql`):
+  - Tree 187236 offers 13203, 13966, 43363, 47751, 52965 and 57642; turn-ins added for 47751, 52965, 57642.
+  - Tree 180746 offers 43364, 50420, 53011 and 57643; turn-ins added for 50420, 53011, 57643.
+  - Box contents (from the "Proud owner" achievement criteria and the wiki's Gently Shaken Gift list): 70938 Gaudy Winter Veil Sweater 70923; 90892 The Pigskin 90883 + Foot Ball 90888; 104319 Crashin' Thrashin' Flyer Controller 104318; Gently Shaken Gifts 128652 Red Wooden Sled 128776, 151345 Hearthstation (151343 Alliance / 151344 Horde, by loot condition), 162974 Greatfather Winter's Hearthstone 162973, 172225 Wild Holly 172219, each plus 5 Candy Canes 128768.
+- **Status:** SQL runs twice cleanly on MariaDB; untested in game.
+- **Pick up:** run the SQL, restart `worldserver`. Gifts already opened empty can be redone after `.quest remove <id>`.
+
+## 2026-12-24 (Quests: A Fel Whip For Gahk)
+
+### DB: bombed cannonball stacks disappear for 30 seconds
+- **Found** (Four, 2026-12-24): a bombed stack stays up, so there is no sign it was destroyed.
+- **Cause:** the stack's SmartAI (same as TDB) answers the bomb with "respawn", which does nothing to a stack that is already up, and the stack wasn't consumable, so the core marked it never to despawn.
+- **Changed** (`sql/fixes/world/2026_12_24_73_bombing_run_stacks_despawn.sql`): stack 185861 consumable, the bomb now despawns it, and it comes back after 30 seconds (its bunny's ready mark returns after 29 s). Prints `185861 1`.
+- **Status:** CONFIRMED by Four 2026-12-24.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Bombing Run bombs hit the cannonball stacks
+- **Found** (Four, 2026-12-24): Bombing Run (11010/11102): the Skyguard Bombs did nothing on the Forge Camp cannonball stacks.
+- **Cause:** the bomb (Throw Bomb 40160) only credits a marked Bombing Run Target Bunny 23118 sitting on a Fel Cannonball Stack. TDB has each bunny on its stack. Our dump moved the stacks (and their explosion bunnies) but left the target bunnies at TDB's spots, about 3 yards underground, so only 3 of our 22 stacks had one; the rest were 2-74 yards off.
+- **Changed** (`sql/fixes/world/2026_12_24_72_bombing_run_targets.sql`): one target bunny on each of the 22 stacks (Wrath and Terror), 15 leftover bunnies removed. Prints `bombing_targets 22`. Not related to Wayfarer's Legion Flak Cannon fix (that one only stops the cannons chasing players on foot).
+- **How it plays:** on a flying mount (or flight form) in Forge Camp: Wrath or Terror, use the bombs and place the circle on a cannonball stack (not the flak cannons), within 35 yards. 15 stacks; a hit stack disappears and comes back after 30 seconds. There is no visible marker: the 'Hunter's Mark' aura (40196) sits on an invisible bunny (Bombing Run: Invisibility 40194) and only tells the bomb which stacks are ready, as in TDB.
+- **Status:** CONFIRMED by Four 2026-12-24.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: invisible trigger NPCs no longer attack (Blade's Legion Target and others)
+- **Found** (Four, 2026-12-24): an invisible Blade's Legion Target (22436) at Forge Camp: Wrath attacked, like the Simon Unit at the Apexis Monument.
+- **Cause:** TDB 8.3.7 marks these bunnies as triggers and civilians (`flags_extra` 130); the dump left the flags off, so hostile ones fought players.
+- **Changed** (`sql/fixes/world/2026_12_24_71_bem_hostile_triggers.sql`), values as TDB:
+  - Blade's Legion Target 22436: trigger + civilian, unit_flags as TDB, dynamicflags 0, empty SmartAI removed.
+  - Death's Door: Unstable Fel-Imp 22474 and Warp-Gate Explosion Bunny 22502 (hostile, same problem waiting to happen): trigger + civilian.
+  - Ethereal Ring bunnies at the Forge 23262/23424/23445 (friendly): trigger flag.
+- **Status:** CONFIRMED by Four 2026-12-24 (Blade's Legion Target).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Fel Crystal Prisms summon the Ogri'la demons; no static demons
+- **Found** (Four, 2026-12-24, via Wayfarer): a Mo'arg Incinerator stood in the world at Forge Camp: Wrath and charged and killed on pull. A Fel Whip For Gahk 11079 needs its whip, which should come from a demon you summon at a Fel Crystal Prism for 35 Apexis Shards.
+- **Cause:** our prisms (185927) had no SmartAI, so "Place 35 Apexis Shards into the prism." did nothing. The dump also had three of the prism demons (Braxxus, Mo'arg Incinerator, Zarcsin) as static spawns at Forge Camp: Wrath, standing where TDB 8.3.7 has three more prisms. TDB has no static demons.
+- **Changed** (`sql/fixes/world/2026_12_24_70_fel_crystal_prism.sql`):
+  - Added the three Forge Camp: Wrath prisms from TDB (guids 21036-21038), so all 8 TDB prisms exist.
+  - Removed the static Braxxus 372361, Mo'arg Incinerator 318185 and Zarcsin 318186.
+  - Prism SmartAI from TDB: choosing the option summons one of the four demons at random (Galvanoth, Braxxus, Mo'arg Incinerator, Zarcsin), closes the window and despawns the prism for 5 minutes. All four drop the Fel Whip (100%, quest).
+  - Demon SmartAI from TDB (hostile on spawn, TDB ability timings; the dump's Incinerator charged on aggro).
+  - **Solo scaling** (Four, 2026-12-24: "Can a player solo them?"): the demons are normal rank with 7.5x damage (4.6x Galvanoth), as TDB, and their quest has no suggested group, so `group-quest-scale.patch` doesn't detect them. Listed in `worldserver.conf` instead: `GroupQuestScale.Entries = "22281, 23353, 23354, 23355"` (size 5). Solo they get 40% health and 35% damage, and no hit over 35% of your health, as the Ring of Blood bosses. Config only, no rebuild.
+- **Status:** untested.
+- **Pick up:** run the SQL, add the `GroupQuestScale.Entries` line to `worldserver.conf`, restart `worldserver`.
+
+## 2026-12-23 (Quests: Apexis Shards)
+
+### Core: a wrong press in the Apexis Relic game no longer kills outright
+- **Found** (Four, 2026-12-23): with the game running, every press ended with a ray of light that killed the player.
+- **Cause:** the punishment uses Apexis Reprisal (40065). In 8.3.7 that spell deals a percent of max health, but the script (written for the old flat-damage spell) gave it fails x 33% of max health as the value, so the first mistake was a few thousand percent. Bad Press (41241) also force-cast the spell a second time with its default value.
+- **Changed:** `tools/bfa/apexis-reprisal-damage.patch` (after `gossip-object-distance.patch`; `zone_blades_edge_mountains.cpp`): each wrong or late press casts Apexis Reprisal once at fails x 33%: 33%, 66%, 99% of max health, and the 4th ends the game (and kills), as the script meant. The Bad Press spell is no longer cast.
+- **How the game plays:** after you insert the shard, the crystals around the relic light up one by one with a sound. When they stop, repeat the same order by clicking the coloured crystal bases. Each correct round adds one more colour; levels 6, 8 and 10 give the Apexis buffs, and the quest credit comes with them. You have about 3 seconds per colour, and a late press counts as a wrong one.
+- **Status:** CONFIRMED by Four 2026-12-23 (mistakes take chunks of health; An Apexis Relic completed, played to round 8).
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
+### Core: the Apexis Relic's "Insert an Apexis Shard, and begin!" starts the game (An Apexis Relic)
+- **Found** (Four, 2026-12-23): an eastern Apexis Relic showed its menu, but choosing "Insert an Apexis Shard, and begin!" did nothing: no shard taken, no game.
+- **Cause** (debug trace on Four's server): the option reached the server with the right menu (8703), but the server then dropped it as "too far from the object". The relic floats 2-3 yd above its base and the client opens its menu from a bit beyond the server's 5 yd interaction distance, so the relic's script (`go_apexis_relic`) never ran.
+- **Changed:** `tools/bfa/gossip-object-distance.patch` (after `crystalforge-gossip.patch`; `NPCHandler.cpp`): a gossip option on an object counts from up to 10 yd (5 yd more). The menu must still be the one the server sent the player for that object. The temporary `zrdebug-apexis-relic.patch` is withdrawn.
+- **Status:** CONFIRMED by Four 2026-12-23 (the relic game starts).
+- **Pick up:** reverse the debug patch, apply this one, rebuild, restart `worldserver`.
+
+### DB: no static Simon game helpers at the western Apexis Monument
+- **Found** (Four, 2026-12-23): at the western Apexis Monument a hostile "Simon Unit" and an Apexis Guardian stood around, a "Simon Game Bunny Large" showed its name, and attacking the Guardian pulled the Simon Unit too.
+- **Cause:** the dump spawned the Simon game's own helpers as static NPCs. TDB 8.3.7 spawns none of them; the game scripts summon what they need (the Simon Game Bunny that runs a round, and the Apexis Guardian as the Monument's punishment). The dump also made Simon Unit 23385 a hostile mob (faction 90, combat SmartAI: bolt, Arcane Explosion, Energy Surge) where TDB has a hidden trigger.
+- **Changed** (`sql/fixes/world/2026_12_23_71_apexis_monument_statics.sql`): removed 8 static spawns (Simon Game Bunny 22923 x4, Simon Game Summon Target 23382, Simon Unit 23385, Apexis Guardian 22275, Simon Game Bunny Large 23378). Templates as TDB: Simon Unit faction 35, hidden trigger (flags_extra 128), no SmartAI; Simon Game Bunny Large flags_extra 130; Summon Target flags_extra 128; Apexis Guardian unit_flags 64 (the dump's 320 made the summoned Guardian immune to players).
+- **Status:** CONFIRMED by Four 2026-12-23 (Guardian of the Monument: summoned Apexis Guardian killed).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Apexis Shards keep dropping after The Crystals
+- **Found** (Four, 2026-12-22, via Wayfarer): Apexis Shards dropped quickly while on The Crystals 11025, then stopped once the quest was done. They are also spent at the Fel/Bash'ir Crystalforges and the Apexis Relics and Monuments, so they must keep dropping.
+- **Cause:** the dump had QuestRequired 1 on 27 of the 30 creature loot rows for item 32569. TDB 8.3.7 has 0 on all of its rows.
+- **Changed** (`sql/fixes/world/2026_12_23_70_apexis_shard_drops.sql`): QuestRequired 0 on every row. Common-mob rows under 50% raised to 50% (zone quest rule: Wrath Hounds, Apexis Flayers, Bash'ir, Furnace Guards, Gan'arg Analyzers and the rest). Rows already higher stay (bosses, dragons, Mo'arg Extractors, Crystalfused Miners at 93-99%). Daggertail Lizard 22255 (1.5%) and Bash'ir's Harbinger 23390 (2.4%) are dump-only rows TDB lacks and stay as they are.
+- **Rates:** kept as set by Four's choice (2026-12-23), even though they are above TDB 8.3.7's (TDB: dragons 25%, Hemathion 15%, Wrath Hound 8%, most common mobs 15-34%).
+- **Status:** CONFIRMED by Four 2026-12-23 (shards drop without the quest).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-12-22 (Quests: Fel Crystalforge)
+
+### Core + DB: the Fel Crystalforge opens its purchase menu (Our Boy Wants To Be A Skyguard Ranger)
+- **Found** (Four, 2026-12-22): right-clicking the Fel Crystalforge at Forge Camp: Wrath played the opening cast, then nothing, so no Unstable Flask of the Beast could be bought for quest 11030.
+- **Cause:** the forge's C++ script (`go_fel_crystalforge`) did run (a debug trace on Four's server showed it), but it sent its menu with npc_text 31000. Neither our world database nor TDB 8.3.7 has that text, and the 8.3.7 client shows no gossip window whose text it can't load. The Bash'ir Crystalforge script had the same problem (31100/31101).
+- **First try, withdrawn:** `tools/bfa/questgiver-open-lock.patch` (2026-12-22) made the open-lock handler use quest-giver objects. The core already did that (`Spell::SendLoot`), so it changed nothing and is removed, with the temporary `zrdebug-open-lock.patch`.
+- **Changed:**
+  - `tools/bfa/crystalforge-gossip.patch` (after `halaa-reset-timer.patch`; `go_scripts.cpp`): both forge scripts use their own texts from gossip_menu 8672/8677 and TDB's conditions. With 10+ Apexis Shards: text 10910 (Bash'ir 10913) and the "Purchase 1" option. With 50+: also "Purchase 5". With fewer than 10: text 10922 (Bash'ir 10921), "you do not have the ten shards", and no options. Choosing an option closes the window and casts the create spell (40964/40965, Bash'ir 40968/40970), as before.
+  - `sql/fixes/world/2026_12_22_70_fel_crystalforge.sql`: removed a second, unscripted Fel Crystalforge (guid 183125, dump only, TDB has none) standing 4 yd from the Forge Camp: Terror forge, and the dump's unused SmartAI rows on both crystalforges (TDB has none; the C++ scripts run).
+- **Status:** CONFIRMED by Four 2026-12-23 (10 Apexis Shards traded for 1 Unstable Flask of the Beast).
+- **Pick up:** reverse the debug and open-lock patches, apply `crystalforge-gossip.patch`, rebuild, restart `worldserver`.
+
+## 2026-12-22 (Auchindoun: Spirit Shards)
+
+### Core + DB: Auchindoun bosses drop Spirit Shards again
+- **Found** (Four, 2026-12-22): no Auchindoun boss ever dropped a Spirit Shard. Every boss had a 100% row for the Spirit Shard item (28558), but that item is gone from the 8.3.7 game data, so the server skipped all 24 rows at startup (`item does not exist - skipped` in Four's log). Blizzard turned the shards into a currency (1704) that every Auchindoun boss drops, with no Spirit Towers needed (Wowhead comments, 2020-2022).
+- **Changed:** `tools/bfa/loot-currency.patch` (after `halaa-reset-timer.patch`; `Loot.cpp`, `LootMgr.cpp`): a currency in loot goes in the loot window's currency list (it was listed as an item with the currency's id), and a reference row whose conditions fail for the looter is not rolled (they were ignored). The only reference row with conditions before this was a tailoring-only drop (creature 32353), which now honours its skill check.
+- **Changed** (`sql/fixes/world/2026_12_22_01_auchindoun_spirit_shards.sql`): the 24 dead item rows removed; 13 bosses drop the currency through references 1704001/1704002/1704004 (1, 2, 4 shards) with a difficulty condition. Four's tuning, heroic gives more: normal 1 in Mana-Tombs and Auchenai Crypts, 2 in Sethekk Halls and Shadow Labyrinth; heroic double that; Yor 2 and Anzu 4 (heroic only). Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-22 (4 shards from heroic Darkweaver Syth).
+- **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`.
+
+## 2026-12-19 (Feast of Winter Veil)
+
+### You're a Mean One... gone after the Thank You!
+- **Found** (Four, 2026-12-19): the daily You're a Mean One... was no longer offered. It names A Smokywood Pastures' Thank You! as its next quest in chain (`RewardNextQuest`, also in TDB 8.3.7), and the core hides a quest whose next chain quest is done, so the daily was locked out once the Thank You! was turned in.
+- **Changed** (`sql/fixes/world/2026_12_19_20_mean_one_daily_after_thank_you.sql`): `RewardNextQuest` 0 on 7043 and 6983. The Thank You! is still offered by Wulmort/the Horde vendor after a same-day turn-in.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-12-18 (Quests: Getting the Bladespire Tanked, Planting the Banner, Nether Drake Eggs)
+
+### Quests: Bladespire Brutes go for the Brutebane keg
+- **Found** (Four, 2026-12-18): a planted Bloodmaul Brutebane Keg did nothing for Getting the Bladespire Tanked 10512; no ogre came to it.
+- **Checked:** the keg spawns its trigger, and the trigger calls the closest Bladespire Brute 19995 (same as TDB 8.3.7). But the Brute's own script in our data only had combat spells. It had nothing to answer the call, walk to the keg or drink.
+- **Changed** (`sql/fixes/world/2026_12_18_72_bladespire_tanked_brutes.sql`): Bladespire Brute script copied from TDB 8.3.7. The closest Brute within 100 yards walks to the keg, says its brew line, drinks, gets drunk (Bloodmaul Intoxication), gives the keg's owner the credit, then goes back to normal. Only Bladespire Brutes drink it (TDB the same). Aggro and death lines as TDB.
+- **Follow-up** (`sql/fixes/world/2026_12_18_74_bladespire_tanked_arrival.sql`, Four 2026-12-18: the Brute walked to the keg, then wandered off with no drink and no credit): TDB starts the drink with a check that runs only every 5 seconds, and by then he had already wandered away again. Now reaching the keg starts the drink at once, and he stands still until he's done. The 5-second check stays as a fallback.
+- **Status:** CONFIRMED by Four 2026-12-18 (`_72` + `_74`: Brute drinks, credit given).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: the Bladespire banner shows on the Northmaul Tower (Planting the Banner)
+- **Found** (Four, 2026-12-18): using the Bladespire Clan Banner for Planting the Banner 10518 used up its charge, but no banner appeared and nothing seemed to happen.
+- **Checked:** the banner's event shows the banner object on the tower and sends Bloodmaul waves, then Gurn Grubnosh at about 3 minutes. The quest credit is his helm (100%) plus the used banner you keep. The "show banner" step pointed at TDB's object number, which in our data is a Northrend herb, so the banner never showed. The waves were not affected.
+- **Changed** (`sql/fixes/world/2026_12_18_75_event_script_go_guids.sql`): that step now points at our own banner on the tower (70179). A scan for the same mismatch found one more, Sword in the Back in Icecrown (event 21076 -> 16031). Shadowmoon's Illidari-Bane blade is fixed on its own PR. Stratholme chapel fires (event 11206) are cosmetic and left alone.
+- **Follow-up** (`sql/fixes/world/2026_12_18_77_planting_the_banner_waves_attack.sql`, Four 2026-12-18, screenshot: the waves and Gurn stood stuck at the foot of the tower): the waves are summoned at the tower's base (TDB the same), and nothing told them to go after anyone. Each wave creature and Gurn now attacks the player who planted the banner as soon as it appears. Only summoned copies do this; the normal Bloodmaul ogres are unchanged.
+- **Status:** CONFIRMED by Four 2026-12-18 (`_75` + `_77`: banner shows, waves and Gurn come, helm drops). Icecrown sword part untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: Test Flight chain lands where it should
+- **Found** (Four, 2026-12-18): every Test Flight from Toshley's Station landed somewhere wrong. The Singing Ridge flight ended on Scalewing Shelf, Razaan's Landing ended in a fatal fall at Mok'Nathal Village, and Ruuan Weald nearly went into the void.
+- **Checked:** each flight is a launch the player casts on themselves, so it flies in the direction the player is facing. The step that should put the player in the cannon facing the right way ("Cannon Port Accepted Loc 0") does nothing in the 8.3.7 client, and TDB has the same gap. The distances were already right: the Ruuan flight landed about as far away as Evergrove.
+- **Changed** (`sql/fixes/world/2026_12_18_86_test_flight_directions.sql`, superseded by `_87` below): 1.5 seconds before launch, each flight placed you on the Zephyrium Capacitorium, facing its landing area: R-3D0 on Jagged Ridge, the Singing Ridge, Razaan's Landing, or Evergrove. The cannon's beam effect now targets our Capacitorium bunny; it pointed at a Shadowmoon NPC before.
+- **Follow-up** (`sql/fixes/world/2026_12_18_87_test_flight_aim_no_teleport.sql`, Four 2026-12-18, screen recording): the teleport moved the player off the cog and into nearby geometry. Four asked that the player keep their position and only the direction change. The server can't turn a player in place, so the launch itself is aimed instead. An invisible stalker appears 2 yards behind you, on the side away from the landing area, and casts the launch on you, which pushes you away from it. Your position and facing are left alone. `_87` replaces `_86`'s teleport. Keep `_86` as well, because it also fixes the cannon beam.
+- **Follow-up 2** (`sql/fixes/world/2026_12_18_88_test_flight_ruuan_aim.sql`, Four 2026-12-18: the Ruuan Weald flight hit a spike on the way, at 2574.16, 5526.27, z 294): its launch line passed under 9 yards from that spike. It now launches a little further south (6.17 instead of 6.198 radians). The line passes 27 yards clear of the spike and still lands in Evergrove.
+- **Follow-up 3** (`sql/fixes/world/2026_12_18_89_test_flight_ruuan_aim_west.sql`, Four 2026-12-18: the `_88` path hit a second spike in Cursed Hollow, at 2692.68, 5494.14, z 252): both spikes sit just west of the old lines, so the flight now passes them on the other side (6.26 radians). It clears them by 32 and 61 yards and lands in the middle of Evergrove. `_89` replaces `_88`'s aim.
+- **Status:** `_86` teleport rejected by Four (geometry). `_87` CONFIRMED by Four 2026-12-18 for R-3D0, Singing Ridge and Razaan's Landing. `_88` hit a second spike. Ruuan Weald `_89` CONFIRMED by Four 2026-12-18. All four Test Flights land where they should.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: Oscillating Frequency Scanners work (Gauging the Resonant Frequency)
+- **Found** (Four, 2026-12-18, screenshots): placing an Oscillating Frequency Scanner on the Singing Ridge put the player in combat with the scanner, and nothing else happened.
+- **Checked:** the scanner's hidden Master Bunny runs the core script that gives you the Oscillation Field every 3 seconds; five fields at once complete the quest. Our copy was hostile, so it attacked you. When combat ended it reset, found its own scanner top within 25 yards, and removed itself, so the field stopped. TDB 8.3.7 has it friendly and hidden. The scanner tops also had no script for the beam between scanners.
+- **Changed** (`sql/fixes/world/2026_12_18_94_resonant_frequency_scanners.sql`, TDB 8.3.7 values): the Master Bunny is friendly and hidden again. The scanner tops are hidden and cast the Top Bunny Beam at each other, as TDB.
+- **Note:** the core script keeps each scanner for 50 seconds, not the 3.5 minutes the item says. Left as is for now.
+- **Status:** CONFIRMED by Four 2026-12-18 (quest completed with the 50-second scanners).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: Toshley's Station cannon markers hidden
+- **Found** (Four, 2026-12-18, screenshot): "Gnome Cannon Shooter #Ruuan" showed a name and tooltip at Toshley's Station.
+- **Checked:** the five Gnome Cannon Shooters (#0, #1, #Shattrath, #Singing Ridge, #Ruuan) are invisible aim markers for the cannon. Our copy had no trigger flag, so players got the marker's own model and could mouse over it. TDB 8.3.7 marks #1 as a trigger.
+- **Changed** (`sql/fixes/world/2026_12_18_92_gnome_cannon_shooters_hidden.sql`): all five are now triggers (and civilian, as TDB), so players see nothing there. GMs with `.gm on` still see them.
+- **Follow-up** (`sql/fixes/world/2026_12_18_93_gnome_cannon_shooters_no_root_visual.sql`, Four 2026-12-18): with GM off the name was gone, but a "dizzy" swirl still floated at #Ruuan. #Shattrath, #Singing Ridge and #Ruuan also cast a root spell with a visible effect when they spawn. All five are already rooted by a no-visual version of the same root, so that cast is removed.
+- **Status:** CONFIRMED by Four 2026-12-18 (`_92` + `_93`: markers and swirl hidden).
+- **Pick up:** run the SQL, restart `worldserver`, and delete the client's Cache folder if the old marker still shows.
+
+### Quests: single-use quest objects check (Grove Seedlings)
+- **Asked** (Four, 2026-12-18): add the missing "consumable" setting to the zone quest checks.
+- **Checked:** every clickable quest object in Blade's Edge, Netherstorm and Shadowmoon Valley that is not marked consumable. Besides the eggs and converters, only the Grove Seedlings (Protecting Our Own) are spread around for players to use. Left reusable on purpose: one-of-a-kind consoles and control units (Arcano Control Units, Fel Reaver consoles), the Legion Obelisks, kegs, cages and books, and the Ogri'la Simon game pieces.
+- **Changed** (`sql/fixes/world/2026_12_18_91_grove_seedling_single_use.sql`): a Grove Seedling now goes away once used and comes back after 5 minutes. Before, one seedling clicked 5 times finished the quest.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: Power Converters are single use (Picking Up Some Power Converters)
+- **Found** (Four, 2026-12-18, screenshot): the same Power Converter could be used over and over, and Encased Electromentals stood in a ring around Toshley's Station. The summoned Electromental, the Magneto Collector and the credit already worked.
+- **Checked:** the converter was not marked consumable, so it never went away after use (same as the Nether Drake Eggs). Encased Electromental 21731 is only the credit name. The Electromental you defeat gives it, and TDB 8.3.7 has no standing copies of it. Our 10 are sniffed leftovers.
+- **Changed** (`sql/fixes/world/2026_12_18_90_power_converters.sql`): a Power Converter now disappears once used and comes back after 3 minutes. Removed the 10 standing Encased Electromentals around Toshley's Station. The quest credit is unchanged.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: Blade's Edge event-wiring check (Showdown, Gorgrom, Soulgrinder, Thunderspike, Mechazod)
+- **Asked** (Four, 2026-12-18): add the event-wiring check to the zone directive and run it on the rest of Blade's Edge.
+- **Checked:** every quest item, quest object and summoned quest NPC in Blade's Edge, link by link: spells missing from the 8.3.7 client, event-script and SmartAI summons with no script, and statics that TDB summons. Whispers of the Raven God, Goc and Gor Grimgut were already fixed by the 2026-12-15 pass.
+- **Changed** (`sql/fixes/world/2026_12_18_81_blades_edge_event_wiring.sql`, TDB 8.3.7 scripts):
+  - Showdown (Rexxar or Baron Sablemane against Goc): Rexxar and Sablemane used scripts that didn't exist here, so they stood still and never woke Goc. Now they talk, and Goc turns and fights.
+  - Gorgrom the Dragon-Eater stood forever after you set the trap. Now he walks to the bait, explodes and leaves the corpse for the Grisly Totem.
+  - Into the Soulgrinder: the ritual never started. Now Sundered Spirits attack the Soulgrinder, and Skulloc Soulgrinder appears.
+  - The Thunderspike: removed the extra Gor Grimgut that always stood on the spike. TDB has none, and the summoned one keeps the quest role.
+  - Gearmaster Mechazod (The Gearmaster's Manual) now talks and fights.
+- **Left alone:** Grove Seedlings (Protecting Our Own) still give credit but summon no Living Grove Defender, because its spell is missing in TDB too. Also left: the Midsummer ribbon pole (its own script), Huffer and the Kaliri Totem (flavor only), and the dragons Furywing, Obsidia, Rivendark and Insidion (they spawn as static bosses here).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: Nether Drake Eggs hatch whelps (What Came First, the Drake or the Egg?)
+- **Found** (Four, 2026-12-18): opening a Nether Drake Egg hatched nothing, and Nether Whelps already stood next to the eggs.
+- **Checked:** the egg's own hatch spell is missing from the 8.3.7 client, so it did nothing. TDB 8.3.7 has no standing whelps because they hatch from the eggs. Our 33 are sniffed leftovers.
+- **Changed** (`sql/fixes/world/2026_12_18_78_nether_drake_eggs_hatch.sql`): opening an egg (you still need the quest) hatches a Nether Whelp that goes for you. Use the Temporal Phase Modulator on it as before. Eggs come back after 3 minutes.
+- **Follow-up** (`sql/fixes/world/2026_12_18_80_nether_drake_eggs_corpse_stays.sql`, Four 2026-12-18): the eggs hatched the whelp, but the drake it turned into vanished as soon as it died, with nothing to loot. `_78` used a summon type that removes the creature the moment it dies. It now uses one that keeps the corpse for 5 minutes. An unused whelp still goes away 5 minutes after it leaves combat.
+- **Follow-up 2** (`sql/fixes/world/2026_12_18_85_nether_drake_eggs_consumable.sql`, Four 2026-12-18): the same egg could be opened over and over. Now an egg disappears once opened and comes back after 3 minutes.
+- **Step 2** (`sql/fixes/world/2026_12_18_79_nether_whelps_static_removed.sql`, only after `_78` + `_80` are confirmed): removes the 33 standing whelps, as TDB has none.
+- **Status:** CONFIRMED by Four 2026-12-18 (`_78`, `_80`, `_85`, `_79`: eggs hatch once, drake corpse loots, standing whelps gone).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-12-17 (Feast of Winter Veil)
+
+### Copper Racers just sat there
+- **Found** (Four, 2026-12-17): the Trusty Copper Racer from the Stolen Present summoned a racer that never moved. The racers (32233 Trusty, 32247 Zippy, 32248 Heavy) are SmartAI with no script rows, here and in TDB 8.3.7. The item asks for "20 yards of smooth racing space" and roots you while it runs.
+- **Changed** (`sql/fixes/world/2026_12_17_21_copper_racers_race.sql`, own tuning, no sniff): on summon the racer gets Toy - Race Car Speed Aura (60225), races 20 yards straight ahead and vanishes 8 seconds later.
+- **Status:** SQL runs twice cleanly; untested in game.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### A Smokywood Pastures' Thank You! never offered (no Disguise Kit mail)
+- **Found** (Four, 2026-12-17): after You're a Mean One... (7043) twice, Wulmort Jinglepocket only ever offered You're a Mean One... again. A Smokywood Pastures' Thank You! (7045; Horde 6984) needs it as its previous quest (as TDB 8.3.7), but it is a daily, and the core never records dailies as rewarded, so the requirement could never be met. No Thank You!, so no Winter Veil Disguise Kit mail for A Frosty Shake.
+- **Changed** (`sql/fixes/world/2026_12_17_20_smokywood_thank_you_daily_prereq.sql`): the prerequisite is now "You're a Mean One... turned in today" (condition 43 on quest availability) instead of `PrevQuestID`; `NextQuestID` 7045/6984 on 7043/6983 cleared too (TDB 0), since the core turns it into the same requirement.
+- **Status:** SQL runs twice cleanly on MariaDB 10.11; untested in game.
+- **Pick up:** run the SQL, restart `worldserver`, then do You're a Mean One... once more today; Wulmort offers the Thank You! right after.
+
+## 2026-12-15 (Quests: Blade's Edge Mountains pass)
+
+### Blade's Edge Mountains quest pass
+- **Asked** (Four, 2026-12-15): run the zone quest directive on Blade's Edge Mountains, own PR.
+- **Checked:** every Blade's Edge quest (QuestSortID 3522) plus the quests started by Blade's Edge NPCs (158), against TDB 8.3.7: drop rates, quest chains, starters, scripts, gossip, summoned bosses and sniff leftovers.
+- **Changed** (`sql/fixes/world/2026_12_15_70_blades_edge_quest_pass.sql`):
+  - Drops: 22 collect items from common mobs to 50% (Fey Drake dust, Draenethyst crystal 12%, Vekh'nir crystals 2-33%, drake essences, Daggermaw tooth, Fel Cannonball 15-28%, Grisly Totem 5% on the Chieftain, prisoner marks and others). Named single sources to 100% (Stronglimb's trunk, Vuuleen's blade and shield, The Thunderspike, Dragon Teeth on Insidion/Rivendark/Furywing). Orb of the Grishna (starts The Truth Unorbed) to TDB's 15%. Apexis Shards unchanged.
+  - Chains (TDB): Ruuan Weald test flight after Razaan's Landing; 10784 after 10749, 10786 after 10785; Grulloc, Maggoc and Slaag all needed for Grim(oire) Business; Speak with Mog'dorg no longer shares an exclusive group with Mog'dorg the Wizened; Ogre Heaven after Speak with Mog'dorg; Ogri'la prerequisites (11059, 11062, 11078, 11010/11102, 11040); Smuggled Mana Cells after their breadcrumbs.
+  - Starters: removed dump copies (Netherstorm's Image of Commander Ameer on the Bash'ir quests, Tree Warden Chawn on The Truth Unorbed, and five NPCs offering their own follow-ups).
+  - Scripts from TDB: Banish the Demons credit, ravenspeech/Raven God prophecies, Light Orbs and the Orb Collecting Totem, Razaan's Landing (Razaan appears when his raiders die, drops Collection of Souls), wolf/Aether Ray/druid quests, Baelmon, Misha, Nekthar, Gor'drek, R-3D0, the Fel Crystal Prism demons. Grulloc, Maggoc, Slaag and Vim'gol now drop their quest chests on death. Vim'gol is summoned by standing in a circle (the summon bunny had no spawn or script). Mog'dorg calls his worshippers after Into the Soulgrinder; the Bladespire Supplicants offer Speak with Mog'dorg (they stay 60 seconds).
+  - Gossip: Rally Zapnabber shows each test flight only while its quest is taken (return trips once rewarded), one "old location" option; Irena's and Fizit's duplicate options hidden.
+  - Templates (TDB): Apexis Guardian attackable, Sai'kkal the Elder friendly faction, Cave Bat flags.
+  - Removed static copies of what the scripts now summon: Collection of Souls, Maggoc's chest, Slaag's Standard, Vim'gol's Grimoire, a Summoned Wrath Hound, 3 Wrangled Aether Rays.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-12-15 (Feast of Winter Veil)
+
+### Winter Revelers could be attacked
+- **Found** (Four, 2026-12-15, screenshot): Winter Reveler (15760) in the inns had a yellow name and could be attacked. Our dump has faction 775; TDB 8.3.7 has 35 (friendly to everyone), like the other Winter Reveler entries.
+- **Changed** (`sql/fixes/world/2026_12_15_28_winter_reveler_faction.sql`): faction 775 -> 35.
+- **Status:** SQL runs twice cleanly; untested in game.
+- **Pick up:** run the SQL, restart `worldserver`, clear the client Cache folder.
+
+### Orgrimmar: floating Winter Veil lights by the Pandaren tent; volunteers and racers out of the floor
+- **Found** (Four, 2026-12-15): five Winter Veil Lights (178438) hung in the air around the Huojin tent in the Valley of Wisdom (7-8 yards above the ground, left from an older layout; 8.3.7 has nothing there). Three Orgrimmar Snowflake Volunteers and all four Practice Racers were spawned under the floor.
+- **Changed** (`sql/fixes/world/2026_12_15_27_winter_veil_orgrimmar_floating_lights.sql`): the five Lights spawns (202641, 202880, 202945, 203172, 203173) deleted; the presents under them stay. `2026_12_15_25` now uses Four's in-game spots for volunteers 975100017/019/021 and racers 975100026-029. Practice Racers (9510012) now use the Crashin' Thrashin' Roller car model (64945); the toy racer model (25332) never showed.
+- **Status:** SQL runs twice cleanly; untested in game.
+- **Pick up:** run `_25` again and `_27`, restart `worldserver`.
+
+### Smokywood Pastures wagons missing (presents floating in the air)
+- **Found** (Four, 2026-12-15, video): the Smokywood Pastures stand in Ironforge had no wagon; the presents and lights on its roof floated. The Gypsy Wagons (178666) at the Stormwind (200454), Ironforge (200763) and Orgrimmar (202533) stands were moved to Brewfest (24) by `2026_11_18_46` (8.3.7 has no wagons there to match).
+- **Changed** (`sql/fixes/world/2026_12_15_26_winter_veil_smokywood_wagons.sql`): the three wagons are on Winter Veil (2) only.
+- **Status:** SQL runs twice cleanly on MariaDB 10.11; untested in game.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Let It Snow as a scavenger hunt, now in Orgrimmar too
+- **Asked** (Four, 2026-12-15): scatter the Snowflake Volunteers around the city like a scavenger game, and do the same for the Horde.
+- **Changed** (`sql/fixes/world/2026_12_15_25_winter_veil_snowflake_hunt.sql`, custom, Winter Veil only):
+  - Ironforge: the ten volunteers (guids 975100001-975100010) move from the row in the Commons to ten spots around the ring and the districts.
+  - Orgrimmar: a second set of ten (975100016-975100025) across the Valley of Strength, the Drag, the Cleft of Shadow, the Valley of Spirits, the Valley of Honor and the Valley of Wisdom.
+  - Orgrimmar also gets four Practice Racers (975100026-975100029) on the Valley of Strength floor below Greatfather Winter, for Crashin' & Thrashin'.
+  - Spots are the home points of the Cataclysm invasion elementals and critters (open ground). Let It Snow is one achievement for both factions, so either city's set completes it.
+- **Status:** SQL runs twice cleanly on MariaDB 10.11 (after `_23`); untested in game. If one stands in a wall, `.npc move` it and tell me the guid.
+- **Pick up:** run the SQL (after `_23`; rerunning `_23` puts the Ironforge row back, so run `_25` again after it), restart `worldserver`.
+
+### The Abominable Greench can be crowd-controlled
+- **Asked** (Four, 2026-12-15): the Greench isn't beatable: Gouge and Blind do nothing, probably no CC lands at all, and he hits decently hard. Make him CC-able.
+- **Found:** his `mechanic_immune_mask` 617299839 made him immune to stun, incapacitate (Gouge), disorient (Blind), fear, sleep, horror, root, snare, silence, disarm, freeze, distract and daze, on top of the usual boss immunities. Cleave and melee hit a level 68 rogue for 500-650.
+- **Changed** (`sql/fixes/world/2026_12_15_24_winter_veil_greench_cc.sql`): mask 617299839 -> 541786145: he keeps only charm, grip, polymorph, banish, shackle, turn and sap immunity. Stuns diminish on him as on every NPC (Cheap Shot, Kidney Shot share returns); Gouge and Blind do not diminish on NPCs. `DamageModifier` 3.25 -> 2.75 (about 15% less). Health unchanged.
+- **Status:** SQL runs twice cleanly on MariaDB 10.11; untested in game.
+- **Pick up:** run the SQL, restart `worldserver` (or `.reload creature_template 54499` and respawn him).
+
+### You're a Mean One...: Stolen Treats never dropped, Greench tuned for one player
+- **Asked** (Four, 2026-12-15): Winter Veil is up; make sure every quest and achievement can be done, and temper the Abominable Greench like the Ring of Blood: harder than those, but beatable solo with every buff, potion and trick.
+- **Found:** Stolen Treats (17662) dropped from the Greench (54499) at 1% and without the quest flag. 8.3.7 moved the Greench from 13602 (now Racksum Greep) to 54499; the proper row (95%, quest only) stayed on 13602. The Greench had `HealthModifier` 40 and `DamageModifier` 1. The Ring of Blood bosses solo (group-quest scaling, 40% health / 35% damage) come out at 4.0-6.4 health and 2.6 damage.
+- **Changed** (`sql/fixes/world/2026_12_15_20_winter_veil_greench.sql`): Stolen Treats 100%, quest only. Greench `HealthModifier` 40 -> 10 (about 1.6x Warmaul Champion solo), `DamageModifier` 1 -> 3.25 (about 1.25x the Ring of Blood bosses solo). His fight: Cleave and Shrink Heart (a debuff that stacks 2% of your health every 2 sec while you stand still; moving clears it). Metzen's credit (gossip "You're free, Metzen...") was already wired.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Winter Veil achievements that need other players, made for one player
+- **Asked** (Four, 2026-12-15, decision card): "Solo versions (custom)" for Let It Snow, A Frosty Shake, With a Little Helper from My Friends and Crashin' & Thrashin' (they also block the Merrymaker title).
+- **Found on the way:**
+  - The Crashin' Thrashin' Racer toy's racer (27664) carried the slam bunny script, which makes its creature invisible: the racer vanished as soon as it was summoned, and the real slam bunny (27674) had no script. The slam also put the crash counter on the racer, not the player, so no crash ever counted.
+  - The PX-238 Winter Wondervolt trap spell (26275) had no script: nobody turned into a Little Helper.
+  - The Winter Veil Disguise Kit (17712), needed for A Frosty Shake, had no source. Retail mails it a day after A Smokywood Pastures' Thank You!; its mail templates (108, 117) existed but no quest sent them.
+- **Changed** (`tools/bfa/winter-veil-solo.patch`, after `holiday-worldstates.patch`; only `CriteriaHandler.cpp`, `winter_veil.cpp`):
+  - Criteria conditions "target must be a player", "target race", "target class" accept the Snowflake Volunteers (9510001-9510010) as a player of the race and class in their subname.
+  - Crashin' Thrashin' slam: racers in the slam's path or within 3 yards of where it lands crash: other players' racers as before, plus Practice Racers (9510012), which come back 15 seconds later. Each crash counts for the slamming player (Racer Kill Counter 49444).
+  - As a Little Helper during Winter Veil, killing an NPC of the other faction's side that is not grey to you counts as an honorable kill for With a Little Helper from My Friends (50).
+  - New `spell_winter_veil_px_238_winter_wondervolt` (as TrinityCore): one of the four Little Helper forms, unless you already have one.
+- **Changed** (`sql/fixes/world/2026_12_15_22_winter_veil_scripts.sql`): slam script moved from 27664 to 27674; script name for 26275; 7045 mails template 117 and 6984 mails 108, 24 hours after turn-in.
+- **Changed** (`sql/fixes/world/2026_12_15_23_winter_veil_solo.sql`, Winter Veil only, guids 975100001-975100015):
+  - Let It Snow: ten Snowflake Volunteers in a row in the Ironforge Commons, north of Greatfather Winter (Orc Death Knight, Human Warrior, Tauren Shaman, Night Elf Druid, Undead Rogue, Troll Hunter, Gnome Mage, Dwarf Paladin, Blood Elf Warlock, Draenei Priest), each with that race's look. Throw a Handful of Snowflakes at each.
+  - A Frosty Shake: a Dancing Snowman (Snowman aura 21848) next to the Wondervolt in Dalaran (Northrend). Use the Disguise Kit there, target the snowman, `/dance`.
+  - Crashin' & Thrashin': four Practice Racers wander the Commons.
+- **Status:** patch compiles (GCC); SQL runs twice cleanly on MariaDB 10.11; untested in game. Spawn spots are picked from nearby NPCs' positions; if one stands in a wall, `.npc move` it and tell me the guid.
+- **Pick up:** apply the patch, rebuild, run both SQL files, restart `worldserver`, clear the client Cache folder (new creatures).
+
+### Core: Winter Veil achievements never counted
+- **Found:** most Winter Veil achievement criteria carry an extra condition "Feast of Winter Veil is on": world state 841 must be 1 (WorldStateExpression 1368, criteria modifier type 67). The core only sets a world state per game event id (2 for Winter Veil), never 841, so these criteria always failed: 'Tis the Season, The Winter Veil Gourmet, Holiday Bromance, A-Caroling We Will Go, Fa-la-la-la-Ogri'la, Let It Snow, A Frosty Shake, With a Little Helper from My Friends, Crashin' & Thrashin'. Love is in the Air (world state 4488) and Children's Week (1472) achievements have the same condition. Not affected: Scrooge (scripted), BB King, Simply Abominable, On Metzen!, He Knows If You've Been Naughty.
+- **Changed** (`tools/bfa/holiday-worldstates.patch`, after `shattered-halls-nethekurse-aggro.patch`; needs `holiday-schedule.patch`; only `GameEventMgr.cpp`): while holiday 141 / 423 / 201's game event runs, world state 841 / 4488 / 1472 is 1, otherwise 0. Checked on every game event update, so a restart or a GM `.event start` keeps it right.
+- **Status:** compiles (GCC, `GameEventMgr.cpp`); untested.
+- **Pick up:** apply the patch, rebuild (one file), restart `worldserver`. No SQL.
+
+### Winter Veil and the Dec 25 presents ended in 2020
+- **Found:** `game_event` 2 (Winter Veil) and 52 (Winter Veil: Gifts) end on 2020-12-31 in the dump, so neither starts by itself any more.
+- **Changed** (`sql/fixes/world/2026_12_15_21_winter_veil_schedule.sql`): event 2 follows holiday 141 in `Holidays.db2` (`occurence` 1 from `holiday-schedule.patch`): every year Dec 16 10:00 for 404 hours, to Jan 2 06:00, the same dates as the calendar. `start_time` 2026-12-15 00:00 keeps this year's festival up through a restart. Event 52 (presents under the trees, He Knows If You've Been Naughty): Dec 25 06:00 to Jan 2 06:00, 365-day period (opens a day early from 2028, leap year). Both end at the end of 2037.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+
+## 2026-12-19 (Sethekk Halls heroic: Anzu's birds)
+
+### Core + DB: Anzu's Brood of Anzu wave reaches the fight
+- **Found** (Four, 2026-12-19): at 66% and 33% Anzu banishes himself (Banish Self, 45 s) and should call a wave of Brood of Anzu, but only one bird came and the rest of the banish was spent waiting. The script summoned seven birds at fixed spots 18-95 yards above the floor (a TODO for their flight path was never done), so only the lowest one reached the player. The birds also had no spells (SmartAI with no rows).
+- **Changed:** `tools/bfa/sethekk-anzu-brood.patch` (after `nagrand-corki-cages.patch`; `boss_anzu.cpp`): five birds in a ring 20 yards from Anzu and 25 up, sent into the fight; Anzu's banish ends as soon as the last bird of the wave dies, otherwise after its 45 s. As AzerothCore.
+- **Changed** (`sql/fixes/world/2026_12_19_00_sethekk_brood_of_anzu.sql`): Brood of Anzu casts Screech (31273) on its target every 10-15 s, AzerothCore's script. Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-21.
+- **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`.
+
+## 2026-12-19 (World fixes: Halaa)
+
+### Core: Halaa goes back to neutral, timer in the config, `.halaa` command
+- **Found** (Four, 2026-12-19): Halaa was held over 4 hours and never went back to neutral.
+- **Cause:** the guard check counts guards from the creatures in loaded grids. Once nobody is near Halaa its grids unload, the guards leave the map, and the count read 0, as if every guard had been killed. That made Halaa capturable and reset the hold clock. An hour later the guards came back on paper, the next check read 0 again, and so on, so the clock never got past an hour. It only worked on 2026-12-14 because someone stayed near the town.
+- **Changed:** `tools/bfa/halaa-reset-timer.patch` (after `sethekk-anzu-brood.patch`, `OutdoorPvPNA.cpp/.h`):
+  - Guards are only counted while all four of the town's grids are loaded. Otherwise the last count stands.
+  - The hold time is now `OutdoorPvP.Halaa.ResetMinutes` in `worldserver.conf`, read at startup. The default is 60 minutes (was a fixed 4 hours).
+  - New GM command `.halaa`, which also works in the worldserver console. It shows who holds Halaa, guards alive, the capture bar, and how long until it goes neutral (or until the guards return while they are down).
+- **Status:** CONFIRMED by Four 2026-12-19 (Halaa flipped to neutral; `.halaa` works).
+- **Pick up:** apply the patch, rebuild, restart `worldserver`. Optionally add `OutdoorPvP.Halaa.ResetMinutes = 60` to `worldserver.conf`, with any number of minutes.
+
+## 2026-12-18 (Quests: Raliq the Drunk)
+
+### Quests: Raliq the Drunk can be talked to (Crackin' Some Skulls)
+- **Found** (Four, 2026-12-17): Raliq the Drunk 18585 in the World's End Tavern showed the attack cursor and right-click did nothing, so the first debt of Crackin' Some Skulls 10009 could not be collected.
+- **Checked:** his faction (35), gossip flag, menu 7729 with the "collect a debt" option, text 9440, loot and TBC script all match TDB 8.3.7. The only difference is the dump's sniffed dynamic flags 132 (TDB 0). Sal'salabim next to him has the same data with dynamic flags 0 and works, and no other gossip NPC in the old world or Outland has that 0x80 bit.
+- **Changed** (`sql/fixes/world/2026_12_18_70_raliq_the_drunk_dynamic_flags.sql`): Raliq's dynamic flags 132 -> 0 (TDB).
+- **Sweep** (`sql/fixes/world/2026_12_18_71_interactable_npcs_dynamic_flags.sql`): the same sniffed 0x80 bit sat on 30 more interactable NPCs (gossip, quest givers, click-to-use) where TDB 8.3.7 has 0; they get TDB's 0. Among them: Zar'jira 38306, the Firelands quest givers Nemesis 52383, Galenges 52399, Millagazor 52649, Pyrachnis 52749, Lylagar 52766, Bloodfang/Frenzied Stalker (Gilneas), Wintergrasp Catapult 27881, Abandoned Siege Engine 45344, Windmaster Julan 95403, Brother Alen 133951, Cedonu/Berazus, Kindle Candlecrafter. 62 interactable NPCs that TDB 8.3.7 also gives 0x80 are left alone.
+- **Status:** `_70` CONFIRMED by Four 2026-12-17 (Raliq can be talked to). `_71` untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-12-18 (World fixes: Blade's Edge Mountains)
+
+### World: invisible triggers no longer show as imps
+- **Found:** imps that couldn't be selected stood on the Grove Seedlings near Sylvanaar (Four). They are Living Grove Defender Triggers (21074), invisible helpers for Protecting Our Own. Their template has the invisible trigger model 11686 and an imp model 17035 that is never picked (probability 0), but the dump pins 18 of the 27 spawns to the imp. TDB spawns them with model 0, so the core picks the invisible one. A game-wide check found the same on 4 Ogre Building Bunny Summoners and 1 Death's Door Fel Cannon Target Bunny in Blade's Edge, plus 1 Feknut's Firecrackers Bunny in Arathi Highlands.
+- **Changed:** `sql/fixes/world/2026_12_18_30_visible_trigger_models.sql` sets those 24 trigger spawns to model 0, as in TDB. Their scripts and quest roles stay. Prints `visible_triggers 0`.
+- **Not changed:** the Grove Seedlings themselves are the quest objects and stay visible.
+- **Status:** CONFIRMED by Four 2026-12-18 (Sylvanaar seedlings).
+- **Pick up:** run the SQL and restart the worldserver.
+
+## 2026-12-17 (Quests: Lantresor's plan quests, Ruthless Cunning banners, Living Fire, Aged Clefthoof, show-as-dead sweep)
+
+### Quests: Ruthless Cunning and Armaments for Deception offered together
+- **Found** (Four, 2026-12-17, via Wayfarer): Lantresor of the Blade 18261 showed only his default gossip for an Alliance character; ATT lists Armaments for Deception, Ruthless Cunning, Returning the Favor, Body of Evidence (and the Message to Telaar path) as not done.
+- **Checked:** our chain was not Horde-only. Ruthless Cunning 9927 opens after either Diplomatic Measures (Alliance 10108 from Telaar after The Twin Clefts of Nagrand 9922, Horde 10107 from Garadar). Lantresor only shows his "I have killed many of your ogres" option while Diplomatic Measures is in your log; with nothing in the log and nothing turned in, he has just his greeting. Wrong part: Armaments for Deception 9928 waited for Ruthless Cunning to be turned in. Wowhead: Lantresor hands out both at once ("the other that this plan requires"), Side: Both.
+- **Changed** (`sql/fixes/world/2026_12_17_70_lantresor_plan_quests_parallel.sql`): 9927 and 9928 are both offered after either Diplomatic Measures, in a "do both" group; Returning the Favor 9931 and Body of Evidence 9932 open after both are turned in (TDB 8.3.7 split 9927 to Alliance and 9928 to Horde in that group, so nobody could finish it; not copied).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`. A quest you already hold keeps its old state; to retest the pair: `.quest remove 9928` (if taken) then talk to Lantresor.
+
+### Quests: Living Fire works at the Windyreed huts (Blessing of Incineratus)
+- **Found** (Four, 2026-12-17): Living Fire said "You have no target" at every hut, from the quest tracker and from the bags.
+- **Checked:** the Living Fire spell (31927) has two parts: one on a nearby object and one on a nearby creature (the hut credit bunnies, whose script burns the hut and gives credit). Both parts were limited to creatures only (TDB 8.3.7 the same), so the object part never found anything and the whole cast failed.
+- **Changed** (`sql/fixes/world/2026_12_17_76_blessing_of_incineratus_living_fire.sql`): creature limits on the creature part only; the object part targets the hut marker object (300077) that stands on each bunny.
+- **Follow-up** (`sql/fixes/world/2026_12_17_77_blessing_of_incineratus_credit.sql`, Four 2026-12-17: huts burned, no credit): in TBC the quest counted the spell cast on each hut marker; BfA quests have no such objective and nothing gave the credit (TDB 8.3.7 the same). Each hut marker now credits the player whose Living Fire hit it. Setting the huts on fire CONFIRMED by Four 2026-12-17.
+- **Status:** CONFIRMED by Four 2026-12-17 (`_76` + `_77`: huts burn and give credit).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: Ruthless Cunning banners go into the Kil'sorrow bodies
+- **Found** (Four, 2026-12-17): the Warmaul Ogre Banner was planted at the player's feet (player stuck inside it), banners showed up on standing orcs, and 1 banner gave 2 credits.
+- **Checked:** the banner spell (32307) picks "a nearby creature" for both the banner and the script effect; that needs conditions to say which creature, and ours had none, so the banner fell back to the player's spot and could hit anything. Spell flags allow dead targets (Wowhead and client data). The dump also made Kil'sorrow Cultist/Deathsworn despawn at once when hit by the banner (TDB has none of that).
+- **Changed** (`sql/fixes/world/2026_12_17_74_ruthless_cunning_banner_targets.sql`): TDB 8.3.7 targets (Kil'sorrow Deathsworn, Ritualist, Cultist, Spellbinder, Giselda the Crone), each one only when dead; the despawn rows removed.
+- **Also** (`sql/fixes/world/2026_12_17_75_nagrand_static_quest_banners.sql`, Four 2026-12-17: banners already standing after a restart): the dump had static spawns of player-planted banners (5 Warmaul Ogre Banners in Kil'sorrow Fortress, 11 Kil'sorrow Banners in Warmaul Hold; TDB has none). Removed; the quest spells place their own. CONFIRMED by Four 2026-12-17.
+- **Status:** untested. The double credit had no second credit source in the data (one kill-credit event per cast); recheck it with the targets fixed.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: Aged Clefthoof alive again for Vision of the Dead
+- **Found** (Four, 2026-12-17): Vision of the Dead 10252 needs Aged Clefthoof Blubber, but every Aged Clefthoof (17133) lies dead.
+- **Checked:** the creature template carries a sniffed corpse state (stunned + feign death; TDB 8.3.7 the same), so all 19 spawns lie dead. Wowhead (TBC and retail): Aged Clefthoof are live mobs around Oshu'gun that share spawns with Living Cyclones and drop the blubber; only a few north of there, circled by Greater Windrocs, are corpses.
+- **Changed** (`sql/fixes/world/2026_12_17_71_aged_clefthoof_alive.sql`): template back to a live mob. The 9 northern spawns (the windroc spots) keep the corpse look per spawn and stay still; the 10 around Oshu'gun stand up and wander 5 yards as in TDB. Overrides Wayfarer's `2026_12_17_30` (all 19 still) for the Oshu'gun ones. Blubber stays 50%.
+- **Status:** CONFIRMED by Four 2026-12-17 (`_71` + `_72`): the Oshu'gun ones are alive, the northern ones stay dead.
+- **Follow-up** (`sql/fixes/world/2026_12_17_72_aged_clefthoof_not_fake_dead.sql`, Four 2026-12-17: the Oshu'gun ones walked but showed "Dead" at 0 health): the dump template also had unit_flags3 0x2000 FAKE_DEAD ("show as dead"; TDB 0). Off on the template, kept per spawn on the 9 northern corpses.
+- **Pick up:** run the SQL, restart `worldserver`. Delete the client's Cache folder if they still show lying down.
+
+### World: "show as dead" flag removed from 140 creature templates
+- **Asked** (Four, 2026-12-17): after Aged Clefthoof, check the other creatures with the same flag.
+- **Found:** the dump gives 140 more templates unit_flags3 0x2000 FAKE_DEAD (shows "Dead" with 0 health and can't be killed). Neither TDB 8.3.7 nor TDB 12.1 has it on any of them.
+- **Changed** (`sql/fixes/world/2026_12_17_73_show_as_dead_sweep.sql`):
+  - 48 templates that TDB 8.3.7 has as live mobs but the dump had as stunned, immune, lying corpses get TDB's three flag fields: the auctioneers Epitwee, Yarly, Cain and Rhyker, Sister Solena (Waycrest Manor boss), Bogstrok Razorclaw, Skyfire Marine, Highmountain Defender, Silvertail Mountain Goat, Midland Stag, Rivermarsh Snapjaw, Irontide Cutthroat and Pillager, Natha'vor Sacrifice, Briarback Tunneler, Stormsong Loyalist, Hexthralled Guardsman and more (about 1,000 spawns, mostly Legion and BfA zones). Spawns with their own flags keep them.
+  - 92 others (real corpses where TDB agrees, like Sedai's Corpse, Broken Corpse, Fallen Druid, Sunspring Villager, and Legion/BfA NPCs TDB has no data for): only the "show as dead" bit goes. Corpses still lie dead.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client's Cache folder.
+
+## 2026-12-17 (World fixes: Nagrand)
+
+### Core + world: Corki's cages open and give credit (HELP!, Cho'war the Pillager)
+
+- **Found:** Corki's first cage (HELP!, 9923) stood open and could not be unlocked with the Boulderfist Key, and freeing Corki gave no credit (Four). The dump spawns the cage open (`state` 0) with no respawn time. The cage script (`go_corkis_prison`) looks for Corki 18445 at the first cage and 18369 at the third, which is TDB's layout; our world data has 18369 in the first cage and 18445 in the third. That fits their quests (18369 gives HELP!, 18445 gives Cho'war the Pillager) and their thank-you lines (first rescue, third rescue). So the script never found Corki and gave no credit. The script also forced the cage shut, so Corki walked out through the bars.
+- **Changed:** `tools/bfa/nagrand-corki-cages.patch` (after `halaa-skirmish.patch`) makes the first cage look for 18369 and the third for 18445. Credits are unchanged: 18369 for HELP!, 18444 for Cho'war. The cage opens when unlocked and closes after 30 s. Corki now thanks the player who freed him, so `$r` / `$n` in his line show your race or name (the script said it with no target, which printed `$r` as is). `sql/fixes/world/2026_12_17_33_corki_first_cage.sql` spawns the first cage closed with the 300 s respawn of the other two cages, and prints `1 300`.
+- **Not changed:** the second cage (Corki's Gone Missing Again!) already worked. The spawns stay where the dump has them.
+- **Status:** CONFIRMED by Four 2026-12-18 (Nagrand signed off).
+- **Pick up:** run the SQL, apply the patch, rebuild, restart the worldserver.
+
+### World: Gutripper and three other Outland beasts lose their Thrash aura
+
+- **Found:** Gutripper (18257) landed hits several times a second (Four). The dump gives Gutripper, Greater Windroc (17129), Fen Strider (18134) and Marticar (18680) a permanent Thrash aura (3417: chance on hit to trigger 3391, two extra attacks). TDB 8.3.7 has no aura on any of them.
+- **Changed:** `sql/fixes/world/2026_12_17_31_outland_thrash_auras.sql` removes the aura from those four templates. Prints `thrash_left 0`.
+- **Not changed:** damage (4.6), health and attack speed (1.4 s) match TDB and stay. Gutripper's Gut Rip (dump AI, TDB has no AI for him; a small stat debuff every 20-25 s) stays. Other mobs with Thrash in TDB keep it.
+- **Status:** CONFIRMED by Four 2026-12-18 (Nagrand signed off).
+- **Pick up:** run the SQL file, restart the worldserver and delete the client Cache folder.
+
+### World: Aged Clefthoof near Oshu'gun lie still
+
+- **Found:** the Aged Clefthoof (17133) near Oshu'gun lie dead and slid around. The template is a dying clefthoof (feign death, stunned, not attackable; TDB 8.3.7 has the same). The Nagrand review copied TDB's random movement onto all 19 spawns, and a corpse with random movement slides across the ground. The raw dump had them standing still.
+- **Changed:** `sql/fixes/world/2026_12_17_30_nagrand_aged_clefthoof_still.sql` sets all 19 back to standing still. The zone review script now never gives random movement to dead-posed, feign-death or stunned templates. No other Outland zone pass gave a corpse random movement (checked Nagrand, Blade's Edge, Netherstorm and Shadowmoon Valley).
+- **Not changed:** the template stays as TDB here. **Superseded in part** by Herald's `2026_12_17_71` (PR #150): only the 9 northern clefthoof (x > -1300) are corpses and stay still; the 10 southern ones by Oshu'gun are live mobs for Vision of the Dead and wander 5 as TDB.
+- **Status:** CONFIRMED by Four 2026-12-18 (Nagrand signed off).
+- **Pick up:** run the SQL file and restart the worldserver.
+
+## 2026-12-17 (World fixes: vendor options)
+
+### World: vendor-bag gossip options open the shop
+- **Found:** Spirit Sage Zran (19773, Terokkar Forest) shows a vendor icon and sells the Exorcist's helms, but his "Let's see what you have." option did nothing (Four). The option is a plain gossip option (`OptionType` 1) with no follow-up page, so clicking it just closes the window. Working vendor options (689 of them) use `OptionType` 3 / `OptionNpcFlag` 128.
+- **Changed:** `sql/fixes/world/2026_12_17_32_vendor_gossip_options.sql` sets 57 such vendor-bag options game-wide to vendor (3 / 128), among them Zran, Caretaker Alen, Augustus the Touched, Nipsy, Rin'wosho, Vi'el, Parkat Steelfur, Timothy Jones, Zorbin Fandazzle, Sprinkle Noggenfogger, Narianna, the Krom'gar Quartermaster, Brann Bronzebeard, Meng Chi, Falara Nightsong and many Kul Tiras / Zandalar vendors. Only options where every NPC on the menu is a vendor with items, with no C++ script and no SAI gossip-select handler. Prints `vendor_options 57` and `3 128`.
+- **Not changed:** 13 options whose menu belongs to a scripted or repair-only NPC (Calandrath, Matron Tikkit, Erunak Stonespeaker, Whiskey Slim, Narkk, Ibdil, Argus Highbeacon, Ooka Dooker, First Arcanist Thalyssra, Chief Telemancer Oculeth, Jol the Ancient).
+- **Status:** CONFIRMED by Four 2026-12-22 (vendor-bag options open the shop).
+- **Pick up:** run the SQL file and restart the worldserver.
+
+## 2026-12-16 (The Arcatraz: first pass)
+
+### Core: Harbinger Skyriss does not charm a lone player
+- **Found:** Skyriss casts Domination (37162, a charm) every 16-32 s on a random player other than his tank, and on his tank when nobody else is there. Charming the only player leaves him nobody to fight: he resets.
+- **Changed:** `tools/bfa/arcatraz-skyriss-domination.patch` (after `shattered-halls-nethekurse-aggro.patch`; `boss_harbinger_skyriss.cpp`): Domination (and its yell) only on a second player. Mind Rend, Fear, the images and heroic Mana Burn are unchanged.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
+### Core: dying during the prison event no longer locks Release Spirit
+- **Found** (Four, 2026-12-16): after dying to Skyriss, Release Spirit stayed greyed out ("A member of your group is in combat"), with no group, and chat was blocked. The Skyriss encounter is set in progress when Warden Mellichar starts the prison event, and nothing ended it on a wipe: Mellichar is dead by the time Skyriss fights, and Skyriss's reset never touched the encounter. The client keeps Release Spirit off while an encounter is running.
+- **Changed:** `tools/bfa/arcatraz-prison-wipe.patch` (after `arcatraz-skyriss-domination.patch`; `arcatraz.cpp`, `boss_harbinger_skyriss.cpp`): when no player in the instance is alive, the event fails. Before Skyriss's intro, Mellichar despawns his summons and resets. After it, Skyriss despawns his images and himself and brings Mellichar back. Either way the encounter ends (Release Spirit works) and the event can be started again, as a wipe did on retail.
+- **Status:** untested (no wipe on the confirming run).
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
+### DB: prison event, corpses, Temptress charm, heroic double casts, quest
+- **Found:**
+  - Warden Mellichar opens the next stasis pod only when the last prisoner has died, and only the Phase-Hunter told the instance so (TDB has a death row on every prisoner). With the Blazing Trickster (half the runs), Akkiris Lightning-Waker, Sulfuron Magma-Thrower or either Drakonaar the event stopped, so Harbinger Skyriss never came out and the scenario could not finish.
+  - Spiteful Temptress (20883) cast Domination (36866, a charm) on the lowest-threat target, which is the lone player.
+  - 15 Protean Spawns (21395) stood on top of the Defender and Warder Corpses (none in Pandaria, AzerothCore or TDB). The corpses burst into Protean Spawns when a player comes close; in the dump only the Warder Corpses could (the Defender Corpses had a friendly faction), adding more on top. One Protean Horror stood 0.7 yd from another in the first feeding pack (not in TDB).
+  - 47 normal spell rows on the trash and the prisoners had no difficulty flag next to their heroic copy, so heroic cast both.
+  - WANTED: The Scroll of Skyriss (11388, heroic daily): the scroll (33861) only dropped from Skyriss's unused heroic templates.
+  - Checked and fine: the scenario (620 normal, 621 heroic) is four boss kills, no events; Zereketh, Dalliah and Soccothrates have nothing that ends combat on a lone player; the other quests (Seer Udalo, the boss quests, Arcatraz Sentinels) are fine.
+- **Changed** (`sql/fixes/world/2026_12_16_06_arcatraz_fixes.sql`): the five prisoners report their death to the instance (TDB's rows); the Temptress's Domination only on a second player; the corpses burst on approach (AzerothCore's script: Bloody Explosion, Corpse Burst, gone after 5 s) and the Defender Corpse gets the corpse faction all three references use; the 15 static Protean Spawns and the stacked Protean Horror parked (`zr_parked_arc_creatures`); the 47 normal rows normal-only (backup `zr_backup_arc_smart_scripts`); the scroll 100% from Harbinger Skyriss while on the quest. Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: spawns where TDB and AzerothCore agree
+- **Asked** (Four, 2026-12-16): Pandaria weighs less than TDB and AzerothCore; where those two agree, go with them.
+- **Found:** both have 3 Arcatraz Defenders (dump 2), 4 Arcatraz Warders (2), 3 Eredar Soul-Eaters (2), 2 Death Watchers (3), 2 Soul Devourers (3) and no Destroyed Sentinels (5, broken decor).
+- **Changed** (`sql/fixes/world/2026_12_16_11_arcatraz_align.sql`): the dump's spawns of those six entries parked (`zr_parked_arc_align_creatures`), TDB's 14 added (guids 376300-376313) with their addons, two patrol paths and boss links. Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Defender and Warder Corpses can't be attacked
+- **Found** (Four, 2026-12-16): Warder Corpses (21304) and some Defender Corpses (21303) could be targeted and attacked. They are set dressing that bursts into a Protean Horror when a player walks within 8 yards; TDB has them feign-dead and civilian.
+- **Changed** (`sql/fixes/world/2026_12_16_14_arcatraz_corpses_unselectable.sql`): both templates not selectable and immune to players and NPCs, as the Shattered Halls corpses. The 8 yard burst still fires. Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** run the SQL, restart `worldserver`, delete the client's `Cache` folder.
+
+## 2026-12-16 (The Black Morass: first pass)
+
+### Core: Deja and Temporus count for the scenario
+- **Found:** scenario 610 (normal) / 611 (heroic) has one step: "Chrono Lord Deja defeated" (scenario event 13967), "Temporus defeated" (13968) and Aeonus's kill. Nothing sent the two events, so the dungeon could never finish.
+- **Changed:** `tools/bfa/black-morass-scenario.patch` (after `shattered-halls-nethekurse-aggro.patch`; `instance_the_black_morass.cpp`): the instance sends 13967 when Chrono Lord Deja dies and 13968 when Temporus dies.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
+### Core: rifts keep coming after the eighth
+- **Found:** Four saw the event slow right down from rift 8 of 18. Closing a rift opened the next one 5 seconds later only for the first 7; from rift 8 on every rift waited out the full timer (2 minutes, 140 seconds after Temporus), however fast it was closed. AzerothCore opens the next rift right after one closes, for all 18, and keeps the timer for a group that is slow.
+- **Changed:** `tools/bfa/black-morass-rift-pace.patch` (after `black-morass-scenario.patch`; `instance_the_black_morass.cpp`): when a rift or its boss is done and no other rift is open, the next rift opens 15 seconds later (own tuning for a solo player, Four 2026-12-16; AzerothCore uses 1 second), up to rift 18 (Aeonus). The timers stay as they were for a rift left open.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
+### DB: second crocolisk set, static rift mobs, wave scripts, quests
+- **Found:**
+  - The dump added AzerothCore's 55 Darkwater Crocolisks (17952) to the swamp on top of Pandaria's and TDB's 56 (20075): twice the crocolisks.
+  - Two Infinite Assassins (17835), a Rift Lord (21140) and a Rift Keeper (21148) stood as static spawns; the rifts summon these during the event.
+  - Infinite Chronomancer (17892) cast nothing: the dump kept only its Corrupt Medivh and phase rows, and TDB's script picks a random phase none of its spell rows use. Infinite Vanquisher (18995) ran two script sets at once (TDB 7.3.5 rows mixed with the dump's).
+  - Infinite Assassin Backstab, Infinite Executioner Strike and Overpower, Rift Keeper Shadow Bolt Volley: the normal spell had no difficulty flag next to the heroic copy, so heroic cast both.
+  - WANTED: Aeonus's Hourglass (11382, heroic daily): the hourglass (33858) only dropped from TDB's heroic Aeonus template and an unused heroic loot table. Sa'at offered The Black Morass (10296), the breadcrumb that ends at him.
+  - Checked and fine: no boss or wave ability ends combat on a lone player; the snakes, tarantulas and jaguars match TDB.
+- **Changed** (`sql/fixes/world/2026_12_16_05_black_morass_fixes.sql`): the second crocolisk set and the four static rift mobs parked (`zr_parked_bm_creatures`); the Chronomancer gets the Frostbolt caster script TDB gives the Vanquisher (TDB's Frostbolt and Frost Nova spells per difficulty); the Vanquisher gets TDB 8.3.7's script with the out-of-mana return limited to its phase; the four normal rows are normal-only (backup `zr_backup_bm_smart_scripts`); the hourglass 100% from Aeonus while on the quest; Sa'at no longer offers the breadcrumb (as TDB). Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-12-16 (Magisters' Terrace: first pass)
+
+### DB: stacked Wretched, Kalecgos, Sisters of Torment, heroic double casts, quest drops
+- **Found:**
+  - In Selin's room four Wretched Husks (added by the dump) stood inside four Wretched Bruisers, 0.7-1 yd apart, making the two packs by the Fel Crystals 9 and 10 strong. TDB has the Husks on those spots and no Bruisers.
+  - The Scryer's Scryer (11490) could not be finished: a human Kalecgos (24848) stood by the Scrying Orb from the start. The orb only summons the dragon (who lands, gives the credit and turns human) when no Kalecgos is in the instance. He also offered the quest, which Tyrith gives.
+  - WANTED: Sisters of Torment (11500, heroic daily) needs 4 kills; only 3 Sisters stood (TDB 6). Two of TDB's Sister spots held Sunblade Physicians, one was empty.
+  - The Sunwell vision the Scrying Orb shows (an unreachable set under the dungeon) used the live Sunwell Volatile Felfire Fiend (25598) instead of the vision copy (25958).
+  - Trash scripts: in each normal/heroic spell pair the normal row had no difficulty flag, so heroic cast both. TDB's scripts have the same double casts on the Magister and Witch, so they are not copied.
+  - WANTED: The Signet Ring of Prince Kael'thas (11499, heroic daily) and A Radical Notion (29686, Vexallus's Volatile Essence 73084) only dropped from unused heroic loot tables or templates. Exarch Larethor offered the Magisters' Terrace breadcrumb (29682) he takes back.
+  - Checked and fine: the scenario only counts boss kills (all wired); no boss or trash ability ends combat on a lone player (Delrissa's rogue Vanish and Kael'thas's phase change zero threat but keep you on the list; Gravity Lapse moves you by spell, still in combat).
+- **Changed** (`sql/fixes/world/2026_12_16_04_magisters_terrace_fixes.sql`): the four Bruisers and the static Kalecgos parked (`zr_parked_mgt_creatures`); only Tyrith offers The Scryer's Scryer; the two Physicians on Sister spots are Sisters again and the empty spot gets one (6 in all); the vision fiends use the vision copy; the 13 normal rows of the spell pairs are normal-only (backup `zr_backup_mgt_smart_scripts`); ring and essence 100% from their boss while on the quest; only the breadcrumb giver offers Magisters' Terrace. Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: trash layout from TDB and AzerothCore
+- **Asked** (Four, 2026-12-16): Pandaria weighs less than TDB and AzerothCore; where those two agree, go with them.
+- **Found:** TDB and AzerothCore place the trash identically; the dump (as Pandaria) has another set: 44 Brightscale Wyrms (59), Sunblade Blood Knights 13 (10), Warlocks 12 (14), Coilskar Witches 5 (3), Wretched Bruisers 7 (5) and smaller differences in every Sunblade, Wretched and Sunwell vision entry. The dump's Sisters of Torment stood half a yard from TDB's Sunblade spots.
+- **Changed** (`sql/fixes/world/2026_12_16_10_magisters_terrace_align.sql`, after `2026_12_16_04`): all dump spawns of those 15 entries parked (`zr_parked_mgt_align_creatures`), TDB's 155 added (guids 376100-376254) with their addons, patrol paths and boss links. Bosses, Kalecgos, the Shattered Sun quest camp and the Sunblade Keeper are untouched. Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-12-16 (The Steamvault: first pass)
+
+### DB: trash scripts, quest drop, breadcrumb
+- **Found:**
+  - Trash ran the dump's older script set (normal spell with no difficulty flag next to the heroic copy), so heroic cast both; the Sorceress and Siren scripts also had the normal and heroic Blizzard swapped.
+  - TDB 8.3.7's caster template returns a caster from its out-of-mana phase with a "Between 30-100% Mana - Decrement Phase" row that has no phase mask, so it runs in every phase: a moment after the pull it drops the caster out of its casting phase and it stands still, fighting only in melee.
+  - WANTED: The Warlord's Treatise (11370, heroic daily): the treatise (33827) only dropped from TDB's heroic Kalithresh template, which this core never uses.
+  - Storming the Steamvault (29616) is a breadcrumb from Ysiel Windsinger (Cenarion Refuge) to Watcher Jhang; Jhang offered it as well, an instant turn-in.
+  - Checked and fine: spawns are Pandaria's plus critters, no static boss summons; the scenario only counts boss kills (all wired); no boss or trash ability ends combat on a lone player. The Main Chambers Door to Kalithresh is missing (Pandaria too) and stays out: the instance only opens it when both access panels are used in one session, and a restart in between would lock Kalithresh away.
+- **Changed** (`sql/fixes/world/2026_12_16_02_steamvault_fixes.sql`): TDB 8.3.7's scripts for 11 trash entries (backup `zr_backup_sv_smart_scripts`), with the Sorceress and Siren mana return limited to the out-of-mana phase; the treatise 100% from Kalithresh while on the quest; only Ysiel offers the breadcrumb (as TDB). Prints a check line; safe to run twice.
+- **Changed** (`sql/fixes/world/2026_12_16_03_tbc_caster_mana_phase.sql`): the same caster fix for nine scripts earlier first passes copied from TDB: Shadowmoon Warlock (Blood Furnace), Infinite Defiler (Caverns of Time), Time-Lost Scryer and Cobalt Serpent (Sethekk Halls), Auchenai Soulpriest and Phasing Sorcerer (Auchenai Crypts), Cabal Summoner, Spellbinder and Warlock (Shadow Labyrinth). Melee players won't notice; ranged players get their bolts back. Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** run both SQL files, restart `worldserver`.
+
+### DB: spawns where TDB and AzerothCore agree
+- **Asked** (Four, 2026-12-16): Pandaria weighs less than TDB and AzerothCore; where those two agree, go with them.
+- **Found:** TDB and AzerothCore agree spot for spot on 15 Dreghood Slaves (the dump had 6) and 12 Coilfang Engineers (7). Every other entry matches or the two references disagree.
+- **Changed** (`sql/fixes/world/2026_12_16_09_steamvault_align.sql`): the dump's slaves and engineers parked (`zr_parked_sv_align_creatures`), TDB's added (guids 376000-376026) with their boss links. Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: floating crescents at the entrance
+- **Found** (Four, 2026-12-16, screenshots): purple-white crescents floating by the entrance quest givers. Seven Generic Bunnies (54638) stand there (TDB and AzerothCore have none); the entry is shared by 271 spawns on 14 maps and its script plays Legion/BFA scene visuals (Chain Beam, Fel Lava Pillar Cosmetic).
+- **Changed** (`sql/fixes/world/2026_12_16_12_steamvault_entrance_bunnies.sql`): the seven parked (`zr_parked_sv_bunnies`); the entry's script stays for its other maps. Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Core + DB: Main Chambers Door
+- **Found** (Four, 2026-12-16): Warlord Kalithresh could be reached without the Main Chambers Access Panels the quest text asks for. The Main Chambers Door (183049) was missing (Pandaria too; TDB 8.3.7 has it). It was left out at first because a panel's use was kept as a SPECIAL boss state, which is not saved: after a server restart mid run the bosses came back as not started and their panels could never be used again, locking the door.
+- **Changed:** `tools/bfa/steamvault-main-chambers-door.patch` (after `shattered-halls-nethekurse-aggro.patch`; `steam_vault.h`, `instance_steam_vault.cpp`): a panel use is kept as instance data; the panels become usable once their boss is dead (also after a restart) and the door opens when both are used. `sql/fixes/world/2026_12_16_13_steamvault_main_chambers_door.sql` spawns the door where TDB has it (guid 376500). Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`.
+
+## 2026-12-16 (The Mechanar: first pass)
+
+### Core: Pathaleon doesn't charm a lone player
+- **Found:** Pathaleon the Calculator casts Domination (35280, a charm) on his target every 25-40 s. Alone, that is the only player on his threat list: charmed, he has no one to fight, so he evades and resets to full health. His Arcane Explosion, marked heroic-only in the script, also ran in normal.
+- **Changed:** `tools/bfa/mechanar-pathaleon.patch` (after `shattered-halls-nethekurse-aggro.patch`; `boss_pathaleon_the_calculator.cpp`): Domination (and its yell) only when 2+ players are on his threat list; Arcane Explosion only in heroic.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
+### DB: static boss summons, duplicate cache, trash scripts, quest drops
+- **Found:**
+  - Four Raging Flames (20481) stood around Nethermancer Sepethrea and four Nether Wraiths (21062) around Pathaleon. Both summon these in the fight; AzerothCore and TDB have no static ones.
+  - Two Caches of the Legion stood on the same spot in both difficulties: the normal one (184465) and a heroic copy (184849) that is locked and that nothing unlocks.
+  - Trash ran the dump's older script set (normal spell with no difficulty flag next to the heroic copy), so heroic cast both.
+  - Lost Treasure (29659): the artifact (72663) in the Cache of the Legion dropped 23%. WANTED: Pathaleon's Projector (11386, heroic daily): the projector (33860) only dropped from TDB's heroic Pathaleon template, which this core never uses.
+  - Checked and fine: the scenario only counts boss kills (all five wired); the other bosses have nothing that ends combat on a lone player; trash counts are Pandaria's (the packs on the bridge to Pathaleon stand in for the old bridge waves, which this core doesn't script); the 14 Overcharged Manacells (Fresh from the Mechanar, 10665) are Pandaria's and stay.
+- **Changed** (`sql/fixes/world/2026_12_16_01_mechanar_fixes.sql`): the eight static summons parked (`zr_parked_mech_creatures`); the locked cache parked (`zr_parked_mech_gameobjects`), the open one serves both difficulties; TDB 8.3.7's scripts for 12 trash entries (backup `zr_backup_mech_smart_scripts`); both quest items 100% while on the quest. Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: spawns where TDB and AzerothCore agree
+- **Asked** (Four, 2026-12-16): Pandaria weighs less than TDB and AzerothCore; where those two agree, go with them.
+- **Changed** (`sql/fixes/world/2026_12_16_08_mechanar_align.sql`): three Mechanar Tinkerers clumped by the first gnome pack upstairs (neither reference has them) parked (`zr_parked_mech_align_creatures`); the two packs on the walkway before Nethermancer Sepethrea are two Bloodwarder Centurions and two Sunseeker Astromages each, as in both references (the dump had Slayers, a Physician and Netherbinders). Prints a check line; safe to run twice.
+- **Not changed:** the bridge packs before Pathaleon (both references fill that area with waves this core has no script for, and they disagree on what stands there); the gnome packs' Crusher/Driller/Wrecker mix (same spots, a different pick of the random entry).
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-12-16 (The Botanica: first pass)
+
+### DB: static boss summons, borrowed scripts, trash scripts, quest drops
+- **Found:**
+  - Two Thorn Lasher + Thorn Flayer pairs (19919/19920) stood stacked on the same spots in Laj's room, and a Summoned Bloodwarder Reservist and Mender (20078/20083) stood near Commander Sarannis. Laj and Sarannis summon these themselves; Pandaria, AzerothCore and TDB have no static copies.
+  - Five spawns carried per-spawn scripts from another map's gnome rescue event (feign death, passive, force-mount onto a vehicle, two invisible/teleport action lists): one Frayer in the big Frayer patch lay feign-dead, two Nethervine Inciters and a Reaper stood passive.
+  - Trash ran the dump's older script set, where the normal spell has no difficulty flag next to the heroic copy, so heroic cast both. Normal was fine.
+  - Culling the Herd (29667): Laj's sample (72706) dropped 12.9% (100% only on a heroic loot table nothing uses). WANTED: A Warp Splinter Clipping (11384, heroic daily): the clipping (33859) only dropped from TDB's heroic Warp Splinter template, which this core never uses.
+  - Checked and fine: the scenario only counts boss kills (all five wired); no boss or trash ability ends combat on a lone player (Laj's teleport and Thorngrin's Sacrifice keep the fight going); spawn counts match Pandaria and TDB apart from the static summons (the 11 Sunseeker Herbalists and the 12 wandering Frayers are on TDB's and Pandaria's spots); no pools; herb nodes in place.
+- **Changed** (`sql/fixes/world/2026_12_16_00_botanica_fixes.sql`): the six static summons parked (`zr_parked_bot_creatures`); the five borrowed per-spawn scripts and their action lists removed; TDB 8.3.7's scripts for 21 trash entries (backup `zr_backup_bot_smart_scripts`; TDB's 10% Suicide on Bloodwarder Protector left out because it robbed the kill); Greater Frayer and Frayer Wildling keep the dump's Lash, now normal-only next to the heroic one; both quest items 100% from their boss while on the quest. Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (clean run).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Bloodwarder Protectors hostile
+- **Found** (Four, 2026-12-16): the Bloodwarder Protectors (17993) were neutral. The dump gives them faction 190 (as Pandaria); TDB 8.3.7 and AzerothCore use 16, like every other Bloodwarder. No other mob in the six dungeons of this batch differs from TDB this way.
+- **Changed** (`sql/fixes/world/2026_12_16_07_botanica_protector_faction.sql`): faction 16. Prints a check line; safe to run twice.
+- **Status:** CONFIRMED by Four 2026-12-16 (Botanica signed off).
+- **Pick up:** run the SQL, restart `worldserver`, delete the client's `Cache` folder.
+
+## 2026-12-15 (World fixes: Blade's Edge Mountains zone review)
+
+### World: Blade's Edge spawns, paths, poses and stray scripts set to TDB
+- **Asked** (Four, 2026-12-15): continue the zone directive with Blade's Edge Mountains, one PR per zone.
+- **Found** (against TDB 8.3.7, every Blade's Edge spawn matched within 40 yards; ours 3000, TDB 2589):
+  - 11 spawns carried per-spawn scripts from unrelated creatures that once used the same guid: Cave Bats and Cavern Crawlers shooting guns and throwing hammers, Daggermaw Lashtails following a Deathguard or playing a drowning emote, a Bladespire Ravager lying in feign death, a bombing-run bunny emoting.
+  - 220 extras: Cave Bat 55 (TDB 12), Dire Raven 36 (TDB 14), Bladespire Enforcer 53 (TDB 33), Ridgespine Horror 24 (TDB 3), Raven's Wood Leafbeard 28 (TDB 15) and others.
+  - Static copies TDB never spawns: Rivendark (2), Furywing, Insidion and Obsidia stood up permanently, although players summon them at their perches with Apexis shards; a Summoned Wrath Hound; a Blasted Lands Ashmane Boar.
+  - 372 TDB spawns missing: the Toshley's Station / Sylvanaar / Thunderlord Air Force alarm bots, trip wires and guard posts, Cavern Crawlers 27, Aether Rays 26, Gan'arg Analyzers 15, Silkwing Larvae, Bladewing Bloodletters, Vekh'nir Keeneyes, Bloodmaul Skirmishers, Evergrove Druids, Lashh'an Kaliri, the arena vendors Meminnie and Frixee Brasstumbler, and many event bunnies and orb flights.
+  - 42 patrols stood still or wandered: their TDB paths were in waypoint_data, but nothing pointed to them.
+  - 171 spawns floated or sat sunk on the TDB spot.
+  - Poses: Lashh'an Wing Guards, Station Technicians, Dullgrom Dredgers, Wyrmcult Hewers and others missed TDB's work, ready or kneel poses.
+  - Morcrush (3 spots), Hemathion (2) and Speaker Mar'grom (5) had every spawn point up at once.
+  - 3 Ruuan'ok Matriarchs followed formation "leaders" that are creatures elsewhere.
+  - Mining: 109 spots had Adamantite, Rich Adamantite and a Khorium Vein stacked, unpooled (109 Khorium Veins; TDB 4).
+- **Changed** (`sql/fixes/world/2026_12_15_30_blades_edge_zone_review.sql`):
+  - The stray scripts are removed.
+  - The 220 extras and the 7 statics are removed.
+  - The 372 missing spawns are added (guids 735403000-735403371, with TDB's creature_addon, the Midsummer event link and formations).
+  - The 42 patrols are linked to their paths and start at the TDB spot.
+  - Wander is set to TDB on 687 spawns, height on 171, stand state/emote/mount on 53.
+  - The 3 rares are pooled (5101000-5101002), one spot up at a time.
+  - The broken Matriarch formations are dropped.
+  - Two Expedition Wardens get TDB's talk emote script.
+  - Prints `zone_creatures 3145` and `stray_scripts 0`.
+- **Quest rule:** quest mobs only lose spawns down to 3x their quest count or the TDB count, whichever is higher; every quest giver stays.
+- **Not changed:**
+  - Critters and wild pets.
+  - Event pieces TDB doesn't spawn but we have as statics: the Bash'ir Landing crew and wyrms, Shartuul's Transporter demons, the Ogri'la Simon game, Forge Camp commanders, the evil-spirit and Encased Electromental quest targets, Doomcryer, the Midsummer scorchlings. They carry quests or events; left for their own passes.
+  - Galvanoth, the Soulgrinder ritual bunny and Vim'gol's summon bunny (summon-only; not added), and 3 Nether Drake Egg bunnies tied to an arena-season event.
+  - Herbs.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Blade's Edge mining spots show one node at a time
+- **Changed** (`sql/fixes/world/2026_12_15_31_blades_edge_mining_spots.sql`): the 109 stacked spots are pools showing one node (pools 5101010-5101118): Adamantite 70%, Rich Adamantite 25%, Khorium 5%. Nothing is deleted. Prints `mining_spots 109`, `pooled_nodes 327`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Blade's Edge NPC templates set to TDB
+- **Changed** (`sql/fixes/world/2026_12_15_32_blades_edge_templates.sql`, template-wide):
+  - 17 friendly NPCs get IMMUNE_TO_PC as in TDB (players could attack them): Toshley's Station, Sylvanaar and Evergrove NPCs, the Thunderlord sub-chief, Garm Wolfbrother and Lobo, Skyguard officers, the ogre agents, the flame keepers.
+  - 34 invisible triggers, event bunnies and quest-credit markers become unselectable.
+  - Idle work/talk emotes from TDB: Lashh'an Wing Guards, Deathforge Over-Smith, the three Spiritcallers, Station Technicians, Dullgrom Dredgers, Rally Zapnabber, Zakk, Kronk.
+  - Prints `attackable_friendlies 0`, `selectable_bunnies 0`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client `Cache` folder.
+
+## 2026-12-14 (Quests: group quests soloable)
+
+### Core: group-quest bosses scale to your party (Ring of Blood, Terokk, ...)
+- **Asked** (Four, 2026-12-14): The Ring of Blood: Brokentoe summons a boss made for a group; Terokk in Skettis will be the same. Party quests should be soloable, tough but not total obliteration; scale the NPC to the party size?
+- **Changed** (`tools/bfa/group-quest-scale.patch`, after `quest-reward-scaling.patch`; only `src/server/scripts/Custom/solocraft.cpp` and `worldserver.conf.dist`): new GroupQuestScale next to DungeonScale, for the open world only (instances stay DungeonScale's).
+  - **Which creatures:** read from the world database at startup: kill objectives of quests with `SuggestedGroupNum` 2-5 (not retired), creatures whose `KillCredit1/2` points at one, and creatures whose death gives a group quest's event credit (SmartAI death -> action 15/26: all six Ring of Blood fights 18398/18399/18400/18401/18402/18069, Crucible of Carnage, Champion of Anguish). Only elite and rare ranks; normal mobs stay as they are. Adds those bosses summon are scaled with them. About 180 creatures (Terokk 21838, the Skettis Talonpriest bosses, Zuluhed, Dimensius, Socrethar, Cyrukh, ...).
+  - **How much:** solo 40% health and 35% damage, and no single hit over 35% of your max health. Each extra party member within 100 yards moves the boss along a straight line to the stock fight: for a 5-player quest 2 players = 55% health / 51% damage, 3 = 70% / 68%, 4 = 85% / 84%, 5 = stock (no cap). 3-player quests: 2 players = 70% / 68%.
+  - **When:** counted when the boss spawns (nearest player's party, so the health bar is right before the pull) and again at the first hit of the fight. During a fight the count only goes up (someone joins), never down. A pause of 15 seconds without damage starts a new count.
+  - NPC heals on a scaled boss are scaled the same, so it cannot out-heal the scaling. Loot and quest credit need half of the scaled health, not the unscaled one.
+  - **Settings** (all optional, missing keys use these defaults): `GroupQuestScale.Enable = 1`, `.AutoDetect = 1`, `.Health = 0.40`, `.Damage = 0.35`, `.HitCap.Pct = 35`, `.Range = 100`, `.MaxGroupSize = 5`, `.Entries = ""` (extra `entry:size`), `.IgnoreEntries = ""`.
+  - **Check in game:** `.dungeonscale quest` with the boss selected shows its group size, the players it is scaled for, and its health and damage multipliers.
+- **Status:** CONFIRMED by Four 2026-12-14: all Ring of Blood fights done solo "with a challenge". Terokk and the other bosses untested.
+- **Pick up:** apply the patch, rebuild, restart `worldserver`. No SQL.
+
 ## 2026-12-14 (Shattered Halls: first pass)
 
 ### Core: one quest camp per instance
@@ -216,6 +1779,100 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Status:** CONFIRMED by Four 2026-12-14 (perfect run).
 - **Pick up:** run the SQL, restart `worldserver`.
 
+## 2026-12-14 (World fixes: Nagrand)
+
+### World: Mogor is friendly until the Ring of Blood finale
+- **Found:** Mogor, Hero of the Warmaul (18069) attacked on sight (Four). The dump gave his template faction 1693 (hostile); TDB 8.3.7 has 35 (friendly).
+- **Changed** (`sql/fixes/world/2026_12_14_30_mogor_friendly.sql`): faction 35, as TDB. His own script still turns him hostile (faction 14) when The Ring of Blood: The Final Challenge (9977) starts, and friendly again when he returns home. His dump gossip menu (one untranslated French option, never shown) set to 0, as TDB. Prints `35 0`.
+- **Status:** CONFIRMED by Four 2026-12-14.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client Cache folder.
+
+## 2026-12-13 (Quests: Nagrand and Zangarmarsh quest passes)
+
+### Quests: Stopping the Spread gives one credit per corpse
+- **Found** (Four, 2026-12-13): burning one Sunspring Villager corpse gave 2 of 10 credits.
+- **Changed** (`sql/fixes/world/2026_12_13_76_stopping_the_spread_credit.sql`): Liquid Fire (32146) already has the C++ script `spell_q9874_liquid_fire` (credit, sets the corpse on fire for 60 seconds, skips corpses already burning). The dump added a second credit on the corpse itself (SmartAI spellhit). Removed it; the villager has no AI, as in TDB 8.3.7.
+- **Also** (`sql/fixes/world/2026_12_13_77_sunspring_static_fires.sql`): some corpses were already burning before being torched (Four, guid 69811). The dump had 10 static Fire (Small) objects (182211, guids 183186-183195) on corpse spots, sniffed leftovers of players' fires; TDB has none. Removed.
+- **Not changed:** 20 of the 35 corpses lie under Lake Sunspring; TDB 8.3.7 and TDB 12.1 have the same 35 sniffed spots. 15 are on land for a quest that needs 10. Burned corpses keep burning until they despawn after 60 seconds (respawn 10 minutes).
+- **Status:** CONFIRMED by Four 2026-12-13 (`_76` + `_77`).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: Lump stands up for Not On My Watch!
+- **Found** (Four, 2026-12-13): Lump fought, gave up and talked while still lying in his sleeping pose.
+- **Changed** (`sql/fixes/world/2026_12_13_75_lump_wakes_up.sql`): removed the dump's addon row for Lump (18351), which forced a permanent sleep pose (stand state 3) and the aura Self Visual - Sleep Until Cancelled (16093). TDB 8.3.7 has none; his sleep now comes only from Sleeping Sleep (42648), which the fight breaks and his give-up script removes.
+- **Follow-up** (`sql/fixes/world/2026_12_14_72_lump_stays_awake.sql`, Four 2026-12-14: he lay straight back down after giving up): his give-up script ended with Evade, and reaching home re-cast Sleeping Sleep. Now he stops combat where he stands and stays awake; 3 minutes later he returns to his own faction and goes home to sleep for the next player.
+- **Status:** CONFIRMED by Four 2026-12-14 (stands, fights, stays awake after giving up).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: gossip reachability pass (Lantresor, Lump, Private Weeks, Empoor)
+- **Asked** (Four, 2026-12-13): why did the zone passes miss Altruis, and what check should be added? The passes compared ours against TDB 8.3.7, and TDB has the same broken gossip; the credit check only looked for a credit script, not whether its option can be reached and shows. New scan walks every quest NPC's gossip menu chain in Nagrand, Zangarmarsh, Terokkar and Shattrath and flags options that are hidden (OptionType/OptionNpcFlag vs the NPC's npcflag), options that do nothing, scripts on menus the NPC never opens, and differences from TDB.
+- **Changed** (`sql/fixes/world/2026_12_13_74_gossip_reachability_fixes.sql`):
+  - Lantresor of the Blade (Diplomatic Measures 10107/10108): the last page showed "What do I need to do?" twice; only the first gives the credit. The dead copy is hidden (TDB).
+  - Lump (Not On My Watch! 9918): first option showed cut-off French "J'ai besoin de r" -> "I need answers, ogre!" (TDB text, broadcast 15283). Extra "Is the trial complete?" option that did nothing is hidden (TDB).
+  - Private Weeks (Who Are They? 10040, Alliance): "I need another disguise." did nothing; his script listened on menu 21253, which here is a BfA menu (Sentinel Quoram). Now works like Scout Neftis: shows while 10040 is taken and casts the disguise (48917).
+  - Empoor (By Any Means Necessary 9978): he opened his after-the-beating page, so "Empoor, you're going to tell me what I want to know, or else!" never showed, and nothing made him fight. Event ported from TDB 12.1: he yells "What is the meaning of this?!", he and his bodyguard attack, at 1 HP both turn friendly and stop. His quest marker stays on (TDB 12.1 hides it outside a 2-minute window after the fight, which can lock out Wind Trader Lathrai). Spawns: one Empoor kept (TDB's walker 66605, path 666050 added), the second standing Empoor 65816 removed, his bodyguard 65815 moved into the walker's formation (it pointed at guid 66606, a Bloodmyst creature here).
+- **Follow-up** (`sql/fixes/world/2026_12_13_78_empoor_threat_option.sql`, Four 2026-12-14: Empoor still showed only the turn-in): the threat option's condition was "quest taken", which only matches an incomplete quest; By Any Means Necessary has no objectives, so it is complete the moment you accept it. Now uses quest state incomplete-or-complete (as TDB 12.1).
+- **Follow-up** (`sql/fixes/world/2026_12_14_70_empoor_turn_in_after_fight.sql`, Four 2026-12-14: could still turn in without fighting): By Any Means Necessary is now an event quest (SpecialFlags 2), completed when Empoor gives up (credit to players within 30 yards). Marker stays on, so Wind Trader Lathrai is offered normally after.
+- **Follow-up** (`sql/fixes/world/2026_12_14_71_empoor_no_refight.sql`, Four 2026-12-14: "or else!" stayed after the fight; a second fight left Empoor stuck at 1 HP in combat): option only while the quest is incomplete; give-up trigger can fire again (2 s cooldown); 3 seconds after giving up he resets (heals, walks home).
+- **Not changed:** Isfar's "Where can I find the relics of Terokk?" and Sar'this's envoy option have no page or script in TDB either (lore, no quest). Not quest-related, left for a separate look: stable masters show Spanish pet-heal/vendor options, and several Shattrath battlemasters and envoys show a "join the battle" option with no action.
+- **Status:** Empoor CONFIRMED by Four 2026-12-14 (`_74`, `_78`, `2026_12_14_70`, `_71`: grey marker until the fight, both turn friendly, credit + turn-in). Private Weeks CONFIRMED by Four 2026-12-14. Lump text CONFIRMED with the Lump test 2026-12-14; Lantresor untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: Altruis's "Ready to survey the land." and Illidan's Pupil conversation
+- **Found** (Four, 2026-12-13): taking Survey the Land (9991) and clicking "Ready to survey the land." did nothing. The flight and credit only ran at the end of Altruis's old conversation ("I see twisted steel and smell sundered earth." -> Legion? -> And now? -> How do you see them now? -> Forge camps?); the newer shortcut option had no script. While checking, Illidan's Pupil (10646) turned out to be impossible: its conversation starts from "Tell me about the demon hunter training grounds at the Ruins of Karabor.", which was flagged as a trainer option, and Altruis is no trainer, so it never showed (TDB 8.3.7 the same).
+- **Changed** (`sql/fixes/world/2026_12_13_73_altruis_gossip.sql`): "Ready to survey the land." gives the Survey the Land credit and starts the flight (taxi path 532), shown only while the quest is in the log (own addition; TDB hides this option). The demon hunter option is a plain gossip option again; with `2026_12_13_70` it shows only while Illidan's Pupil is taken.
+- **Revised** (`sql/fixes/world/2026_12_14_73_altruis_one_route.sql`, Four 2026-12-14): the short "Ready to survey the land." option was redundant next to the "I see twisted steel..." conversation, which already ends with the flight and credit. It is hidden again (as TDB); only the lore conversation remains. Also restored Altruis's TDB quest-reward lines (rewards of 10640/10689/10649), missing from the dump.
+- **Status:** conversation route (flight + credit) and grey marker CONFIRMED by Four 2026-12-14; `_14_73` CONFIRMED by Four 2026-12-14. Illidan's Pupil untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: Fhwoor Smash! needs Friendly with Sporeggar, not Honored
+- **Found** (Four, 2026-12-13): ATT shows Fhwoor Smash! (9729) at Friendly with Sporeggar; ours (and TDB 8.3.7) asked for Honored (RequiredMinRepValue 9000). The wiki agrees with Friendly ("only obtainable after reaching friendly with Sporeggar").
+- **Changed** (`sql/fixes/world/2026_12_13_72_fhwoor_smash_friendly.sql`): RequiredMinRepValue 9000 -> 3000 (Friendly).
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: Zangarmarsh second pass with the zone checklist
+- **Asked** (Four, 2026-12-13): run the current zone checklist over Zangarmarsh again (first pass 2026-11-30 predates the 50% / 100% rule, the ItemDrop scan and the chain/giver checks).
+- **Checked** (against TDB 8.3.7): 94 live Zangarmarsh quests plus the breadcrumbs and dungeon quests Zangarmarsh NPCs hand out: drop rates, prerequisites, exclusive groups, quest givers, credit scripts (SmartAI, event scripts, C++), gossip, quest mob flags. Scripts, exclusive groups and gossip needed nothing.
+- **Changed** (`sql/fixes/world/2026_12_13_71_zangarmarsh_quest_directive.sql`):
+  - Drops raised to 50% (only where lower): Mushroom Sample, Box of Mushrooms, Naga Claws (Bloodscale 7-10%), Bog Lord Tendril, Diaphanous Wing (3-37%), Scout Jyoba's Report (3%), Eel Filet, Thick Hydra Scale (11-41%), Fertile Spores, Marshlight Bleeder Venom, Fenclaw Hide, Marshfang Slicer Blade, Feralfen Protection Totem, and the Drain Schematics item that starts its quest (11%).
+  - "Count" Ungula's Mandible (starts The Count of the Marshes) 88% -> 100%.
+  - A Job Undone (9899, Horde) now needs Nothin' Says Lovin' Like a Big Stinger (9898) as in TDB, instead of No More Mushrooms!.
+  - 12 quest givers removed where the dump put a quest on its own ender or on an NPC for an item-started quest: Amythiel (Warning the Cenarion Circle), Watcher Leesa'oh (Watcher Leesa'oh, The Count of the Marshes), Ysiel Windsinger (Drain Schematics, Return to the Marsh, The Cenarion Expedition), Warden Hamoot (Warden Hamoot), Ikuti (The Orebor Harborage), Kialon Nightblade (No Time for Curiosity), Andarl (The Fate of Tuurem), Earthbinder Tavgren (What's Wrong at Cenarion Thicket?), Watcher Jhang (Storming the Steamvault).
+- **Not changed:** Unidentified Plant Parts (Cenarion Expedition turn-in, 25-42% from almost every mob) left like the other rep tokens. Leader of the Darkcrest / Leader of the Bloodscale keep Warden Hamoot as giver (TDB has none, which would make them unobtainable). Our extra prerequisites on There's No Explanation for Fashion and Unfinished Business (stricter than TDB, nothing out of order).
+- **Status:** Zangarmarsh quests signed off by Four 2026-12-13 (left: Strange Engine Part fishing, No Time for Curiosity breadcrumb out of the zone, Storming the Steamvault dungeon).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### Quests: Nagrand drop rates, chains, starters and broken scripts
+- **Asked** (Four, 2026-12-13): tee up Nagrand with the zone quest checklist.
+- **Checked** (against TDB 8.3.7): all 141 live Nagrand quests plus the quests Nagrand NPCs hand out (Altruis's Aldor/Scryer trio, Ogri'la breadcrumbs): drop rates, prerequisites and exclusive groups, quest givers, credit scripts, gossip conditions, quest mob flags.
+- **Changed** (`sql/fixes/world/2026_12_13_70_nagrand_quest_pass.sql`):
+  - Drops raised to 50% (only where lower): Muck-Ridden Core 37%, Warmaul Skull 1-7%, Murkblood Idol 8-28%, Boulderfist Plans 26%, Boulderfist Key 1.5% (HELP!), Northwind Cleft Key 0.7%, Warmaul Prison Key 4.5%, Air Elemental Gas 7-25%, the three Vision of the Dead parts (45%, 15%, 8%), Freshly Drawn Blood 48%.
+  - Drops raised to 100% (single named source): Cho'war's Key 35%, both Fel Cannon Activators (Demos 80%, Xirkos 89%).
+  - Murkblood Leaders... (9867, Horde): Head of Ortor of Murkblood had no loot row, so the quest could never be finished. Added on Ortor at 100% (TDB).
+  - A Head Full of Ivory (9914/9915): Pair of Ivory Tusks only had 0.01% stray rows. Added on Wild Elekk at 50% (TDB 100%, Four's 50% rule), drops without the quest because 9915 is a turn-in repeatable.
+  - Blessing of Incineratus (9805): the Hut 03 credit bunny had a windroc's combat script instead of its Living Fire trigger, so the fourth hut never burned or gave credit. TDB script restored. Hut fires now last 20 seconds instead of 20000, and the Windyreed Scavengers inside the huts die again (the script pointed at guids that do not exist here; re-pointed to our scavengers on TDB's spots).
+  - Shattering the Veil (9849): a Shattered Rumbler hit by Gordawg's Boulder only split into Minions of Gurok while out of combat; the boulder puts it in combat. Now runs in combat too (TDB).
+  - Not On My Watch! (9918): Lump's surrender at 30% health called an action list that does not exist. TDB script: he turns friendly, says "OK, OK! Lump give up!", stops fighting and wakes up so you can talk to him.
+  - Altruis trio: Against the Illidari (10668) and Against All Odds (10669) opened right after Forge Camp: Annihilated, and Illidan's Pupil (10646) needed only Against the Legion. Now 10668/10669 need Altruis (Aldor 10640 OR Scryers 10689) and Illidan's Pupil needs all three. TDB splits 10668 to the Scryer Altruis and 10669 to the Aldor one, which would lock everyone out of Illidan's Pupil, so either Altruis counts (conditions).
+  - Exclusive groups as TDB: He Called Himself Altruis... 9982/9983 (same breadcrumb from two NPCs), Off To Area 52 10183 / A Strange Vision 11037 / A Mystifying Vision 11042 (breadcrumbs to You're Hired!).
+  - Quest givers removed where the dump put the quest on its own ender (TDB has only the real giver): Garrosh (Message to Garadar), Greatmother Geyah (A Visit With the Greatmother), the second Corki (HELP!), A'dal (A Secret Revealed), Sal'salabim (Patience and Understanding), Rocket-Chief Fuselage (Off To Area 52, A Mystifying Vision), Wing Commander Nuainn (Visions of Destruction).
+  - Gossip conditions from TDB: Altruis's Illidan's Pupil option and Greatmother Geyah's There Is No Hope option only show while that quest is taken.
+- **Not changed:** Membership Benefits (Consortium monthly gems): TDB chains each rep tier to the one before, but each tier is capped at the next rank, so a player who ranks up without taking that month's quest would be locked out for good. Left open (Four, 2026-12-13: "Leave them open"). Ruthless Cunning / Armaments for Deception: TDB ties each to one faction's Diplomatic Measures, which would hide one of them from each faction; ours works for both. Obsidian Warbeads (rep token, 43-48%) and Oshu'gun Crystal Powder (Halaa token) rates left alone like the Aldor/Scryer tokens. Halaa researchers giving both factions' crystal powder quests (Wayfarer's Halaa spawns). Combat scripts of normal mobs.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-12-13 (Core + world: Northrend starts at 68)
+
+### Northrend moves from 58-80 to 68-80
+- **Asked** (Four, 2026-12-13): Northrend shows as available from 58, the same as Outland. Push it closer to the original 70-80 window.
+- **Found:** in 8.3 Northrend shares Outland's window. Its quests scale to the player (`QuestLevel` -1) with `MinLevel` 58 (Borean Tundra, Howling Fjord), 61 (Dragonblight), 63 (Grizzly Hills), 64 (Zul'Drak), 66 (Sholazar Basin) and 67 (Storm Peaks, Icecrown and the rest). 2,836 Northrend mob templates scale from 58 to 100 (`creature_template_scaling`). The Wrath dungeons start at 58-63 in `LFGDungeons.db2`.
+- **Changed** (`sql/fixes/world/2026_12_13_90_northrend_level_window.sql`): every Northrend zone quest that scales gets `MinLevel` +10, which lands each zone on its Wrath starting level: Borean Tundra and Howling Fjord 68, Dragonblight 71, Grizzly Hills 73, Zul'Drak 74, Sholazar Basin 76, Storm Peaks, Icecrown, Crystalsong, Wintergrasp and Hrothgar's Landing 77 (1,509 quests in our dump). Mobs spawned only in Northrend that scaled from 58-67 now start at their zone's level from that list (lowest zone they are spawned in; Dalaran 68), still up to their old max (2,809 templates in our dump). A level 63 player sees level 68+ mobs there. Mobs shared with other continents are untouched. Prints both counts; running it twice changes nothing.
+- **Changed** (`tools/bfa/northrend-level-shift.patch`, after `shadow-labyrinth-scenario.patch`; only `LFGMgr.cpp`, `worldserver.conf.dist`): Wrath dungeons that start below 68 start 10 levels later in the dungeon finder (Utgarde Keep 68, The Nexus 69, Azjol-Nerub 70, Ahn'kahet 71, Drak'Tharon Keep 72, Violet Hold 73, likewise the others and the random Wrath dungeon). `DungeonFinder.NorthrendLevelShift` (default 10, 0 = blizzlike). You can still walk in earlier.
+- **Not changed:** the world map's zone label still says 58-80 (client data). Outland is unchanged. The expansion XP gate at 70 still opens with the first Northrend quest.
+- **Status:** dungeon finder confirmed by Four (2026-12-13: at 67 the Northrend dungeons are no longer listed). Northrend mobs confirmed by Four (2026-12-14: the first Crypt Crawlers at Borean Tundra are level 69, no longer 58+). Our own tuning.
+- **Pick up:** apply the patch, build (`LFGMgr.cpp` rebuilds), run the SQL, restart `worldserver`.
+
 ## 2026-12-13 (World: Strange Engine Part from Steam Pump Flotsam)
 
 PR #152, merged.
@@ -230,6 +1887,110 @@ PR #152, merged.
   quest 11531 is not taken or done (conditions, need loot-conditions.patch). Ran twice in a test database.
 - **Status:** confirmed in game by Four, 2026-12-13 (fished from the flotsam, quest turned in).
 - **Pick up:** run the SQL file, restart worldserver.
+
+## 2026-12-13 (World fixes: Nagrand zone review)
+
+### World: Halaa capture skirmish (soldiers attack while you claim it)
+- **Found:** Halaa's banner had no neutral zone (gameobject data 0), so the first step off the middle took the town at once: stand there for a second and Halaa was yours, with nobody to fight.
+- **Changed** (`tools/bfa/halaa-skirmish.patch`, after `group-quest-scale.patch`; `sql/fixes/world/2026_12_13_38_halaa_skirmishers.sql`): Halaa works like the Zangarmarsh beacons.
+  - The banner gets a neutral zone of 80% (as the Zangarmarsh and Terokkar banners), set in the core. From neutral that is 480 points; a lone faction moves it twice as fast, about 4 minutes.
+  - While players of only one faction stand at the banner (with `/pvp` on), waves of the other faction's soldiers attack them. Waves 1-4 bring one soldier, 5-7 one or two, wave 8 an elite. The bar holds just short of capture until the elite is dead, then the town is yours. Leave for 60 seconds and the soldiers go and the waves start over.
+  - Soldiers: Garadar (Horde, 9100261-9100286) attack Alliance players, Telaar (Alliance, 9100287-9100312) attack Horde players. Copies of the Zangarmarsh soldiers (13 classes, hunters and warlocks bring a pet); the warriors wear the Halaani Guard looks and weapons. Levels scale 64-83 like Nagrand's mobs, elites one above.
+  - Each soldier gives honor and an honorable kill, a Halaa Battle Token, and the enemy-kill credit for In Defense of Halaa (11502) / Enemies, Old and New (11503).
+  - Taking Halaa back from the other side still needs its 15 guards dead first; the waves come then too. No waves while the guards stand.
+  - Half the town never appeared (Four, 2026-12-13: Alliance guards 12/15, no Kartos or Davian). The core only spawned a script's creature at once if its map grid was active; a grid you only see from the next one stays marked for removal, so everything north of the line at y 8000 (both Halaa researchers/quartermasters on the Alliance side, 3 Alliance or 2 Horde guards) waited for that grid to unload and load again. `ObjectMgr::AddCreatureData` now spawns whenever the grid is loaded, as `AddGameObjectData` already did. The same goes for every other script-spawned creature, such as the Zangarmarsh field scouts. Skirmish soldiers are summons and were never affected.
+  - After 4 hours held with nobody challenging it, Halaa goes back to neutral (Four, 2026-12-14; first version reset at midnight, confirmed working): the town, guards and roosts go, the graveyard is unlinked, Strength of the Halaani is removed and the banner returns to the middle, so it can be taken again. The 4 hours start at the capture and start over whenever a guard is killed or all guards are down. They count while the server runs (a restart starts Halaa neutral anyway).
+  - The SQL prints `52 52 140 46 268 0`.
+- **Not changed:** Halaa's guards, vendors and roosts are the script's own (as before); a server start still begins neutral.
+- **Status:** CONFIRMED by Four 2026-12-13: capture with waves, the whole town (5 NPCs, 15/15 guards). The midnight reset worked, and so does its 4-hour replacement (Four, 2026-12-14).
+- **Pick up:** apply the patch (after `quest-reward-scaling.patch`), rebuild, run the SQL, restart `worldserver`, delete the client Cache folder.
+
+### World: Nagrand spawns, paths, poses and stray scripts set to TDB
+- **Asked** (Four, 2026-12-13): Nagrand is the next zone ("fire at will").
+- **Found** (against TDB 8.3.7, every Nagrand spawn matched within 40 yards):
+  - 76 Nagrand spawns carried per-spawn scripts from unrelated creatures that once used the same guid ("Spawn Lumber Object", "Naxx Military Wing event", "Summon Initiate", "Emote attack").
+  - Warmaul Hill held 99 Warmaul Brutes (TDB 25), mostly standing in tight crowds.
+  - 74 static copies of NPCs TDB never spawns:
+    - Deathshadow Agents (the quest credit; every Deathshadow mob gives it).
+    - Darkened Spirits (Soul Mirror turns Ancient Orc Ancestors into them).
+    - Windroc Hunters/Huntresses.
+    - Kil'sorrow Invaders and Boulderfist Saboteurs standing in the Laughing Skull courtyard.
+    - Visions of the Forgotten.
+    - 5 level-1 Telaari Watchers.
+    - A lone Drek'Thar.
+  - 372 TDB spawns missing (Talbuk Thorngrazer 99, Tortured Earth Spirit 25, Windroc 24, Shattered Rumbler 21, Storm Rager 15, Bull Elekk 14, Warmaul Reaver 13, plus the Garadar/Telaar Air Force guard bots and Bat Rider Guards, Minions of Gurok, Avatar of Sathal).
+  - 35 patrols (Terrorguards, Deathshadow Hounds and Archons, Wild Elekks, Kil'sorrow Spellbinders) stood still: their TDB paths were already in waypoint_data, but nothing pointed to them.
+  - 103 spawns sat 1 yard in the air.
+  - Pose problems:
+    - Every Aged Clefthoof lay dead.
+    - Gan'arg Tinkerers and the Vir'aani renegades played a work animation with weapons in hand.
+    - Captives didn't kneel.
+    - Two Telaari Elekk Riders were on foot.
+  - Goretooth, Bro'Gaz the Clanless and Gankly Rottenfist had all their spawn points up at once.
+  - A Kil'sorrow Cultist and two Deathshadow Hounds followed "leaders" that are creatures in Western Plaguelands and in dungeons.
+- **Changed** (`sql/fixes/world/2026_12_13_34_nagrand_zone_review.sql`):
+  - The stray scripts are removed.
+  - 98 extras are removed: Warmaul Brute 69, Sunspring Post Orphan 9 (stacked copies), Agitated Orc Spirit 6, Gan'arg Tinkerer 5, and a few singles.
+  - The 74 statics are removed.
+  - The 372 missing spawns are added (guids 735402613-735402984, with TDB's creature_addon, the Midsummer bonfire event link and a Spellbinder formation).
+  - The 35 patrols are linked to their paths.
+  - Wander is set to TDB on 490 spawns, and height to TDB on 103.
+  - Stand state, emote and mount are set to TDB on 135 spawns.
+  - The 3 rares are pooled (5100657-5100659).
+  - The broken formations are re-linked to TDB's leaders.
+  - Prints `nagrand_creatures 3099` and `stray_scripts 0`.
+- **Quest rule:** quest mobs only lose spawns down to 3x their quest count or the TDB count, whichever is higher (Warp Chaser lesson), so Warmaul Brutes stop at 30 (War on the Warmaul needs 8). Every Nagrand quest giver stays.
+- **Not changed:**
+  - Critters and wild pets.
+  - Elemental Unrest (event 48) and Midsummer spawns.
+  - Ring of Blood fighters and Mogor.
+  - Seer Nakha and the arena vendor Grikkin Copperspring (TDB doesn't spawn them, but they carry a quest or a vendor list).
+  - Reth'hedron's invisible targets.
+  - Herbs.
+- **Status:** CONFIRMED by Four 2026-12-18 (Nagrand signed off).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Halaa runs on its PvP script
+- **Found:** our Halaa held both towns at once:
+  - Alliance and Horde quartermasters, researchers and merchants.
+  - 28 guards from both sides.
+  - Every wyvern roost, bomb wagon and destroyed roost stacked on the same four spots.
+  - A second Halaa capture point.
+
+  TDB 8.3.7 has none of them. The server's Halaa script (OutdoorPvPNA) spawns the controlling side's town and objects when a side takes the center.
+- **Changed** (`sql/fixes/world/2026_12_13_35_halaa_outdoor_pvp.sql`): the 39 static NPCs and 25 static objects are removed. Halaa starts empty and neutral. Take the center with `/pvp` on and your side's town (vendors, Oshu'gun Crystal Powder researchers, guards, roosts) appears. Also removed: two static burning Fire Bombs (182167, guids 49057/49058) in the town, which never went out (TDB has none; a bombing run's fire bomb leaves one for a moment). Prints `halaa_statics 0` and `halaa_fire_bombs 0`.
+- **Status:** CONFIRMED by Four 2026-12-13 (Halaa captured, town complete). Four chose "capture it"; the soldiers while you capture are in the Halaa capture skirmish entry above.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Nagrand mining spots show one node at a time
+- **Found:** the dump stacks every ore a spot can hold on one point, all unpooled, so they're all up at once:
+  - 131 spots have Adamantite, Rich Adamantite and a Khorium Vein together.
+  - 61 spots have Fel Iron and a Khorium Vein.
+
+  That's 192 Khorium Veins in the zone (TDB 7). Terokkar has the same pattern.
+- **Changed** (`sql/fixes/world/2026_12_13_36_nagrand_mining_spots.sql`): each spot is a pool showing one node (pools 5100660-5100851):
+  - Adamantite 70%, Rich Adamantite 25%, Khorium 5%.
+  - Fel Iron 92%, Khorium 8%.
+
+  Nothing is deleted. Same idea as the stacked fishing schools. Prints `mining_spots 192`, `pooled_nodes 515`.
+- **Status:** CONFIRMED by Four 2026-12-18 (Nagrand signed off).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Nagrand NPC templates set to TDB
+- **Changed** (`sql/fixes/world/2026_12_13_37_nagrand_templates.sql`, template-wide):
+  - 33 friendly quest givers, captives, orphans and holiday NPCs get IMMUNE_TO_PC as in TDB (players could attack them). Examples: Hemet Nesingwary, Kurenai/Mag'har Captives, Gurgthock, the Telaar and Garadar children, the Nagrand flame keepers.
+  - Ravenous Windroc loses PLAYER_CONTROLLED. The server treated it like a player's pet in PvP checks.
+  - 12 invisible triggers and quest-credit markers become unselectable.
+  - Wilda Bearmane (Telaar) is a stable master again. TDB flags and the default menu replace a menu whose stable option never showed (Spanish text, OptionNpcFlag 0).
+  - The trade-supply menu moves from Mathar G'ochar to Borto, and Corki gets his text (all as TDB).
+  - Aged Clefthoofs stand up.
+  - Kurenai Captives kneel.
+  - Mo'arg Engineers and Sparik work.
+  - Prints `attackable_friendlies 0`, `wilda_npcflag 4194433`.
+- **Not changed:** Fel Cannons and the Orc Ancestors. Quest spells target them, so they stay attackable.
+- **Status:** CONFIRMED by Four 2026-12-18 (Nagrand signed off).
+- **Pick up:** run the SQL, restart `worldserver`, delete the client `Cache` folder.
+
 
 ## 2026-12-13 (World fixes: Skettis Skyguard Aces)
 
