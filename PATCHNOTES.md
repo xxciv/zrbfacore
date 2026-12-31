@@ -3,6 +3,23 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-31 (Core: auction house)
+
+### Core: the auction house bot stocks crafted goods and materials, prices drift daily
+- **Asked** (Four, 2026-12-30): an auction house that looks and plays like a live one, with lots of options to buy, including things another player would normally craft (Adamantite Frame for a quest); refresh daily is fine; price swings daily rather than hourly.
+- **Found** (reading `AuctionHouseBot*.cpp`):
+  - The seller picks random items from every item in the game that passes the filters, so any one crafted item (Adamantite Frame among thousands of white trade goods from every expansion) rarely shows up.
+  - Stackable items are commodities whose auction price is per unit, but the seller priced them for the whole stack: a stack of 20 cost 20 times too much each.
+  - Prices only vary by 4%.
+  - The bot buyer skipped every commodity, so stackable goods a player lists never sell to it, and it judged prices only by the vendor sell price.
+- **Changed** (`tools/bfa/ahbot-market.patch`, last in the docs chain after `sai-summon-go-wild.patch`; `AuctionHouseBot.cpp/.h`, `AuctionHouseBotSeller.cpp/.h`, `AuctionHouseBotBuyer.cpp`, `worldserver.conf.dist`):
+  - `AuctionHouseBot.Market.Staples` (default 0): with 1, every tradable (not bind-on-pickup, not quest, white or better, has a price) item that a primary or secondary profession recipe creates, plus every material those recipes use, is kept listed in every house the seller runs. `AuctionHouseBot.Market.Staples.Count` (default 1) auctions each. They are taken out of the random pool and don't count toward `Items.Amount.*`. The worldserver log prints `AHBot: N market staples` at startup.
+  - `AuctionHouseBot.Market.Swing` (default 0) and `AuctionHouseBot.Market.Swing.Hours` (default 24): each item's price drifts up to Swing (0.3 = 30%) up or down, a new level every Swing.Hours, sliding between levels, each house on its own. Only new listings get the new price.
+  - Stackable items are priced per unit.
+  - The buyer buys commodity auctions (whole auction), and with `BuyPrice.Seller = 0` it judges a listing by the vendor buy price, the same price the seller lists at.
+- **Status:** CONFIRMED by Four 2026-12-30 (auction house much more usable).
+- **Pick up:** rebuild with the patch, add the new keys to `worldserver.conf`, restart worldserver.
+
 ## 2026-12-27 (World fixes: Netherstorm follow-up)
 
 ### World: Warp Chasers show themselves in combat, Agent Araxes plays his scene
@@ -465,7 +482,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### Core + DB: Show Them Gnome Mercy!: Collection of Souls can be opened
 - **Found** (Four, 2026-12-26): the Collection of Souls that Nexus-Prince Razaan drops can only be clicked with GM mode on.
 - **Cause:** TDB summons the chest (185033) with spell 37957, a "summon object wild" spell that leaves it without an owner. That spell isn't in the 8.3.7 client, so our script summons the chest directly through SmartAI action 50, which makes Razaan its owner. Players can't open an object a creature owns (GM mode lets you click anything).
-- **Changed** (`tools/bfa/sai-summon-go-wild.patch`, last in the docs chain after `chest-quest-activate.patch`; `SmartScript.cpp`, `SmartScriptMgr.h`): SmartAI action 50 takes a third parameter; `action_param3` 1 summons the object without an owner.
+- **Changed** (`tools/bfa/sai-summon-go-wild.patch`, after `chest-quest-activate.patch`; `SmartScript.cpp`, `SmartScriptMgr.h`): SmartAI action 50 takes a third parameter; `action_param3` 1 summons the object without an owner.
 - **Changed** (`sql/fixes/world/2026_12_26_78_gnome_mercy_soul_chest.sql`): Razaan's death row sets `action_param3` 1. Prints `razaan_chest_wild 1`. Harmless on a core without the patch.
 - **Status:** untested.
 - **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`.
