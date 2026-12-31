@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
 
+### Hotfix: Shadow of the Betrayer counts Akama's Promise
+- **Found** (Four, 2026-12-31): turning in Akama's Promise gave no achievement credit, so Shadow of the Betrayer stopped at 9/10. Its "Akama's Promise" criteria (38706) asks for quest 11052, the removed item-started copy of the quest that nothing offers; the live quest from Akama is 10708.
+- **Changed** (`sql/fixes/hotfixes/2026_12_31_70_akamas_promise_criteria.sql`, bfa_hotfixes): criteria 38706 asks for 10708 (other fields as the client's), with its hotfix_data row. Characters who already turned it in get the credit at their next login.
+- **Status:** untested. Prints `asset_10708 10708`, `hotfix_rows_1 1`.
+- **Pick up:** run the SQL against bfa_hotfixes, restart `worldserver`, delete the client Cache folder, log in.
+
 ### DB: The Deadliest Trap Ever Laid, credit on victory, Skybreakers spread out
 - **Found** (Four, 2026-12-31, after _74): Commander Hobb yelled victory twice but nobody got credit; the whole fight bunched up on one spot. The victory list used "group event happens" (action 26), which only credits the player who triggered the script, and the counter that starts it has none. _73 sent every Skybreaker to the same point.
 - **Changed** (`sql/fixes/world/2026_12_31_75_deadliest_trap_credit_spread.sql`): credit via "area explored or event happens" (action 15) on the party stored at quest accept; Skybreakers fly 18 yd above a random defender of their squad and make that their home (old squad point only when no defender is alive, by conditions); Four's video showed them piling into one ball of drakes on their target, so every 5-8 s in combat each picks one of six sides (60 degrees apart) to fight from (lists 2344000-005, action 79).
