@@ -3,6 +3,20 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-31 (Quests: Borean Tundra, full directive pass)
+
+### DB: Borean Tundra quest chains, drop rates and the Gearmaster's Manual
+- **Found** (Herald, Borean pass): 14 quests lacked TDB 8.3.7's prerequisite (Winterfin Commerce, Seek Out Karuk!, Hellscream's Vigil and Enlistment Day breadcrumbs, the Mobu tank pair, Defeat the Gearmaster, Take No Chances, Finding Pilot Tailspin, Merciful Freedom, Fallen Necropolis, Let Bixie Know, Back to the Airstrip; Nedar pointed at the wrong quest). 35 quest drops were below 50% (or below TDB, or below 100% for a single named source) and three quest-starter items dropped far below TDB (Vial of Fresh Blood 29%, Scintillating Fragment 20%, Ultrasonic Screwdriver 1-3%). The Gearmaster's Manual stayed usable, so each read summoned another Gearmaster Mechazod.
+- **Changed** (`sql/fixes/world/2026_12_31_76_borean_chains_drops.sql`): PrevQuestID as TDB on those 14 (Karuk's Oath and Harold Lane kept as ours, where TDB is wrong); drop chances raised to max(50 or 100, TDB), e.g. Gnomish Grenade 90, Winterfin Clam 50, Kaganishu's Fetish 100; starter items to TDB (100/100/38); manuals 190334/190335 single use (Data5 1).
+- **Status:** untested. Prints `nedar_prev_11864 11864`, `grenade_90 90`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Borean Tundra event wiring (We Strike!, Foolish Endeavors, Keristrasza and more)
+- **Found** (Herald, Borean pass): many quest NPCs had cut-down copies of their TDB scripts. Longrunner Proudhoof (We Strike!) walked to 0,0,0 and Steeljaw's death used an action our core lacks, with every ambusher doubled; Shadowstalker Getry (Foolish Endeavors) only unhid Varidus and Saurfang was friendly faction 35; Churn died instead of yielding; Vision of Air skipped its scene; Lord Kryxix and his scarabs stood idle; Leviroth was attackable before the Impale. Keristrasza had no spawn at all, so her chain to Springing the Trap (Nothing Boring About Borean, both factions) could not start. Kara Thricestar's flight to Bixie did nothing.
+- **Changed** (`sql/fixes/world/2026_12_31_77_borean_event_wiring.sql`): TDB scripts, lists, texts and conditions for 34 quest NPCs (list in the file header), TDB's 5-man ambush group, TDB event 16716 (= AC), TDB faction/flags for Saurfang, the Necrolord, Leviroth and Keristrasza; Keristrasza spawned at TDB's spot (guid 735409032) with Raelorasz's two send-off rows; Kara's taxi row + condition (TDB); Librarian Garren water breathing and Fizzcrank Paratrooper teleporter clearance (AzerothCore).
+- **Status:** untested. Prints `ambushers_5 5`, `getry_rows_34 34`, `keristrasza_1 1`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-30 (World fixes: Shadowmoon Valley follow-up)
 
 ### World: Dragonmaw Skybreaker and other patrollers get their mounts back
