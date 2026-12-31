@@ -1,0 +1,25 @@
+diff --git a/src/server/game/Entities/Creature/Creature.cpp b/src/server/game/Entities/Creature/Creature.cpp
+index d2868a6..2d221cb 100644
+--- a/src/server/game/Entities/Creature/Creature.cpp
++++ b/src/server/game/Entities/Creature/Creature.cpp
+@@ -774,6 +774,20 @@ void Creature::Update(uint32 diff)
+                     m_boundaryCheckTime -= diff;
+             }
+ 
++            // In combat but never engaged: our own aura or AoE hit someone while we were out of combat
++            // (Unholy Aura on Eredar Deathbringer), which gives combat without threat. Nothing ends that
++            // combat on its own, so a stealthed player we can't see stayed in combat with us for good.
++            // Drop combat with anyone we can't see; anyone we can see we would aggro as usual.
++            if (IsAIEnabled && !IsInEvadeMode() && CanHaveThreatList() && !IsEngaged() && GetCombatManager().HasPvECombat())
++            {
++                std::vector<CombatReference*> hidden;
++                for (auto const& pair : GetCombatManager().GetPvECombatRefs())
++                    if (!CanSeeOrDetect(pair.second->GetOther(this)))
++                        hidden.push_back(pair.second);
++                for (CombatReference* ref : hidden)
++                    ref->EndCombat();
++            }
++
+             // if periodic combat pulse is enabled and we are both in combat and in a dungeon, do this now
+             if (m_combatPulseDelay > 0 && IsEngaged() && GetMap()->IsDungeon())
+             {

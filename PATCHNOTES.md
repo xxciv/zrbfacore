@@ -3,6 +3,15 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-31 (Core: stuck in combat after sneaking past an aura mob)
+
+### Core: no more endless combat from a mob that never saw you
+- **Found** (Four, 2026-12-31, the Arcatraz): after sneaking past an Eredar Deathbringer (20880) in stealth, Four stayed in combat with it (`.debug combat` listed it) and carried that combat into the next fight.
+- **Cause:** the Deathbringer always has Unholy Aura (27987; TDB 8.3.7 and AzerothCore have it too), which hits everyone within 15 yards with Shadow damage every 2 s, even out of combat. A hit puts both sides in combat, but the Deathbringer gets no threat on the player. It couldn't see the stealthed rogue, so it never attacked and never evaded, and nothing else ends that kind of combat.
+- **Changed:** `tools/bfa/hidden-combat-drop.patch` (after `ahbot-market.patch`; `Creature.cpp`): a creature that is in combat but has nobody on its threat list drops combat with every unit it can't see. A visible player still gets aggroed as before. Sneaking past now gives at most a moment of combat per aura tick, which ends once you're out of range. The Arcatraz Sentinels' Energy Discharge shocks on stealthed players are their normal dormant aura (TDB, AzerothCore) and stay.
+- **Status:** CONFIRMED by Four 2026-12-31.
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
 ## 2026-12-31 (Core: auction house)
 
 ### Core: the auction house bot stocks crafted goods and materials, prices drift daily
