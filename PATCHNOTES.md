@@ -17,7 +17,7 @@ to do to pick it up (rebuild, restart, run SQL).
   - `AuctionHouseBot.Market.Swing` (default 0) and `AuctionHouseBot.Market.Swing.Hours` (default 24): each item's price drifts up to Swing (0.3 = 30%) up or down, a new level every Swing.Hours, sliding between levels, each house on its own. Only new listings get the new price.
   - Stackable items are priced per unit.
   - The buyer buys commodity auctions (whole auction), and with `BuyPrice.Seller = 0` it judges a listing by the vendor buy price, the same price the seller lists at.
-- **Status:** compiles; untested in game.
+- **Status:** CONFIRMED by Four 2026-12-30 (auction house much more usable).
 - **Pick up:** rebuild with the patch, add the new keys to `worldserver.conf`, restart worldserver.
 
 ## 2026-12-27 (World fixes: Netherstorm follow-up)
