@@ -3,6 +3,16 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-31 (World fixes: final Outland sweep)
+
+### World: standing NPCs sunk into the ground raised across Outland
+- **Asked** (Four, 2026-12-29): after Shadowmoon, sweep the finished Outland zones for the same sunken spawns as Earthmender Sophurus.
+- **Cause:** the zone reviews took TDB 8.3.7's height for matched and added spawns; for some, TDB is 0.4-1.1 yd lower than the raw dump and AzerothCore.
+- **Changed** (`sql/fixes/world/2026_12_31_30_outland_sunken_spawns.sql`): every standing spawn (not fly-only, not a trigger) in Hellfire, Zangarmarsh, Nagrand, Terokkar, Shattrath, Blade's Edge, Netherstorm and Shadowmoon whose AzerothCore copy is higher takes AzerothCore's height. 25 found: 18 Legion Fel Cannons (Netherstorm and Nagrand), a Mageslayer, a Sunfury Warp-Engineer, a Raging Fire-Soul, an Abyssal Flamebringer, a Wrath Corruptor and 2 Witnesses of Doom. Hellfire, Zangarmarsh, Terokkar and Shattrath had none; Shadowmoon was done on 12-29. Prints `raised 25`.
+- **Not changed:** wanderers and flyers (they settle themselves), spawns AzerothCore doesn't have.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-30 (World fixes: Shadowmoon Valley follow-up)
 
 ### World: Dragonmaw Skybreaker and other patrollers get their mounts back
