@@ -3,6 +3,32 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-31 (Core: stuck in combat after sneaking past an aura mob)
+
+### Core: no more endless combat from a mob that never saw you
+- **Found** (Four, 2026-12-31, the Arcatraz): after sneaking past an Eredar Deathbringer (20880) in stealth, Four stayed in combat with it (`.debug combat` listed it) and carried that combat into the next fight.
+- **Cause:** the Deathbringer always has Unholy Aura (27987; TDB 8.3.7 and AzerothCore have it too), which hits everyone within 15 yards with Shadow damage every 2 s, even out of combat. A hit puts both sides in combat, but the Deathbringer gets no threat on the player. It couldn't see the stealthed rogue, so it never attacked and never evaded, and nothing else ends that kind of combat.
+- **Changed:** `tools/bfa/hidden-combat-drop.patch` (after `ahbot-market.patch`; `Creature.cpp`): a creature that is in combat but has nobody on its threat list drops combat with every unit it can't see. A visible player still gets aggroed as before. Sneaking past now gives at most a moment of combat per aura tick, which ends once you're out of range. The Arcatraz Sentinels' Energy Discharge shocks on stealthed players are their normal dormant aura (TDB, AzerothCore) and stay.
+- **Status:** CONFIRMED by Four 2026-12-31.
+- **Pick up:** apply the patch, rebuild, restart `worldserver`.
+
+## 2026-12-31 (Core: auction house)
+
+### Core: the auction house bot stocks crafted goods and materials, prices drift daily
+- **Asked** (Four, 2026-12-30): an auction house that looks and plays like a live one, with lots of options to buy, including things another player would normally craft (Adamantite Frame for a quest); refresh daily is fine; price swings daily rather than hourly.
+- **Found** (reading `AuctionHouseBot*.cpp`):
+  - The seller picks random items from every item in the game that passes the filters, so any one crafted item (Adamantite Frame among thousands of white trade goods from every expansion) rarely shows up.
+  - Stackable items are commodities whose auction price is per unit, but the seller priced them for the whole stack: a stack of 20 cost 20 times too much each.
+  - Prices only vary by 4%.
+  - The bot buyer skipped every commodity, so stackable goods a player lists never sell to it, and it judged prices only by the vendor sell price.
+- **Changed** (`tools/bfa/ahbot-market.patch`, last in the docs chain after `sai-summon-go-wild.patch`; `AuctionHouseBot.cpp/.h`, `AuctionHouseBotSeller.cpp/.h`, `AuctionHouseBotBuyer.cpp`, `worldserver.conf.dist`):
+  - `AuctionHouseBot.Market.Staples` (default 0): with 1, every tradable (not bind-on-pickup, not quest, white or better, has a price) item that a primary or secondary profession recipe creates, plus every material those recipes use, is kept listed in every house the seller runs. `AuctionHouseBot.Market.Staples.Count` (default 1) auctions each. They are taken out of the random pool and don't count toward `Items.Amount.*`. The worldserver log prints `AHBot: N market staples` at startup.
+  - `AuctionHouseBot.Market.Swing` (default 0) and `AuctionHouseBot.Market.Swing.Hours` (default 24): each item's price drifts up to Swing (0.3 = 30%) up or down, a new level every Swing.Hours, sliding between levels, each house on its own. Only new listings get the new price.
+  - Stackable items are priced per unit.
+  - The buyer buys commodity auctions (whole auction), and with `BuyPrice.Seller = 0` it judges a listing by the vendor buy price, the same price the seller lists at.
+- **Status:** CONFIRMED by Four 2026-12-30 (auction house much more usable).
+- **Pick up:** rebuild with the patch, add the new keys to `worldserver.conf`, restart worldserver.
+
 ## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
 
 ### Hotfix: Shadow of the Betrayer counts Akama's Promise
@@ -276,6 +302,105 @@ to do to pick it up (rebuild, restart, run SQL).
 - **Not changed (flagged):** the six Dragonmaw Races (Netherwing) have no script here or in TDB. The Teron Gorefiend event keeps our script (TDB's uses spells the 8.3.7 client lacks).
 - **Status:** untested.
 - **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-12-27 (World fixes: Netherstorm follow-up)
+
+### World: Warp Chasers show themselves in combat, Agent Araxes plays his scene
+- **Found** (Blade's Edge lessons re-run on Netherstorm, on top of the zone review and Herald's quest pass):
+  - Warp Chasers 18884 (67) cast Phasing Invisibility 32942 on respawn and never drop it, so they fight unseen (the Daggertail Lizard bug from Blade's Edge).
+  - Agent Araxes 20551 runs action list 2055100 at his projector, but the list was missing; the Images of Commander Ameer 20553 and Agent Ya-six 20564 stood there as static spawns (TDB spawns neither, the list summons them).
+- **Changed** (`sql/fixes/world/2026_12_27_31_netherstorm_warp_chasers_araxes.sql`): Warp Chasers remove 32942 on aggro (SAI row id 4); list 2055100 copied from TDB; statics 92020 and 77676 removed. Prints `warp_chaser_unhide 1`, `araxes_list 14`, `static_images 0`.
+- **Not changed:** template auras the dump has and TDB lacks (Shaleskin, Fiery Intellect, Thorns and the like) are TBC passives, none grants immunity; flying mobs on wander match TDB.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart worldserver.
+
+### World: Nether Rays back on their TDB spots
+- **Found** (Four, 2026-12-27, That Little Extra Kick): no Nether Rays where the quest map points (the river below Eco-Dome Midrealm), 7-10 bunched south of Area 52. TDB 8.3.7 and AzerothCore agree spot for spot on 19 rays spread over the zone, most on patrol paths; Wowhead's pins sit on the same spots. 17 of our 19 were the old dump's cluster on wander, kept by the zone review's quest-mob rule.
+- **Changed** (`sql/fixes/world/2026_12_27_32_netherstorm_nether_rays.sql`): the 17 dump rays are removed and TDB's 17 missing spots added (guids 735407032-735407048) with their paths (already in waypoint_data). Count stays 19. Prints `nether_rays 19`, `on_paths 15`, `path_points_missing 0`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart worldserver.
+
+### World: Voidshriekers, Sunfury Astromancers and Daughters of Destiny on TDB spots (Four's call)
+- **Found** (new "wrong place, right count" check after the Nether Rays): three groups sat in the right area but 100-300 yd off the spots TDB 8.3.7 and AzerothCore agree on.
+- **Changed** (`sql/fixes/world/2026_12_27_33_netherstorm_tdb_layouts.sql`): Voidshriekers 7 swapped for TDB's 7 (2 on patrol paths); Sunfury Astromancers 8 -> TDB's 4; Daughters of Destiny keep 8 (quest kill), the 4 farthest east moved to TDB's 4 spots. Guids 735407049-735407063. Prints `voidshriekers 7`, `astromancers 4`, `daughters 8`.
+- **Status:** waiting on Four's call; untested.
+- **Pick up:** run the SQL, restart worldserver.
+
+### World: Coruu Sunfury Technicians no longer run across the sky to B'naar
+- **Found** (Four, 2026-12-27): a pack of Sunfury Technicians 20218 from Manaforge Coruu ran through the air west-northwest. The consoles set data 1/2/3 (B'naar/Coruu/Duro) and each value picks one of two walk paths; TDB 8.3.7's pairs were shifted by one, so data 2 could pick B'naar's 2021801 and data 3 Coruu's 2021803.
+- **Changed** (`sql/fixes/world/2026_12_27_34_netherstorm_sunfury_technician_paths.sql`): pairs B'naar 2021800/01, Coruu 2021802/03, Duro 2021804/05 (action list 2021805 added from TDB). Prints `coruu_pair 2021802-2021803`, `duro_pair 2021804-2021805`, `list_2021805 1`.
+- **Status:** CONFIRMED by Four 2026-12-27.
+- **Pick up:** run the SQL, restart worldserver.
+
+### World: hostile Sunfury ambassador party removed from the Stormspire
+- **Found** (Four, 2026-12-27): Ambassador Solannas and two Ambassador's Honor Guards (faction 1789) attacked players on the Stormspire's top floor, next to a second Nexus-Prince Haramad 19675 beside the real quest NPC (Image of Nexus-Prince Haramad 20084). TDB 8.3.7 and AzerothCore spawn none of them; nothing summons them; no quest uses them.
+- **Changed** (`sql/fixes/world/2026_12_27_35_stormspire_sunfury_ambassador.sql`): guids 314903-314906 removed. Prints `ambassador_party 0`, `haramad_image 1`.
+- **Status:** CONFIRMED by Four 2026-12-27.
+- **Pick up:** run the SQL, restart worldserver.
+
+### World: Protectorate Advisor Rahim off the furniture
+- **Found** (Four, 2026-12-27): Protectorate Advisor Rahim 22899 (guid 126533) stood on furniture at the Stormspire; Four moved him forward in game.
+- **Changed** (`sql/fixes/world/2026_12_27_36_stormspire_advisor_rahim_spot.sql`): his spot is now 4099.77, 2943.55, 354.52 (Four's). Prints `rahim_z 354.52`.
+- **Status:** CONFIRMED by Four 2026-12-27 (moved in game).
+- **Pick up:** nothing to run if you moved him with `.npc move`; run the SQL on a fresh database.
+
+### World: Unending Voidwraiths float between the Ultris pipes again
+- **Found** (Four, 2026-12-28): the void creatures drifting between Manaforge Ultris's pipes slid and dropped through the air. Unending Voidwraith 19568 had InhabitType 3 (ground + water) where TDB 8.3.7 has 4 (flying) and civilian flags_extra 2, so gravity pulled them down between path points. Two (57526, 57557) wandered in mid-air instead of TDB's two paths.
+- **Changed** (`sql/fixes/world/2026_12_28_30_ultris_unending_voidwraiths.sql`): template InhabitType 4, flags_extra |2; 57526/57557 moved to TDB spots on paths 699870/699880. Prints `voidwraith_inhabit 4`, `on_paths 11`.
+- **Not changed:** they stay unselectable (scenery, as in TDB).
+- **Status:** CONFIRMED by Four 2026-12-28 (movement smooth; they fly in the model's flat flying pose, Four's call: keep).
+- **Pick up:** run the SQL, restart worldserver.
+
+## 2026-12-15 (World fixes: Netherstorm zone review)
+
+### World: Netherstorm spawns, paths, poses and scripts set to TDB
+- **Asked** (Four, 2026-12-15): continue the zone directive with Netherstorm, one PR per zone.
+- **Found** (against TDB 8.3.7, every Netherstorm spawn matched within 40 yards; ours 2743, TDB 2958). Unlike Blade's Edge, Netherstorm is mostly short of mobs:
+  - 672 TDB spawns missing: Warp Chasers (ours 28, TDB 67), Mana Snappers (7 / 33), Shaleskin Flayers (24 / 52), Craghide Basilisks (12 / 33), Phase Hunters (51 / 66), Cyber-Rage Forgelords and Gan'arg Mekgineers at Manaforge Ultris' forge camp, Terrorguard Protectors (2 / 18), Nether Technicians, Artifact Seekers, Farahlon Giants, Captain Tyralius, plus 125 world triggers, 80 ambient Nether Beasts and the kneel / repair / shoot targets the workers and soldiers aim their emotes at.
+  - 48 extras: Farahlon Lasher 10, Sunfury Arcanist 6, Nether Drake 6, Talbuk Doe 5, Unending Voidwraith 5, Mana Wraith 5, Nuramoc 2 and singles.
+  - 31 static copies of script summons TDB never spawns: 14 Zaxxis Ambushers (the Scrapped Fel Reaver calls them), the Ara technicians, engineer and Chief Engineer Gork'lonn (the Ara control console calls them), the Invasion Point: Destroyer portal demons, Apex Crumblers, a Parasitic Fleshbeast, a Nether-Stalker.
+  - 3 spawns carried per-spawn scripts from unrelated creatures (a Spellbinder Maryana summoning Firjus the Soul Crusher, a Felblade Doomguard summon list, a Void Waste set up by Tock).
+  - 29 Invisible Location Triggers lacked TDB's per-spawn scripts that cast the green and blue beams.
+  - 42 patrols (Hounds of Culuthas, Farahlon Breakers, Fleshfiends, Felblade Doomguards, Sunfury Flamekeepers and others) stood still: their TDB paths were in waypoint_data, but nothing pointed to them.
+  - 568 spawns floated or sat sunk on the TDB spot (Sunfury camps, Gan'arg Engineers, Zaxxis Raiders, Nether Drakes and more).
+  - Poses: Sunfury Geologists, Researchers and Gan'arg Mekgineers didn't work, archers and Wrathbringers didn't stand ready.
+  - Chief Engineer Lorthander (3 spots) and Ever-Core the Punisher had every spawn point up at once.
+  - 9 formation followers had "leaders" that are creatures elsewhere.
+  - Mining: 107 spots had Adamantite, Rich Adamantite and a Khorium Vein stacked, unpooled (107 Khorium Veins; TDB 4).
+- **Changed** (`sql/fixes/world/2026_12_15_35_netherstorm_zone_review.sql`):
+  - The stray scripts, 48 extras and 31 statics are removed.
+  - The 672 missing spawns are added (guids 735404000-735404671, with TDB's creature_addon).
+  - The beam triggers get TDB's scripts.
+  - The 42 patrols are linked to their paths and start at the TDB spot.
+  - Wander is set to TDB on 814 spawns, height on 568, stand state/emote/mount on 177.
+  - The 2 rares are pooled (5101300-5101301; Ever-Core's 4th TDB spot added).
+  - The broken formations are dropped.
+  - Prints `zone_creatures 3336` and `stray_scripts 0`.
+- **Quest rule:** quest mobs only lose spawns down to 3x their quest count or the TDB count, whichever is higher; every quest giver stays.
+- **Not changed:**
+  - Critters and wild pets.
+  - Static quest pieces TDB summons instead: the manaforge control consoles, Drained Phase Hunters, Void Waste and Seeping Sludge Globules, Mutated Farahlon Lashers, Image of Commander Ameer, Image of Wind Trader Marid, Image of Archmage Vargoth. They give quests or count for one.
+  - Mobs we have and TDB doesn't (Furious Nether-wraiths 32, Shaleskin Rippers 23, Mana Invaders 18, Ethereum Avengers 15) and the current Area 52 arena vendors. TDB's arena-season vendors (events 57-60) are not added.
+  - Irradiated Worker and Engineering Crewmember per-spawn scripts (they start TDB waypoint events not checked here).
+  - Herbs.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Netherstorm mining spots show one node at a time
+- **Changed** (`sql/fixes/world/2026_12_15_36_netherstorm_mining_spots.sql`): the 107 stacked spots are pools showing one node (pools 5101310-5101416): Adamantite 70%, Rich Adamantite 25%, Khorium 5%. Nothing is deleted. Prints `mining_spots 107`, `pooled_nodes 321`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### World: Netherstorm NPC templates set to TDB
+- **Changed** (`sql/fixes/world/2026_12_15_37_netherstorm_templates.sql`, template-wide):
+  - 38 friendly NPCs get IMMUNE_TO_PC as in TDB: Area 52 goblins, the Wheelers and their bots, Stormspire and Ethereum Staging Grounds traders, the Protectorate, Kirin'Var and Cosmowrench NPCs, the flame keepers.
+  - 12 consoles, markers, energy cells and Air Force bots become unselectable.
+  - Idle work, ready and talk emotes from TDB on 17 templates (Gan'arg and Sunfury workers, Irradiated Workers, Engineering Crewmembers, Kirin'Var Apprentices, Sunfury archers, Wrathbringers, Wrath Lords).
+  - Nuramoc loses PLAYER_CONTROLLED (the server treated him like a player's pet in PvP checks).
+  - Kaylaan the Lost is friendly (35) as in TDB; he stood hostile with no script.
+  - Prints `attackable_friendlies 0`, `selectable_bunnies 0`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`, delete the client `Cache` folder.
 
 ## 2026-12-27 (Quests: Netherstorm, directive checks 14-22)
 
@@ -640,7 +765,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### Core + DB: Show Them Gnome Mercy!: Collection of Souls can be opened
 - **Found** (Four, 2026-12-26): the Collection of Souls that Nexus-Prince Razaan drops can only be clicked with GM mode on.
 - **Cause:** TDB summons the chest (185033) with spell 37957, a "summon object wild" spell that leaves it without an owner. That spell isn't in the 8.3.7 client, so our script summons the chest directly through SmartAI action 50, which makes Razaan its owner. Players can't open an object a creature owns (GM mode lets you click anything).
-- **Changed** (`tools/bfa/sai-summon-go-wild.patch`, last in the docs chain after `chest-quest-activate.patch`; `SmartScript.cpp`, `SmartScriptMgr.h`): SmartAI action 50 takes a third parameter; `action_param3` 1 summons the object without an owner.
+- **Changed** (`tools/bfa/sai-summon-go-wild.patch`, after `chest-quest-activate.patch`; `SmartScript.cpp`, `SmartScriptMgr.h`): SmartAI action 50 takes a third parameter; `action_param3` 1 summons the object without an owner.
 - **Changed** (`sql/fixes/world/2026_12_26_78_gnome_mercy_soul_chest.sql`): Razaan's death row sets `action_param3` 1. Prints `razaan_chest_wild 1`. Harmless on a core without the patch.
 - **Status:** untested.
 - **Pick up:** apply the patch, rebuild, run the SQL, restart `worldserver`.
