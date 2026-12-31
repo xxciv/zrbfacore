@@ -8,7 +8,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### Hotfix: Shadow of the Betrayer counts Akama's Promise
 - **Found** (Four, 2026-12-31): turning in Akama's Promise gave no achievement credit, so Shadow of the Betrayer stopped at 9/10. Its "Akama's Promise" criteria (38706) asks for quest 11052, the removed item-started copy of the quest that nothing offers; the live quest from Akama is 10708.
 - **Changed** (`sql/fixes/hotfixes/2026_12_31_70_akamas_promise_criteria.sql`, bfa_hotfixes): criteria 38706 asks for 10708 (other fields as the client's), with its hotfix_data row. Characters who already turned it in get the credit at their next login.
-- **Status:** untested. Prints `asset_10708 10708`, `hotfix_rows_1 1`.
+- **Status:** CONFIRMED 2026-12-31 (Shadow of the Betrayer and Loremaster of Outland earned at login). Prints `asset_10708 10708`, `hotfix_rows_1 1`.
 - **Pick up:** run the SQL against bfa_hotfixes, restart `worldserver`, delete the client Cache folder, log in.
 
 ### DB: The Deadliest Trap Ever Laid, credit on victory, Skybreakers spread out
