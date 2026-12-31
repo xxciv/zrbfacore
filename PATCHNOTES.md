@@ -3,6 +3,18 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-31 (World fixes: Borean Tundra)
+
+### World: Borean Tundra zone review (Northrend starts)
+- **Found** (zone review, 2026-12-31): Borean Tundra had 3,838 spawns where TDB 8.3.7 has 5,392; AzerothCore has the same spots as TDB almost one for one (e.g. Marsh Caribou 26 ours, 182 TDB, 182 AC; Undying Aggressors 12 vs 59 vs 59).
+- **Changed** (`sql/fixes/world/2026_12_31_31_borean_tundra_zone_review.sql`): 1,744 TDB spawns added (guids 735407109-735408852) with TDB movement, addon and 65 patrol paths (path rows keep TDB's mount and auras); 111 extras removed (stacked copies first; quest mobs keep at least 3x the quest count or the TDB count); 6 statics neither TDB nor AC has (Cataclysm elemental-invasion NPCs tied to the Wintergrasp event, 2 hostile Warsong Aberrations standing inside Infested Prisoners); 18 per-spawn scripts that belonged to other creatures (Arcane Prisoners and Coldarra Spellbinders firing at random targets, Loot Crazed Poachers throwing ice boulders); wander as TDB on 1,441 spawns; 31 heights; 232 poses and mounts; 29 TDB per-spawn scripts (Stormfleet Deckhands, Fizzcrank Engineering Crews, Kvaldir Mist Lord and Warsong Wind Rider walks, footmen emotes). Prints `zone_creatures 5465`, `stray_scripts 0`.
+- **Changed** (`sql/fixes/world/2026_12_31_33_borean_tundra_templates.sql`): 38 friendly NPCs immune to players as TDB (Durm Icehide, Surristrasz, Raelorasz, Keristrasza, the Taunka'le evacuees, ...), 19 trigger and credit bunnies unselectable. Prints `attackable_friendlies 0`, `selectable_bunnies 0`.
+- **Changed** (`sql/fixes/world/2026_12_31_34_borean_tundra_wrong_place_right_count.sql`, directive W9): 362 spawns of 33 entries that sat in dump clusters move to the TDB/AC spots nobody covered (44 of the 65 Oiled Fledgelings, Bloodspore Moths/Harvesters/Firestarters, Marsh Caribou, Magmoth Foragers, Winterfin Oracles, Coldarra Spellweavers, ...), with TDB movement and 33 paths. Counts unchanged. Prints `moved 362`, `on_paths 33`.
+- **Changed** (`sql/fixes/world/2026_12_31_35_borean_tundra_directive_checks.sql`): the Valiance Keep Drill Dummies and Bess the cow lose the dump's invisible-trigger flag (W3b); InhabitType as TDB on 14 templates, e.g. Oiled Fledgelings and Oil-covered Hawks were fly-only and hovered, Warsong Wind Riders and the Warmages couldn't fly (W1); Loot Crazed Poachers drop Stealth on aggro (W3); 4 still spawns raised to AzerothCore's height (W8). Prints `hidden_objects 0`, `inhabit_as_tdb 16`, `poacher_unstealth 1`, `raised 4`.
+- **Not changed:** critters and wild battle pets; quest events and quest data (Herald's Borean quest pass builds on this); Warsong Marksmen stay at Warsong Hold; Enraged Tempests in groups. Spawns TDB and AC both lack, left for a look in game: Riplash Sirens (2 stacked at Riplash Ruins), 12 Nerub'ar Sky Darkeners (Geyser Fields), Lord Kryxix, Ith'rix, Farseer Grimwalker and his spirit vision, Necropolis Beam targets and Mindless Aberrations (Plains of Nasam), The Helmsman's Ship and Orabus's Kvaldir Crewmen, Fizzcrank Fighters and bomber flybys, Builders Bezzle and Bozzle, Valiance Keep Officers, Alliance Deserters (25761), Archmage Evanor, High Overlord Saurfang, Footman Mitch, 3 Civilian Recruits, Bor'gorok/Warsong Battleguard and Fizzcrank Airman copies (5187x/5189x).
+- **Status:** untested.
+- **Pick up:** run the four SQL files in order, restart `worldserver`.
+
 ## 2026-12-30 (World fixes: Shadowmoon Valley follow-up)
 
 ### World: Dragonmaw Skybreaker and other patrollers get their mounts back
