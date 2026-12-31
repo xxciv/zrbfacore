@@ -3,7 +3,7 @@
 
 -- Blood Is Thicker 13833 (fishing daily, part of Chasing Marcia): the Pool of Blood 194479 that Animal Blood
 -- leaves in Borean Tundra water had no loot, so Bloodtooth Frenzy 45905 could not be caught. TDB 8.3.7 loot 27003.
-UPDATE `gameobject_template` SET `Data1`=27003 WHERE `entry`=194479 AND `Data1`=0;
+UPDATE `gameobject_template` SET `Data1`=27003 WHERE `entry`=194479; -- whatever loot id it had (0 in our dump, 194479 on the live server)
 DELETE FROM `gameobject_loot_template` WHERE `Entry`=27003 AND `Item`=45905;
 INSERT INTO `gameobject_loot_template` (`Entry`,`Item`,`Reference`,`Chance`,`QuestRequired`,`LootMode`,`GroupId`,`MinCount`,`MaxCount`,`Comment`) VALUES
 (27003,45905,0,100,1,1,0,2,3,'Pool of Blood - Bloodtooth Frenzy');
