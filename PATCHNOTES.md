@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-31 (Quests: Borean Tundra, full directive pass)
 
+### DB: Borean Tundra, standing copies of event-summoned NPCs removed
+- **Found** (Herald, from Wayfarer's list of TDB+AC-zero spawns): Alluvius, Storm Tempest, Orabus the Helmsman, the Vision of Farseer Grimwalker's Spirit, High Overlord Saurfang, Prince Valanar and Archmage Evanor stood around all the time although a quest event summons each of them, so the event brought a second one or the quest could be skipped.
+- **Changed** (`sql/fixes/world/2026_12_31_79_borean_summoned_statics.sql`): those 7 spawns removed (the file lists the ones kept because nothing here summons them yet).
+- **Status:** untested. Prints `statics_0 0`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: Borean Tundra quest objects where the quest map shows them
 - **Found** (Herald, Borean pass on top of Wayfarer's PR #194): Crystallized Mana for Bait and Switch had 19 dump nodes, most 50-260 yd outside the quest area (TDB and AC have the same 36); the Coldarra Geological Monitors for Reading the Meters sat 15-74 yd off; the Wine Crate for In Wine, Truth 31 yd off; a second Warsong Banner for Plan B stood 140 yd away; a dump Shake-n-Quake 5000 (none in TDB or AC) stood at the sinkhole with a made-up talk-for-credit row.
 - **Changed** (`sql/fixes/world/2026_12_31_78_borean_quest_spawns.sql`): Crystallized Mana = TDB's 36 (GO guids 735409257-292); monitors and Wine Crate moved to TDB's spots, two of each of the last three monitors as TDB (735409293-295); stray banner 44374 and the Shake-n-Quake copy 117306 removed; the summoned Shake-n-Quake gets AzerothCore's walk-in script (credit still comes from the control unit's event).
