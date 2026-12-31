@@ -3,6 +3,16 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-31 (World fixes: Dalaran second pass)
+
+### World: guard direction menus show the right labels (Dalaran and every capital)
+- **Found** (Four, 2026-12-31): the Kirin Tor guide Sabriana Sorrowgaze listed Tailoring twice and no Blacksmithing; picking Cooking gave the Blacksmithing directions; the main menu showed Vendors twice.
+- **Cause:** the client shows an option's BroadcastText, not its OptionText. In these menus the broadcast ids are shifted one row against the options (TDB 8.3.7 has the same data), so every label after the first gap belonged to the next option. The same shift sits in 34 menus game-wide: the city guards of Stormwind, Ironforge, Darnassus, the Exodar, Orgrimmar, Thunder Bluff, the Undercity and Silvermoon, Shattrath's guardians, Razor Hill grunts, the Brawler's Guild bouncers, and four innkeepers whose vendor option read "Make this inn your home". The two second copies (Vendors, Class Trainer) are empty options TDB hides.
+- **Changed** (`sql/fixes/world/2026_12_31_37_dalaran_guard_menus_and_objects.sql`): 150 options get the broadcast id of their own label (or 0, so the server sends the option text); 5 empty duplicates hidden as in TDB (Dalaran Vendors and Class Trainer, a guard list's second Jewelcrafting/Leatherworking/Skinning); 17 Dalaran objects TDB has and we lacked (11 Underbelly Elixirs, 3 Wild Mustard, a Full Jug of Wine, an Aged Dalaran Limburger, the Dalaran Fountain spell focus; guids 735400114-735400130). Prints `labels_fixed 150`, `dead_duplicates_shown 0`, `dalaran_objects_added 17`.
+- **Not changed:** the Dalaran directive checks (W1, W3, W3b, W8, W9) found nothing else worth changing; holiday decorations TDB has more of (Hallow's End lanterns and skulls, Day of the Dead candles and marigolds) are left for the holiday pass.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`. The client may cache menu text: if a label still looks wrong, delete the client's Cache folder.
+
 ## 2026-12-30 (World fixes: Shadowmoon Valley follow-up)
 
 ### World: Dragonmaw Skybreaker and other patrollers get their mounts back
