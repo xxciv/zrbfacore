@@ -8,7 +8,7 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: The Deadliest Trap Ever Laid, credit on victory, Skybreakers spread out
 - **Found** (Four, 2026-12-31, after _74): Commander Hobb yelled victory twice but nobody got credit; the whole fight bunched up on one spot. The victory list used "group event happens" (action 26), which only credits the player who triggered the script, and the counter that starts it has none. _73 sent every Skybreaker to the same point.
 - **Changed** (`sql/fixes/world/2026_12_31_75_deadliest_trap_credit_spread.sql`): credit via "area explored or event happens" (action 15) on the party stored at quest accept; Skybreakers fly 18 yd above a random defender of their squad and make that their home (old squad point only when no defender is alive, by conditions); Four's video showed them piling into one ball of drakes on their target, so every 5-8 s in combat each picks one of six sides (60 degrees apart) to fight from (lists 2344000-005, action 79).
-- **Status:** untested. Prints `credit_rows_2 2`, `spread_rows_4 4`, `conditions_8 8`, `side_lists_6 6`.
+- **Status:** CONFIRMED 2026-12-31 (Four completed the Scryer side; Aldor side untested). Prints `credit_rows_2 2`, `spread_rows_4 4`, `conditions_8 8`, `side_lists_6 6`.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### Config: The Deadliest Trap Ever Laid, Skybreakers scaled for a solo player (optional)
@@ -21,19 +21,19 @@ to do to pick it up (rebuild, restart, run SQL).
 ### DB: The Deadliest Trap Ever Laid, sane Aimed Shot, commanders keep picking targets
 - **Found** (Four, 2026-12-31, after _73): a Skybreaker Aimed Shot hit for 4,221 (38370 adds 8333 in 8.3.7, 1500 in TBC); Commander Hobb helped briefly, then stood still (after his first target died he only aggroes what comes into his aggro range, and the Skybreakers fight in the air).
 - **Changed** (`sql/fixes/world/2026_12_31_74_deadliest_trap_hobb_targets.sql`): Skybreakers and commanders use Aimed Shot 27632 (same cast/cooldown, adds 1080); during the event (phase 1) the commanders attack the closest Skybreaker within 50 yd every 4 s; phase cleared on respawn.
-- **Status:** untested. Prints `old_aimed_shot_0 0`, `commander_targeting_2 2`.
+- **Status:** CONFIRMED 2026-12-31 (Four completed the Scryer side; Aldor side untested). Prints `old_aimed_shot_0 0`, `commander_targeting_2 2`.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: The Deadliest Trap Ever Laid, Skybreakers fight at the squad, commanders join in
 - **Found** (Four, 2026-12-31, after _72): a few waves, then the Skybreakers sat at their spawn spots in the air and the event stalled; Commander Hobb stood by. _72's "set home on aggro" rows never ran (our SmartAI moves a home only for a creature target, not a map position), and the commanders were passive and immune to NPCs by my port.
 - **Changed** (`sql/fixes/world/2026_12_31_73_deadliest_trap_fight_at_squad.sql`): Skybreakers fly to a point above their defender squad on (re)spawn and after each reset, make it their home and attack the closest defender; commanders fight (evade disabled during the event so the kill count survives, normal again on respawn); a commander's death fails and resets the event.
-- **Status:** untested. Prints `fly_home_rows_6 6`, `passive_immune_0 0`, `evade_rows_4 4`.
+- **Status:** CONFIRMED 2026-12-31 (Four completed the Scryer side; Aldor side untested). Prints `fly_home_rows_6 6`, `passive_immune_0 0`, `evade_rows_4 4`.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: The Deadliest Trap Ever Laid, Skybreakers keep fighting and come down
 - **Found** (Four, 2026-12-31): the Dragonmaw Skybreakers killed a few Sanctum defenders, then pulled back and hung in the air out of melee reach. Their spawn spots are 95-170 yd from the defender squads, and a creature only fights within ~66 yd of its home unless recently hit; their Shoot also carried the "no combat movement" cast flag, so they stayed at bow range in the air.
 - **Changed** (`sql/fixes/world/2026_12_31_72_deadliest_trap_skybreakers_engage.sql`): 23440/23441 set their home above their defender squad on aggro; Shoot no longer stops movement, so they close in on their target between shots.
-- **Status:** Shoot part kept; the home rows did nothing and are replaced by _73. Prints `home_rows_2 2`, `shoot_moves_2 2`.
+- **Status:** Shoot part CONFIRMED 2026-12-31 (Four completed the Scryer side; Aldor side untested). The home rows did nothing and are replaced by _73. Prints `home_rows_2 2`, `shoot_moves_2 2`.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Commander Hobb invisible (other-gender model links to invisible models)
@@ -201,7 +201,7 @@ to do to pick it up (rebuild, restart, run SQL).
   - Two spawn groups per side (5300-5303, manual spawn), new spawns 735409000-735409028. The dump's 18 Skybreakers hovering over the Sanctum (TDB and AC have none, two per spot) became the Sanctum group: 9 on AC's spots, 9 removed.
   - Different from AC: the commander stays out of the fight (our SmartAI forgets its kill count every time a creature leaves combat), and a 15 min timeout fails the quest and resets the event if you leave.
   - Templates as TDB/AC: Skybreaker 23441 faction 14 to 1877, Altar Defender 23453 1743 to 1875, Skybreakers can fly, defenders hold their bows ready. Commander Hobb moved to the TDB/AC spot (19 yd off).
-- **Status:** untested. Prints `group_members_38 38`, `sanctum_skybreakers_9 9`, `quest_starts_2 2`, `skybreaker_faction_1877 1877`.
+- **Status:** CONFIRMED 2026-12-31 with _31_72 to _31_75 (Four completed the Scryer side; Aldor side untested). Prints `group_members_38 38`, `sanctum_skybreakers_9 9`, `quest_starts_2 2`, `skybreaker_faction_1877 1877`.
 - **Pick up:** run the SQL, restart `worldserver` (spawn groups load at startup).
 
 ### DB: Shadowmoon quest mobs back in their quest areas
