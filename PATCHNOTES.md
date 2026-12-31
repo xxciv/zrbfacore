@@ -5,6 +5,12 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
 
+### DB: The Deadliest Trap Ever Laid, sane Aimed Shot, commanders keep picking targets
+- **Found** (Four, 2026-12-31, after _73): a Skybreaker Aimed Shot hit for 4,221 (38370 adds 8333 in 8.3.7, 1500 in TBC); Commander Hobb helped briefly, then stood still (after his first target died he only aggroes what comes into his aggro range, and the Skybreakers fight in the air).
+- **Changed** (`sql/fixes/world/2026_12_31_74_deadliest_trap_hobb_targets.sql`): Skybreakers and commanders use Aimed Shot 27632 (same cast/cooldown, adds 1080); during the event (phase 1) the commanders attack the closest Skybreaker within 50 yd every 4 s; phase cleared on respawn.
+- **Status:** untested. Prints `old_aimed_shot_0 0`, `commander_targeting_2 2`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: The Deadliest Trap Ever Laid, Skybreakers fight at the squad, commanders join in
 - **Found** (Four, 2026-12-31, after _72): a few waves, then the Skybreakers sat at their spawn spots in the air and the event stalled; Commander Hobb stood by. _72's "set home on aggro" rows never ran (our SmartAI moves a home only for a creature target, not a map position), and the commanders were passive and immune to NPCs by my port.
 - **Changed** (`sql/fixes/world/2026_12_31_73_deadliest_trap_fight_at_squad.sql`): Skybreakers fly to a point above their defender squad on (re)spawn and after each reset, make it their home and attack the closest defender; commanders fight (evade disabled during the event so the kill count survives, normal again on respawn); a commander's death fails and resets the event.
