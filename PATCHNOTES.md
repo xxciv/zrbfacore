@@ -5,10 +5,16 @@ to do to pick it up (rebuild, restart, run SQL).
 
 ## 2026-12-29 (Quests: Shadowmoon Valley, full directive pass)
 
+### DB: The Deadliest Trap Ever Laid, Skybreakers fight at the squad, commanders join in
+- **Found** (Four, 2026-12-31, after _72): a few waves, then the Skybreakers sat at their spawn spots in the air and the event stalled; Commander Hobb stood by. _72's "set home on aggro" rows never ran (our SmartAI moves a home only for a creature target, not a map position), and the commanders were passive and immune to NPCs by my port.
+- **Changed** (`sql/fixes/world/2026_12_31_73_deadliest_trap_fight_at_squad.sql`): Skybreakers fly to a point above their defender squad on (re)spawn and after each reset, make it their home and attack the closest defender; commanders fight (evade disabled during the event so the kill count survives, normal again on respawn); a commander's death fails and resets the event.
+- **Status:** untested. Prints `fly_home_rows_6 6`, `passive_immune_0 0`, `evade_rows_4 4`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ### DB: The Deadliest Trap Ever Laid, Skybreakers keep fighting and come down
 - **Found** (Four, 2026-12-31): the Dragonmaw Skybreakers killed a few Sanctum defenders, then pulled back and hung in the air out of melee reach. Their spawn spots are 95-170 yd from the defender squads, and a creature only fights within ~66 yd of its home unless recently hit; their Shoot also carried the "no combat movement" cast flag, so they stayed at bow range in the air.
 - **Changed** (`sql/fixes/world/2026_12_31_72_deadliest_trap_skybreakers_engage.sql`): 23440/23441 set their home above their defender squad on aggro; Shoot no longer stops movement, so they close in on their target between shots.
-- **Status:** untested. Prints `home_rows_2 2`, `shoot_moves_2 2`.
+- **Status:** Shoot part kept; the home rows did nothing and are replaced by _73. Prints `home_rows_2 2`, `shoot_moves_2 2`.
 - **Pick up:** run the SQL, restart `worldserver`.
 
 ### DB: Commander Hobb invisible (other-gender model links to invisible models)
