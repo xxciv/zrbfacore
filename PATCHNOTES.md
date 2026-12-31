@@ -3,6 +3,20 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2026-12-31 (Quests: Dalaran, full directive pass)
+
+### DB: Dalaran quest fixes (Blood Is Thicker, A Suitable Disguise, Quel'Delar chain)
+- **Found** (Herald, quest pass on top of Wayfarer's Dalaran passes): the fishing daily Blood Is Thicker 13833 could never be finished. The Pool of Blood that Animal Blood leaves in Borean Tundra water had no loot, so no Bloodtooth Frenzy (it blocks the Chasing Marcia achievement too). Four Borean beasts (Marsh Fawn, Marsh Caribou, Wooly Rhino Bull and one more) also cast Animal Blood untriggered on death, which a dead caster can't do. A standing Clean Laundry next to Shandy Glossgleam let A Suitable Disguise skip her laundry event (TDB and AzerothCore spawn none). Krasus showed the Horde Quel'Delar option to everyone. The Sunreaver and Silver Covenant agents ran a home-made script.
+- **Changed** (`sql/fixes/world/2026_12_31_80_dalaran_quest_fixes.sql`): Pool of Blood 194479 loot 27003 with Bloodtooth Frenzy (TDB: 100%, 2-3, quest only); Animal Blood triggered on those 4 beasts (= TDB); Clean Laundry guid 52508 removed (the event summons it for 60 s); Krasus option 1 needs quest 24555 (TDB); TDB scripts for Silver Covenant Agent 36774, Sunreaver Agent 36776 and Katherine Lee 28705.
+- **Status:** untested. Prints `pool_loot_27003 27003`, `laundry_0 0`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: jewelcrafting daily parts drop at 50%
+- **Found** (Herald): the six parts for Timothy Jones's jewelcrafting dailies (Vrykul Amulet, Northern Ivory, Iron Dwarf Brooch, Proto Dragon Bone, Elemental Armor Scrap, Scourge Curio) dropped at 0.01-2% from most of their mobs. TDB 8.3.7 has 33% on all of them, and 97 TDB sources didn't drop them at all here.
+- **Changed** (`sql/fixes/world/2026_12_31_81_jewelcrafting_daily_parts.sql`, Northrend-wide): every TDB source, and every ours-only source at 10% or more, now drops at 50% (Four's floor for common-mob quest drops); the 97 missing sources added. Quest-only drops, so nothing changes for players without the daily.
+- **Status:** untested. Prints `jc_parts_under_50 0`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-30 (World fixes: Shadowmoon Valley follow-up)
 
 ### World: Dragonmaw Skybreaker and other patrollers get their mounts back
