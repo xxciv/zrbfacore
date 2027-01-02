@@ -3,6 +3,15 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2027-01-02 (Quests: Borean Tundra follow-up)
+
+### DB: The Emissary, Leviroth survives the harpoon
+- **Found** (Four, 2027-01-01): Leviroth died the instant the harpoon hit him, with no fight and no quest credit.
+- **Cause:** the harpoon makes him cast Leviroth Self-Impale 49882 on himself, and two spell scripts were bound to it. The first sets the damage to 93% of his current health. The second (TDB's generic "percent of max health" script) then reads that number as a percentage and kills him. A self-inflicted death gives nobody the kill. In 8.3.7 spell data the value is 0.9, so TDB's script alone would only take about 1%.
+- **Changed** (`sql/fixes/world/2027_01_02_70_emissary_leviroth_self_impale.sql`): removed the generic binding from 49882; the 93% script stays. Prints `leviroth_scripts 1`.
+- **Status:** untested.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-31 (Quests: Borean Tundra, full directive pass)
 
 ### DB: Borean Tundra, standing copies of event-summoned NPCs removed
