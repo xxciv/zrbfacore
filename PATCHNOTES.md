@@ -3,6 +3,41 @@
 Newest first. Each entry says what changed, the exact values and files it touches, and what you need
 to do to pick it up (rebuild, restart, run SQL).
 
+## 2027-01-02 (Quests: Borean Tundra follow-up)
+
+### DB: The Emissary, Leviroth survives the harpoon
+- **Found** (Four, 2027-01-01): Leviroth died the instant the harpoon hit him, with no fight and no quest credit.
+- **Cause:** the harpoon makes him cast Leviroth Self-Impale 49882 on himself, and two spell scripts were bound to it. The first sets the damage to 93% of his current health. The second (TDB's generic "percent of max health" script) then reads that number as a percentage and kills him. A self-inflicted death gives nobody the kill. In 8.3.7 spell data the value is 0.9, so TDB's script alone would only take about 1%.
+- **Changed** (`sql/fixes/world/2027_01_02_70_emissary_leviroth_self_impale.sql`): removed the generic binding from 49882; the 93% script stays. Prints `leviroth_scripts 1`.
+- **Status:** CONFIRMED by Four 2027-01-01 (quest completed).
+- **Pick up:** run the SQL, restart `worldserver`.
+
+## 2026-12-31 (Quests: Borean Tundra, full directive pass)
+
+### DB: Borean Tundra, standing copies of event-summoned NPCs removed
+- **Found** (Herald, from Wayfarer's list of TDB+AC-zero spawns): Alluvius, Storm Tempest, Orabus the Helmsman, the Vision of Farseer Grimwalker's Spirit, High Overlord Saurfang, Prince Valanar and Archmage Evanor stood around all the time although a quest event summons each of them, so the event brought a second one or the quest could be skipped.
+- **Changed** (`sql/fixes/world/2026_12_31_79_borean_summoned_statics.sql`): those 7 spawns removed (the file lists the ones kept because nothing here summons them yet).
+- **Status:** untested. Prints `statics_0 0`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Borean Tundra quest objects where the quest map shows them
+- **Found** (Herald, Borean pass on top of Wayfarer's PR #194): Crystallized Mana for Bait and Switch had 19 dump nodes, most 50-260 yd outside the quest area (TDB and AC have the same 36); the Coldarra Geological Monitors for Reading the Meters sat 15-74 yd off; the Wine Crate for In Wine, Truth 31 yd off; a second Warsong Banner for Plan B stood 140 yd away; a dump Shake-n-Quake 5000 (none in TDB or AC) stood at the sinkhole with a made-up talk-for-credit row.
+- **Changed** (`sql/fixes/world/2026_12_31_78_borean_quest_spawns.sql`): Crystallized Mana = TDB's 36 (GO guids 735409257-292); monitors and Wine Crate moved to TDB's spots, two of each of the last three monitors as TDB (735409293-295); stray banner 44374 and the Shake-n-Quake copy 117306 removed; the summoned Shake-n-Quake gets AzerothCore's walk-in script (credit still comes from the control unit's event).
+- **Status:** untested. Prints `mana_36 36`, `monitors_7 7`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Borean Tundra quest chains, drop rates and the Gearmaster's Manual
+- **Found** (Herald, Borean pass): 14 quests lacked TDB 8.3.7's prerequisite (Winterfin Commerce, Seek Out Karuk!, Hellscream's Vigil and Enlistment Day breadcrumbs, the Mobu tank pair, Defeat the Gearmaster, Take No Chances, Finding Pilot Tailspin, Merciful Freedom, Fallen Necropolis, Let Bixie Know, Back to the Airstrip; Nedar pointed at the wrong quest). 35 quest drops were below 50% (or below TDB, or below 100% for a single named source) and three quest-starter items dropped far below TDB (Vial of Fresh Blood 29%, Scintillating Fragment 20%, Ultrasonic Screwdriver 1-3%). The Gearmaster's Manual stayed usable, so each read summoned another Gearmaster Mechazod.
+- **Changed** (`sql/fixes/world/2026_12_31_76_borean_chains_drops.sql`): PrevQuestID as TDB on those 14 (Karuk's Oath and Harold Lane kept as ours, where TDB is wrong); drop chances raised to max(50 or 100, TDB), e.g. Gnomish Grenade 90, Winterfin Clam 50, Kaganishu's Fetish 100; starter items to TDB (100/100/38); manuals 190334/190335 single use (Data5 1).
+- **Status:** untested. Prints `nedar_prev_11864 11864`, `grenade_90 90`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
+### DB: Borean Tundra event wiring (We Strike!, Foolish Endeavors, Keristrasza and more)
+- **Found** (Herald, Borean pass): many quest NPCs had cut-down copies of their TDB scripts. Longrunner Proudhoof (We Strike!) walked to 0,0,0 and Steeljaw's death used an action our core lacks, with every ambusher doubled; Shadowstalker Getry (Foolish Endeavors) only unhid Varidus and Saurfang was friendly faction 35; Churn died instead of yielding; Vision of Air skipped its scene; Lord Kryxix and his scarabs stood idle; Leviroth was attackable before the Impale. Keristrasza had no spawn at all, so her chain to Springing the Trap (Nothing Boring About Borean, both factions) could not start. Kara Thricestar's flight to Bixie did nothing.
+- **Changed** (`sql/fixes/world/2026_12_31_77_borean_event_wiring.sql`): TDB scripts, lists, texts and conditions for 34 quest NPCs (list in the file header), TDB's 5-man ambush group, TDB event 16716 (= AC), TDB faction/flags for Saurfang, the Necrolord, Leviroth and Keristrasza; Keristrasza spawned at TDB's spot (guid 735409032) with Raelorasz's two send-off rows; Kara's taxi row + condition (TDB); Librarian Garren water breathing and Fizzcrank Paratrooper teleporter clearance (AzerothCore).
+- **Status:** untested. Prints `ambushers_5 5`, `getry_rows_34 34`, `keristrasza_1 1`.
+- **Pick up:** run the SQL, restart `worldserver`.
+
 ## 2026-12-30 (World fixes: Shadowmoon Valley follow-up)
 
 ### World: Dragonmaw Skybreaker and other patrollers get their mounts back
